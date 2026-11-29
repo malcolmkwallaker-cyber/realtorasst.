@@ -131,13 +131,13 @@ ND.captureArt = function captureArt(g) {
       const outside=ND.toWorld(lot,0,z-10.8);const ry=w.height(outside.x,outside.z)-lot.y;
       const parked={...outside,yaw:lot.yaw+Math.PI/2,speed:0};
       const seat=ND.toWorld(parked,-.427,-.19),seatLocal=ND.local(lot,seat.x,seat.z);
-      const target=w.features.ramble.parking,route=g.geo.route(parked,target);
+      const roadDestination=w.features.ramble.parking,route=g.geo.route(parked,roadDestination);
       let approach=parked;
       for(let n=1;route && n<route.path.length;n++){
         const a=route.path[n-1],b=route.path[n],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
         if(len<30)continue;
         const along=Math.max(0,len-50)/len,car={x:a.x+dx*along,z:a.z+dz*along,yaw:Math.atan2(dx,-dz),speed:0};
-        car.turn=ND.guidance(route,car,target);
+        car.turn=ND.guidance(route,car,roadDestination);
         if(car.turn.nextRoad){approach=car;break;}
       }
       const camera=ND.toWorld(approach,-.427,-.19),ahead=ND.toWorld(approach,-.427,-14.19);
