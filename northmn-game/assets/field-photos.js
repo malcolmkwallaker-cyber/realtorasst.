@@ -229,16 +229,16 @@ ND.listingPhotos={
       "id": "kitchen",
       "name": "Well tank",
       "eye": [
-        0.06,
-        -2.6199999999999997
+        1.54,
+        -2.7699999999999996
       ],
       "aim": [
         0.83,
         -4.039999999999999
       ],
       "marker": [
-        0.537,
-        0.539
+        0.458,
+        0.55
       ],
       "src": "assets/photos/cabin-kitchen.webp"
     },
@@ -304,16 +304,16 @@ ND.listingPhotos={
       "id": "kitchen",
       "name": "Electrical service",
       "eye": [
-        3.7500000000000004,
-        -0.5999999999999996
+        2.7800000000000002,
+        -2.45
       ],
       "aim": [
-        5.08,
-        -0.33999999999999986
+        3.7800000000000002,
+        -0.76
       ],
       "marker": [
-        0.498,
-        0.537
+        0.534,
+        0.414
       ],
       "src": "assets/photos/range-kitchen.webp"
     },
@@ -521,14 +521,14 @@ ND.listingPhotos={
     },
     {
       "id": "lake",
-      "name": "Lake Superior from the road",
+      "name": "Pokegama Lake from the road",
       "eye": [
         0,
         0
       ],
       "aim": [
-        -35.657239819003735,
-        16.890271493211912
+        16.487701070288495,
+        -28.08061588533519
       ],
       "src": "assets/photos/duluth-lake.webp"
     }
