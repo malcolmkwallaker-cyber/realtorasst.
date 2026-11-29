@@ -1995,6 +1995,16 @@
             m.ellipsoid(mx,base+1.166,mz,.185,.044,.209,fresh,-1,8,4);
           }
         });
+        for(const side of [-1,1])for(let k=0;k<5;k++){
+          const localX=side*(lot.type==='office'?3.55+k*.17:lot.w*.48+k*.14);
+          const localZ=-lot.d/2+(lot.type==='office'?-2.47:-.69)+k*.23;
+          const pt=toWorld(lot,localX,localZ);
+          m.at(pt.x,this.height(pt.x,pt.z)+.023,pt.z,lot.yaw+side*(.17+k*.14),()=>m.ellipsoid(0,0,0,.12+k*.023,.037,.41,ice,-1,7,3));
+        }
+        if(lot.id==='cabin')for(let k=0;k<5;k++){
+          const pt=toWorld(lot,lot.w*.5+.84,-1.48+k*.62);
+          m.at(pt.x,this.height(pt.x,pt.z),pt.z,lot.yaw,()=>m.ellipsoid(0,.035,0,.27,.14+(k%2)*.05,.49,fresh,-1,8,3));
+        }
         const park=lot.parking,step=toWorld(lot,0,-lot.d/2-(lot.type==='office'?3.18:1.66));
         const len=Math.max(.1,Math.hypot(step.x-park.x,step.z-park.z));
         const yaw=Math.atan2(step.x-park.x,park.z-step.z);
