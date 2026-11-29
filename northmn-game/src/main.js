@@ -866,7 +866,8 @@
         for (const rank of ND.careerRanks.slice(1,c.rankIndex+1)) {
           if (!rank.town) continue;
           const title={lead:'Review file',title:'Clear title',sign:'Use closing desk'}[stage];
-          if (title) objective(this.world.townStops[rank.town],3.4,title+' · '+rank.town+' partner desk',()=>this.ui.desk());
+          const station=rank.town==='Nashwauk'?this.world.partnerDesk:this.world.townStops[rank.town];
+          objective(station,3.4,(title||'Read referrals')+' · '+rank.town+' partner desk',()=>title?this.ui.desk():this.ui.phone('inbox'));
         }
         add(this.arcade.shackDoor,2.1,'Open the ice-fishing shack',() => this.ui.warpShack());
       }

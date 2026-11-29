@@ -175,6 +175,17 @@
       this.bridger = this.people.find((person) => person.id==='bridger');
       this.bridgerDesk = {x:this.bridger.x,z:this.bridger.z,yaw:this.bridger.yaw};
       this.townStops = Object.fromEntries(geo.towns.map((town) => [town.name, this.makeStop(town)]));
+      const stop=this.townStops.Nashwauk;
+      const partner=toWorld(stop,4.8,0);
+      this.partnerDesk={...partner,yaw:stop.yaw,y:this.geo.height(partner.x,partner.z)};
+      const kiosk=new Mesh(),timber=color('#a78567');
+      kiosk.floor(-2.6,.04,-2,5.2,4,color('#cebea3'),M.boards);
+      kiosk.box(-2.6,0,1.9,5.2,2.8,.12,timber,M.cedar);
+      for (const x of [-2.54,2.42]) kiosk.box(x,0,-1.96,.12,2.8,3.9,timber,M.cedar);
+      kiosk.box(-2.72,2.8,-2.12,5.44,.16,4.24,color('#4a5754'),M.shingles);
+      kiosk.box(-1.18,0,.7,2.36,.91,.72,timber,M.oak);
+      kiosk.box(-.48,.92,1.06,.7,.42,.06,color('#334950'));
+      this.partnerMesh=renderer.upload(kiosk);
       this.referralBoard=this.makeReferralBoard();
       this.actorMeshes = new Map();
       this.suv = renderer.upload(Models.suv(color('#536c5d')));
@@ -567,6 +578,12 @@
     }
 
     collides(x,z,radius) {
+      if (this.hasReferralBoard && this.partnerDesk && Math.hypot(x-this.partnerDesk.x,z-this.partnerDesk.z)<5) {
+        const [a,b]=local(this.partnerDesk,x,z);
+        if ((Math.abs(a)<2.6+radius && Math.abs(b-1.96)<.06+radius) ||
+          (Math.abs(b)<2+radius && Math.abs(Math.abs(a)-2.48)<.06+radius) ||
+          (Math.abs(a)<1.18+radius && Math.abs(b-1.06)<.36+radius)) return true;
+      }
       for (const { site } of this.doors) {
         if (this.unlocked.has(site.id) || Math.hypot(site.x-x,site.z-z) > site.d) continue;
         const [px,pz] = local(site,x,z);
@@ -1246,6 +1263,8 @@
         if (Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]) < 830 &&
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
+      const desk=this.partnerDesk;
+      if (this.hasReferralBoard && Math.hypot(player.x-desk.x,player.z-desk.z)<240) render.draw(this.partnerMesh,desk.x,desk.y,desk.z,desk.yaw);
       if (this.hasReferralBoard && Math.hypot(player.x-this.features.office.x,player.z-this.features.office.z)<25) render.draw(this.referralBoard);
       for (const { site,mesh } of this.doors) {
         if (!this.unlocked.has(site.id) && Math.hypot(site.x-player.x,site.z-player.z) < 240) render.draw(mesh);
