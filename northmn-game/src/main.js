@@ -491,12 +491,14 @@
         if (event.pointerType==='mouse' && !this.lockUnavailable) this.captureLook();
         if (document.pointerLockElement===canvas) return;
         try { canvas.setPointerCapture(event.pointerId); } catch {}
-        drag = {cx:event.clientX,cy:event.clientY,x:event.clientX,y:event.clientY,id:event.pointerId};
+        drag = {cx:event.clientX,cy:event.clientY,x:event.clientX,y:event.clientY,id:event.pointerId,touch:event.pointerType==='touch',travel:0};
       };
       window.addEventListener('pointermove',(event) => {
         if (document.pointerLockElement===canvas || !drag || event.pointerId!==drag.id || !this.canLook()) return;
         const dx=event.clientX-drag.cx,dy=event.clientY-drag.cy;
-        this.look(dx,dy,Math.PI/Math.max(1,canvas.clientWidth));
+        drag.travel+=Math.hypot(dx,dy);
+        const gain=drag.touch?.56+.44*Math.min(1,drag.travel/22):1;
+        this.look(dx*gain,dy*gain,Math.PI/Math.max(1,canvas.clientWidth));
         drag.cx=event.clientX;
         drag.cy=event.clientY;
       });
