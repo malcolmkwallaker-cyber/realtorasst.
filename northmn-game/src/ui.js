@@ -1404,13 +1404,19 @@
           const px = x+(e.clientX-rect.left-rect.width/2)*zoom;
           const pz = z+(e.clientY-rect.top-rect.height/2)*zoom;
           const items = [
-            ...Object.values(g.world.features).map((s)=>({x:s.x,z:s.z,id:s.id})),
+            ...Object.values(g.world.features).map((s)=>({...s.threshold,id:s.id,label:s.name})),
             ...Object.values(g.arcade.stops),
             ...g.geo.towns.map((t)=>({x:t.x,z:t.z,id:t.name})),
           ];
-          const hit = items.map((p)=>({ id:p.id,d:Math.hypot(p.x-px,p.z-pz) }))
-            .sort((a,b)=>a.d-b.d)[0];
-          if (hit?.d < zoom*17) g.setGPS(hit.id);
+          const hits=items.map(p=>({...p,d:Math.hypot(p.x-px,p.z-pz)})).filter(p=>p.d<zoom*17).sort((a,b)=>a.d-b.d);
+          this.content.querySelector('.pin-choices')?.remove();
+          if(hits.length===1)g.setGPS(hits[0].id);
+          else if(hits.length){
+            const options=document.createElement('div');options.className='pin-choices';options.setAttribute('aria-label','Places at this location');
+            for(const item of hits.slice(0,8)){const b=document.createElement('button');b.type='button';b.textContent=item.label||item.id;
+              b.onclick=()=>{options.remove();g.setGPS(item.id);};options.append(b);}
+            byId('map-route').before(options);
+          }
         }
         drag = null;
       };
@@ -1459,7 +1465,8 @@
       const miles = selected.route.meters * ND.MILES;
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       const file=ND.files.find(f=>f.id===selected.id);
-      const photo=file && Number.isInteger(file.photo)?'<div class="case-photo" data-photo="'+file.photo+'" role="img" aria-label="Listing photo"></div>':'';
+      const cover=ND.listingPhotos[g.gps.id]?.[0];
+      const photo=cover?'<img class="route-preview" src="'+cover.src+'" alt="'+escape(cover.name)+'">':'';
       el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+g.career.tripFuel(miles).toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
         Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
