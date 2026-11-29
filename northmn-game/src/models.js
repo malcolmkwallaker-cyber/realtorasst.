@@ -105,6 +105,15 @@
     });
   }
 
+  function swivelChair() {
+    const m=new Mesh(),cloth=c('#85796a');
+    m.round(0,.06,0,.034,.042,.40,steel,-1,8);
+    for(let j=0;j<5;j++){const t=j*Math.PI*.4,dx=Math.sin(t)*.26,dz=Math.cos(t)*.26;
+      beam(m,[0,.14,0],[dx,.068,dz],.046,steel);m.ellipsoid(dx,.044,dz,.044,.041,.044,charcoal,-1,6,3);}
+    m.box(-.251,.452,-.237,.502,.091,.474,cloth,M.cloth);
+    m.box(-.21,.55,.16,.42,.40,.075,cloth,M.cloth);return m;
+  }
+
   function plant(mesh, x, y, z, scale = 1) {
     mesh.round(x, y, z, .17 * scale, .21 * scale, .27 * scale, c('#877d64'), M.concrete, 9);
     for (let i = 0; i < 7; i++) {
@@ -150,7 +159,7 @@
     table(mesh, -3.6, 0, -2.05, 2.1, .76, .72);
     papers(mesh, -3.95, .8, -2.26);
     mesh.box(-3.35,.793,-2.13,.27,.027,.19,c('#ad723f'));
-    chair(mesh, -3.62, 0, -1.31, Math.PI, [.77, .76, .71]);
+    // Bethany’s swivel chair is drawn with her conversation pose.
     table(mesh, -.1, 0, 3.2, 3.34, 1.22, .74);
     for (const x of [-1.15, .12, 1.23]) {
       chair(mesh, x, 0, 2.29, Math.PI, [.80, .78, .71]);
@@ -975,6 +984,7 @@
     const short = agent.style === 'small';
     const longBeard = agent.style === 'bald-long-beard';
     const heavy = agent.style === 'heavy';
+    const seated=gesture==='seated';if(seated)gesture='file';
     const carryingTV = agent.id === 'brother-malcolm';
     const h = short ? .78 : heavy ? 1.065 : agent.id === 'gaige' ? 1.045 : agent.id==='parker'?1.08:agent.id==='inspector'?.95:1;
     const jacket = c(agent.shirt);
@@ -1101,6 +1111,14 @@
       mesh.ellipsoid(0,1.454*h,-.062,.108,.096,.091,c('#8e8e88'),-1,12,7);
       mesh.ellipsoid(0,1.521*h,-.127,.067,.027,.034,hair,-1,10,5);
     }
+    if(seated){
+      // Fold at the hip and knee while keeping the shoe soles on the floor.
+      for(let i=0;i<mesh.data.length;i+=12){
+        const y=mesh.data[i+1],t=Math.min(1,Math.max(0,(y-.40*h)/(.36*h)));
+        mesh.data[i+1]-=t*.25*h;
+        mesh.data[i+2]-=.38*(1-t);
+      }
+    }
     return mesh;
   }
 
@@ -1210,5 +1228,5 @@
   }
 
   Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
-    officePorchLayout,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
+    officePorchLayout,swivelChair,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
 })();

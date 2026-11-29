@@ -167,8 +167,12 @@
       this.fixedMeshes = this.makeFeatures();
       this.landings=this.makeLandings();
       this.people = this.makePeople();
+      const officeSeat=this.features.office;this.deskChair={...toWorld(officeSeat,-3.62,-1.31),yaw:officeSeat.yaw,y:officeSeat.y,mesh:renderer.upload(Models.swivelChair())};
       const placed=[];
       for (const person of this.people) {
+        if(person.id==='bethany'){
+          Object.assign(person,{x:this.deskChair.x,z:this.deskChair.z,y:this.deskChair.y,seated:true,path:null,yaw:this.deskChair.yaw});placed.push(person);continue;
+        }
         const spot=this.standingSpot(person,placed);
         if (spot) Object.assign(person,spot,{y:this.height(spot.x,spot.z)});
         if (!person.path && person.id!=='bridger') {
@@ -1296,7 +1300,7 @@
       const nearby=markers.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)<4.3);
       const people=this.visitor?[...this.people,this.visitor]:this.people;
       for (const person of people) {
-        if (person.late || person.id===player.agent) continue;
+        if (person.late || person.seated || person.id===player.agent) continue;
         if (!person.yieldTo && nearby.length) {
           const marker=nearby.find(p=>Math.hypot(p.x-person.x,p.z-person.z)<1.26);
           if (marker) {
@@ -1463,6 +1467,10 @@
       for (const person of this.people) {
         person.walking=false;
         const separation=Math.hypot(player.x-person.x,player.z-person.z);
+        if(person.seated){
+          const home=this.features.office.yaw,aim=separation<3.6 && player.agent!==person.id?Math.atan2(player.x-person.x,person.z-player.z):home;
+          const diff=Math.atan2(Math.sin(aim-person.yaw),Math.cos(aim-person.yaw));person.yaw+=diff*(1-Math.exp(-dt*4.2));this.deskChair.yaw=person.yaw;continue;
+        }
         const gene=person.id==='gene';
         if (!person.path || person.yieldTo || player.agent===person.id || (!gene && separation<2.65) || separation>38) continue;
         person.dwell-=dt;
@@ -1689,6 +1697,7 @@
 
     drawPeopleAndVehicles(player, car, seconds, showPlayer, carView, visible) {
       const render = this.renderer;
+      const chair=this.deskChair;if(visible(chair.x,chair.z,1.5))render.draw(chair.mesh,chair.x,chair.y,chair.z,chair.yaw);
       const people=[...this.people];
       if(this.visitor)people.push(this.visitor);
       if(this.rival)people.push(this.rival);
@@ -1714,7 +1723,7 @@
         }
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,gesture),person.x,person.y+lift,person.z,facing);
+        render.draw(this.actor(person.id,pose,person,person.seated?'seated':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){

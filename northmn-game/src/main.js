@@ -1407,7 +1407,7 @@
       if(this.world.rival)people.unshift(this.world.rival);
       for (const person of people) {
         if (person.late || person.id===this.player.agent || distance(this.player,person)>105) continue;
-        const pos = ND.project(camera,[person.x,person.y+(person.style==='small'?1.46:1.82),person.z]);
+        const pos = ND.project(camera,[person.x,person.y+(person.style==='small'?1.46:1.82)-(person.seated?.25:0),person.z]);
         if (!pos || pos.some((v)=>v<.02 || v>.98) || !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},person)) continue;
         let tag = person===visitor ? clientTag : this.nameTags.get(person.id);
         if (!tag) {
