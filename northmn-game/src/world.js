@@ -1797,7 +1797,13 @@
               const a=k*Math.PI/8,b=(k+1)*Math.PI/8,point=(angle,r)=>{const x=cx+Math.cos(angle)*r;return [x,roofY(x)+.008,cz+Math.sin(angle)*r*.80];};
               m.quad(point(a,.36),point(a,.50),point(b,.50),point(b,.36),color('#b2b9b4'),M.granite);
             }
-          }else for(const side of [-1,1])m.box(side*2.1-1.04,.953,lot.porch.z+.127,2.08,.041,.104,fresh);
+          }else{
+            for(const side of [-1,1])m.box(side*2.1-1.04,.953,lot.porch.z+.127,2.08,.041,.104,fresh);
+            for(const [x,y,front,width,height] of lot.porch.steps){
+              m.box(x+.021,y+height+.016,front+.008,width-.042,.026,.074,ice);
+              m.box(x+.056,y+height+.039,front+.03,width-.112,.009,.042,fresh);
+            }
+          }
           const mx=lot.type==='office'?-3.75:-2.22,mz=-lot.d/2-lot.setback+1.86;
           if(lot.type!=='office' && lot.type!=='brick'){
             const curb=toWorld(lot,mx,mz),base=this.grade(curb.x,curb.z)-lot.y;

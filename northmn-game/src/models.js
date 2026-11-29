@@ -572,7 +572,12 @@
     mesh.box(-3.36,-.29,z,6.72,.29,2.24,planks,M.cedar);
     for (const step of steps) mesh.box(...step,[.88,.85,.79],M.concrete);
     for (const side of [-1,1]) {
-      mesh.box(side*3.10-.10,0,z+.09,.20,2.27,.20,painted,M.siding);
+      const x=side*3.10,cz=z+.19;
+      const contour=[[-.081,-.10],[.081,-.10],[.10,-.081],[.10,.081],[.081,.10],[-.081,.10],[-.10,.081],[-.10,-.081]];
+      for(let k=0;k<contour.length;k++){
+        const [ax,az]=contour[k],[bx,bz]=contour[(k+1)%contour.length];
+        mesh.quad([x+ax,0,cz+az],[x+bx,0,cz+bz],[x+bx,2.27,cz+bz],[x+ax,2.27,cz+az],painted,M.siding,.16,2.27);
+      }
       mesh.box(side*2.1-1.05,.86,z+.13,2.1,.095,.102,painted,M.siding);
       for (let i=0;i<6;i++) {
         mesh.box(side*(1.17+i*.35)-.029,.10,z+.155,.058,.78,.06,painted,M.siding);
