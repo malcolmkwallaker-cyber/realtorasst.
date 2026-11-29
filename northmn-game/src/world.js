@@ -830,9 +830,35 @@
             for(let t=interval*.5;t<d;t+=interval){
               const x=ax+dx*t/d,z=az+dz*t/d;if(!inTile(x,z,x0,z0,size))continue;
               const y=this.geo.waterHeight(body,x,z),seed=Math.floor(x*.8+z*2.4),r=rng(seed);
+              const nx=-dz/d,nz=dx/d;
+              const side=this.geo.wet(x+nx*2,z+nz*2)===body?1:-1;
+              const marsh=body.moving || Math.abs(this.geo.height(x-nx*side*7,z-nz*side*7)-y)<.65;
+              if(!this.renderer.low){
+                const at=(along,across,h)=>[x+dx/d*along+nx*side*across,y+h,z+dz/d*along+nz*side*across];
+                const half=2+r()*3;
+                mesh.quad(at(-half,-.49,.024),at(half,-.34,.024),at(half,.35,.018),at(-half,.45,.018),color(marsh?'#706752':'#a69f83'));
+                if(r()>.43){
+                  const start=at(-half,.42,.025),end=at(half*.2,.67,.025);
+                  Models.beam(mesh,start,end,.034,color('#bfcbc1'));
+                  Models.beam(mesh,end,at(half,.51,.025),.022,color('#b4c1b6'));
+                }
+                for(let j=0;j<3;j++){
+                  const p=at((r()-.5)*4,j*.81,.06-j*.047),rad=.15+r()*.26;
+                  mesh.ellipsoid(...p,rad,.13,rad*.78,color(j?'#777e70':'#8d8877'),M.granite,6,3);
+                }
+                if(marsh){
+                  const p=at(-1.82,-.54,.044);
+                  mesh.ellipsoid(...p,.55,.018,.27,color('#60736a'),-1,7,3);
+                  if(r()>.78){
+                    const root=at(-1,.93,-.32),fork=at(-.90,1.14,.68);
+                    Models.beam(mesh,root,fork,.13,color('#746f61'),M.bark);
+                    Models.beam(mesh,fork,at(-.56,1.3,1.06),.06,color('#867f6d'),M.bark);
+                  }
+                }
+              }
               mesh.at(x,y,z,Math.atan2(dx,-dz),()=>{
                 mesh.ellipsoid(0,-.06,0,.53+r()*.8,.19+r()*.22,.46,color('#786e60'),M.granite,6,3);
-                if(r()<.57)for(let j=0;j<(this.renderer.low?4:9);j++){
+                if(r()<(marsh?.76:.48))for(let j=0;j<(this.renderer.low?4:marsh?14:7);j++){
                   const sx=(r()-.5)*1.56,sz=(r()-.5)*.91,h=.47+r()*.68;
                   mesh.triangle([sx-.033,-.11,sz],[sx+.033,-.11,sz],[sx+.12,h,sz+.07],color(j%3?'#79805b':'#ad995f'));
                   if(j%3===0)mesh.box(sx+.07,h-.23,sz+.03,.041,.14,.04,color('#69583c'));

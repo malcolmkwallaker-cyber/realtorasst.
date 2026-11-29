@@ -409,11 +409,13 @@
         if (!uLow) {
           vec2 wave = vPosition.xz;
           float shelter=.48+.52*noise(wave*.025);
+          float calm=(1.-uRain)*smoothstep(.10,.63,abs(dir.y))*(1.-shelter);
+          reflectivity+=calm*.17;
           float footprint=1.-smoothstep(36.,420.,dist);
           float crest=sin(dot(wave,vec2(.54,.31))+uTime*1.17);
           float crosswind=cos(dot(wave,vec2(.24,-.71))+uTime*.94);
           n=normalize(n+vec3(crest,0.,crosswind)*(.020+.039*footprint)*shelter);
-          lit=mix(lit,uHaze,(.04+.025*crest)*shelter);
+          lit=mix(lit,uHaze,(.04+.025*crest)*shelter*(1.-uMist*.35));
           float shoreReflection=smoothstep(.50,.73,noise(vec2(wave.x*.031+crest*.008,wave.y*.009)));
           lit*=1.-shoreReflection*.12*(1.-footprint*.56);
           reflectivity = .24+.55*pow(1.-max(0.,dot(n,-dir)),4.);
