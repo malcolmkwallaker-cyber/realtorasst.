@@ -113,6 +113,11 @@
         ctx.lineWidth=mini?2.7:3.1;
         ctx.stroke();
       }
+      if(view.arrival && view.route?.path.length) {
+        const roadEnd=view.route.path.at(-1),lot=view.arrival,walk=lot.threshold;
+        ctx.save();ctx.beginPath();ctx.moveTo(x(roadEnd.x),z(roadEnd.z));ctx.lineTo(x(lot.parking.x),z(lot.parking.z));ctx.lineTo(x(walk.x),z(walk.z));
+        ctx.strokeStyle='#fbebc6';ctx.lineWidth=2.6;ctx.setLineDash([1,4]);ctx.stroke();ctx.restore();
+      }
       const avoid = [];
       const label = (text, px, py, fill, weight='500',size=11) => {
         ctx.font = weight+' '+size+'px system-ui';
