@@ -1105,7 +1105,7 @@
         const vehicle=distance(p,this.car)<8 ? this.car : null;
         const trace=offset=>{
           const dx=-Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
-          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:4.35,vehicle);
+          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:4.35,vehicle,true);
           return {x:p.x+dx*reach,z:p.z+dz*reach,reach,offset};
         };
         let eye=trace(0);

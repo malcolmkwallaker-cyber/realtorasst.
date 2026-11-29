@@ -580,7 +580,8 @@
       return false;
     }
 
-    cameraDistance(x,z,dx,dz,distance,parkedCar=null) {
+    cameraDistance(x,z,dx,dz,distance,parkedCar=null,stayInRoom=false) {
+      const room=stayInRoom && this.interiorAt(x,z);
       const steps = Math.ceil(distance/.13);
       for (let i=1;i<=steps;i++) {
         const at = i/steps*distance;
@@ -589,7 +590,7 @@
           const [across,along]=local(parkedCar,px,pz);
           if (Math.abs(across)<1.23 && Math.abs(along)<2.55) return Math.max(0,at-.28);
         }
-        if (this.collides(px,pz,.23)) return Math.max(0,at-.28);
+        if ((stayInRoom && this.interiorAt(px,pz)!==room) || this.collides(px,pz,stayInRoom?.42:.23)) return Math.max(0,at-.35);
       }
       return distance;
     }
@@ -836,7 +837,7 @@
           if (!low && (urban || dist < 4500)) {
             softShadow(mesh,x-h*.22,z+h*.28,h*.16,h*.13,(a,b) => this.geo.height(a,b)+.031);
           }
-          boxes.push({ x,z,yaw:0,w:Math.max(.34,h*.055),d:Math.max(.34,h*.055) });
+          boxes.push({ x,z,yaw:0,w:Math.max(.5,h*.09),d:Math.max(.5,h*.09) });
         }
       }
       const tile = { ix,iz,boxes,mesh:this.renderer.upload(mesh) };
