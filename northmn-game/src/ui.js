@@ -956,6 +956,60 @@
       ]);
     }
 
+    fieldSheet(id,key) {
+      const fig=document.createElement('figure'),canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');canvas.width=620;canvas.height=250;
+      ctx.fillStyle='#ede9da';ctx.fillRect(0,0,620,250);ctx.lineJoin='round';ctx.lineCap='round';
+      function line(points,ink='#526557',dash=[],width=3) {
+        ctx.strokeStyle=ink;ctx.setLineDash(dash);ctx.lineWidth=width;ctx.beginPath();
+        points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+      }
+      function note(text,x,y,size=16){ctx.font=size+'px system-ui';ctx.fillStyle='#343e3a';ctx.fillText(text,x,y);}
+      const title=({
+        ramble:{rear:'Drainage section',living:'Window inspection',kitchen:'Mechanical disclosure'},
+        cabin:{living:'Recorded lane agreement',rear:'Seller’s site sketch',kitchen:'Well and water record'},
+        range:{kitchen:'Electrical disclosure',roof:'Chimney flashing',living:'Window inspection',rear:'Rear threshold'},
+        hoyt:{kitchen:'Heating service sleeve',rear:'Back door seal'},duluth:{rear:'Driveway easement',living:'Side glazing'}
+      })[id]?.[key];
+      if(!title)return null;
+      note(title,24,33,23);line([[24,46],[596,46]],'#a49f8c',[],1);
+      if(id==='ramble' && key==='rear') {
+        line([[52,210],[52,137],[176,137],[176,68],[265,68]],'#6f6657',[],8);
+        line([[180,173],[264,160],[490,104],[582,97]],'#7b845d',[],6);
+        line([[208,72],[208,128]],'#5c6f73',[],8);line([[226,152],[282,144]],'#5c6f73',[],8);
+        line([[154,173],[64,173]],'#98866b',[3,4],5);note('High water line',55,204);
+        note('Disconnected extension',247,82);note('Grade toward foundation',311,191);
+        line([[429,140],[315,164],[330,152]],'#597d84');
+      }else if(id==='cabin' && (key==='living'||key==='rear') || id==='duluth' && key==='rear'){
+        const hillside=id==='duluth';
+        for(const shift of [-5,5])line([[40,193+shift],[213,158+shift],[282,143+shift],[390,84+shift]],'#887a64',[8,6]);
+        line([[245,151],[334,172],[471,178]],'#887a64',[6,5]);line([[220,64],[225,217]],'#708670',[2,6]);
+        if(hillside){for(let i=0;i<8;i++)line([[187+i*8,165-i],[193+i*8,151-i]],'#7f7059',[],1.5);}
+        note(hillside?'Shared crossing':'Shared lane',45,130);note(hillside?'Parcel line':'Lot boundary',232,83);
+        if(key==='rear' && !hillside){
+          for(let i=0;i<3;i++)line([[385,113+i*9],[496,117+i*9]],'#6f8669',[5,3]);
+          note('Uphill field',409,104);line([[501,150],[536,183]],'#698893');note('Shore ↓',481,210);
+        } else note(hillside?'Hatched easement':'Second lot',385,196);
+      }else{
+        const entries={
+          'ramble-living':['Lower sash','Opens freely','Condensation at sill corners'],
+          'ramble-kitchen':['Sink cabinet','Dry base and trap','Heater age recorded in seller disclosure'],
+          'cabin-kitchen':['Private well','Last disclosure sample · two years ago','Inspection sample · see inspector’s report'],
+          'range-kitchen':['Electrical service','Older enamel panel','Two-slot receptacles in affected rooms'],
+          'range-roof':['Chimney base','Lifted flashing corner','Missing tabs leave felt exposed'],
+          'range-living':['Front sash','Stops short on the track','Fine plaster cracks above the frame'],
+          'range-rear':['Rear threshold','Depressed finish board','Inspect subfloor before budgeting'],
+          'hoyt-kitchen':['Furnace service record','Service sticker on file','Winter utility statements · two attached'],
+          'hoyt-rear':['Rear hall','Latch-side seal compressed','Compare visible and infrared views'],
+          'duluth-living':['Side window','Failed side pane','Adjacent clear pane for comparison']
+        };
+        (entries[id+'-'+key]||[]).forEach((s,i)=>{note(s,42,87+i*47,i===0?20:17);line([[42,99+i*47],[580,99+i*47]],'#b3ac98',[],1);});
+      }
+      fig.className='survey-image';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);
+      const label=document.createElement('figcaption');label.textContent=title+' · fictional transaction exhibit';
+      fig.append(canvas,label);return fig;
+    }
+
     album(id,index=0,back=()=>this.phone('deal')) {
       const photos=ND.listingPhotos[id],lot=this.game.world.features[id],pic=photos[index];
       const actions=[button('Back',back),button('Previous photo',()=>this.album(id,(index+photos.length-1)%photos.length,back)),
@@ -971,6 +1025,8 @@
       ctx.translate(...pic.eye);const dx=pic.aim[0]-pic.eye[0],dz=pic.aim[1]-pic.eye[1];ctx.rotate(Math.atan2(dz,dx));
       ctx.fillStyle='#d8ad6266';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,Math.min(Math.hypot(dx,dz),4),-.40,.40);ctx.fill();
       ctx.beginPath();ctx.arc(0,0,3/s,0,Math.PI*2);ctx.fillStyle='#ffd990';ctx.fill();
+      const sheet=this.fieldSheet(id,pic.id);
+      if(sheet){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='View annotated field sheet';details.append(summary,sheet);this.content.querySelector('figure').after(details);}
       if(id==='hoyt' && pic.id==='rear') this.content.querySelector('figure').after(this.thermalEvidence());
       this.listen(actions);
     }
