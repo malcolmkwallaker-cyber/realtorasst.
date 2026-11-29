@@ -192,6 +192,18 @@
         shack:renderer.upload(fishingShack()),
       };
       this.lights = renderer.upload(starLights());
+      const shade=new Mesh();shade.ellipsoid(0,0,0,.36,.007,.26,color('#4f5551'),ND.SURFACE.shade,12,3);
+      this.pickupShade=renderer.upload(shade);
+      const edge=new Mesh();
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,b=(i+.87)*Math.PI/12;
+        const p=(t,r)=>[Math.cos(t)*r,Math.sin(t)*r,-.078];
+        edge.quad(p(a,.408),p(b,.408),p(b,.431),p(a,.431),color('#ffe3a0'),M.lamp);
+      }
+      this.lastRim=renderer.upload(edge);
+      this.paperCorners=[0,.018,.037].map(rise=>{
+        const tip=new Mesh();tip.triangle([.111,.041,.14],[.22,.041,.065],[.22,.042+rise,.14],cream);return renderer.upload(tip);
+      });
       const office = world.features.office;
       const shack = { ...toWorld(office,-6.7,-8.9),yaw:office.yaw+Math.PI/2 };
       for(const x of [-1.2,1.2])world.obstacle(shack,x,0,.13,2.66);
@@ -218,7 +230,8 @@
         for (const [kind,meters,key] of [...extras,...coins]) {
           const p = lanePoint(segment,meters,segment.width/4);
           const hover = { coin:1.24, coffee:1.64, star:1.62, snow:.06 }[kind];
-          this.road.push({ ...p,kind,id:road.id+'-'+key,y:world.height(p.x,p.z)+hover });
+          const ground=world.height(p.x,p.z);
+          this.road.push({...p,kind,id:road.id+'-'+key,y:ground+hover,ground,finalCoin:key==='coin-5'});
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
@@ -262,7 +275,10 @@
         const animated=near && !matchMedia('(prefers-reduced-motion: reduce)').matches;
         const bob=fixed||!animated?0:Math.sin(seconds*2.5+item.x*.12)*.085;
         const yaw=fixed?(item.yaw||0):item.kind==='coffee' || !animated?item.yaw||0:seconds*spin+item.z*.13;
+        if(Number.isFinite(item.ground) && item.kind!=='snow')renderer.draw(this.pickupShade,item.x,item.ground+.029,item.z,item.yaw);
         renderer.draw(this.meshes[item.kind],item.x,item.y+bob,item.z,yaw);
+        if(item.finalCoin)renderer.draw(this.lastRim,item.x,item.y+bob,item.z,yaw);
+        if(item.site && near){const phase=animated?Math.round(1+Math.sin(seconds*2.3+item.x)):0;renderer.draw(this.paperCorners[phase],item.x,item.y,item.z,yaw);}
       }
       if (!carView && career.state.arcade.star>0 &&
           Math.hypot(car.x-camera.eye[0],car.z-camera.eye[2])<100 && visibleFrom(camera,car.x,car.z,3)) {
