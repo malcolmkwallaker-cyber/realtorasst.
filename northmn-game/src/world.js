@@ -170,6 +170,10 @@
       for (const person of this.people) {
         const spot=this.standingSpot(person,placed);
         if (spot) Object.assign(person,spot,{y:this.height(spot.x,spot.z)});
+        if (!person.path && person.id!=='bridger') {
+          const end=this.standingSpot(person,placed,1.1,p=>this.clearPath(person,p,.26));
+          if(end){person.path=[end,{x:person.x,z:person.z}];person.leg=0;person.dwell=4+placed.length%6;person.steps=0;}
+        }
         placed.push(person);
       }
       this.bridger = this.people.find((person) => person.id==='bridger');
@@ -1313,10 +1317,15 @@
             !visible(person.x,person.z,1.6)) continue;
         const d = Math.hypot(person.x-player.x,person.z-player.z);
         const facing = !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
-          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw;
+          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking?.16*Math.sin(seconds*.64+person.x):0);
+        const checkingPhone=!person.walking && d>2.6 && Math.sin(seconds*.37+person.z)>.64;
         const pose=person.walking ? [0,1,0,-1][Math.floor(person.steps)%4] : 0;
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
         render.draw(this.actor(person.id,pose,person),person.x,person.y+lift,person.z,facing);
+        if(checkingPhone){
+          if(!this.phoneMesh){const m=new Mesh();m.box(-.055,0,-.016,.11,.18,.027,color('#405867'),M.glass);this.phoneMesh=render.upload(m);}
+          const at=toWorld({...person,yaw:facing},.23,-.10);render.draw(this.phoneMesh,at.x,person.y+.84,at.z,facing);
+        }
       }
       for (const other of this.traffic) {
         if (!visible(other.x,other.z,other.truck?7:3)) continue;
