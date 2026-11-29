@@ -1070,13 +1070,14 @@
       const file=this.game.career.file,record=this.game.career.record,photos=ND.listingPhotos[id];
       const actions=[button('Back to deal',()=>this.phone('deal'))];
       const html=file.notes.map(note=>{
-        const [key,title]=note,logged=record.notes.includes(key);
+        const [key,title]=note,logged=record.notes.includes(key),markedRisk=logged && record.flags?.includes(key);
         const pic=photos.find(p=>p.id===key)||photos[0],marked=this.noteBookmark===id+':'+key;
         actions.push(button('View '+title,()=>{this.noteBookmark=id+':'+key;this.album(id,photos.indexOf(pic),()=>this.notebook(id));}));
-        return '<button type="button" class="note-entry" data-dialog="'+(actions.length-1)+'"><img src="'+pic.src+'" alt=""><span><strong>'+escape(title)+
-          '</strong><small>'+(logged?'☑ Logged':'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
+        return '<button type="button" class="note-entry '+(logged?(markedRisk?'risk-note':'routine-note'):'')+'" data-dialog="'+(actions.length-1)+'"><img src="'+pic.src+'" alt=""><span><strong>'+escape(title)+
+          '</strong><small>'+(logged?(markedRisk?'⚑ Flagged for inspection':'✓ Logged as routine'):'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
       }).join('');
-      this.show('Inspection notebook','notebook',html+'<div class="actions"><button data-dialog="0">Back to deal</button></div>');this.listen(actions);
+      const report=record.inspection?'<section class="inspector-paper"><strong>Inspector’s report</strong><p>'+escape(record.inspection)+'</p></section>':'';
+      this.show('Inspection notebook','notebook',html+report+'<div class="actions"><button data-dialog="0">Back to deal</button></div>');this.listen(actions);
     }
 
     fieldSheet(id,key) {
