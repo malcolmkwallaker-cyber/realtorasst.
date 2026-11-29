@@ -651,14 +651,23 @@
           drawBeam([-7.6,25.0,z],[7.6,29.7,z],.46);
           drawBeam([7.6,25.0,z],[-7.6,29.7,z],.46);
         }
+        mesh.box(-7.19,-.39,-51,14.38,.36,102,color('#565c5c'),M.concrete);
         mesh.floor(-7.2,0,-51,14.4,102,[.78,.82,.82],M.asphalt,2.3);
+        for(const end of [-1,1]){
+          mesh.box(-7.27,-1.91,end*50.3-.83,14.54,1.88,1.66,color('#7a7c71'),M.concrete);
+          mesh.floor(-6.25,.016,end*49.84,12.50,.065,color('#4c504f'));
+        }
         for (const side of [-1,1]) {
           mesh.box(side*6.29-.75,-.14,-51,1.50,.23,102,[.82,.83,.81],M.concrete);
           mesh.floor(side*4.92-.04,.022,-50,.08,100,white,-1);
         }
         for(let z=-48;z<=48;z+=12){
           mesh.floor(-6.27,.016,z,12.54,.035,color('#454a47'));
-          for(const s of [-1,1])mesh.box(s*6.79-.056,.01,z,.112,.94,.14,metal);
+          for(const s of [-1,1]){
+            mesh.box(s*6.79-.056,.01,z,.112,.94,.14,metal);
+            mesh.floor(s*5.41-.16,.022,z-.16,.32,.28,color('#494f4c'));
+            for(let j=0;j<4;j++)mesh.floor(s*5.41-.13+j*.074,.026,z-.14,.022,.24,metal);
+          }
         }
         for(const s of [-1,1]){
           mesh.box(s*6.79-.042,.91,-50,.084,.075,100,metal);
@@ -938,6 +947,17 @@
             mesh.quad(onRoad(width+2.5,.24),onRoad(width+2.67,.24),onRoad(width+2.67,width-.65),onRoad(width+2.5,width-.65),white);
             if(s.type<2)for(let stripe=-width+.65;stripe<width-.6;stripe+=1.42)
               mesh.quad(onRoad(width-.72,stripe),onRoad(width+.73,stripe),onRoad(width+.73,stripe+.35),onRoad(width-.72,stripe+.35),white);
+            if(s.type<2 && !this.renderer.low){
+              const edge=width+1.12;
+              mesh.quad(onRoad(width+.70,width-.02),onRoad(width+1.58,width-.02),onRoad(width+1.57,edge),onRoad(width+.70,edge),color('#bab4a5'),M.concrete);
+              const g=onRoad(width+2.28,width-.23);
+              mesh.at(g[0],g[1]+.006,g[2],s.heading,()=>{
+                mesh.floor(-.22,0,-.14,.44,.28,color('#49504c'));
+                for(let k=0;k<6;k++)mesh.floor(-.185+k*.066,.004,-.12,.023,.24,color('#83847c'));
+              });
+            }
+            const root=onRoad(width+.80,width-.32),a=onRoad(width+3.1,width-.04),b=onRoad(width+.18,width+1.6);
+            mesh.triangle(root,a,b,[.83,.85,.82],M.asphalt);
             signed.add(corner);
           }
         }
