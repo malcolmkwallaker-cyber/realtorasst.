@@ -516,6 +516,22 @@
         return;
       }
       if(lot.id==='cabin') {
+        const shed=toWorld(lot,-lot.w/2-4.8,lot.d/2+2.8);
+        mesh.at(shed.x,this.grade(shed.x,shed.z),shed.z,lot.yaw,()=>{
+          const siding=color('#8f8170'),metal=color('#83938e');
+          mesh.box(-1.26,-.14,-1.02,2.52,1.93,2.04,siding,M.boards);
+          mesh.box(-.49,.022,-1.044,.97,1.54,.039,color('#665f50'),M.cedar);
+          mesh.box(.26,.75,-1.07,.076,.043,.066,color('#8a928a'));
+          for(let i=0;i<25;i++){
+            const x=-1.42+i*.114;
+            const p=(v,z)=>[x+v,1.97-z*.13+(v>.04&&v<.08?.019:0),z];
+            mesh.quad(p(0,-1.17),p(.056,-1.17),p(.056,1.17),p(0,1.17),metal);
+            mesh.quad(p(.056,-1.17),p(.114,-1.17),p(.114,1.17),p(.056,1.17),color('#8d9994'));
+          }
+          for(let i=0;i<18;i++){const z=-1.04+i*.119,h=.16+Math.sin(i*2.13)*.065;
+            mesh.triangle([1.28,.014,z],[1.32,.012,z+.074],[1.35,h,z+.048],color(i%3?'#80845a':'#939063'),M.grass);}
+        });
+        this.obstacle(lot,-lot.w/2-4.8,lot.d/2+2.8,2.52,2.04);
         const fork=toWorld(lot,-lot.w/2-1.8,-lot.d/2-5.5),end=toWorld(lot,-lot.w/2-7.8,lot.d/2+2.1);
         this.pavedStrip(mesh,start,fork,3.75,M.gravel,.12);
         this.pavedStrip(mesh,fork,end,3.35,M.gravel,.13);
