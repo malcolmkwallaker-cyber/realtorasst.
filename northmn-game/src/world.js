@@ -737,6 +737,9 @@
         }
         mesh.box(-7.19,-.39,-51,14.38,.36,102,color('#565c5c'),M.concrete);
         mesh.floor(-7.2,0,-51,14.4,102,[.78,.82,.82],M.asphalt,2.3);
+        mesh.box(-7.10,-.43,-51,14.2,.055,102,color('#373f40'));
+        for(const side of [-1,1])mesh.floor(side*.12-.05,.023,-51,.10,102,color('#d9c786'),M.roadPaint);
+        for(let at=-42;at<=42;at+=14)mesh.box(-7.2,-.77,at,14.40,.35,.27,metal);
         for(const end of [-1,1]){
           mesh.box(-7.27,-1.91,end*50.3-.83,14.54,1.88,1.66,color('#7a7c71'),M.concrete);
           mesh.floor(-6.25,.016,end*49.84,12.50,.065,color('#4c504f'));
