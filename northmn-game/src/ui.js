@@ -683,6 +683,12 @@
       this.dialog('Bridger is running late',[
         'He was due at '+time(visit.scheduled,true)+'. His new ETA is '+time(visit.arrival,true)+'.',
       ],[
+        button('Start without Bridger',()=>{
+          this.close();
+          if (g.propertyAppointment() && visit.site===g.career.file.id) {
+            if(g.career.record.stage==='inspection')this.beginInspection();else this.lockbox();
+          } else this.notice('Bridger has your message. You can keep working.');
+        },true),
         button('Wait for Bridger',() => {
           g.career.advanceTo(visit.arrival);
           g.changed('Bridger finally arrived.');
@@ -876,7 +882,7 @@
       }
       const copies = [c.file.client+' will meet you at the property '+time(r.showAt,true)+'. The seller sent the access instructions.'];
       if (c.file.advisor==='bridger' && c.state.agent!=='bridger') {
-        copies.push('Bridger is joining the walkthrough and will be fifteen minutes late.');
+        copies.push('Bridger texted that he is fifteen minutes late. Open the lockbox to start without him.');
       }
       this.dialog(site.name,copies,[
         button('Open lockbox',() => {
