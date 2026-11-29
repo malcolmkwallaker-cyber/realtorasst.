@@ -1070,7 +1070,7 @@
       if (bonus) this.state.ledger.push({ label:this.file.client+' trust bonus',amount:bonus,day:this.state.minute });
       this.day.closings++;
       r.stage = 'closed';
-      r.nextAt = this.nextWorkday;
+      r.nextAt = this.nextWorkday+4*DAY;
       this.state.totalClosed = (this.state.totalClosed||0)+1;
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;

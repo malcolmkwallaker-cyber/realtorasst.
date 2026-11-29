@@ -397,6 +397,7 @@
           actions.push(navigate('office','Route to office'));
         }
       }
+      if (f.gen) extra+='<p class="detail">Return listing · A new client inquiry at this address has opened a separate transaction.</p>';
       if (career.canRequestPremium) actions.push(button('Request a premium referral',()=>{
         this.dialog('Premium referral book',['Replace the unaccepted '+f.client+' inquiry with a new '+site.town+' client in the $650,000–$850,000 price band?'],[
           button('Take premium referral',()=>{if (career.requestPremium()) g.changed('Premium referral received.');this.phone('deal');},true),
@@ -621,7 +622,7 @@
         '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(s.cashAfter)+'</strong>'+
         '<span>+'+money(s.earned)+(s.bonus ? ' with trust bonus' : '')+'</span></div>'+
         '<dl class="details">'+stats.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+'</dl>'+
-        '<p class="detail">The SOLD sign goes up out front. A new lead comes in here '+time(s.nextAt,true)+'.</p>'+
+        '<p class="detail">The SOLD sign goes up out front. This address can receive another client after '+time(s.nextAt,true)+'.</p>'+
         this.actions(actions)+'</div>';
       clearTimeout(this.toastTimer);
       byId('toast').hidden = true;
