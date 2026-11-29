@@ -445,6 +445,16 @@
         }
         const rock=toWorld(lot,-lot.w/2-4.1,-lot.d/2-4.8);
         mesh.ellipsoid(rock.x,this.grade(rock.x,rock.z)+.16,rock.z,.86,.55,.68,color('#a28f7e'),M.granite,8,4);
+        const culvert=toWorld(lot,0,-lot.d/2-lot.setback+1.48);
+        mesh.at(culvert.x,this.grade(culvert.x,culvert.z),culvert.z,lot.yaw,()=>{
+          for(const side of [-1,1]){
+            const x=side*2.15;
+            mesh.ellipsoid(x,.11,.0,.053,.17,.194,color('#9c9c8f'),-1,10,6);
+            mesh.ellipsoid(x+side*.046,.11,0,.028,.119,.15,color('#3c4542'),-1,10,6);
+            Models.beam(mesh,[x+.28,-.08,-.37],[x+.30+side*.071,.72,-.39],.048,color('#a38156'));
+            mesh.box(x+.271+side*.071,.62,-.416,.056,.089,.054,color('#dccbb1'));
+          }
+        });
         const mailbox=toWorld(lot,-3.17,-lot.d/2-lot.setback+1.86);
         mesh.at(mailbox.x,this.grade(mailbox.x,mailbox.z),mailbox.z,lot.yaw,()=>Models.mailbox(mesh));
       }
@@ -834,7 +844,7 @@
     }
 
     drawRoads(mesh, segments, x0, z0, urban, boxes) {
-      const poleSlots = new Set();
+      const poleSlots = new Set(),powerLines=new Map();
       const signed=new Set();
       for (const s of segments) {
         const range = clip(s.a.x,s.a.z,s.b.x,s.b.z,x0,z0,x0+CHUNK,z0+CHUNK);
@@ -909,9 +919,30 @@
           if (!poleSlots.has(slot) && !this.geo.wet(x,z) && !this.exclusion(x,z,2)) {
             poleSlots.add(slot);
             boxes.push({x,z,yaw:0,w:.30,d:.30,kind:'utility pole'});
-            mesh.at(x,this.geo.height(x,z),z,s.heading-Math.PI/2,() => Models.pole(mesh,urban ? 6.7 : 8.6, !urban));
+            const ground=this.geo.height(x,z);
+            mesh.at(x,ground,z,s.heading-Math.PI/2,() => Models.pole(mesh,urban ? 6.7 : 8.6, !urban));
+            if(!urban && s.name){
+              if(!powerLines.has(s.name))powerLines.set(s.name,[]);
+              powerLines.get(s.name).push({x,z,y:ground+8.38,yaw:s.heading-Math.PI/2});
+            }
           }
         }
+      }
+      for(const poles of powerLines.values()){
+        if(poles.length<2)continue;
+        const a=poles[0],dir=poles[1],dx=dir.x-a.x,dz=dir.z-a.z;
+        poles.sort((p,q)=>(p.x-q.x)*dx+(p.z-q.z)*dz);
+        for(let i=1;i<poles.length;i++)this.drawPoleSpan(mesh,poles[i-1],poles[i]);
+      }
+    }
+
+    drawPoleSpan(mesh,a,b) {
+      const dist=Math.hypot(a.x-b.x,a.z-b.z);
+      if(dist<15 || dist>86)return;
+      for(const side of [-.86,.86]){
+        const p=toWorld(a,side,0),q=toWorld(b,side,0);
+        const at=t=>[p.x+(q.x-p.x)*t,a.y+(b.y-a.y)*t-dist*.024*(4*t*(1-t)),p.z+(q.z-p.z)*t];
+        for(let i=0;i<4;i++)Models.beam(mesh,at(i*.25),at((i+1)*.25),.034,color('#494b45'));
       }
     }
 

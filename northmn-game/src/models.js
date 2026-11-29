@@ -779,7 +779,10 @@
     mesh.round(0, -.15, 0, .13, .068, tall, power ? [.67,.68,.58] : steel, power ? M.bark : -1, 7);
     if (power) {
       mesh.box(-.99, tall - .54, -.049, 1.98, .10, .10, steel);
-      for (const s of [-1, 1]) mesh.round(s * .86, tall - .44, 0, .085, .06, .18, steel, -1, 5);
+      for (const s of [-1, 1]) {
+        mesh.round(s*.86,tall-.44,0,.059,.053,.22,steel,-1,6);
+        for(const h of [0,.073,.143])mesh.round(s*.86,tall-.43+h,0,.093,.061,.035,c('#aeb9ac'),M.glass,8);
+      }
     } else {
       beam(mesh, [0,tall-.43,0], [0,tall-.12,-1.28], .073, steel);
       mesh.box(-.11, tall - .187, -1.52, .22, .086, .47, steel);
