@@ -31,7 +31,7 @@
       this.driving = false;
       this.driveCamera = 0;
       this.walkCamera = 1;
-      try { if (localStorage.getItem('north-desk-walk-view')==='first') this.walkCamera=0; } catch {}
+      this.closeWalkView=false;
       this.last = 0;
       this.hudAt = 0;
       this.autoSaveAt = 0;
@@ -490,8 +490,7 @@
     toggleView() {
       if (this.driving) this.driveCamera = (this.driveCamera + 1) % 2;
       else {
-        this.walkCamera=1-this.walkCamera;
-        try { localStorage.setItem('north-desk-walk-view',this.walkCamera?'chase':'first'); } catch {}
+        this.closeWalkView=!this.closeWalkView;
       }
       this.player.pitch = this.driving || this.walkCamera ? -.08 : 0;
       this.cameraY = null;
@@ -1106,7 +1105,7 @@
         const vehicle=distance(p,this.car)<8 ? this.car : null;
         const trace=offset=>{
           const dx=-Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
-          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,4.35,vehicle);
+          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:4.35,vehicle);
           return {x:p.x+dx*reach,z:p.z+dz*reach,reach,offset};
         };
         let eye=trace(0);
