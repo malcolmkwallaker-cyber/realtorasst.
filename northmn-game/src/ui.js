@@ -1563,10 +1563,13 @@
       }
       const stats = report.worked===false ? '<p>No fieldwork was logged for this day.</p>' :
         '<dl class="details">'+marks.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';
+      const bars=[['Showings',report.showings],['Inspections',report.inspections],['Closings',report.closings]];
+      const maxCount=Math.max(4,...[...c.state.recaps,c.day].flatMap(d=>[d.showings||0,d.inspections||0,d.closings||0]));
+      const comparison='<div class="day-bars">'+bars.map(([key,n])=>'<label>'+key+' <meter min="0" max="'+maxCount+'" value="'+(n||0)+'"></meter> '+(n||0)+'</label>').join('')+'</div>';
       this.show('Day '+(report.index+1)+' recap','recap','<p>'+escape(weather.title)+' · '+escape(weather.detail)+'</p>'+
-        stats+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
+        stats+comparison+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
           (i===stops.length-1 && item.photo?'<img class="route-preview" src="'+item.photo.src+'" alt="'+escape(item.photo.name)+'">':'')+
-          '<time>'+escape(time(item.minute))+'</time> '+(/^[−-]/.test(item.line)?'<b aria-label="Trust loss">▼</b> ':'')+'<strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
+          '<time>'+escape(time(item.minute))+'</time> '+(/^[−-]/.test(item.line)?'<b aria-label="Trust loss">▼</b> ':'')+'<strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">↗ Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
         this.actions(actions));
       this.listen(actions);
     }
