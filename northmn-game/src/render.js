@@ -784,7 +784,7 @@
       if (seconds-map.at<interval && Math.hypot(...center.map((v,i)=>v-map.center[i]))<4 &&
           dot(sun,map.sun)>.9999) return map;
 
-      const span = 82;
+      const span = this.quality==='medium'?59:82;
       const depth = 110;
       const right = unit(cross([0,1,0],sun));
       const up = unit(cross(sun,right));
@@ -819,7 +819,11 @@
     begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0 } = {}) {
       const gl = this.gl;
       const naturally = minutes % 1440 / 60;
-      const hour = world && this.lighting==='golden' ? 18.95 : naturally;
+      const goalHour=world && this.lighting==='golden'?18.95:naturally;
+      const elapsed=Math.max(0,seconds-(this.lightTime??seconds));
+      const delta=((goalHour-(this.lightHour??goalHour)+36)%24)-12;
+      const hour=world && this.lightHour!==undefined?(this.lightHour+delta*(1-Math.exp(-elapsed*3.1))+24)%24:goalHour;
+      if(world){this.lightTime=seconds;this.lightHour=hour;}
       const solar = Math.sin((hour - 5.9) / 14.8 * Math.PI);
       const day = ND.clamp(solar * 2.6 + .15, .18, 1);
       const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

@@ -1572,8 +1572,8 @@
         this.rain = mix(this.rain,this.weather.intensity,Math.min(1,frameDt*.85));
         const camera = this.camera(frameDt);
         const onFoot = this.started && !this.driving;
-        const castShadows = this.renderer.low ? null : (center) =>
-          this.world.drawShadows(center,p,this.car,this.seconds,onFoot);
+        const showAvatar=onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
+        const castShadows=this.renderer.low?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
         const snow = this.weather.snow ? this.rain : 0;
         const mist = this.weather.label==='Lake mist' ? this.rain : 0;
         const eye={x:camera.eye[0],z:camera.eye[2]};
@@ -1583,7 +1583,7 @@
         this.renderer.begin(camera,this.seconds,minutes,this.rain-mist*.79-snow*.55,castShadows,{
           world:true,snow,mist,headlights:this.headlightBeam(minutes),room,exposure:this.eyeExposure,
         });
-        const shown = onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
+        const shown=showAvatar;
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
