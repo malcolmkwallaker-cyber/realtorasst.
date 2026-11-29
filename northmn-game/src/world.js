@@ -499,7 +499,7 @@
       }
       const bridge = new Mesh();
       this.bridge(bridge);
-      if (this.bridgeDeck) meshes.push({...this.bridgeDeck,radius:60,mesh:this.renderer.upload(bridge)});
+      if (this.bridgeDeck) meshes.push({...this.bridgeDeck,bridge:true,radius:66,mesh:this.renderer.upload(bridge)});
       return meshes;
     }
 
@@ -729,6 +729,8 @@
       const deck = this.geo.ground(road.x,road.z,true) + .37;
       this.bridgeDeck = { x:road.x,z:road.z,y:deck,yaw:road.heading,w:14.4,d:102 };
       mesh.at(road.x, deck, road.z, road.heading, () => {
+        const channel=this.geo.wet(road.x,road.z);
+        if(channel){const level=this.geo.waterHeight(channel,road.x,road.z)-deck+.022;mesh.floor(-6.95,level,-40.7,13.9,81.4,color('#2f4e51'),M.shade);}
         const drawBeam = (a,b,w) => Models.beam(mesh,a,b,w,metal);
         for (const x of [-7.25,7.25]) {
           for (const z of [-47,47]) {
@@ -1908,7 +1910,7 @@
       for (const tile of backdrops) render.draw(tile.water);
       for (const lot of this.fixedMeshes) {
         const range=Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]);
-        if(range>=830 || !visibleFrom(camera,lot.x,lot.z,lot.radius))continue;
+        if(range>=(lot.bridge?1500:830) || !visibleFrom(camera,lot.x,lot.z,lot.radius))continue;
         render.draw(lot.mesh);
         if(lot.interior && range<110)render.draw(range<(render.low?28:47)?lot.interior:lot.summary);
       }
