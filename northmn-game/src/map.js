@@ -89,6 +89,12 @@
           ctx.fillStyle='rgba(194,169,116,.12)';ctx.beginPath();ctx.ellipse(x(town.x),z(town.z),radius,radius*.71,0,0,Math.PI*2);ctx.fill();
         }
       }
+      const boundary=!mini && ND.placeBoundaries[view.selectedTown];
+      if(boundary){
+        ctx.beginPath();for(const ring of boundary)trace(ring,true);
+        ctx.fillStyle='rgba(200,193,131,.15)';ctx.fill('evenodd');
+        ctx.strokeStyle='rgba(206,206,164,.55)';ctx.lineWidth=1;ctx.stroke();
+      }
       const waterLabels=[];
       ctx.fillStyle=palette.water;
       ctx.strokeStyle=palette.shore;
