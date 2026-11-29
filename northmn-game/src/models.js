@@ -280,6 +280,7 @@
     mesh.round(x+1.413,.927,z+.295,.032,.032,.006,c('#414948'),-1,8);
     beam(mesh,[x+1.46,.955,z+.078],[x+1.46,1.186,z+.078],.044,steel);
     beam(mesh,[x+1.46,1.175,z+.078],[x+1.46,1.164,z+.263],.036,steel);
+    mesh.ellipsoid(x+1.46,1.18,z+.088,.024,.022,.033,c('#cad0c5'),M.paint,9,4);
   }
 
   function waterHeater(mesh,x,z) {
@@ -377,7 +378,8 @@
     const trim = cabin ? c('#9f8568') : c('#eee4cc');
     const rear = d/2-.247;
     mesh.box(-w/2+.224,0,rear,w-.448,2.49,.036,paint,mat);
-    mesh.box(-w/2+.224,.012,rear-.047,w-.448,.115,.048,trim,M.oak);
+    mesh.box(-w/2+.224,.012,rear-.047,w-.448,cabin?.155:.103,.048,trim,M.oak);
+    mesh.box(-w/2+.226,cabin?.156:.103,rear-.060,w-.452,cabin?.029:.019,cabin?.065:.046,trim,M.oak);
     for (const x of [-w/2+.217,w/2-.257]) {
       if(lot.id==='duluth' && x>0){
         mesh.box(x,0,-d/2+.213,.041,2.49,-1.18+d/2-.213,paint,mat);
@@ -408,6 +410,7 @@
     mesh.box(lot.hallX+.84,0,lot.partitionZ-.06,w/2-1.08-lot.hallX,2.47,.12,paint,mat);
     // A framed Northland lake print faces the sofa.
     mesh.at(-w*.28,1.22,lot.partitionZ-.10,0,()=>{
+      mesh.box(-.74,-.069,.028,1.56,.887,.017,c('#ada596'));
       mesh.box(-.77,-.045,0,1.54,.88,.046,wood,M.oak);
       mesh.box(-.70,.025,-.012,1.4,.74,.018,c(cabin?'#ddb98d':'#a8c7c9'));
       mesh.box(-.70,.025,-.020,1.4,.25,.010,c('#769697'));
@@ -431,6 +434,8 @@
     mesh.round(lampX,.041,lampZ,.024,.024,1.42,steel,-1,8);
     mesh.round(lampX,1.43,lampZ,.195,.122,.25,c('#ecd7b2'),M.cloth,12);
     mesh.round(lampX,1.447,lampZ,.155,.155,.025,c('#ffecd0'),M.lamp,12);
+    mesh.round(lampX,1.432,lampZ,.14,.103,.052,c('#f8d897'),M.lamp,12);
+    mesh.ellipsoid(lampX,1.449,lampZ,.046,.052,.046,c('#fff3ce'),M.lamp,8,4);
     const shelfZ=lot.partitionZ-.42,shelfX=-w/2+.32;
     mesh.box(shelfX,.09,shelfZ,1.63,.44,.29,wood,M.oak);
     if (cabin) {
