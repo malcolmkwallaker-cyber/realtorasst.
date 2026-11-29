@@ -75,6 +75,7 @@
     }
     mesh.box(-.69,2.17,-1.405,1.38,.07,.06,mint,M.lamp);
     mesh.box(.81,1.29,-1.355,.25,.43,.06,mint,M.lamp);
+    mesh.at(.91,0,-1.74,0,()=>ND.Models.streetMarker(mesh,'ICE SHACK GPS'));
     mesh.box(-.77,.05,-1.83,1.54,.13,.51,wood,M.cedar);
     return mesh;
   }
