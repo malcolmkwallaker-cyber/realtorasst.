@@ -186,7 +186,7 @@
 
     choose() {
       const game = this.game;
-      this.show('Choose your agent','cast','<p>Each North Desk agent brings a different perk to the workday.</p>'+
+      this.show('Choose your agent','cast','<p>Switch freely. The selected agent’s perk applies to future actions. Prior deals and one-time expenses stay on this career.</p>'+
         '<div class="rows">'+ND.roster.map((person) => this.row(person.id,person.name,
           person.title+' · '+person.perk.name+'. '+person.perk.description,
           person.id===(game.career?.state.agent||game.choice)?'Selected':'')).join('')+'</div>');
@@ -256,6 +256,7 @@
           break;
         case 'ledger': {
           const state = career.state;
+          const currentAgent=ND.agents[state.agent];
           const opening = state.ledger.find((line)=>line.kind==='opening');
           const record = state.ledger.slice().reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
             escape(line.label)+'</strong><small>'+time(line.day,true)+'</small></span><span>'+
@@ -266,6 +267,7 @@
             (next?'<p>Next · '+escape(next.title)+' at '+next.closings+' closings and '+money(next.volume)+' sold.</p><p>'+
               escape(next.unlock)+'</p>':'<p>Broker · All office upgrades earned.</p>')+
             (unlocked.length?'<p>Office upgrades</p><ul>'+unlocked.map(r=>'<li>'+escape(r.unlock)+'</li>').join('')+'</ul>':'')+'</section>';
+          html+='<p><strong>'+escape(currentAgent.name+' · '+currentAgent.perk.name)+'</strong><br>'+escape(currentAgent.perk.description)+'</p>';
           for (const r of unlocked) if (r.town) actions.push(button('Route to '+r.town+' partner desk',()=>g.setGPS(r.town,true)));
           html += '<h3>'+money(state.cash)+'</h3><p>'+career.totalClosed+' closing'+(career.totalClosed===1?'':'s')+' · '+money(state.volume||0)+' sold · '+
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
