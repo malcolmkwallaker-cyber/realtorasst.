@@ -764,11 +764,17 @@
       const roll = ND.rng(this.state.seed^Math.imul(r.showAt,0x9e3779b9)^Math.imul(fileNumber,0x85ebca6b));
       if (roll()>=.48) return null;
       const delay = showingDelays[Math.floor(roll()*showingDelays.length)];
-      r.rivalVisit = r.showAt;
-      this.day.showingDelays++;
-      this.trust(delay.trust,delay.title+' delayed the showing.');
-      this.addTime(delay.minutes);
       return delay;
+    }
+
+    resolveDelay(choice) {
+      const incident=this.showingDelay();
+      if (!incident || !['wait','call'].includes(choice)) return false;
+      this.record.rivalVisit=this.record.showAt;
+      this.day.showingDelays++;
+      if (choice==='wait') this.trust(incident.trust,incident.title+' delayed the showing.');
+      this.addTime(choice==='wait'?incident.minutes:3);
+      return true;
     }
 
     openShowing() {

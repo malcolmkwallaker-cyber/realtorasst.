@@ -863,9 +863,10 @@
       }
       const delay = c.showingDelay();
       if (delay) {
-        g.changed();
-        this.dialog(delay.title,[delay.line,delay.minutes+' minutes lost on this showing.'],[
-          button('Continue to the showing',() => this.lockbox(),true),
+        const respond=choice=>{if(c.resolveDelay(choice))g.changed();this.lockbox();};
+        this.dialog(delay.title,[delay.line,'Wait ('+delay.minutes+' min, '+delay.trust+' trust) or call Liz to coordinate (3 min, trust protected).'],[
+          button('Call Liz to coordinate',()=>respond('call'),true),
+          button('Continue to the showing',()=>respond('wait')),
           button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         ]);
         return;
