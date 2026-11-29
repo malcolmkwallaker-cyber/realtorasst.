@@ -35,6 +35,22 @@
     return mesh;
   }
 
+  function documentPickup(kind) {
+    const m=new Mesh();
+    if(kind==='approval'){
+      m.box(-.22,.015,-.14,.44,.023,.28,cream);
+      ND.Models.beam(m,[-.22,.043,-.14],[0,.043,.025],.009,teal);
+      ND.Models.beam(m,[0,.043,.025],[.22,.043,-.14],.009,teal);
+      m.box(.085,.044,-.102,.075,.007,.056,mint);
+    }else{
+      m.box(-.22,.016,-.12,.43,.016,.26,cream);
+      m.box(-.22,.032,-.16,.44,.054,.066,color('#c8bb9c'));
+      for(let i=0;i<3;i++)m.box(-.13,.038,-.052+i*.045,.23,.004,.009,teal);
+      m.box(.076,.038,-.050,.014,.004,.09,teal);
+    }
+    return m;
+  }
+
   function mysteryBlock() {
     const mesh = new Mesh();
     const shape = [[.34,.55],[-.34,.55],[-.58,.31],[-.58,-.31],
@@ -124,12 +140,12 @@
     constructor(world) {
       this.world = world;
       const renderer = world.renderer;
-      const question = renderer.upload(mysteryBlock());
+      const approval=renderer.upload(documentPickup('approval')),septic=renderer.upload(documentPickup('septic'));
       const folder=new Mesh();
       folder.box(-.18,0,-.12,.36,.025,.24,gold);
       folder.box(-.16,.026,-.11,.30,.008,.20,cream);
       this.meshes = { folder:renderer.upload(folder),
-        coffee:renderer.upload(coffeeCup()), approval:question, septic:question,
+        coffee:renderer.upload(coffeeCup()), approval, septic,
         coin:renderer.upload(coin()),
         star:renderer.upload(token(new Mesh(),outline(10,.75,.36),.13,gold,color('#b67328'),M.lamp)),
         snow:renderer.upload(snowbank()),
@@ -198,7 +214,7 @@
         const spin = item.kind==='coin' ? 3.7 : 1.35;
         const bob = fixed ? 0 : Math.sin(seconds*2.5+item.x*.12)*.11;
         const yaw = fixed ? item.yaw : seconds*spin+item.z*.13;
-        renderer.draw(this.meshes[item.site?'folder':item.kind],item.x,item.y+bob,item.z,yaw);
+        renderer.draw(this.meshes[item.kind],item.x,item.y+bob,item.z,yaw);
       }
       if (!carView && career.state.arcade.star>0 &&
           Math.hypot(car.x-camera.eye[0],car.z-camera.eye[2])<100 && visibleFrom(camera,car.x,car.z,3)) {
