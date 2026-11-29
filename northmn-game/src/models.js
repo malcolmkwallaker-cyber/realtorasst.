@@ -481,15 +481,25 @@
       const cx=.83, tankZ=-d/2+.56;
       mesh.round(cx,.02,tankZ,.23,.22,.79,c('#497682'),M.paint,14);
       mesh.ellipsoid(cx,.80,tankZ,.223,.125,.223,c('#527f88'),M.paint,14,5);
-      mesh.box(cx-.15,.40,tankZ+.217,.31,.18,.012,ivory);
-      for(let i=0;i<3;i++)mesh.box(cx-.13,.44+i*.037,tankZ+.232,.19-i*.02,.010,.008,steel);
+      const onTank=(a,y,r=.232)=>[cx+Math.sin(a)*r,y,tankZ+Math.cos(a)*r];
+      for(let j=0;j<8;j++){
+        const a=-.69+j*.17,b=a+.17;
+        mesh.quad(onTank(a,.40),onTank(b,.40),onTank(b,.58),onTank(a,.58),ivory);
+        for(let i=0;i<3;i++)if(j<7-i)mesh.quad(onTank(a,.437+i*.036,.235),onTank(b,.437+i*.036,.235),onTank(b,.449+i*.036,.235),onTank(a,.449+i*.036,.235),steel);
+      }
       beam(mesh,[cx,.21,tankZ],[cx,.21,-d/2+.20],.046,steel);
       mesh.round(cx+.30,.039,tankZ+.16,.06,.06,.10,c('#7c9eac'),-1,12);
       mesh.round(cx+.30,.139,tankZ+.16,.060,.058,.06,c('#c4d0c2'),-1,12);
       mesh.round(cx+.30,.199,tankZ+.16,.038,.038,.032,ivory,-1,12);
       mesh.box(-.84,.95,rear-.037,1.41,.88,.035,wood);
       mesh.box(-.79,1.00,rear-.052,1.31,.78,.02,ivory);
-      for(let i=0;i<3;i++)beam(mesh,[-.58,1.56-i*.078,rear-.066],[.05,1.46-i*.078,rear-.066],.014,c('#657c65'));
+      const stroke=(a,b,tint,thick=.011)=>beam(mesh,[a[0],a[1],rear-.07],[b[0],b[1],rear-.07],thick,c(tint));
+      for(let i=0;i<4;i++)stroke([-.54,1.62-i*.045],[-.12,1.59-i*.045],'#60785b');
+      for(let i=0;i<6;i++)stroke([-.60+i*.137,1.10+i*.031],[-.53+i*.137,1.118+i*.031],'#8a765e');
+      const shore=[[.04,1.72],[.11,1.60],[.085,1.47],[.19,1.35],[.17,1.23],[.36,1.06]];
+      for(let i=1;i<shore.length;i++)stroke(shore[i-1],shore[i],'#5e8796',.022);
+      stroke([-.31,1.38],[.09,1.27],'#758995');stroke([.09,1.27],[.015,1.34],'#758995');stroke([.09,1.27],[.002,1.26],'#758995');
+      mesh.box(-.56,1.252,rear-.075,.15,.071,.012,c('#b6a17c'));
       mesh.round(cx,.81,tankZ,.055,.048,.14,steel,-1,8);
       mesh.box(cx-.06,.938,tankZ-.04,.118,.070,.077,c('#b09265'));
     }

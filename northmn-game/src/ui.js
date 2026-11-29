@@ -1077,12 +1077,13 @@
         if(key==='rear' && !hillside){
           for(let i=0;i<3;i++)line([[385,113+i*9],[496,117+i*9]],'#6f8669',[5,3]);
           note('Uphill field',409,104);line([[501,150],[536,183]],'#698893');note('Shore ↓',481,210);
+          ctx.fillStyle='#d7c3a0';ctx.fillRect(33,204,205,32);line([[35,205],[239,205]],'#677d59');line([[44,215],[91,215],[91,224]],'#526767',[],3);line([[91,224],[217,224]],'#526767',[5,4],3);note('Pipe section',249,229,14);
         } else note(hillside?'Hatched easement':'Second lot',385,196);
       }else if(id==='cabin' && key==='kitchen' || id==='ramble' && key==='kitchen'){
         const well=id==='cabin';
         ctx.fillStyle='#b7beb0';ctx.fillRect(30,68,158,144);ctx.fillStyle='#faf6df';ctx.fillRect(38,76,142,126);
-        note(well?'WATER TEST':'HEATER',55,105,18);note(well?'Prior sample':'Service label',53,138,16);
-        note(well?'2 years ago':'See disclosure',52,171,16);
+        note(well?'WATER TEST':'HEATER',55,105,18);note(well?'Prior sample':'Service record',53,138,16);
+        note(well?'Jun 14, 2024':'Sep 18, 2024',52,171,16);
         note(well?'Pressure tank sample record':'Seller mechanical disclosure',216,91,20);
         note(well?'Compare the sample date to today.':'Dry cabinet base and trap.',216,127);
         note(well?'The new sample belongs in the inspection file.':'Inspect the age label beside the tank.',216,165,15);
