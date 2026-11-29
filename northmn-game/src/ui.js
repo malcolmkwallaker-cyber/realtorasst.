@@ -1300,6 +1300,14 @@
       this.dialog('Ice-fishing shack',[
         'Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Snowbank course',()=>this.snowInvite())]);
+      this.activityImage('shack');
+    }
+
+    activityImage(id) {
+      const photo=ND.listingPhotos.office.find(p=>p.id===id);
+      if(!photo)return;
+      const pic=document.createElement('img');pic.src=photo.src;pic.alt=photo.name;pic.className='activity-entry';
+      this.content.querySelector('.dialog-copy')?.prepend(pic);
     }
 
     snowInvite() {
@@ -1325,6 +1333,7 @@
         'Good Lord, that scoreboard owes me a rematch. Step up here, sugar, and tag all five opponents in 45 seconds.',
         'Move with WASD. Aim with the mouse or arrow keys. Click or press F to fire. On touch screens, drag to aim and tap Fire.',
       ],actions,'tanya');
+      this.activityImage('arena');
     }
 
     tagResult(count,total) {

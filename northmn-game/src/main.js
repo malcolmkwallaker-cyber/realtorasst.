@@ -1165,12 +1165,12 @@
       if (this.transit || this.driving || !ND.arcadeDestinations.includes(name) || !target ||
           distance(this.player,this.arcade.shackDoor)>2.1) return;
       this.travelTo(target,this.geo.nearest(target.x,target.z,45),{
-        mode:'ICE SHACK SHORTCUT',detail:'SUV comes with you · '+ND.shortcutMinutes+' min',
+        mode:'ICE SHACK SHORTCUT',departurePhoto:ND.listingPhotos.office.find(p=>p.id==='shack'),detail:'SUV comes with you · '+ND.shortcutMinutes+' min',
         duration:1250,advance:() => this.career.addTime(ND.shortcutMinutes),keepRoute:true,
       });
     }
 
-    travelTo(target, fallback, { mode,detail,duration,advance,keepRoute }) {
+    travelTo(target, fallback, { mode,detail,duration,advance,keepRoute,departurePhoto }) {
       const destination = this.gps?.id;
       this.transit = true;
       this.ui.close(false);
@@ -1178,7 +1178,7 @@
       const curtain = byId('transit');
       curtain.style.setProperty('--trip-duration',duration+'ms');
       const lot=this.world.features[destination];
-      const photo=lot && ND.listingPhotos[lot.id]?.[0];
+      const photo=departurePhoto || (lot && ND.listingPhotos[lot.id]?.[0]);
       curtain.style.backgroundImage=photo?'linear-gradient(90deg,rgba(12,25,23,.88),rgba(17,28,25,.38)),url("'+photo.src+'")':'';
       curtain.style.backgroundSize='cover';curtain.style.backgroundPosition='center';
       byId('transit-mode').textContent = mode;

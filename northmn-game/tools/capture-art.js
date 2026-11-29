@@ -6,13 +6,14 @@ ND.captureArt = function captureArt(g) {
   const out={};const r=g.renderer,w=g.world;
   r.setQuality('high');r.resize();
   const aspect=g.canvas.width/g.canvas.height;
-  function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false}={}){
+  function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false,shack=false}={}){
     const p=ND.toWorld(lot,eye[0],eye[2]),t=ND.toWorld(lot,look[0],look[2]);
     const cam=ND.frame([p.x,lot.y+eye[1],p.z],Math.atan2(t.x-p.x,p.z-t.z),Math.atan2(look[1]-eye[1],Math.hypot(t.x-p.x,t.z-p.z)),aspect,zoom);
     const dummy={...p,agent:'malcolm',yaw:lot.yaw}, car=vehicle||{x:p.x+1000,z:p.z+1000,yaw:lot.yaw,speed:0};
     if(r.shadowMap)r.shadowMap.at=-Infinity;r.lightHour=undefined;
     r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
     w.draw(cam,dummy,car,100,false,cockpit);
+    if(shack){const s=g.arcade.shack;r.draw(g.arcade.meshes.shack,s.x,s.y,s.z,s.yaw);}
     for(const [profile,x,z,yaw] of actors){
       const pt=ND.toWorld(lot,x,z);r.draw(w.actor(profile.id,0,profile),pt.x,lot.y,pt.z,lot.yaw+yaw);
     }
@@ -56,6 +57,13 @@ ND.captureArt = function captureArt(g) {
       }
     }
     if(id==='office'){
+      const shack=g.arcade.shack,source=ND.toWorld(shack,-.55,-4.54),target=ND.toWorld(shack,0,-.3);
+      const eye=ND.local(lot,source.x,source.z),aim=ND.local(lot,target.x,target.z);
+      pics.push(at('shack','Ice shack entrance',[eye[0],shack.y-lot.y+1.52,eye[1]],[aim[0],shack.y-lot.y+1.13,aim[1]],{shack:true}));
+      const arena=new ND.LaserTag(r,g.sound);arena.draw();
+      const arenaPic=document.createElement('canvas');arenaPic.width=640;arenaPic.height=384;arenaPic.getContext('2d').drawImage(g.canvas,0,0,640,384);
+      pics.push({id:'arena',name:'Tanya’s laser arena',src:arenaPic.toDataURL('image/webp',.79),activity:true});arena.dispose();
+      pics.at(-2).activity=true;
       pics.push(at('closing','Signing table · completed file',[-1.85,1.77,1.62],[-.12,1.17,3.23],
         {interior:true,actors:[[ND.visitors.ramble,.72,3.89,-.40],[ND.agents.liz,-1.08,3.52,.61]]}));
       for(const mode of ['low','medium','high']){
