@@ -568,7 +568,16 @@
       const door = { ...toWorld(lot,0,-lot.d/2-.035),height:lot.y };
       const street = toWorld(lot,0,-lot.d/2-lot.setback+1.5);
       const walk = lot.type==='cabin' ? M.gravel : M.concrete;
-      this.pavedStrip(mesh,park,front,1.75,walk,.145);
+      if(lot.id==='duluth' && Math.abs(this.grade(park.x,park.z)-this.grade(front.x,front.z))>.55){
+        const bend=toWorld(lot,this.geo.wet(park.x,park.z)?-.84:local(lot,park.x,park.z)[0]*.55,-lot.d/2-3.43);
+        this.pavedStrip(mesh,park,bend,1.75,walk,.145);this.pavedStrip(mesh,bend,front,1.75,walk,.145);
+      }else this.pavedStrip(mesh,park,front,1.75,walk,.145);
+      if(lot.type==='office'){
+        const t=toWorld(lot,0,lot.porch.z-.50);
+        mesh.at(t.x,this.height(t.x,t.z)+.043,t.z,lot.yaw,()=>{
+          mesh.triangle([-.13,0,-.14],[.13,0,-.14],[0,0,.12],color('#b8aa87'),M.concrete);
+        });
+      }
       this.pavedStrip(mesh,street,front,1.75,walk,.13);
       this.pavedStrip(mesh,front,door,1.75,walk,.13);
     }
