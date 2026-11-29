@@ -565,8 +565,9 @@
             const x=side*2.15;
             mesh.ellipsoid(x,.11,.0,.053,.17,.194,color('#9c9c8f'),-1,10,6);
             mesh.ellipsoid(x+side*.046,.11,0,.028,.119,.15,color('#3c4542'),-1,10,6);
-            Models.beam(mesh,[x+.28,-.08,-.37],[x+.30+side*.071,.72,-.39],.048,color('#a38156'));
-            mesh.box(x+.271+side*.071,.62,-.416,.056,.089,.054,color('#dccbb1'));
+            const lean=.055+.040*Math.sin(lot.x*.29+side*1.62);
+            Models.beam(mesh,[x+.28,-.08,-.37],[x+.30+side*lean,.72,-.39],.048,color('#a38156'));
+            mesh.box(x+.271+side*lean,.62,-.416,.056,.089,.054,color('#dccbb1'));
           }
         });
         const mailbox=toWorld(lot,-3.17,-lot.d/2-lot.setback+1.86);
@@ -625,7 +626,7 @@
       }
       for (const side of [-1,1]) {
         const plant = toWorld(lot,side*(lot.w/2+.46),lot.d/2-.47);
-        mesh.at(plant.x,this.grade(plant.x,plant.z),plant.z,lot.yaw,()=>Models.shrub(mesh));
+        if(lot.id!=='ramble' || side>0)mesh.at(plant.x,this.grade(plant.x,plant.z),plant.z,lot.yaw,()=>Models.shrub(mesh));
       }
       for(const sign of [-1,1]){
         const p=toWorld(lot,sign*(lot.w/2-.96),-lot.d/2-.53);
