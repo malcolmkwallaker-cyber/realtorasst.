@@ -1532,12 +1532,29 @@
         zoom(Math.exp(e.deltaY*.002),e.offsetX,e.offsetY);
       },{passive:false});
       let drag;
+      const contacts=new Map();
+      const midpoint=()=>{
+        const [a,b]=Array.from(contacts.values());
+        return {x:(a.x+b.x)*.5,z:(a.z+b.z)*.5,span:Math.max(1,Math.hypot(b.x-a.x,b.z-a.z))};
+      };
+      canvas.style.touchAction='none';
       canvas.onpointerdown = (e) => {
-        drag = { x:e.clientX,z:e.clientY,d:0 };
+        contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
+        drag = { x:e.clientX,z:e.clientY,d:contacts.size>1?10:0 };
         canvas.setPointerCapture(e.pointerId);
       };
       canvas.onpointermove = (e) => {
-        if (!drag) return;
+        if (!drag || !contacts.has(e.pointerId)) return;
+        if(contacts.size>=2){
+          const from=midpoint(),bounds=canvas.getBoundingClientRect();
+          contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
+          const to=midpoint();
+          this.mapPose.x-=(to.x-from.x)*this.mapPose.zoom;
+          this.mapPose.z-=(to.z-from.z)*this.mapPose.zoom;
+          zoom(from.span/to.span,to.x-bounds.left,to.z-bounds.top);
+          drag.d=10;return;
+        }
+        contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
         const dx = e.clientX-drag.x;
         const dz = e.clientY-drag.z;
         drag = { x:e.clientX,z:e.clientY,d:drag.d+Math.abs(dx)+Math.abs(dz) };
@@ -1566,9 +1583,14 @@
             byId('map-route').before(options);
           }
         }
-        drag = null;
+        contacts.delete(e.pointerId);
+        const left=contacts.values().next().value;
+        drag=left?{...left,d:10}:null;
       };
-      canvas.onpointercancel = () => { drag = null; };
+      canvas.onpointercancel = e => {
+        contacts.delete(e.pointerId);
+        const left=contacts.values().next().value;drag=left?{...left,d:10}:null;
+      };
       this.mapPlaces();
       this.mapRoute();
       this.drawMap();
