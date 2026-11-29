@@ -49,6 +49,14 @@
       this.lastDraw = 0;
       this.setupScene(this.choice);
       this.attach();
+      const badge=byId('title-town'),context=badge.getContext('2d'),rings=ND.placeBoundaries['Grand Rapids'];
+      const box=ND.boxOf(rings.flat()),scale=Math.min(66/(box[2]-box[0]),47/(box[3]-box[1]));
+      context.beginPath();
+      for(const ring of rings){for(let i=0;i<ring.length;i+=2){
+        const x=36+(ring[i]-(box[0]+box[2])/2)*scale,y=26+(ring[i+1]-(box[1]+box[3])/2)*scale;
+        if(!i)context.moveTo(x,y);else context.lineTo(x,y);
+      }context.closePath();}
+      context.fillStyle='#e2d3a247';context.fill('evenodd');context.lineWidth=1.4;context.strokeStyle='#dfd2a1';context.stroke();
       this.canvas.addEventListener('webglcontextlost',(event) => {
         event.preventDefault();
         this.save();

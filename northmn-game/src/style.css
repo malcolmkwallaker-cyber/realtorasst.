@@ -164,7 +164,7 @@ p { margin: 0; }
   display: grid;
   grid-template-rows: 1fr auto;
   background:
-    linear-gradient(90deg, #0a1713f1 0%, #111d17e1 21%, #16231a85 48%, #101b1506 77%),
+    linear-gradient(90deg, #0a1713f1 0%, #111d17e1 21%, #16231a63 44%, #101b1503 70%),
     linear-gradient(0deg,#0e1713ae,transparent 23%);
 }
 .title-content {
@@ -182,7 +182,7 @@ p { margin: 0; }
   font-weight: 650;
   letter-spacing: .17em;
 }
-.title-location > span { display: inline-block; height: 1px; width: 26px; background: var(--accent); }
+#title-town{width:36px;height:26px;flex:none}
 h1 {
   margin: 0;
   font: 500 clamp(3.8rem, 10vw, 9.6rem)/.98 Georgia, 'Times New Roman', serif;
