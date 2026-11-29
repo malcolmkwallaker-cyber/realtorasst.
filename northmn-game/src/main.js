@@ -1509,7 +1509,9 @@
       this.last=timestamp;
       if (document.hidden) { this.graphicsSample=null; requestAnimationFrame((t) => this.loop(t)); return; }
       this.seconds+=dt;
-      const draw = this.frameDirty || (!this.ui.panel && timestamp>=this.nextDraw);
+      const exchange=this.world.fileMotion;
+      if(exchange && (this.seconds-exchange.start>1.2 || this.reducedMotion))this.world.fileMotion=null;
+      const draw = this.frameDirty || ((!this.ui.panel || this.world.fileMotion) && timestamp>=this.nextDraw);
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
         const rate = this.renderer.low ? (this.started?30:16) :
