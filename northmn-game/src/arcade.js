@@ -97,10 +97,33 @@
     const metal = color('#374143');
     mesh.box(-1.32,.04,-1.39,.16,.14,2.78,metal);
     mesh.box(1.16,.04,-1.39,.16,.14,2.78,metal);
-    mesh.box(-1.24,.15,-1.3,2.48,2.28,2.6,wood,M.cedar);
+    for(const x of [-1.24,1.14])mesh.box(x,.15,-1.30,.10,2.28,2.60,wood,M.cedar);
+    mesh.box(-1.20,.15,1.17,2.40,2.28,.13,wood,M.cedar);
+    mesh.box(-1.17,.15,-1.30,.51,2.28,.12,wood,M.cedar);
+    mesh.box(.66,.15,-1.30,.51,2.28,.12,wood,M.cedar);
+    mesh.box(-.66,2.20,-1.30,1.32,.23,.12,wood,M.cedar);
+    const hx=.13,hz=-.12,r=.39;
+    mesh.floor(-1.14,.16,-1.21,2.28,1.21+hz-r,wood,M.boards);
+    mesh.floor(-1.14,.16,hz+r,2.28,1.21-hz-r,wood,M.boards);
+    mesh.floor(-1.14,.16,hz-r,1.14+hx-r,r*2,wood,M.boards);
+    mesh.floor(hx+r,.16,hz-r,1.14-hx-r,r*2,wood,M.boards);
+    for(let j=0;j<8;j++){
+      const p=j*Math.PI/4,q=(j+1)*Math.PI/4;
+      const xy=(a,outer,y)=>{const s=outer?r/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))):r*.77;return [hx+s*Math.cos(a),y,hz+s*Math.sin(a)];};
+      mesh.quad(xy(p,true,.159),xy(p,false,.159),xy(q,false,.159),xy(q,true,.159),wood,M.boards);
+      mesh.quad(xy(p,false,.159),xy(p,false,.096),xy(q,false,.096),xy(q,false,.159),color('#9bafaa'));
+    }
+    mesh.round(hx,.075,hz,.32,.32,.023,color('#284c58'),M.glass,14);
+    mesh.box(-1.04,.57,.62,1.24,.092,.39,color('#8b765c'),M.oak);
+    for(const x of [-.95,.08])mesh.box(x,.16,.68,.09,.43,.20,metal);
+    mesh.box(.48,.32,.40,.49,.57,.44,metal);
+    mesh.box(.55,.39,.387,.32,.26,.019,color('#685848'));
+    mesh.round(.72,.89,.60,.085,.085,1.64,metal,-1,8);
     mesh.box(-1.38,2.43,-1.45,2.76,.15,2.9,metal,M.shingles);
-    mesh.box(-.66,.15,-1.36,1.32,2.05,.14,teal);
-    mesh.box(.47,1.17,-1.4,.10,.19,.055,cream);
+    mesh.at(.657,0,-1.32,-1.61,()=>{
+      mesh.box(-1.30,.18,0,1.30,2.0,.073,teal);mesh.box(-1.26,.20,-.011,1.21,.16,.026,color('#737968'));
+      mesh.box(-1.17,1.14,-.049,.045,.14,.05,cream);
+    });
     for (const side of [-1,1]) {
       mesh.box(side*.66-.035,.21,-1.405,.07,1.98,.06,mint,M.lamp);
     }
@@ -170,7 +193,9 @@
       this.lights = renderer.upload(starLights());
       const office = world.features.office;
       const shack = { ...toWorld(office,-6.7,-8.9),yaw:office.yaw+Math.PI/2 };
-      world.obstacle(shack,0,0,2.52,2.64);
+      for(const x of [-1.2,1.2])world.obstacle(shack,x,0,.13,2.66);
+      world.obstacle(shack,0,1.23,2.42,.14);
+      for(const x of [-.95,.95])world.obstacle(shack,x,-1.27,.58,.17);
       this.shackDoor = toWorld(shack,0,-1.92);
       this.shack = { ...shack,y:world.height(shack.x,shack.z),kind:'shack' };
       this.rooms = [['ramble','approval'],['cabin','septic']].map(([site,kind]) => {
