@@ -54,7 +54,7 @@
           if(Math.abs(delta)>.65){following=delta>0?'↱':'↰';break;}
           afterHeading=direction;
         }
-        return {arrow:turn,following,instruction:(sharp?'Sharp ':'')+(change>0?'right':'left')+' in '+distance(d),nextRoad:p};
+        return {arrow:turn,following,branch:change,instruction:(sharp?'Sharp ':'')+(change>0?'right':'left')+' in '+distance(d),nextRoad:p};
       }
       previous=ahead;
     }
