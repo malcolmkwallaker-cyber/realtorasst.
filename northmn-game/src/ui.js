@@ -11,7 +11,7 @@
   const tutorial = [
     ['Find your footing',[
       'Use WASD to walk. Click the scene for mouse look and press Escape to release. If your browser blocks capture or you use touch, drag across the scene to turn. Arrow keys also turn.',
-      'Press E to use the closest object named on screen. Press C to change camera.',
+      'Press E for the action on screen. Press T to talk to a nearby person. Press C to change camera.',
     ]],
     ['Start with a buyer',[
       'Go inside North Desk and review Mara Chen’s file at Liz’s desk. Open Phone with P and book the showing in Deal.',

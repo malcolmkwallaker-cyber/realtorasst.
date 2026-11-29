@@ -4,7 +4,7 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyT','KeyE','KeyC','KeyM','KeyP','Escape']);
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -387,6 +387,7 @@
         }
         switch (event.code) {
           case 'KeyE': this.interact(); break;
+          case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM': this.ui.map(); break;
           case 'KeyC': this.toggleView(); break;
@@ -815,7 +816,8 @@
       return this.walkPoints(lot)[note?.[0] || 'rear'];
     }
 
-    nearby() {
+    nearby(talkOnly=false) {
+      if (talkOnly && this.driving) return null;
       if (this.driving) return { label:Math.abs(this.car.speed)>1.9?'Stop SUV before exiting':'Exit SUV',play:() => this.exitCar() };
       const g = this;
       const p = this.player;
@@ -892,7 +894,8 @@
         const [x,z] = ND.local(this.car,p.x,p.z);
         add(ND.toWorld(this.car,clamp(x,-.98,.98),clamp(z,-2.26,2.26)),1.86,'Enter SUV',() => this.enterCar(),true);
       }
-      if (objectives.length) return objectives.sort((a,b)=>a.d-b.d)[0];
+      if (!talkOnly && (objectives.length || picks.length)) return (objectives.length?objectives:picks).sort((a,b)=>a.d-b.d)[0];
+      picks.length=0;
       for (const person of this.world.people) {
         if (person.id === p.agent) continue;
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
