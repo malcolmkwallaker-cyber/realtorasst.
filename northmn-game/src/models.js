@@ -367,7 +367,18 @@
       mesh.box(-w/2+.54,.48,d/2+.02,.097,2.21,.12,pipe);
       mesh.box(-w/2+.52,1.04,d/2+.136,.136,.047,.026,steel);
       beam(mesh,[-w/2+.59,.19,d/2+.06],[-w/2+.74,.05,d/2+.79],.095,pipe);
-      mesh.floor(-w/2+.28,-.047,d/2+.09,.76,1.13,c('#78664d'),M.gravel);
+      const outlet=-w/2+.61,wall=d/2+.10;
+      const profile=[[-.52,.05],[-.19,-.13],[.21,-.17],[.63,.04],[1.0,.09]];
+      for(let i=1;i<profile.length;i++){
+        const [x0,y0]=profile[i-1],[x1,y1]=profile[i];
+        mesh.quad([outlet+x0,y0,wall],[outlet+x0,y0+.13,wall+1.65],
+          [outlet+x1,y1+.13,wall+1.65],[outlet+x1,y1,wall],c('#958366'),M.gravel);
+      }
+      const scatter=ND.rng(742);
+      for(let i=0;i<17;i++){
+        const r=.025+scatter()*.045;
+        mesh.ellipsoid(outlet+(scatter()-.50)*.55,.007+scatter()*.042,wall+.14+scatter()*.77,r,r*.50,r*1.3,c(i%2?'#7c7464':'#a79a80'),M.granite,5,2);
+      }
     } else if (lot.id==='range') {
       mesh.box(w/2-.309,1.06,-d/2+1.46,.093,.44,.39,c('#797d76'));
       mesh.box(w/2-.318,1.14,-d/2+1.54,.035,.25,.19,c('#555956'));
