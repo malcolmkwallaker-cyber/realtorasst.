@@ -641,6 +641,7 @@
       if (change) {
         const file = files.find((item)=>this.state.files[item.id]===record);
         const line = (change>0?'+':'−')+Math.abs(change)+' trust · '+reason;
+        (this.day.trustLog??=[]).push({minute:this.state.minute,client:file.client,line});
         this.trustUpdates.push(file.client+' · '+line);
         this.recentTrust.set(record,line);
       }

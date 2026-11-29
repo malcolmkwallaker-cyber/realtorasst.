@@ -271,6 +271,8 @@
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
             (record ? '<div class="rows">'+record+'</div>' : '<p class="detail">Earn your first fee by closing a transaction.</p>');
+          const trustLog=[...state.recaps,state.day].flatMap(day=>day.trustLog||[]).reverse();
+          if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape(time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
           if (state.tank < 99) actions.push(button('Arrange fuel delivery',() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);
