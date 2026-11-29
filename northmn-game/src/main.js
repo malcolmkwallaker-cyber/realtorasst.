@@ -63,6 +63,7 @@
       this.player = { ...spawn,yaw:direction(spawn,lot.lobby),pitch:.006,agent,bob:0,stride:0 };
       this.car = { ...lot.parking,speed:0 };
       this.cameraY = null;
+      this.turnVelocity=0;
       this.routeAt = { x:this.player.x,z:this.player.z };
       this.world.warm(spawn.x,spawn.z);
     }
@@ -513,7 +514,8 @@
       const turn = key('ArrowRight')-key('ArrowLeft');
       const forward = Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'));
       const right = key('KeyD')-key('KeyA');
-      p.yaw += turn * dt * turnRate;
+      this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
+      p.yaw += this.turnVelocity*dt;
       const d = Math.hypot(right,forward) || 1;
       const run = key('ShiftLeft') || key('ShiftRight');
       const coffee = this.career.state.arcade.coffee>0 ? 1.24 : 1;
