@@ -243,7 +243,7 @@
     uniform vec3 uHeadlight, uBeam;
     uniform vec3 uRoomCenter;
     uniform vec2 uRoomAxis, uRoomHalfSize;
-    uniform float uRoomCeiling;
+    uniform float uRoomCeiling, uExposure;
     uniform float uSnow, uMist;
     uniform mat3 uShadowBasis;
     uniform bool uShadows, uHeadlights, uRoom;
@@ -373,6 +373,7 @@
         float fogWeight = 1. - exp(-dist * (.00037 + uRain * .0017 + dust));
         lit = mix(lit, skyColor(dir), fogWeight);
       }
+      lit *= 1. + uExposure * (indoors ? .10 : .035);
       oColor = vec4(lit, vMaterial == -5 ? .24 : vMaterial == -9 ? .36 : 1.);
     }
   `;
@@ -740,7 +741,7 @@
       return map;
     }
 
-    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room } = {}) {
+    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0 } = {}) {
       const gl = this.gl;
       const naturally = minutes % 1440 / 60;
       const hour = world && this.lighting==='golden' ? 18.95 : naturally;
@@ -777,6 +778,7 @@
       gl.uniform1i(u.uStreetLetters,4);
       gl.uniform1f(u.uSnow,snow);
       gl.uniform1f(u.uMist,mist);
+      gl.uniform1f(u.uExposure,exposure);
       gl.uniform1i(u.uRoom,Number(Boolean(room)));
       if (room) {
         gl.uniform3f(u.uRoomCenter,room.x,room.y,room.z);

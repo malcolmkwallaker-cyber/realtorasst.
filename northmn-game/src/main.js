@@ -1547,9 +1547,12 @@
           this.world.drawShadows(center,p,this.car,this.seconds,onFoot);
         const snow = this.weather.snow ? this.rain : 0;
         const mist = this.weather.label==='Lake mist' ? this.rain : 0;
-        const room = onFoot ? this.world.interiorAt(p.x,p.z) : null;
+        const eye={x:camera.eye[0],z:camera.eye[2]};
+        const room=Object.values(this.world.features).find(lot=>distance(eye,lot)<22) || null;
+        const inside=!!this.world.interiorAt(eye.x,eye.z);
+        this.eyeExposure=mix(this.eyeExposure??Number(inside),Number(inside),1-Math.exp(-frameDt*2.6));
         this.renderer.begin(camera,this.seconds,minutes,this.rain-mist*.79-snow*.55,castShadows,{
-          world:true,snow,mist,headlights:this.headlightBeam(minutes),room,
+          world:true,snow,mist,headlights:this.headlightBeam(minutes),room,exposure:this.eyeExposure,
         });
         const shown = onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1);
