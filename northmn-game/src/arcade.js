@@ -106,6 +106,17 @@
     }
     mesh.box(-.69,2.17,-1.405,1.38,.07,.06,mint,M.lamp);
     mesh.box(.81,1.29,-1.355,.25,.43,.06,mint,M.lamp);
+    mesh.round(.72,2.51,.60,.102,.092,.90,metal,-1,10);
+    for(let i=0;i<4;i++)mesh.round(.72,2.64+i*.15,.60,.111,.111,.024,cream,-1,10);
+    mesh.box(-1.12,1.18,-1.32,.39,.51,.086,cream);
+    mesh.box(-1.09,1.22,-1.35,.33,.42,.054,color('#657f88'),M.glass);
+    for(let i=0;i<9;i++)mesh.ellipsoid(-1.13+i*.278,2.36,-1.42,.032,.047,.035,i%2?cream:mint,M.lamp,6,3);
+    for(const x of [-.92,-.69]){
+      mesh.box(x,.14,-1.62,.17,.17,.30,color('#63554b'));
+      mesh.box(x,.27,-1.55,.17,.21,.17,color('#77634d'));
+    }
+    ND.Models.beam(mesh,[1.29,.24,.27],[1.41,1.67,.43],.047,metal);
+    for(let i=0;i<4;i++)mesh.round(1.31,.30+i*.12,.31,.112,.052,.065,metal,-1,8);
     mesh.at(.91,0,-1.74,0,()=>ND.Models.streetMarker(mesh,'ICE SHACK GPS'));
     mesh.box(-.77,.05,-1.83,1.54,.13,.51,wood,M.cedar);
     return mesh;
