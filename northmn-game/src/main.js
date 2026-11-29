@@ -1609,7 +1609,7 @@
       }
       if (!this.transit && draw) {
         const p = this.player;
-        this.world.stream(p.x,p.z,this.driving?this.car.yaw:null);
+        this.world.stream(p.x,p.z,this.driving?this.car.yaw:null,this.gps?.route);
         const minutes = this.started ? this.career.state.minute : 549;
         if (this.started) this.weather=this.career.weather(this.nearLake(p));
         this.rain = mix(this.rain,this.weather.intensity,Math.min(1,frameDt*.85));

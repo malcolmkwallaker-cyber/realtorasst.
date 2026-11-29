@@ -1408,7 +1408,7 @@
       Object.assign(this,{traffic,deer,wildlifeTimer});
     }
 
-    stream(x,z,heading=null) {
+    stream(x,z,heading=null,route=null) {
       const at = regionView(x,z);
       const cx = Math.floor(x/BACKDROP);
       const cz = Math.floor(z/BACKDROP);
@@ -1422,6 +1422,13 @@
             if (Math.hypot(i,j) > 3.65) continue;
             if (!this.tiles.has(ND.key(at.x0+i,at.z0+j))) near.push([at.x0+i,at.z0+j,i*i+j*j-(heading===null?0:(i*Math.sin(heading)-j*Math.cos(heading))*.58)]);
           }
+        }
+        if(route?.path?.length && heading!==null){
+          let nearest=0,best=Infinity;for(let i=0;i<route.path.length;i++){
+            const p=route.path[i],d=(p.x-x)**2+(p.z-z)**2;if(d<best){nearest=i;best=d;}
+          }
+          const shore=route.path.slice(nearest,nearest+18).find(p=>this.geo.water.area(p.x-70,p.z-70,p.x+70,p.z+70).size);
+          if(shore){const sx=Math.floor(shore.x/CHUNK),sz=Math.floor(shore.z/CHUNK);for(const tile of near)if(tile[0]===sx && tile[1]===sz)tile[2]-=3.5;}
         }
         this.pending = near.sort((a,b) => a[2]-b[2]);
         for (const [id,tile] of this.tiles) {
