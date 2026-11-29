@@ -331,6 +331,12 @@
       byId('choose-agent').onclick = () => this.ui.choose();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
+      byId('wait-appointment').onclick=()=>{
+        const at=this.propertyAppointment();
+        if (!at || !this.career.waitFor(at)) return;
+        this.changed();
+        if (this.career.record.stage==='booked') this.ui.lockbox(); else this.ui.beginInspection();
+      };
       byId('open-map').onclick = () => this.ui.map();
       byId('open-phone').onclick = () => this.ui.phone();
       byId('open-menu').onclick = () => this.ui.pause();
@@ -774,6 +780,12 @@
       }
     }
 
+    propertyAppointment() {
+      const c=this.career,r=c.record,site=this.world.features[c.file.id];
+      if (this.driving || Math.min(distance(this.player,site.entry),distance(this.player,site.parking))>14) return null;
+      return (r.stage==='booked' && !r.coveredBy?r.showAt:r.stage==='inspection' && !r.inspectionWalk?r.inspectAt:null);
+    }
+
     atShowing() {
       let attended=false;
       for (const file of ND.files) {
@@ -1167,6 +1179,9 @@
       byId('hud-street').textContent = this.labelForRoad;
       byId('hud-clock').textContent = time(c.state.minute,true)+' · '+
         (!this.driving && this.world.inside(p.x,p.z) ? 'Indoors' : this.weather.label);
+      const wait=byId('wait-appointment'),at=this.propertyAppointment();
+      wait.hidden=!c.canWait(at);
+      if (!wait.hidden) wait.textContent='Wait until '+time(at)+' · '+c.file.client;
       const showing = c.nextShowing;
       const appointment = byId('showing-clock');
       appointment.hidden = !showing;
