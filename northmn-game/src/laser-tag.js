@@ -12,6 +12,9 @@
     { name:'Frankie', x:5.6, z:-10.6, pace:1.13, phase:5.3, shirt:'#35647a', hair:'#664a61', trim:'#9bf5e4', style:'bob' },
   ];
 
+  const barriers=[[-3,-4],[3,-7],[-1,-10]];
+  const behindCover=(x,z,pad=0)=>barriers.some(([cx,cz])=>Math.abs(cx-x)<.85+pad && Math.abs(cz-z)<.34+pad);
+
   function arenaMesh() {
     const mesh = new Mesh();
     const mint = color('#68e3d5');
@@ -45,6 +48,10 @@
       mesh.box(-8.8,4.74,z,17.6,.18,.28,wall);
       mesh.box(-5.92,4.722,z+.01,11.84,.017,.17,color('#d2cafd'),M.lamp);
       mesh.floor(-7.65,.003,z,15.30,.055,color('#483f65'),-1);
+    }
+    for (const [x,z] of barriers) {
+      mesh.box(x-.85,0,z-.34,1.7,1.62,.68,violet);
+      mesh.box(x-.85,1.59,z-.36,1.7,.05,.72,mint,M.lamp);
     }
     mesh.floor(-.92,.007,6.5,1.84,1.60,color('#54446b'),-1);
     return mesh;
@@ -126,10 +133,13 @@
       const step = 3.6*dt/(Math.hypot(forward,right)||1);
       const sin = Math.sin(view.yaw);
       const cos = Math.cos(view.yaw);
+      const lastX=view.x,lastZ=view.z;
       view.x = clamp(view.x+(sin*forward+cos*right)*step,-8.8,8.8);
       view.z = clamp(view.z+(-cos*forward+sin*right)*step,-14.6,7.9);
+      if (behindCover(view.x,view.z,.24)) {view.x=lastX;view.z=lastZ;}
       for (const rival of this.rivals) {
-        rival.x = rival.startX + Math.sin(this.elapsed*rival.pace+rival.phase)*.88;
+        if (rival.tagged) continue;
+        rival.x = rival.startX + Math.sin(this.elapsed*rival.pace+rival.phase)*2.05;
         rival.z = rival.startZ + (Math.cos(this.elapsed*.74+rival.phase)-.5)*.73;
       }
       this.updateHud();
@@ -158,7 +168,9 @@
         if (Math.abs(center[0]-.5) > Math.abs(upper[0]-center[0])+.009 ||
             Math.abs(center[1]-.5) > Math.abs(upper[1]-center[1])+.016) continue;
         const range = Math.hypot(this.view.x-rival.x,this.view.z-rival.z);
-        if (range<distance) { nearest=rival; distance=range; }
+        let blocked=false;
+        for (let i=.20;i<range;i+=.20) if (behindCover(this.view.x+(rival.x-this.view.x)*i/range,this.view.z+(rival.z-this.view.z)*i/range)) {blocked=true;break;}
+        if (!blocked && range<distance) { nearest=rival; distance=range; }
       }
       if (nearest) {
         nearest.tagged=true;
