@@ -241,6 +241,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .location, .balance { position: absolute; top: max(22px, calc(env(safe-area-inset-top) + 12px)); display: grid; gap: 3px; }
 .location { left: max(24px, env(safe-area-inset-left)); }
 .location span, .balance span { display: block; }
+@media(pointer:coarse){#hud .location,#hud .balance{background:linear-gradient(90deg,#172820db,#172820a1);border-radius:.32rem;padding:.25rem .39rem}.tag-tools button,.touch-controls button{color:#fff6df;text-shadow:0 1px 2px #13251c}}
 #hud-town { font: 500 1.55rem/1.08 Georgia, serif; }
 #hud-street, #hud-clock, #hud-agent, #arcade-status { font-size: .76rem; color: #e3e4d7; }
 #hud-clock { margin-top: 2px; color: #fff5df; }
