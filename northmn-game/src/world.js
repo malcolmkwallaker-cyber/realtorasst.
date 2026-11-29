@@ -1053,6 +1053,8 @@
       const file = career.file;
       const lot = this.features[file.id];
       const { stage } = career.record;
+      if(this.handoff && (this.handoff.site!==file.id || stage!=='sign' || driving || Math.hypot(player.x-this.handoff.client.x,player.z-this.handoff.client.z)>8))this.handoff=null;
+      if(this.handoff){this.visitor=this.handoff.client;return;}
       const showing = ['booked','tour','offer','inspection'].includes(stage);
       if (!showing || driving || Math.hypot(player.x-lot.x,player.z-lot.z)>45) {
         this.visitor = null;

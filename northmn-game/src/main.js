@@ -81,6 +81,7 @@
     }
 
     start(resume) {
+      this.world.handoff=null;
       const saved = resume && this.saved ? this.saved : null;
       this.setupScene(saved?.career.agent || this.choice);
       this.career = new ND.Career(this.choice,saved?.career);
@@ -152,6 +153,7 @@
     }
 
     endWorkday() {
+      this.world.handoff=null;
       const destination = this.gps?.id;
       const report = this.career.endDay();
       this.keys.clear();
@@ -818,8 +820,30 @@
       return attended;
     }
 
+    startHandoff() {
+      const c=this.career,p=this.player;
+      if(c.record.stage!=='sign' || !c.record.closingReviewed || c.state.minute<c.record.closeAt) return;
+      this.ui.close();
+      const place=this.world.standingSpot(p,[p,...this.world.people],1.2,q=>this.world.clearPath(p,q,.20));
+      if(!place){this.ui.notice('Step into the open space beside the closing table.');return;}
+      const client={...ND.visitors[c.file.id],...place,name:c.file.client,y:this.world.height(place.x,place.z),yaw:direction(place,p),steps:0};
+      this.world.handoff={site:c.file.id,client};
+      this.world.visitor=client;p.yaw=direction(p,client);p.pitch=0;
+      this.ui.visitorLine(client,'I’ve signed. Ready for the keys?');
+      this.updateHUD(true);this.frameDirty=true;
+    }
+
+    exchangeKeys() {
+      const handoff=this.world.handoff,c=this.career;
+      if(!handoff || handoff.site!==c.file.id || distance(this.player,handoff.client)>3.5)return;
+      const receipt=c.close();
+      if(!receipt)return;
+      this.world.handoff=null;this.clearRoute();this.changed();
+      this.ui.celebrate(receipt);
+    }
+
     clearObjectiveSpace(dt) {
-      if (this.driving) return;
+      if (this.driving || this.world.handoff) return;
       const c=this.career,site=this.world.features[c.file.id],office=this.world.features.office;
       const markers=[];
       if (['lead','title','sign'].includes(c.record.stage) && distance(this.player,office)<14) markers.push(office.deskApproach);
@@ -858,6 +882,9 @@
       const stage = r.stage;
       const picks = [];
       const objectives = [];
+      const handoff=this.world.handoff;
+      if(!talkOnly && handoff?.site===c.file.id && distance(p,handoff.client)<=3.5)
+        return {label:'Exchange keys with '+c.file.client,play:()=>this.exchangeKeys()};
       const doorAt = (site) => ND.toWorld(site,0,-site.d/2-.16);
       const add = (point,radius,label,play,visible=false,choices=picks) => {
         const d = distance(point,p);
@@ -952,6 +979,7 @@
 
     goal() {
       const p = this.player;
+      if(this.world.handoff)return {title:'Exchange keys',detail:this.career.file.client+' is ready at the closing table.',point:this.world.handoff.client};
       const goal = this.career.goal(this.world);
       const c = this.career;
       if (c.file.id==='ramble' && !c.file.gen && !c.record.coveredBy && !Number.isFinite(c.record.missedAt)) {

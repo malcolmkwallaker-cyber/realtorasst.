@@ -645,7 +645,7 @@
         '<div class="keys-handoff">'+keys+'<p>'+escape(s.client)+(s.side==='seller' ? (/ and | & /i.test(s.client)?' hand over the keys.':' hands over the keys.') : (/ and | & /i.test(s.client)?' get the keys.':' gets the keys.'))+'</p></div>'+
         '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(s.cashAfter)+'</strong>'+
         '<span>+'+money(s.earned)+(s.bonus ? ' with trust bonus' : '')+'</span></div>'+
-        '<dl class="details">'+stats.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+'</dl>'+
+        '<p class="detail">Liz · The signed file is in. Good work bringing this one home.</p><dl class="details">'+stats.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+'</dl>'+
         '<p class="detail">The SOLD sign goes up out front. This address can receive another client after '+time(s.nextAt,true)+'.</p>'+
         this.actions(actions)+'</div>';
       clearTimeout(this.toastTimer);
@@ -870,14 +870,8 @@
         copies.push('Check the final statement against the signed contract and inspection addendum.');
         actions.push(button('Review settlement statement',() => this.closingStatement(speaker),true));
       } else if (ready) {
-        copies.push(client+' has signed. The closing agent confirms the funds and deed. It’s time to hand over the keys.');
-        actions.push(button('Record the sale and hand over the keys',() => {
-          const summary = c.close();
-          if (!summary) return;
-          g.clearRoute();
-          g.changed();
-          this.celebrate(summary);
-        },true));
+        copies.push(client+' is ready to sign. Meet at the table to exchange keys.');
+        actions.push(button('Meet the client to exchange keys',()=>g.startHandoff(),true));
       } else {
         copies.push('The statement is ready. '+client+' will meet you here at the appointment.');
       }
