@@ -342,8 +342,12 @@
         vec3 beamRay = vPosition-uHeadlight;
         float travel = length(beamRay);
         float cone = smoothstep(.91,.989,dot(beamRay/max(travel,.01),uBeam));
-        float glow = cone*(1.-smoothstep(4.,58.,travel))*(.59+.41*max(n.y,0.));
-        lit += paint*vec3(.77,.67,.49)*glow;
+        float elevation=beamRay.y/max(1.,length(beamRay.xz));
+        float cutoff=1.-smoothstep(.012,.075,elevation);
+        float glow=cone*cutoff*(1.-smoothstep(4.,65.,travel))*(.55+.45*max(n.y,0.));
+        float reflective=(vMaterial==-8 || vMaterial==-7)?1.65:1.;
+        lit+=paint*vec3(.92,.80,.61)*glow*reflective*(1.-.55*uDay);
+        lit+=vec3(.26,.27,.25)*uSnow*glow*.17;
       }
       if (vMaterial == 0) lit *= (1. - uRain * .28);
       if (!uLow && vMaterial == 1) {
