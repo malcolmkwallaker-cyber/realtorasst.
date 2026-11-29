@@ -407,7 +407,7 @@
       if (r.stage === 'offer' && !seller) {
         const covered = r.coveredBy ? '<p class="detail">'+escape(career.role(r.coveredBy))+
           ' sent a walkthrough summary. Brief Riley yourself if you want evidence for a repair request.</p>' : '';
-        extra = covered+'<p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your buyer wants an inspection contingency.</p>'+
+        extra = covered+'<p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your buyer wants an inspection contingency. Price and seller-paid costs affect trust, from +6 for strong value to −15 for overpayment.</p>'+
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
@@ -900,7 +900,7 @@
           (result.important ? 'Thanks for pointing that out. I want the inspector to look at it.' :
             'Thanks. That helps me understand the condition.'));
       };
-      this.dialog(note[1],[note[2],'Does this need a follow-up before the client moves forward?'],[
+      this.dialog(note[1],[note[2],'Flag a significant defect for +14 base trust, or routine wear for −2. Logging routine wear earns +9, but overlooking a defect costs 5. Agent perks and the 100-point cap apply.'],[
         button('Flag for follow-up',() => log(true)),
         button('Log as routine',() => log(false)),
         button('Keep looking',() => this.close()),
@@ -990,6 +990,7 @@
           c.creditSupported ? 'Riley documented the concern you raised. You have evidence for the full credit.' :
           'The finding came up late. The seller may share the cost if you ask for a credit.');
       }
+      copies.push('Documented credit earns +5 trust. An unsupported full request costs 3. A buyer taking on a repair without credit costs 3.');
       this.dialog('Inspection with '+ND.visitors.inspector.name,copies,actions);
     }
 
