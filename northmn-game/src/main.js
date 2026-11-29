@@ -1117,9 +1117,9 @@
           }
         }
         const room=this.world.interiorAt(eye.x,eye.z);
-        const height=room?room.y+2.18:Math.max(ground+2.65,this.world.height(eye.x,eye.z)+1.7);
+        const height=room?room.y+1.86:Math.max(ground+2.65,this.world.height(eye.x,eye.z)+1.7);
         const aim=Math.atan2(p.x+fx*1.15-eye.x,eye.z-p.z-fz*1.15);
-        return ND.frame([eye.x,height,eye.z],aim,pitch*.66-.21,aspect,Math.PI/3.31);
+        return ND.frame([eye.x,height,eye.z],aim,pitch*.66-(room?.10:.21),aspect,room?Math.PI/2.35:Math.PI/3.31);
       }
       const clearance = this.world.cameraDistance(p.x,p.z,Math.sin(yaw),-Math.cos(yaw),.76);
       const setback = clearance<.69 ? this.world.cameraDistance(p.x,p.z,-Math.sin(yaw),Math.cos(yaw),.73-clearance) : 0;
