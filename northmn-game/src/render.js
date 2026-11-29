@@ -375,7 +375,16 @@
         float damp = uRain * smoothstep(.24,.72,grain);
         float fresnel = pow(1.-max(0.,dot(n,-dir)),3.);
         lit *= .88 + grain*.19;
-        lit = mix(lit,skyColor(reflect(dir,n)),damp*(.07+.43*fresnel));
+        float pool=smoothstep(.57,.72,grain)*uRain;
+        float rippleCell=max(length(fract(vPosition.xz*.81)-.5),.001);
+        float ring=cos(rippleCell*51.-uTime*6.)*exp(-rippleCell*5.)*uRain;
+        vec3 reflected=skyColor(reflect(dir,n));
+        lit=mix(lit,reflected*(1.+ring*.055),damp*(.07+.33*fresnel)+pool*.13);
+        lit=mix(lit,vec3(.49,.45,.37),.055*damp*(1.-pool));
+      }
+      if(!indoors && (vMaterial==6 || vMaterial==11 || vMaterial==14)){
+        float wet=uRain*(.28+.72*smoothstep(.24,.86,n.y));
+        lit*=1.-wet*.16;
       }
       if (vMaterial == 9) {
         float reflectivity = .23;
