@@ -380,6 +380,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
   text-shadow: var(--shadow);
 }
 .world-pin::before { content: '◆'; margin-right: 5px; font-size: .69em; }
+.world-pin.nearby-cue::after{content:'';position:absolute;width:.31rem;height:.31rem;background:#f0d7a1;border:1px solid #34433c;border-radius:50%;left:50%;top:100%}.world-pin.downstairs::before{content:'↘'}
 .world-pin.desk-pin { border-color: #f5cf85; box-shadow: 0 0 17px #e3b66d60; color: #ffe2a8; }
 .speedometer {
   position: absolute;

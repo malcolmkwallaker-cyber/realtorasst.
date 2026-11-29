@@ -1377,7 +1377,12 @@
         return;
       }
       const d = distance(this.player,target);
-      const xy = ND.project(camera,[target.x,(target.y??this.world.height(target.x,target.z))+(target.markerHeight??2.35),target.z]);
+      const site=Object.values(this.world.features).find(lot=>!target.evidence && distance(lot.threshold,target)<.52);
+      const anchor=site?ND.toWorld(site,-.42,-site.d/2-.085):target;
+      const markY=site?site.y+1.19:(target.y??this.world.height(target.x,target.z))+(target.markerHeight??2.35);
+      const xy=ND.project(camera,[anchor.x,markY,anchor.z]);
+      const below=markY<this.world.height(this.player.x,this.player.z)-.45;
+      el.classList.toggle('downstairs',below);
       if (target.walkMarker && (!xy || xy[0]<.06 || xy[0]>.94 || xy[1]<.1 || xy[1]>.8)) {
         const bearing=direction(this.player,target)-this.player.yaw;
         const right=Math.sin(bearing)>=0;
@@ -1394,7 +1399,9 @@
       el.hidden = false;
       el.classList.toggle('desk-pin',target===this.world.features.office.desk);
       el.classList.toggle('nearby-cue',!target.evidence && d<2.5);
-      el.style.left = 100*xy[0]+'%';
+      const visitor=this.world.visitor,vp=visitor && ND.project(camera,[visitor.x,visitor.y+1.64,visitor.z]);
+      const offset=vp && Math.abs(vp[0]-xy[0])<.095 && Math.abs(vp[1]-xy[1])<.075?(xy[0]<.5?-.083:.083):0;
+      el.style.left = 100*ND.clamp(xy[0]+offset,.09,.91)+'%';
       el.style.top = 100*xy[1]+'%';
       el.textContent = (target.label || goal.title)+(d>8 || target.walkMarker?' · '+(d<1609?Math.round(d)+' m':(d*ND.MILES).toFixed(1)+' mi'):'');
     }
