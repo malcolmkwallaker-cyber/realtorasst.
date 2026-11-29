@@ -248,7 +248,7 @@
     uniform float uRoomCeiling, uExposure, uWetness;
     uniform float uSnow, uMist;
     uniform mat3 uShadowBasis;
-    uniform bool uShadows, uHeadlights, uRoom, uHillside;
+    uniform bool uShadows, uHeadlights, uRoom, uHillside,uSpeaking;
     ${atmosphere}
     out vec4 oColor;
     float sunlight(float facing) {
@@ -511,6 +511,7 @@
       if (vMaterial == -2 || vMaterial == -9) {
         float reflectivity = .26 + .46 * pow(1. - max(0.,dot(n,-dir)),3.);
         vec3 reflected=reflect(dir,n);
+        if(uSpeaking && dist<8.)reflectivity*=.73;
         float dusty=vMaterial==-2?noise(vPosition.xz*.77+vPosition.y*.33):0.;
         vec3 sheen=mix(skyColor(reflected),uHaze,.33*dusty+.22*smoothstep(8.,75.,dist));
         lit=mix(lit,sheen,min(.61,reflectivity)*(1.-dusty*.17));
@@ -989,6 +990,7 @@
         gl.uniform2f(u.uRoomHalfSize,room.w/2-.12,room.d/2-.12);
         gl.uniform1f(u.uRoomCeiling,room.id==='office'?2.91:2.53);
       }
+      gl.uniform1i(u.uSpeaking,Number(Boolean(this.speaking)));
       gl.uniform1i(u.uHeadlights,Number(Boolean(headlights)));
       if (headlights) {
         gl.uniform3fv(u.uHeadlight,headlights.position);

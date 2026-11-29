@@ -1650,6 +1650,7 @@
         const room=Object.values(this.world.features).find(lot=>distance(eye,lot)<22) || null;
         const inside=!!this.world.interiorAt(eye.x,eye.z);
         this.eyeExposure=mix(this.eyeExposure??Number(inside),Number(inside),1-Math.exp(-frameDt*2.6));
+        this.renderer.speaking=Boolean(this.world.dialogSpeaker);
         this.renderer.begin(camera,this.seconds,minutes,this.rain-mist*.79-snow*.55,castShadows,{
           world:true,snow,mist,headlights:this.headlightBeam(minutes),room,exposure:this.eyeExposure,
         });
