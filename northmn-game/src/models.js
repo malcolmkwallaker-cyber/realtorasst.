@@ -223,15 +223,19 @@
   }
 
   function waterMark(mesh,z) {
-    const patches = [
-      [c('#9c917b'),[[-.89,.17],[-.89,.47],[-.79,.82],[-.69,.95],[-.58,.83],[-.44,.92],[-.29,.78],[-.08,.87],
-        [.17,.72],[.31,.62],[.41,.39],[.30,.17]]],
-      [c('#79715f'),[[-.79,.22],[-.77,.57],[-.68,.78],[-.58,.61],[-.43,.73],[-.27,.51],[-.08,.61],[.13,.43],[.25,.23]]],
-      [c('#857a67'),[[-.54,.54],[-.48,.88],[-.38,.86],[-.34,.70],[-.43,.49]]],
-    ];
-    for (const [index,[tint,outline]] of patches.entries()) {
-      const face = outline.map(([x,y])=>[x,y,z-index*.005]);
-      for (let i=1;i<face.length-1;i++) mesh.triangle(face[0],face[i],face[i+1],tint,M.drywall);
+    // Survey the wall in strips so the dried edge and mineral band follow the same contour.
+    const sections = 36, random = ND.rng(6193);
+    const rows = [0,.46,.83,.92,.96,1];
+    const colors = ['#867866','#948571','#a0927e','#c5bba1','#b4a993'];
+    let previous;
+    for (let i=0;i<=sections;i++) {
+      const t=i/sections, x=-1.14+t*1.78;
+      const crest=.15+Math.sin(t*Math.PI)*(.62+.08*Math.sin(t*17)+.035*Math.sin(t*79))+.025*random();
+      const column=rows.map(f=>[x,.12+(crest-.12)*f,z]);
+      if (previous) for (let j=0;j<colors.length;j++)
+        mesh.quad(previous[j],previous[j+1],column[j+1],column[j],c(colors[j]),M.drywall);
+      if (i%3===0) mesh.box(x,.217+random()*.016,z-.006,.035+random()*.04,.009,.006,c('#d6cbb0'));
+      previous=column;
     }
   }
 
