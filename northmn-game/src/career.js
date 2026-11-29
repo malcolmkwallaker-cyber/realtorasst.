@@ -1015,7 +1015,8 @@
     }
 
     payout() {
-      const gross = this.record.price*this.file.fee;
+      const earningBase=this.file.side==='buyer' || this.file.side!=='seller' ? Math.min(this.record.price-this.record.credit,this.file.reserve) : this.record.price;
+      const gross=Math.max(0,earningBase)*this.file.fee;
       const trust = this.record.trust;
       return { commission:Math.round(gross*.70),
         bonus:Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0)) };
