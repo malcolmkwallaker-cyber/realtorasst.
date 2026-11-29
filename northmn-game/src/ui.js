@@ -722,8 +722,8 @@
       const ink = canvas.getContext('2d');
       const colors = ['#f1ca88','#b3cdc0','#e3725f','#f4f0e4','#8fb3d9'];
       const bits = Array.from({length:110},(_,i) => ({
-        x:canvas.width*(.5+(Math.random()-.5)*.3), y:canvas.height*.42,
-        vx:(Math.random()-.5)*canvas.width*.9, vy:-(.35+Math.random()*.75)*canvas.height*1.4,
+        x:canvas.width*(i%2?.90:.10), y:canvas.height*.27,
+        vx:(i%2?1:-1)*(Math.random()-.30)*canvas.width*.19, vy:-(.35+Math.random()*.75)*canvas.height*1.4,
         spin:Math.random()*6, size:(4+Math.random()*5)*ratio, color:colors[i%colors.length],
       }));
       let previous = performance.now();
@@ -742,6 +742,7 @@
           bit.spin += dt*9;
           ink.fillStyle = bit.color;
           ink.save();
+          if(bit.x>canvas.width*.23 && bit.x<canvas.width*.77){ink.restore();continue;}
           ink.translate(bit.x,bit.y);
           ink.rotate(bit.spin);
           ink.fillRect(-bit.size/2,-bit.size/4,bit.size,bit.size/2);
