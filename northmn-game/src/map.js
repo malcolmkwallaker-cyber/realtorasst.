@@ -156,6 +156,7 @@
       if(view.arrival && view.route?.path.length) {
         const roadEnd=view.route.path.at(-1),lot=view.arrival,walk=lot.threshold;
         ctx.save();ctx.beginPath();ctx.moveTo(x(roadEnd.x),z(roadEnd.z));ctx.lineTo(x(lot.parking.x),z(lot.parking.z));ctx.lineTo(x(walk.x),z(walk.z));
+        if(view.zoom<8){const px=x(lot.parking.x),py=z(lot.parking.z);ctx.moveTo(px-3,py-3);ctx.lineTo(px-3,py+2);ctx.lineTo(px+3,py+2);}
         ctx.strokeStyle='#fbebc6';ctx.lineWidth=2.6;ctx.setLineDash([1,4]);ctx.stroke();ctx.restore();
       }
       const avoid = [];
@@ -253,7 +254,7 @@
         }
         ctx.save();
         ctx.translate(x(p.x),z(p.z));
-        const size=p.active?8:6;
+        const size=p.active?(p.arrived?6.5:8):6;
         ctx.translate(0,-size);
         ctx.beginPath();ctx.moveTo(0,size);ctx.lineTo(-size,0);ctx.lineTo(-size,-size*.53);
         ctx.lineTo(0,-size*1.19);ctx.lineTo(size,-size*.53);ctx.lineTo(size,0);ctx.closePath();
@@ -261,7 +262,7 @@
         ctx.fillStyle=p.active?palette.route:p.access?'#8cbebf':p.id==='office'?'#a1bfb2':'#8fa89e';ctx.fill();ctx.strokeStyle='#17271f';ctx.lineWidth=p.active?2:1.45;ctx.stroke();
         if(p.id==='hoyt'){ctx.strokeStyle='#d7c6a2';ctx.lineWidth=1.2;ctx.strokeRect(-size-2,-size*1.21,size*2+4,size*2.06);}
         ctx.font='bold '+(size+2)+'px system-ui';ctx.fillStyle='#1e352a';ctx.textAlign='center';
-        ctx.fillText(p.access?'≈':p.done?'✓':({office:'▤',cabin:'Λ',duluth:'≋',hoyt:'S'})[p.id]||'·',0,1);
+        ctx.fillText(p.active && p.arrived && p.visiting?'⌂':p.access?'≈':p.done?'✓':({office:'▤',cabin:'Λ',duluth:'≋',hoyt:'S'})[p.id]||'·',0,1);
         ctx.restore();
         if (!mini && p.active) label(p.label,x(p.x)+8,z(p.z)-2,palette.route,'700',11);
       }
