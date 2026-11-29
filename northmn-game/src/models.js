@@ -1072,7 +1072,7 @@
             const u=(n%16+.22)/16,v=1-(Math.floor(n/16)+1)/8;
             const u2=u+.56/16,v2=v+1/8;
             const advance=advances[i],suffixLetter=suffix && i>suffix.index;
-            const cap=suffixLetter?.177:!crossStreet?.218:.209,base=suffixLetter?.029:.014;
+            const cap=suffixLetter?.182:!crossStreet?.218:.209,base=suffixLetter?.029:.014;
             const a=[x,base,.041], b=[x+advance,base,.041], d=[x,cap,.041], e=[x+advance,cap,.041];
             x+=advance;
             mesh.triangle(a,b,e,ivory,M.streetLetter,[[u,v],[u2,v],[u2,v2]]);

@@ -164,6 +164,7 @@
       const label = (text, px, py, fill, weight='500',size=11) => {
         ctx.font = weight+' '+size+'px system-ui';
         const len = ctx.measureText(text).width;
+        if(!mini && text===view.stops?.find(p=>p.active)?.label){px=ND.clamp(px,4,Math.max(4,w-len-4));py=ND.clamp(py,size+4,h-4);}
         const bounds=[px-2,py-size,px+len+2,py+3];
         if(mini && (Math.abs(px-w/2)>w*.48 || Math.abs(py-h/2)>h*.43))return;
         if (bounds[0]<0 || bounds[2]>w || bounds[1]<0 || bounds[3]>h ||
