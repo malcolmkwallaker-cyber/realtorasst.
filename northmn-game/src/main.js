@@ -570,7 +570,8 @@
       car.speed += brake ? -Math.sign(car.speed)*Math.min(Math.abs(car.speed),dt*17*grip) :
         throttle ? acceleration*dt : car.cruise?0:-car.speed*Math.min(1,dt*.18);
       car.speed = clamp(car.speed,-7.4,Math.min(topSpeed,Math.max(limit*coffee,previousSpeed-dt*6)));
-      car.yaw += steering * Math.sign(car.speed) * Math.min(1,Math.abs(car.speed)/2) * dt *
+      car.steer=mix(car.steer||0,steering,1-Math.exp(-dt*12));
+      car.yaw += car.steer * Math.sign(car.speed) * Math.min(1,Math.abs(car.speed)/.55) * dt *
         (1.60-Math.min(.93,Math.abs(car.speed)*.027))*grip;
       const [hx,,hz] = angle(car.yaw);
       const dx = hx * car.speed * dt;
@@ -1172,7 +1173,7 @@
       byId('objective-detail').textContent = goal.detail;
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
-      byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise');
+      byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
       byId('hud-town').textContent = town.name;
