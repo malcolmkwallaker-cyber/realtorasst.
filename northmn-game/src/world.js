@@ -181,7 +181,7 @@
       this.townStops = Object.fromEntries(geo.towns.map((town) => [town.name, this.makeStop(town)]));
       const stop=this.townStops.Nashwauk;
       const partner=toWorld(stop,4.8,0);
-      this.partnerDesk={...partner,yaw:stop.yaw,y:this.geo.height(partner.x,partner.z)};
+      this.partnerDesk={...partner,yaw:stop.yaw,y:this.geo.height(partner.x,partner.z)+.08,w:5.2,d:4};
       const kiosk=new Mesh(),timber=color('#a78567');
       kiosk.floor(-2.6,.04,-2,5.2,4,color('#cebea3'),M.boards);
       kiosk.box(-2.6,0,1.9,5.2,2.8,.12,timber,M.cedar);
@@ -566,6 +566,7 @@
       if (this.bridgeDeck && contains(this.bridgeDeck,x,z,0)) {
         return Math.max(this.geo.height(x,z),this.bridgeDeck.y);
       }
+      if(this.hasReferralBoard && this.partnerDesk && contains(this.partnerDesk,x,z,0))return this.partnerDesk.y+.04;
       const deck = this.officeDeck(x,z);
       if (deck!==null) return deck;
       for (const lot of Object.values(this.features)) {
@@ -784,6 +785,7 @@
     }
 
     exclusion(x,z,pad) {
+      if(this.partnerDesk && contains(this.partnerDesk,x,z,pad+2.4))return true;
       return Object.values(this.features).some((lot) =>
         contains(lot,x,z,pad) || Math.hypot(x-lot.parking.x,z-lot.parking.z) < pad + 3.4);
     }
