@@ -1260,7 +1260,7 @@
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');
       if (quick || this.seconds>=(this.minimapAt||0)) {
         this.minimapAt = this.seconds+(this.renderer.low?.40:.24);
-        this.maps.draw(byId('minimap'),this.mapView({ x:p.x,z:p.z,zoom:this.driving?4.2:2.45,mini:true }));
+        this.maps.draw(byId('minimap'),this.mapView({ x:p.x,z:p.z,zoom:this.driving?4.2:2.45,mini:true,room:this.world.interiorAt(p.x,p.z) }));
       }
     }
 
