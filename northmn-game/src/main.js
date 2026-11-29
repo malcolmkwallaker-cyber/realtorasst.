@@ -1571,7 +1571,11 @@
       this.seconds+=dt;
       const exchange=this.world.fileMotion;
       if(exchange && (this.seconds-exchange.start>1.2 || this.reducedMotion))this.world.fileMotion=null;
-      const draw = this.frameDirty || ((!this.ui.panel || this.world.fileMotion) && timestamp>=this.nextDraw);
+      const speaker=this.world.dialogSpeaker;
+      const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
+      const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
+      const draw=this.frameDirty || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.world.fileMotion) && timestamp>=this.nextDraw);
+      this.lastDialogPhone=phonePose;
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
         const rate = this.renderer.low ? (this.started?30:16) :
@@ -1663,7 +1667,7 @@
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
-        if(onFoot && !this.walkCamera && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
+        if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
         this.weatherOverlay();
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);
