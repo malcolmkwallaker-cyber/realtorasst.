@@ -947,7 +947,7 @@
       beam(mesh,[x*.94,base,-hood],[x*.94,base,long-.15],.046,steel);
       beam(mesh, [x*.94,base,.19],[x*.735,top,.25],.079,tint);
       mesh.box(x-.049,.34,-wheelZ+arch,.098,.102,2*(wheelZ-arch),darkTrim);
-      mesh.box(side * (width - .19) - .13, base-.075, -long-.06, .26, .11, .045, c('#f2efdd'), M.lamp);
+      mesh.box(side * (width - .19) - .13, base-.075, -long-.06, .26, .11, .045, c(compact?'#c9dfec':'#f2e1bb'), M.lamp);
       mesh.box(side * (width - .135) - .10, base-.05, long-.03, .20, .145, .085, c('#902e23'), M.lamp);
       beam(mesh,[x*.89,base+.18,-hood+.43],[x*1.19,base+.27,-hood+.49],.06,darkTrim);
       mesh.box(x*1.19-.14,base+.24,-hood+.40,.28,.16,.17,tint,M.paint);

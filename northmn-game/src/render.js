@@ -402,11 +402,11 @@
       if (!indoors && uHeadlights && dist<73.) {
         vec3 beamRay = vPosition-uHeadlight;
         float travel = length(beamRay);
-        float cone = smoothstep(.91,.989,dot(beamRay/max(travel,.01),uBeam));
+        float cone = smoothstep(vMaterial==8?.881:.91,.989,dot(beamRay/max(travel,.01),uBeam));
         float elevation=beamRay.y/max(1.,length(beamRay.xz));
         float cutoff=1.-smoothstep(.012,.075,elevation);
         float glow=cone*cutoff*(1.-smoothstep(4.,65.,travel))*(.55+.45*max(n.y,0.));
-        float reflective=(vMaterial==-8 || vMaterial==-7 || vMaterial==-12)?1.65:1.;
+        float reflective=(vMaterial==-8 || vMaterial==-7 || vMaterial==-12 || vMaterial==-4)?1.65:1.;
         lit+=paint*vec3(.92,.80,.61)*glow*reflective*(1.-.55*uDay);
         lit+=vec3(.26,.27,.25)*uSnow*glow*.17;
       }
@@ -514,7 +514,7 @@
       }
       if(vMaterial==-10){float luminance=dot(light,vec3(.23,.65,.12));lit=mix(lit,paint*max(.62,luminance),.26+.18*uSnow);}
       if(vMaterial==-11)lit=paint*mix(vec3(dot(light,vec3(.23,.65,.12))),light,.27);
-      if (vMaterial == -3) lit = paint * (1.16-.07*uDay);
+      if (vMaterial == -3) lit = paint * (1.04-.045*uDay)*(1.-uMist*smoothstep(20.,140.,dist)*.20);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
         float groundHaze=exp(-max(0.,vPosition.y-uEye.y+1.1)*.12);
