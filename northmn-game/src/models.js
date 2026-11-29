@@ -825,7 +825,7 @@
     return mesh;
   }
 
-  function cockpit() {
+  function cockpit(steer=0) {
     const mesh = new Mesh();
     const dash = c('#30373a');
     const cloth = c('#525651');
@@ -855,11 +855,17 @@
     }
     const wheel = (angle) => [-.426+Math.cos(angle)*.179,1.239+Math.sin(angle)*.179,-.767-Math.sin(angle)*.06];
     for (let i=0;i<16;i++) beam(mesh,wheel(i*Math.PI/8),wheel((i+1)*Math.PI/8),.039,c('#222526'));
-    for (const spokes of [.42,2.70,4.72]) {
+    beam(mesh,[-.426,1.17,-1.04],[-.426,1.239,-.778],.075,dash);
+    mesh.box(.21,.47,-.36,.54,.14,.63,cloth,M.cloth);
+    mesh.box(.24,.56,.19,.48,.51,.10,cloth,M.cloth);
+    mesh.box(-.76,1.095,-1.79,1.53,.045,.27,c('#596e62'),M.paint);
+    for (const spokes of [.42,2.70,4.72].map(a=>a+steer*1.22)) {
       beam(mesh,[-.426,1.239,-.778],wheel(spokes),.051,dash);
     }
     mesh.ellipsoid(-.426,1.24,-.763,.073,.062,.035,dash,-1,10,6);
-    mesh.box(-.155,1.643,-1.161,.31,.086,.026,c('#464b48'),M.glass);
+    mesh.box(-.167,1.629,-1.165,.334,.112,.039,charcoal);
+    mesh.box(-.155,1.644,-1.123,.31,.084,.008,c('#768d96'),M.glass);
+    mesh.triangle([-.10,1.646,-1.111],[.08,1.646,-1.111],[.018,1.681,-1.111],c('#576059'));
     return mesh;
   }
 

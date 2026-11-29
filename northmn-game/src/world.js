@@ -1556,7 +1556,10 @@
       }
       if (carView) {
         const base=this.height(car.x,car.z)+.13;
-        render.draw(this.cockpit,car.x,base,car.z,car.yaw);
+        this.cockpitWheelViews??=new Map([[0,this.cockpit]]);
+        const index=Math.round((car.steer||0)*3);
+        if(!this.cockpitWheelViews.has(index))this.cockpitWheelViews.set(index,render.upload(Models.cockpit(index/3)));
+        render.draw(this.cockpitWheelViews.get(index),car.x,base,car.z,car.yaw);
         const speed=String(Math.round(Math.abs(car.speed)*2.23694)).padStart(3,' ');
         for (let i=0;i<speed.length;i++) {
           if (speed[i]===' ') continue;
