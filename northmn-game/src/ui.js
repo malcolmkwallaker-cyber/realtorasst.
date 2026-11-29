@@ -1203,10 +1203,11 @@
       if (!this.mapPose) this.regionMap(canvas);
       const zoom = (factor,px=canvas.clientWidth/2,pz=canvas.clientHeight/2) => {
         const pose = this.mapPose;
-        const next = ND.clamp(pose.zoom*factor,1.5,1300);
+        const next = ND.clamp(pose.zoom*factor,.35,3500);
         pose.x += (px-canvas.clientWidth/2)*(pose.zoom-next);
         pose.z += (pz-canvas.clientHeight/2)*(pose.zoom-next);
         pose.zoom = next;
+        byId('all-map').textContent='Region · '+Math.round(next*100)/100+' m/px';
         this.drawMap();
       };
       byId('zoom-in').onclick = () => zoom(.65);
@@ -1296,7 +1297,9 @@
       }
       const miles = selected.route.meters * ND.MILES;
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
-      el.innerHTML = '<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+g.career.tripFuel(miles).toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
+      const file=ND.files.find(f=>f.id===selected.id);
+      const photo=file && Number.isInteger(file.photo)?'<div class="case-photo" data-photo="'+file.photo+'" role="img" aria-label="Listing photo"></div>':'';
+      el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+g.career.tripFuel(miles).toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
         Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
