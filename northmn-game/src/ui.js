@@ -349,12 +349,15 @@
         const r = c.state.files[file.id];
         const at = r[dates[r.stage]];
         if (!Number.isFinite(at)) return [];
-        return [{at,client:file.client,label:labels[r.stage],covered:r.coveredBy}];
+        const site=this.game.world.features[r.stage==='sign'?'office':file.id];
+        const route=this.game.geo.route(this.game.car,site.parking);
+        const travel=route?Math.ceil(c.driveMinutes(route.meters*ND.MILES)):null;
+        return [{at,client:file.client,label:labels[r.stage],covered:r.coveredBy,travel}];
       }).sort((a,b)=>a.at-b.at);
       if (!visits.length) return '';
       return '<section class="agenda" aria-label="Appointments"><h3>Appointments</h3><ul>'+
-        visits.map(({at,client,label,covered}) => '<li><strong>'+escape(label+' · '+client)+'</strong><span>'+
-          escape(time(at,true)+(covered?' · '+c.role(covered)+' covering':''))+'</span></li>').join('')+'</ul></section>';
+        visits.map(({at,client,label,covered,travel}) => '<li><strong>'+escape(label+' · '+client)+'</strong><span>'+
+          escape(time(at,true)+(travel!==null?' · '+travel+' min drive · depart '+time(at-travel,true):'')+(covered?' · '+c.role(covered)+' covering':''))+'</span></li>').join('')+'</ul></section>';
     }
 
     deal() {
