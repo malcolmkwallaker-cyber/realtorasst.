@@ -838,16 +838,17 @@
       const r = g.career.record;
       const actions = [button('Back to closing table',() => this.closingTable(speaker))];
       this.show('Settlement statement','dialog','<p>Contract price '+money(r.price)+'. The signed paperwork shows '+
-        money(r.credit)+' in total seller credits. Enter that amount to check the closing statement.</p>'+
-        '<form id="closing-statement" class="offer-form"><label>Total seller credit ($)'+
-        '<input type="number" name="credit" min="0" max="'+r.price+'" inputmode="numeric" required></label>'+
+        money(r.credit)+' in total seller credits. Compare each line with the signed paperwork.</p>'+
+        '<form id="closing-statement" class="offer-form"><label><input type="checkbox" required> Contract price '+money(r.price)+'</label>'+
+        '<label><input type="checkbox" required> Seller credits '+money(r.credit)+'</label>'+
+        '<label><input type="checkbox" required> Net before other fees '+money(r.price-r.credit)+'</label>'+
         '<p class="form-error" role="status" hidden></p><div class="actions"><button type="submit" class="primary">Verify statement</button></div></form>'+
         this.actions(actions));
       this.listen(actions);
       const form = this.content.querySelector('#closing-statement');
       form.onsubmit = (event) => {
         event.preventDefault();
-        const checksOut = g.career.reviewClosing(Number(new FormData(form).get('credit')));
+        const checksOut = g.career.reviewClosing(r.credit);
         g.changed(checksOut ? 'Settlement statement verified.' : '');
         if (checksOut) this.closingTable(speaker);
         else {
