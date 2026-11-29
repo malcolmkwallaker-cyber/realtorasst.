@@ -632,7 +632,7 @@
         '<p>'+escape(f.intake)+'</p></div>'+
         '<dl class="details">'+details.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+
         '</dl>'+(career.recentTrust.has(r)?'<p class="detail">'+escape(career.recentTrust.get(r))+'</p>':'')+extra+this.actions(actions);
-      return { html, actions };
+      return { html:html+((r.stage==='lost' || ['inspection','title','sign','closed'].includes(r.stage))?this.negotiationLog(r):''), actions };
     }
 
     submitOffer(event,form) {
@@ -715,7 +715,9 @@
       const who = { you:'You', seller:'Seller', buyer:'Buyer' };
       const label = (entry) => who[entry.by]+({ list:' listed at', hold:' held at', final:' final', accept:' accepted', new:' (new buyer)' }[entry.kind]||'');
       const history=r.log.slice(-6);
-      return '<ol class="nego-log" aria-label="Negotiation">'+history.map((entry,i)=>{
+      const settled=r.price>0 && !['offer','counter','market','lost'].includes(r.stage);
+      const outcome=r.stage==='lost'?'<p class="withdrawn-file">Offer withdrawn</p>':settled?'<p class="agreement-file">✓ Agreed · '+money(r.price)+'<small>Seller-paid costs '+money(r.credit||r.buyerCosts||0)+'</small></p>':'';
+      return outcome+'<ol class="nego-log" aria-label="Negotiation">'+history.map((entry,i)=>{
         const prev=history[i-1],delta=prev?entry.amount-prev.amount:0;
         const change=prev?(delta?(delta>0?'↑ +':'↓ −')+money(Math.abs(delta)):'Price held'):'Opening terms';
         return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
