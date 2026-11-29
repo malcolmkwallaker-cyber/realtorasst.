@@ -342,6 +342,13 @@
       });
       this.content.querySelector('[data-gallery]')?.addEventListener('click',()=>this.album(career.file.id));
       if(tab==='inbox') {
+        for(const row of this.content.querySelectorAll('[data-row]')){
+          const file=ND.files.find(f=>f.id===row.dataset.row);if(!file)continue;
+          const r=career.state.files[file.id],profile=ND.portraits[file.staff];
+          if(profile){const img=document.createElement('img');img.src=profile;img.alt='';img.className='headshot';row.prepend(img);}
+          row.classList.toggle('new-file',r.stage==='lead');
+          if(Number.isFinite(r.showAt)){const due=document.createElement('small');due.className='message-time';due.textContent=time(r.showAt,true);row.querySelector('.row-text').append(due);}
+        }
         byId('inbox-filter').onchange=e=>{this.inboxFilter=e.target.value;this.phone('inbox');};
         byId('inbox-sort').onchange=e=>{this.inboxSort=e.target.value;this.phone('inbox');};
       }

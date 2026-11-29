@@ -17,6 +17,8 @@
 .tank-gauge i {display:block;width:var(--tank);height:100%;background:repeating-linear-gradient(90deg,#c6c99e 0 8px,#36463a 8px 10px)}
 .tank-gauge::after {position:absolute;content:"";top:-2px;bottom:-2px;left:20%;border-left:2px solid #f7bc87}
 .tank-gauge.reserve i {background:#ecac76}#hud-clock::before {content:"◷ ";color:#e7d2a6}
+.new-file {border-inline-start:3px solid #d1ba88}
+.message-time {font-variant-numeric:tabular-nums;opacity:.88}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
