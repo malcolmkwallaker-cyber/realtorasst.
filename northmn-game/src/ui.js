@@ -695,6 +695,7 @@
       }
       actions.push(button(onPhone ? 'Back to phone' : 'Back to work',() => onPhone ? this.phone(relevant ? 'deal' : 'team') : this.close()));
       const lines = ND.conversation(person,career,g.world.features[f.id]);
+      if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
       if (relevant) lines.push(f.guidance);
       this.dialog(person.name,[person.title,...lines],actions,real);
     }

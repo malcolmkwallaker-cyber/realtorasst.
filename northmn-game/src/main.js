@@ -916,7 +916,7 @@
       for (const person of this.world.people) {
         if (person.id === p.agent) continue;
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
-        else add(person,2.05,'Talk to '+person.short,() => g.ui.person(person.id,false),true);
+        else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
       const visitor = this.world.visitor;
       if (visitor) add(visitor,1.85,'Talk to '+visitor.name,() => this.ui.talkToVisitor(visitor),true);
