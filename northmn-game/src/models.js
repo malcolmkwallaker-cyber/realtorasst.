@@ -255,6 +255,12 @@
     }
     mesh.at(0,0,-d/2+.267,Math.PI,()=>{
       for (const side of [-1,1]) window(mesh,side*w*.27-1.01,.92,0,2.02,1.02,false,true);
+      const fabric=c(cabin?'#a45741':lot.id==='range'?'#627060':'#dfc798');
+      for (const side of [-1,1]) {
+        mesh.box(side*w*.27-1.13,1.99,-.07,2.26,.04,.06,steel);
+        for (const edge of [-1,1]) for(let fold=0;fold<4;fold++)
+          mesh.box(side*w*.27+edge*.92+fold*.035,.78,-.082-(fold%2)*.02,.05,1.20,.045,fabric,M.cloth);
+      }
       if (lot.id==='ramble') {
         mesh.box(w*.27-.52,.913,-.068,.71,.052,.013,c('#a2a899'));
         mesh.box(w*.27-.48,.932,-.074,.18,.025,.012,c('#7f8e80'));
@@ -279,6 +285,7 @@
     for (const [offset,tint] of [[.62,'#a77853'],[1.38,'#667d72'],[2.04,'#cab29b']]) {
       mesh.box(-w/2+offset,.61,-d/2+1.01,.36,.28,.17,c(tint),M.cloth);
     }
+    plant(mesh,w/2-.66,0,lot.partitionZ-.53,cabin?.86:.62);
     const lampX = -w/2+.43;
     const lampZ = -d/2+1.89;
     mesh.round(lampX,.014,lampZ,.17,.15,.03,steel,-1,10);
