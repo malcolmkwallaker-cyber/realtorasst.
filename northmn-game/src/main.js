@@ -857,6 +857,8 @@
         if (title) {
           objective(o.deskApproach,4.25,title,() => this.ui.desk());
         }
+        add(ND.toWorld(o,-1.55,4.16),2.65,'Read live deal board',()=>this.ui.dialog('Office deal board',
+          ND.files.map(f=>f.client+' · '+this.world.features[f.id].town+' · '+ND.status[c.state.files[f.id].stage]),[button('Open a file',()=>this.ui.phone('inbox'))]));
         if (this.world.hasReferralBoard) add(ND.toWorld(o,-o.w/2+.8,-.35),1.45,'Read regional referral board',()=>this.ui.phone('ledger'));
         if (p.agent==='brother-malcolm') {
           add(o.expenseFloat,1.9,'Check the expense envelope',() => this.ui.brotherCash());
