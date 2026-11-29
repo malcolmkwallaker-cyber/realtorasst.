@@ -1174,6 +1174,7 @@
       const center = this.geo.townFor(x0+CHUNK/2,z0+CHUNK/2);
       const dist = Math.hypot(center.x-x0-CHUNK/2,center.z-z0-CHUNK/2);
       const urban = dist < (center.name === 'Duluth' ? 6100 : center.name === 'Grand Rapids' ? 2450 : 1440);
+      const fringe=clamp((dist/(center.name==='Duluth'?6100:center.name==='Grand Rapids'?2450:1440)-.48)/.62,0,1);
       const dense = urban && (center.name === 'Duluth' || center.name === 'Hibbing') && dist < 2600;
       const mesh = new Mesh();
       const boxes = [];
@@ -1218,7 +1219,7 @@
           for (let j = 9; j < CHUNK; j += 23) {
             const x = x0 + i + (random()-.5)*9;
             const z = z0 + j + (random()-.5)*9;
-            if (this.exclusion(x,z,9) || this.geo.wet(x,z) || random() < (dense ? .12 : .33)) continue;
+            if (this.exclusion(x,z,9) || this.geo.wet(x,z) || random() < (dense ? .12 : .29)+fringe*.30) continue;
             const road = this.geo.nearest(x,z,dense ? 34 : 46);
             if (!road || road.segment.type === 3 || road.distance < road.segment.width/2+8) continue;
             const yaw = Math.atan2(road.x-x, z-road.z);
@@ -1233,7 +1234,7 @@
         for (let j = 6; j < CHUNK; j += urban ? 15 : 12) {
           const x = x0+i+(random()-.5)*9;
           const z = z0+j+(random()-.5)*9;
-          if (random() < (urban ? .62 : .22) || this.exclusion(x,z,3) || this.geo.wet(x,z)) continue;
+          if (random() < (urban ? .63-fringe*.35 : .22) || this.exclusion(x,z,3) || this.geo.wet(x,z)) continue;
           const road = this.geo.nearest(x,z,12);
           if (road && road.distance < road.segment.width/2+(urban ? 3.2 : 5)) continue;
           if (boxes.some((box) => contains(box,x,z,.7))) continue;
@@ -1241,7 +1242,17 @@
           const rise=y-(this.geo.height(x+13,z)+this.geo.height(x-13,z)+this.geo.height(x,z+13)+this.geo.height(x,z-13))*.25;
           const h=((urban ? 4.7 : 5.6) + random()*(urban ? 9 : 12))*Math.max(.77,1-Math.max(0,rise)*.055);
           const birch = random() < (urban ? .36 : .17);
-          mesh.at(x,y,z,random()*6.28,() => (birch ? Models.birch : Models.pine)(mesh,h,random,low));
+          const clustered=!urban && Math.sin(x*.031+z*.026)+Math.cos(x*.009-z*.014)>.62;
+          mesh.at(x,y,z,random()*6.28,()=> (birch?Models.birch:Models.pine)(mesh,h,random,low,clustered));
+          if(!urban || low){
+            const radius=Math.max(.31,h*(clustered?.087:.058));
+            const rim=[];
+            for(let j=0;j<7;j++){
+              const a=j*Math.PI*2/7,px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius;
+              rim.push([px,this.geo.height(px,pz)+.030,pz]);
+            }
+            for(let j=0;j<rim.length;j++)mesh.triangle([x,y+.03,z],rim[j],rim[(j+1)%rim.length],color(clustered?'#646c50':'#72805b'),M.grass);
+          }
           const sample=Math.abs(Math.floor(x*3+z*7))%9;
           if(!urban && sample<3){
             const slope=Math.atan2(this.geo.height(x+2,z)-this.geo.height(x-2,z),this.geo.height(x,z-2)-this.geo.height(x,z+2));

@@ -811,7 +811,7 @@
     return { w, d };
   }
 
-  function pine(mesh, h, r, low = false) {
+  function pine(mesh,h,r,low=false,clustered=false) {
     const sample=r();
     // Tall open-trunk red pine, narrow black spruce, and a full balsam fir skirt.
     const [spread,base,spacing,taper,tip]=sample<.33 ? [.24,.50,.075,.115,.76] :
@@ -820,7 +820,7 @@
     mesh.round(0, -.21, 0, h * .034, h * .009, h * .91, [.80,.80,.72], M.bark, 6);
     const shades = [[.87,1.10,.80], [.93,1.20,.89], [.94,1.13,.80]];
     const offset = r() * 6.28;
-    const tiers = low ? [0,2,4] : [0,1,2,3,4];
+    const tiers=clustered?(low?[1,2,4]:[1,2,3,4]):low?[0,2,4]:[0,1,2,3,4];
     for (const tier of tiers) {
       const y = h*(base+tier*spacing);
       const rad = width*(1-tier*taper);
