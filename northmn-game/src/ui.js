@@ -716,7 +716,7 @@
       const label = (entry) => who[entry.by]+({ list:' listed at', hold:' held at', final:' final', accept:' accepted', new:' (new buyer)' }[entry.kind]||'');
       const history=r.log.slice(-6);
       const settled=r.price>0 && !['offer','counter','market','lost'].includes(r.stage);
-      const outcome=r.stage==='lost'?'<p class="withdrawn-file">Offer withdrawn</p>':settled?'<p class="agreement-file">✓ Agreed · '+money(r.price)+'<small>Seller-paid costs '+money(r.credit||r.buyerCosts||0)+'</small></p>':'';
+      const outcome=r.stage==='lost'?'<p class="withdrawn-file">Offer withdrawn</p>':settled?'<p class="agreement-file">✓ Agreed · '+money(r.price)+'<small>Total agreed credits '+money(r.credit??0)+'</small></p>':'';
       return outcome+'<ol class="nego-log" aria-label="Negotiation">'+history.map((entry,i)=>{
         const prev=history[i-1],delta=prev?entry.amount-prev.amount:0;
         const change=prev?(delta?(delta>0?'↑ +':'↓ −')+money(Math.abs(delta)):'Price held'):'Opening terms';
