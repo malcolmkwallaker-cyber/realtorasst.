@@ -822,6 +822,7 @@
       if (this.driving) return;
       const inside = lot.lobby || ND.toWorld(lot,0,-lot.d/2+2.12);
       const focus = lot.type === 'office' ? lot.desk : this.walkPoints(lot).living;
+      if(this.world.visitor?.site===lot.id){this.world.doorGaze={id:lot.id,point:lot.entry,until:this.seconds+1.6};}
       this.transitionDoor(inside,direction(inside,focus));
     }
 
