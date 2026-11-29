@@ -460,6 +460,15 @@
       vec3 ray = normalize(uForward + uRight * vScreen.x / uLens.x + uUp * vScreen.y / uLens.y);
       vec3 sky = skyColor(ray);
       float h = max(.028, ray.y);
+      float warmBand=exp(-abs(ray.y-.035)*12.)*(1.-smoothstep(.24,.91,uDay));
+      sky+=vec3(.12,.045,.012)*warmBand;
+      vec2 high=ray.xz/(h+.19)*5.1+vec2(uTime*.0019,-uTime*.0008);
+      float cirrus=smoothstep(.56,.83,noise(high*vec2(1.,3.))+noise(high*.49)*.12)*smoothstep(.025,.26,ray.y);
+      sky=mix(sky,uHaze*.93+uSunTint*.16,cirrus*.28*(1.-uRain));
+      vec2 cell=ray.xz/max(.17,h+.1)*185.;
+      float starHash=hash(floor(cell));
+      float star=step(.993,starHash)*(1.-smoothstep(.01,.14,length(fract(cell)-.5)));
+      sky+=vec3(.69,.76,.86)*star*(1.-smoothstep(.18,.39,uDay))*smoothstep(.11,.55,ray.y)*(1.-uRain);
       vec2 p = ray.xz / (h+.12) * 2.6 + vec2(uTime*.013, uTime*.006);
       float c = uLow ? noise(p)*.66 + .16 :
         noise(p)*.57 + noise(p*2.09)*.25 + noise(p*4.13)*.13 + noise(p*8.41)*.05;
