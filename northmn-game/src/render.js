@@ -197,6 +197,7 @@
       float depth = dot(d, uForward);
       gl_Position = vec4(dot(d, uRight) * uLens.x, dot(d, uUp) * uLens.y + uShiftY * depth,
         depth * 1.000045 - 0.18, depth);
+      if(aMaterial==-12. || aMaterial==-14.)gl_Position.z-=min(.0015,depth*.000012);
       vPosition = p;
       vNormal = n;
       vColor = aColor;

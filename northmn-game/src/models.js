@@ -756,8 +756,8 @@
         const heel=[2.39,pitch(2.39),1.67], lip=[2.97,pitch(2.97)+.22,1.54];
         mesh.quad([2.4,pitch(2.4)+.004,1.62],[2.99,pitch(2.99)+.004,1.54],
           [2.99,pitch(2.99)+.004,2.04],[2.4,pitch(2.4)+.004,2.04],c('#4b4540'));
-        mesh.quad(heel,lip,[2.97,pitch(2.97)+.09,2.09],[2.39,pitch(2.39),2.09],c('#888c83'));
-        beam(mesh,heel,lip,.018,c('#cbd0bd'));
+        mesh.quad(heel,lip,[2.97,pitch(2.97)+.09,2.09],[2.39,pitch(2.39),2.09],c('#777a73'));
+        beam(mesh,heel,lip,.018,c('#afb4aa'));
         mesh.box(2.15,h+2.09,1.84,.64,.08,.64,c('#545c59'));
       }
       if (cabin) {
