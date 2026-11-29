@@ -1112,7 +1112,9 @@
         button('Next photo',()=>this.album(id,(index+1)%photos.length,back),true)];
       this.show(lot.name,'album','<figure class="survey-image"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"><figcaption>'+
         escape(pic.name)+' · '+(index+1)+' / '+photos.length+'</figcaption></figure><canvas class="camera-plan" width="240" height="144" aria-label="Floor plan showing photographer position and direction"></canvas>'+this.actions(actions));
-      const ctx=this.content.querySelector('canvas').getContext('2d');
+      const plan=this.content.querySelector('.camera-plan');
+      if(pic.activity){plan.remove();this.listen(actions);return;}
+      const ctx=plan.getContext('2d');
       const range=Math.max(lot.w/2+2,Math.abs(pic.eye[0])+2,Math.abs(pic.eye[1])+2),s=65/range;
       ctx.translate(120,72);ctx.scale(s,s);ctx.strokeStyle='#c9d4c1';ctx.fillStyle='#34473e';ctx.lineWidth=1.3/s;
       ctx.fillRect(-lot.w/2,-lot.d/2,lot.w,lot.d);ctx.strokeRect(-lot.w/2,-lot.d/2,lot.w,lot.d);
