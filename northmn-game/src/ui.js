@@ -1368,11 +1368,12 @@
     }
 
     saveSlots() {
-      const g=this.game,actions=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
+      const g=this.game,actions=[],shots=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       for(let i=1;i<=3;i++) {
         const key='north-desk-slot-'+i;
         let slot;try {slot=JSON.parse(localStorage.getItem(key));} catch {}
         const label='Slot '+i;
+        if(slot?.career)shots.push({slot:i,photo:this.locationPhoto(slot),hour:slot.career.minute%1440/60});
         lines.push(label+' · '+(slot?.career?time(slot.career.minute,true)+' · '+money(slot.career.cash):'Empty'));
         const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
         actions.push(button('Save to '+label,()=>slot?this.dialog('Replace '+label+'?',['The existing snapshot will be replaced.'],[button('Replace snapshot',write),button('Cancel',()=>this.saveSlots())]):write()));
@@ -1380,6 +1381,9 @@
           button('Load snapshot',()=>{g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
       }
       this.dialog('Career saves',lines,actions);
+      const linesEl=this.content.querySelectorAll('.dialog-copy p');
+      for(const {slot,photo,hour} of shots){const img=document.createElement('img');img.className='resume-preview';img.src=photo.src;img.alt=photo.name;
+        linesEl[slot].prepend(img,document.createTextNode(hour<6||hour>19?' ☾ ':' ☀ '));}
     }
 
     pause() {

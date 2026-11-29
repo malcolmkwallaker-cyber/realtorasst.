@@ -202,7 +202,7 @@
         this.saved=data;
         this.savedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
         const indicator=byId('saved-career');
-        indicator.textContent='Saved '+this.savedAt;indicator.hidden=false;
+        indicator.textContent='✓ Saved '+this.savedAt;indicator.hidden=false;
         clearTimeout(this.hideSaved);this.hideSaved=setTimeout(()=>{indicator.hidden=true;},1800);
       }
     }
