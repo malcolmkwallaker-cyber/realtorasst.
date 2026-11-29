@@ -619,15 +619,15 @@
       mesh.quad([-.265,.418,-long-.079],[.265,.418,-long-.079],[.265,.618,-long-.079],[-.265,.618,-long-.079],ivory,M.plate);
       mesh.quad([.265,.468,long+.041],[-.265,.468,long+.041],[-.265,.668,long+.041],[.265,.668,long+.041],ivory,M.plate);
     }
-    mesh.quad([-width*.93,base,-hood], [width*.93,base,-hood], [width*.73,top,-hood+.57],
-      [-width*.73,top,-hood+.57], glass, M.glass);
-    mesh.quad([width*.93,base,long-.15], [-width*.93,base,long-.15], [-width*.73,top,long-.49],
-      [width*.73,top,long-.49], glass, M.glass);
     if(compact){
       mesh.ellipsoid(-.34,base+.34,-.21,.13,.16,.12,c('#bb8c70'),-1,9,5);
       mesh.ellipsoid(-.34,base+.14,-.18,.24,.19,.17,c('#7c6e64'),M.cloth,8,4);
       mesh.ellipsoid(-.34,base+.45,-.19,.14,.065,.12,charcoal,-1,8,4);
     }
+    mesh.quad([-width*.93,base,-hood], [width*.93,base,-hood], [width*.73,top,-hood+.57],
+      [-width*.73,top,-hood+.57], glass, compact?M.windshield:M.glass);
+    mesh.quad([width*.93,base,long-.15], [-width*.93,base,long-.15], [-width*.73,top,long-.49],
+      [width*.73,top,long-.49], glass, M.glass);
     mesh.box(-width*.74, top - .02, -hood+.55, width*1.48, .081, long+hood-.97, tint,M.paint);
     for (const side of [-1,1]) {
       const x = side * width;

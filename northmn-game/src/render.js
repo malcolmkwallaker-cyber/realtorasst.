@@ -25,7 +25,7 @@
   const SURFACE = Object.freeze({
     asphalt: 0, grass: 1, concrete: 2, siding: 3, shingles: 4, brick: 5,
     oak: 6, bark: 7, gravel: 8, water: 9, needles: 10, cedar: 11, drywall: 12,
-    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8,
+    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9,
   });
 
   function color(hex) {
@@ -356,7 +356,7 @@
         float glint = uLow ? 0. : pow(max(0., dot(reflect(dir,n),uSun)), 116.);
         lit = mix(lit, skyColor(reflect(dir,n)), reflectivity) + glint * .78 * uDay * sun;
       }
-      if (vMaterial == -2) {
+      if (vMaterial == -2 || vMaterial == -9) {
         float reflectivity = .26 + .46 * pow(1. - max(0.,dot(n,-dir)),3.);
         lit = mix(lit, skyColor(reflect(dir,n)), reflectivity);
       }
@@ -373,7 +373,7 @@
         float fogWeight = 1. - exp(-dist * (.00037 + uRain * .0017 + dust));
         lit = mix(lit, skyColor(dir), fogWeight);
       }
-      oColor = vec4(lit, vMaterial == -5 ? .24 : 1.);
+      oColor = vec4(lit, vMaterial == -5 ? .24 : vMaterial == -9 ? .36 : 1.);
     }
   `;
 
