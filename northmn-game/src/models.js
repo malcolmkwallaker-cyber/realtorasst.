@@ -43,6 +43,7 @@
 
   function window(mesh, x, y, z, w, h, lit = false, through = false) {
     if (through) {
+      mesh.triangle([x+.08,y+.10,z-.03],[x+.16,y+.10,z-.03],[x+w*.45,y+h-.08,z-.03],c('#c6d8d8'),M.glass);
       for (const edge of [x-.045,x+w-.025]) mesh.box(edge,y,z-.023,.07,h,.09,ivory);
       for (const edge of [y-.06,y+h-.03]) mesh.box(x-.045,edge,z-.023,w+.09,.09,.09,ivory);
     } else {
@@ -446,6 +447,7 @@
       if (type === 'brick') window(mesh, s * w * .27 - 1.0, 3.43, front, 2, 1.25);
       mesh.at(s * (w / 2 + .01), 0, .14, -s * Math.PI / 2, () => {
         window(mesh, -1.32, 1.06, 0, 2.64, 1.1);
+        if(lot.id==='duluth' && s===1)mesh.box(-1.21,1.15,-.049,1.13,.87,.024,c('#bec7c2'),M.drywall);
       });
     }
     if (office) {
