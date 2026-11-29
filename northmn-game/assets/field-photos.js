@@ -15,6 +15,19 @@ ND.listingPhotos={
       "src": "assets/photos/office-front.webp"
     },
     {
+      "id": "winter",
+      "name": "Office approach in winter",
+      "eye": [
+        -8,
+        -16.25
+      ],
+      "aim": [
+        0,
+        -4.83
+      ],
+      "src": "assets/photos/office-winter.webp"
+    },
+    {
       "id": "desk",
       "name": "Reception and signing desk",
       "eye": [
@@ -39,6 +52,32 @@ ND.listingPhotos={
         -5.05
       ],
       "src": "assets/photos/office-night.webp"
+    },
+    {
+      "id": "walking-view",
+      "name": "Walking at eye level",
+      "eye": [
+        0,
+        -9.85
+      ],
+      "aim": [
+        0.2,
+        -4.8999999999999995
+      ],
+      "src": "assets/photos/office-walking-view.webp"
+    },
+    {
+      "id": "follow-view",
+      "name": "Following on the office approach",
+      "eye": [
+        0,
+        -12.95
+      ],
+      "aim": [
+        0.1,
+        -5.45
+      ],
+      "src": "assets/photos/office-follow-view.webp"
     },
     {
       "id": "shack",
@@ -126,6 +165,19 @@ ND.listingPhotos={
       "src": "assets/photos/office-cockpit.webp"
     },
     {
+      "id": "follow-drive",
+      "name": "Following the SUV on Pokegama",
+      "eye": [
+        -7.409999999999999,
+        -15.967000000000004
+      ],
+      "aim": [
+        9.19,
+        -16.277000000000005
+      ],
+      "src": "assets/photos/office-follow-drive.webp"
+    },
+    {
       "id": "truck",
       "name": "Logging truck on the office approach",
       "eye": [
@@ -152,6 +204,19 @@ ND.listingPhotos={
         -3.8299999999999996
       ],
       "src": "assets/photos/ramble-front.webp"
+    },
+    {
+      "id": "winter",
+      "name": "Front walk in winter",
+      "eye": [
+        -6,
+        -15.25
+      ],
+      "aim": [
+        0,
+        -3.8299999999999996
+      ],
+      "src": "assets/photos/ramble-winter.webp"
     },
     {
       "id": "living",
@@ -203,6 +268,19 @@ ND.listingPhotos={
         0.598
       ],
       "src": "assets/photos/ramble-rear.webp"
+    },
+    {
+      "id": "trap",
+      "name": "Sink, open cabinet and dry trap",
+      "eye": [
+        3.29,
+        -1.8099999999999996
+      ],
+      "aim": [
+        3.41,
+        -3.4499999999999997
+      ],
+      "src": "assets/photos/ramble-trap.webp"
     },
     {
       "id": "outside",
@@ -276,6 +354,32 @@ ND.listingPhotos={
       "src": "assets/photos/cabin-lane.webp"
     },
     {
+      "id": "aerial",
+      "name": "Cabin and adjoining lot",
+      "eye": [
+        -7.2,
+        -5.6
+      ],
+      "aim": [
+        -7.2,
+        -3.4999999999999996
+      ],
+      "src": "assets/photos/cabin-aerial.webp"
+    },
+    {
+      "id": "agreement",
+      "name": "Shared lane on the tourable lots",
+      "eye": [
+        -7.2,
+        -5.6
+      ],
+      "aim": [
+        -7.2,
+        -3.4999999999999996
+      ],
+      "src": "assets/photos/cabin-agreement.webp"
+    },
+    {
       "id": "rear",
       "name": "Seller’s drain-field sketch",
       "eye": [
@@ -319,6 +423,19 @@ ND.listingPhotos={
         -4.08
       ],
       "src": "assets/photos/range-front.webp"
+    },
+    {
+      "id": "winter",
+      "name": "West Howard frontage in winter",
+      "eye": [
+        -7,
+        -15.5
+      ],
+      "aim": [
+        0,
+        -4.08
+      ],
+      "src": "assets/photos/range-winter.webp"
     },
     {
       "id": "living",
@@ -366,6 +483,19 @@ ND.listingPhotos={
         0.525
       ],
       "src": "assets/photos/range-rear.webp"
+    },
+    {
+      "id": "roof-walk",
+      "name": "Roof line from the front walk",
+      "eye": [
+        6.640000000000001,
+        -12.48
+      ],
+      "aim": [
+        2.3,
+        1.47
+      ],
+      "src": "assets/photos/range-roof-walk.webp"
     },
     {
       "id": "roof",
@@ -437,6 +567,19 @@ ND.listingPhotos={
         -3.93
       ],
       "src": "assets/photos/hoyt-front.webp"
+    },
+    {
+      "id": "winter",
+      "name": "Kennedy Drive entry in winter",
+      "eye": [
+        5,
+        -15.35
+      ],
+      "aim": [
+        0,
+        -3.93
+      ],
+      "src": "assets/photos/hoyt-winter.webp"
     },
     {
       "id": "living",
@@ -512,6 +655,19 @@ ND.listingPhotos={
         -4.38
       ],
       "src": "assets/photos/duluth-front.webp"
+    },
+    {
+      "id": "winter",
+      "name": "Hillside approach in winter",
+      "eye": [
+        8,
+        -15.799999999999999
+      ],
+      "aim": [
+        0,
+        -4.38
+      ],
+      "src": "assets/photos/duluth-winter.webp"
     },
     {
       "id": "living",
