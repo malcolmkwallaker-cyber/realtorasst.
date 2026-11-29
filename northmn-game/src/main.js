@@ -1392,6 +1392,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      if(this.world.partnerActor)people.push(this.world.partnerActor);
       if(this.world.rival)people.unshift(this.world.rival);
       for (const person of people) {
         if (person.late || person.id===this.player.agent || distance(this.player,person)>105) continue;
@@ -1404,7 +1405,7 @@
           clientTag.parentNode.append(tag);
           this.nameTags.set(person.id,tag);
         }
-        const label = person.name+(person===visitor?' · '+person.title:'');
+        const label = (person===visitor && this.world.partnerActor?'Nora Ortiz':person.name)+(person===visitor?' · '+person.title:'');
         tag.hidden=false;
         if (tag.textContent!==label || tag.measuredAt!==width) {
           tag.textContent=label;
