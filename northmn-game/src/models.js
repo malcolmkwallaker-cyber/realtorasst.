@@ -350,6 +350,8 @@
     } else if (lot.id==='range') {
       mesh.box(w/2-.309,1.06,-d/2+1.46,.093,.44,.39,c('#797d76'));
       mesh.box(w/2-.318,1.14,-d/2+1.54,.035,.25,.19,c('#555956'));
+      mesh.box(w/2-.35,.97,-d/2+1.56,.03,.16,.11,ivory);
+      for(const dz of [1.58,1.63])mesh.box(w/2-.36,1.04,-d/2+dz,.018,.045,.012,charcoal);
       mesh.box(w/2-1.81,.016,d/2-.73,1.21,.021,.52,c('#706252'),M.oak);
     }
     if (cabin) {
@@ -466,7 +468,8 @@
       mesh.box(-w / 2 + .14, 2.49, front + .18, w - .28, .06, d - .29, [.76,.77,.73], M.drywall);
       homeInterior(mesh,lot);
       if (lot.id === 'range') {
-        const pitch = (x) => h+rise*(1-x/(w/2+.32))+.022;
+        const pitch = (x) => h+rise*(1-x/(w/2+.32))+.032;
+        for(const x of [2.14,2.47,2.80])mesh.quad([x,pitch(x),front+.22],[x+.31,pitch(x+.31),front+.22],[x+.31,pitch(x+.31),front+.71],[x,pitch(x),front+.71],c('#a27a50'),M.boards);
         mesh.quad([2.29,pitch(2.29),.94],[2.86,pitch(2.86),.94],[2.86,pitch(2.86),1.61],
           [2.29,pitch(2.29),1.61],[.68,.61,.54],M.cedar);
         mesh.quad([2.48,pitch(2.48),1.65],[2.83,pitch(2.83)+.10,1.65],[2.83,pitch(2.83)+.10,2.11],

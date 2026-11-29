@@ -107,6 +107,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 
 #hud { position: absolute; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
 .appointment-wait { position:absolute; top:23%; left:50%; transform:translateX(-50%); }
+.evidence-pin::before {content:'◎';font-size:1.25rem;color:#ffdb83;margin-right:.4rem;}
 #hud button, #standalone-look { pointer-events: auto; }
 #standalone-look { background:#172925; color:white; padding:.4rem; }
 #mouse-look[hidden] + #standalone-look { display:none; }

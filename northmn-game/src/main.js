@@ -965,7 +965,13 @@
         const remaining=this.career.file.notes.filter((note)=>!this.career.record.notes.includes(note[0]));
         const [note]=remaining.filter((n)=>indoors===(n[0]!=='roof'))
           .sort((a,b)=>distance(p,points[a[0]])-distance(p,points[b[0]]));
-        if (note) return {...goal,point:this.walkMarker(site,points[note[0]],note[1])};
+        if (note) {
+          const mark=this.walkMarker(site,points[note[0]],note[1]);
+          const evidence=this.world.evidence(site,note[0]);
+          if(mark && evidence && distance(p,points[note[0]])<=4 && this.world.clearPath(p,points[note[0]]))
+            return {...goal,point:{...evidence,label:note[1],evidence:true,walkMarker:true}};
+          return {...goal,point:mark};
+        }
         if (indoors && remaining.some((n)=>n[0]==='roof')) {
           return {...goal,point:{...site.threshold,y:site.y,label:'Exit for the roof view',markerHeight:1.78}};
         }
@@ -1248,7 +1254,8 @@
       const goal = this.goal();
       const target = this.driving && this.gps && distance(this.player,this.gps.target)>40 ? this.gps.target : goal.point;
       if (!target) { el.hidden = true; return; }
-      if (target.walkMarker && !this.world.clearPath({x:camera.eye[0],z:camera.eye[2]},target,.09)) {
+      el.classList.toggle('evidence-pin',!!target.evidence);
+      if (target.walkMarker && !target.evidence && !this.world.clearPath({x:camera.eye[0],z:camera.eye[2]},target,.09)) {
         el.hidden=true;
         return;
       }
