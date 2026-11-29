@@ -1013,8 +1013,15 @@
     }
 
     tagResult(count,total) {
+      const c=this.game.career;
+      const previous=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-record').map(l=>l.score));
+      const reward=Math.max(0,count-previous)*15;
+      if (reward) {
+        c.state.cash+=reward;c.state.ledger.push({kind:'tag-record',score:count,day:c.state.minute,amount:reward,label:'Laser league personal best'});
+        this.game.changed();
+      }
       this.dialog(count === total ? 'Tanya wins the match' : 'Match complete',
-        [count+' of '+total+' opponents tagged.','Lord have mercy, that timer just about made me lose my religion.'],[
+        [count+' of '+total+' opponents tagged.','Personal best '+Math.max(count,previous)+' / '+total+'. Earn $15 for each new personal-best tag.'+(reward?' Earned '+money(reward)+'.':'')],[
           button('Play again',() => this.game.startTag(),true),
           button('Back to work',() => this.close()),
         ],'tanya');
