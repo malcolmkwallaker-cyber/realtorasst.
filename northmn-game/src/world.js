@@ -1303,6 +1303,7 @@
             const slope=Math.atan2(this.geo.height(x+2,z)-this.geo.height(x-2,z),this.geo.height(x,z-2)-this.geo.height(x,z+2));
             mesh.at(x,y,z,slope,()=>{
               mesh.floor(-.88,.025,-.58,1.76,1.16,birch?color('#ac9862'):color('#74694c'),M.grass);
+              if(birch && !low)for(let j=0;j<8;j++){const a=j*2.4,s=.22+j*.089,lx=Math.cos(a)*s,lz=Math.sin(a)*s;mesh.triangle([lx-.054,.029,lz],[lx+.075,.036,lz+.027],[lx+.012,.031,lz+.081],color(j%3?'#b7a050':'#ae8953'));}
               if(sample===0){
                 Models.beam(mesh,[-.22,.13,.63],[1.35,.105,1.02],.18,color('#837154'),M.bark);
                 const height=.23+Math.abs(Math.sin(x+z))*.22;
