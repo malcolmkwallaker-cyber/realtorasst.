@@ -484,6 +484,12 @@
     }
     if (!office) {
       mesh.box(-1.25,-.18,front-3.76,2.5,.15,2.45,[.88,.88,.83],M.concrete);
+      for(const side of [-1,1]) {
+        const x=side*(w/2-.80);
+        mesh.box(x-.51,-.04,front-.66,1.03,.27,.46,wood,M.oak);
+        for(const dx of [-.31,.11]) plant(mesh,x+dx,.23,front-.43,.42);
+      }
+      if(cabin){chair(mesh,-w/2+1.2,0,front-1.23,.35,wood);table(mesh,-w/2+1.82,0,front-1.20,.50,.46,.42);}
       const x = w / 2 + 1.3;
       mesh.box(x, -.06, front - 4.12, .085, 1.48, .085, ivory);
       mesh.box(x - .49, 1.21, front - 4.13, 1.0, .07, .08, ivory);
