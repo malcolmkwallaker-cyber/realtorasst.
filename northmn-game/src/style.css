@@ -27,6 +27,11 @@
 .agenda-rail time,.agenda-rail small {display:block;font-variant-numeric:tabular-nums;font-size:.77rem}
 .agenda-rail img {width:3.8rem;height:2.9rem;object-fit:cover;border-radius:.23rem}
 .travel-leg {border-left:2px dotted #a0af9a;padding-left:.4rem}
+.offer-paper {border-radius:.4rem;background:#ebe6d7;color:#28392f;padding:.8rem 1rem;line-height:1.45}
+.offer-paper dl {display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem}.offer-paper dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.offer-scale {height:5px;background:#b9bbab;position:relative;margin:1rem .4rem .65rem}
+.offer-scale i,.offer-scale b {position:absolute;top:-4px;height:13px;border-left:2px solid #676356}
+.offer-scale b {top:-6px;height:16px;border-color:#91632f;border-width:4px}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}

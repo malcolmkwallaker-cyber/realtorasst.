@@ -361,7 +361,19 @@
       if (tab === 'team') this.rows((id) => this.person(id,true));
       this.listen(actions);
       const form = this.content.querySelector('#offer-form');
-      if (form) form.onsubmit = (event) => this.submitOffer(event,form);
+      if(form){
+        form.onsubmit=event=>this.submitOffer(event,form);
+        const f=career.file,preview=document.createElement('div');preview.className='offer-paper';
+        const low=Number(form.elements.price.min),high=Math.max(f.limit,f.list,low+1);
+        const percent=v=>100*Math.max(0,Math.min(1,(v-low)/(high-low)));
+        const redraw=()=>{
+          const amount=form.elements.price.value,credit=Number(form.elements.credit.value);
+          preview.innerHTML='<strong>'+escape(g.world.features[f.id].name)+'</strong><div class="offer-scale"><i style="left:'+percent(f.list)+'%"></i>'+
+            (amount?'<b style="left:'+percent(Number(amount))+'%"></b>':'')+'</div><small>List '+money(f.list)+' · Approved up to '+money(f.limit)+'</small>'+
+            '<dl><dt>Proposed price</dt><dd>'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd>'+money(credit)+'</dd>'+
+            '<dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>';
+        };form.prepend(preview);form.addEventListener('input',redraw);redraw();
+      }
       const listing = this.content.querySelector('#listing-form');
       if (listing) listing.onsubmit = (event) => {
         event.preventDefault();
