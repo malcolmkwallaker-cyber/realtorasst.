@@ -184,9 +184,11 @@
     mesh.box(x-.89,.20,z+.654,.67,.46,.04,charcoal,M.glass);
     mesh.box(x-.94,.923,z+.04,.78,.025,.58,charcoal);
     for(const dx of [-.75,-.38]) for(const dz of [.19,.43]) mesh.round(x+dx,.95,z+dz,.105,.105,.014,steel,-1,10);
-    mesh.box(x-1.65,.025,z,.63,1.73,.61,c('#a9b7b5'),M.paint);
-    mesh.box(x-1.62,1.19,z+.61,.57,.023,.018,charcoal);
-    mesh.box(x-1.13,.74,z+.62,.036,.37,.045,steel);
+    mesh.at(w/2-.28,0,z+2.57,Math.PI/2,()=>{
+      mesh.box(-.31,.025,0,.63,1.73,.61,c('#a9b7b5'),M.paint);
+      mesh.box(-.29,1.19,.61,.57,.023,.018,charcoal);
+      mesh.box(.21,.74,.62,.036,.37,.045,steel);
+    });
     for (const [start,width] of [[0,1.045],[1.78,.84]]) {
       mesh.box(x+start,.891,z-.018,width,.065,.66,counter,M.granite);
     }

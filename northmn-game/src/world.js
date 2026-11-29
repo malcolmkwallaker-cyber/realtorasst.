@@ -350,6 +350,8 @@
         } else {
           this.obstacle(lot, -lot.w / 2 + 1.57, -lot.d / 2 + 1.18, 2.63, .82);
           this.obstacle(lot,-lot.w/2+.43,-lot.d/2+1.89,.32,.32);
+          this.obstacle(lot,lot.w/2-.58,-lot.d/2+2.77,.62,.64);
+          this.obstacle(lot,lot.w/2-3.35,-lot.d/2+.55,.8,.64);
           this.obstacle(lot, lot.w / 2 - 1.49, -lot.d / 2 + .5, 2.61, .64);
           this.obstacle(lot, lot.w / 2 - 2.38, -1.11, 1.37, .84);
           this.obstacle(lot,lot.w/2-.63,-lot.d/2+1.58,.54,.54);
