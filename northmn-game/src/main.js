@@ -815,7 +815,7 @@
           this.ui.notice('Checked in · '+file.client+' at '+lot.name);
           this.save();
         }
-        attended ||= r.stage==='tour' || this.career.showing(file)?.state==='attended';
+        attended ||= r.stage==='tour' || (this.career.showing(file)?.state==='attended' && this.career.state.minute>=r.showAt);
       }
       return attended;
     }
