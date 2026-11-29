@@ -257,14 +257,20 @@
       vec2 uv = q.xy*.5+.5;
       vec2 texel = 1. / vec2(textureSize(uShadow,0));
       float depth = q.z*.5+.5 - (.00084 + (1.-facing)*.00103);
+      float blocker=texture(uShadow,uv).r;
+      float gap=max(0.,depth-blocker);
+      float penumbra=mix(1.03,3.15,smoothstep(.0007,.075,gap));
+      float cameraDistance=length(vPosition-uEye);
       float seen = 0.;
       for (int y=0;y<2;y++) {
         for (int x=0;x<2;x++) {
-          vec2 offset = (vec2(x,y)-.5)*texel*1.65;
+          vec2 offset = (vec2(x,y)-.5)*texel*penumbra;
           seen += step(depth,texture(uShadow,uv+offset).r);
         }
       }
-      return mix(mix(.11,1.,seen*.25),1.,smoothstep(.77,.99,edge));
+      float shade=mix(.13,1.,seen*.25);
+      if(vMaterial==10)shade=mix(shade,1.,smoothstep(28.,95.,cameraDistance)*.62);
+      return mix(shade,1.,smoothstep(.77,.99,edge));
     }
 
     void main() {
@@ -437,7 +443,9 @@
         groundHaze*=1.-.22*max(0.,dot(dir,uSun))*uDay;
         float dust = (uLow ? 0. : .00014*groundHaze)+uMist*groundHaze*.00146;
         float fogWeight = 1. - exp(-dist * (.00037 + uRain * .0017 + dust));
-        lit = mix(lit, skyColor(dir), fogWeight);
+        if(vMaterial==-8 || vMaterial==-4)fogWeight*=mix(.64,1.,smoothstep(12.,70.,dist));
+        vec3 fogColor=skyColor(dir)+vec3(.037,.014,0.)*uMist*max(0.,dot(dir,uSun))*uDay;
+        lit = mix(lit, fogColor, fogWeight);
       }
       lit *= 1. + uExposure * (indoors ? .10 : .035);
       oColor = vec4(lit, vMaterial == -5 ? .24 : vMaterial == -9 ? .36 : 1.);

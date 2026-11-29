@@ -996,7 +996,7 @@
         beam(mesh,shoulder,elbow,.109,jacket);beam(mesh,elbow,hand,.085,jacket);
         mesh.ellipsoid(...hand,.046,.049*h,.038,skin,-1,7,4);
         if(side===1 && gesture==='phone'){mesh.box(p[0]-.043,p[1]*h-.025,p[2]-.06,.086,.134,.016,charcoal);mesh.box(p[0]-.036,p[1]*h-.016,p[2]-.064,.072,.113,.006,c('#73938c'),M.glass);}
-        if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paper);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
+        if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paint);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
         mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);
