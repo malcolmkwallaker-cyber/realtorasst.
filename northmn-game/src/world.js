@@ -984,7 +984,11 @@
               }
               mesh.at(x,y,z,Math.atan2(dx,-dz),()=>{
                 mesh.ellipsoid(0,-.06,0,.53+r()*.8,.19+r()*.22,.46,color('#786e60'),M.granite,6,3);
-                if(r()<(marsh?.76:.48))for(let j=0;j<(this.renderer.low?4:marsh?14:7);j++){
+                const opening=Math.sin(x*.013+z*.008)>.68;
+                if(marsh && !opening){
+                  mesh.ellipsoid(0,.043,0,1.72,.155,.46,color('#78806a'),-1,7,3);
+                }
+                if(!opening && r()<(marsh?.76:.48))for(let j=0;j<(this.renderer.low?4:marsh?14:7);j++){
                   const sx=(r()-.5)*1.56,sz=(r()-.5)*.91,h=.47+r()*.68;
                   mesh.triangle([sx-.033,-.11,sz],[sx+.033,-.11,sz],[sx+.12,h,sz+.07],color(j%3?'#79805b':'#ad995f'));
                   if(j%3===0)mesh.box(sx+.07,h-.23,sz+.03,.041,.14,.04,color('#69583c'));
