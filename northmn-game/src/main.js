@@ -666,7 +666,8 @@
       const message = this.career.collectPrize(prize);
       if (!message) return;
       this.sound.arcade(prize.kind!=='septic');
-      this.ui.notice(message);
+      const icon=ND.pickupArt[prize.kind]?.[0]||'';
+      this.ui.notice(icon+' '+message);
       this.save();
     }
 

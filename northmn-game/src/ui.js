@@ -317,6 +317,13 @@
           }));
           const trustLog=[...state.recaps,state.day].flatMap(day=>day.trustLog||[]).reverse();
           if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape(time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
+          const collected=career.state.arcade.collected||[];
+          const groups=new Map();for(const prize of g.arcade.items){
+            if(!prize.id || !ND.pickupArt[prize.kind])continue;
+            const group=groups.get(prize.kind)||[0,0];group[1]++;if(collected.includes(prize.id))group[0]++;groups.set(prize.kind,group);
+          }
+          html+='<details class="reward-drawer"><summary>Road collection · '+collected.length+' collected</summary><div class="reward-tabs">'+
+            Array.from(groups,([kind,[count,total]])=>'<span class="'+(count?'found':'undiscovered')+'"><b>'+ND.pickupArt[kind][0]+'</b>'+ND.pickupArt[kind][1]+' '+count+' / '+total+'</span>').join('')+'</div></details>';
           for (const item of career.shop) {
             html+='<p><strong>'+escape(item.name)+'</strong> · '+escape(item.detail)+(career.owns(item.id)?' Owned.':'')+'</p>';
             if (!career.owns(item.id)) actions.push(button('Buy '+item.name+' · '+money(item.price),()=>{

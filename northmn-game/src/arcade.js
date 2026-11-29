@@ -241,5 +241,7 @@
     }
   }
 
-  Object.assign(ND,{ Arcade, arcadeDestinations:destinations, shortcutMinutes });
+  const pickupArt={coffee:['☕','Coffee'],approval:['✉','Pre-approval'],septic:['▧','Septic drawing'],
+    coin:['◉','Commission coin'],star:['★','Top Producer Star'],snow:['❄','Snowbank']};
+  Object.assign(ND,{ Arcade, arcadeDestinations:destinations, shortcutMinutes,pickupArt });
 })();
