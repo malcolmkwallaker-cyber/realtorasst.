@@ -61,7 +61,8 @@
         for (let i=0;i<w;i+=18) {
           for (let j=0;j<h;j+=18) {
             const height = this.geo.height(worldX(i+9),worldZ(j+9));
-            const alpha = Math.max(.025,Math.min(.47,(height-170)/980));
+            const slope=this.geo.height(worldX(i+12),worldZ(j+12))-height;
+            const alpha=Math.max(.025,Math.min(.49,(height-170)/980+slope*.0013));
             ctx.fillStyle = 'rgba(133,146,105,'+alpha+')';
             ctx.fillRect(i,j,18,18);
           }
@@ -78,6 +79,13 @@
         ctx.lineWidth=1;
         ctx.stroke();
       }
+      if(!mini){
+        for(const town of this.geo.towns){
+          if(!onScreen(town,40))continue;
+          const radius=Math.min(87,Math.max(2.6,(['Duluth','Grand Rapids','Hibbing'].includes(town.name)?2400:780)/view.zoom));
+          ctx.fillStyle='rgba(194,169,116,.12)';ctx.beginPath();ctx.ellipse(x(town.x),z(town.z),radius,radius*.71,0,0,Math.PI*2);ctx.fill();
+        }
+      }
       const waterLabels=[];
       ctx.fillStyle=palette.water;
       ctx.strokeStyle=palette.shore;
@@ -87,7 +95,7 @@
         ctx.beginPath();
         for (const ring of body.rings) trace(ring,true);
         ctx.fill('evenodd');
-        if (!mini) ctx.stroke();
+        ctx.stroke();
         if (!mini && body.name && body.bounds[2]-body.bounds[0] > view.zoom * 56) waterLabels.push(body);
       }
       ctx.lineJoin='round';
@@ -138,7 +146,7 @@
           return rank(a)-rank(b);
         });
         for (const t of towns) {
-          if (!onScreen(t)) continue;
+          if (!onScreen(t) || (view.zoom>180 && !['Grand Rapids','Hibbing','Virginia','Duluth','Tower','Grand Marais','International Falls'].includes(t.name))) continue;
           ctx.fillStyle='#e1d5b6';
           ctx.beginPath();
           ctx.arc(x(t.x),z(t.z),2.2,0,2*Math.PI);
