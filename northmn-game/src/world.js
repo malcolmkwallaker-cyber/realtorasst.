@@ -390,6 +390,20 @@
         }
         return;
       }
+      if(lot.id==='cabin') {
+        const fork=toWorld(lot,-lot.w/2-1.8,-lot.d/2-5.5),end=toWorld(lot,-lot.w/2-7.8,lot.d/2+2.1);
+        this.pavedStrip(mesh,start,fork,3.75,M.gravel,.12);
+        this.pavedStrip(mesh,fork,end,3.35,M.gravel,.13);
+        this.pavedStrip(mesh,toWorld(lot,-lot.w/2-6.4,lot.d/2),end,5.7,M.gravel,.132);
+        for(const s of [-.83,.83]){
+          const p=toWorld(lot,-lot.w/2-1.8+s,-lot.d/2-5.5),q=toWorld(lot,-lot.w/2-7.8+s,lot.d/2+2.1);
+          this.pavedStrip(mesh,p,q,.42,M.concrete,.143);
+        }
+        const rock=toWorld(lot,-lot.w/2-4.1,-lot.d/2-4.8);
+        mesh.ellipsoid(rock.x,this.grade(rock.x,rock.z)+.16,rock.z,.86,.55,.68,color('#a28f7e'),M.granite,8,4);
+        const mailbox=toWorld(lot,-3.17,-lot.d/2-lot.setback+1.86);
+        mesh.at(mailbox.x,this.grade(mailbox.x,mailbox.z),mailbox.z,lot.yaw,()=>Models.mailbox(mesh));
+      }
       const front = toWorld(lot,0,-lot.d/2-2.25);
       const door = { ...toWorld(lot,0,-lot.d/2-.035),height:lot.y };
       const street = toWorld(lot,0,-lot.d/2-lot.setback+1.5);
