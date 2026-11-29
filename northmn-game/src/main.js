@@ -1318,7 +1318,8 @@
       if (!nav.hidden) {
         const next=ND.guidance(route.route,this.car,route.target);
         byId('nav-arrow').textContent=next.arrow;
-        byId('nav-step').textContent=next.instruction;
+        const street=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment.name;
+        byId('nav-step').textContent=next.instruction+(street?' · '+street:'');
       }
       const warning=byId('road-warning');
       const alert=this.driving && (this.world.roadWarning(this.car) ||

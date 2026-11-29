@@ -18,7 +18,7 @@
   function guidance(route,car,target) {
     const {path}=route;
     if (path.length<2 || Math.hypot(target.x-car.x,target.z-car.z)<16) {
-      return { arrow:'◆',instruction:'Arrive at '+target.label };
+      return { arrow:'⌂',instruction:'Enter the driveway · '+target.label };
     }
     const positions=[0];
     let closest={index:0,along:0,gap:Infinity};
@@ -45,8 +45,10 @@
       const ahead=heading(at(d),at(d+18));
       const change=relative(ahead-previous);
       if (Math.abs(change)>.59) {
-        const turn=Math.abs(bearing)<.68 ? (change>0?'→':'←') : arrow;
-        return {arrow:turn,instruction:(change>0?'Right':'Left')+' in '+distance(d)};
+        const sharp=Math.abs(change)>1.72;
+        const turn=Math.abs(change)>2.5?'↶':sharp?(change>0?'↪':'↩'):(change>0?'↱':'↰');
+        const p=at(d+18);
+        return {arrow:turn,instruction:(sharp?'Sharp ':'')+(change>0?'right':'left')+' in '+distance(d),nextRoad:p};
       }
       previous=ahead;
     }
