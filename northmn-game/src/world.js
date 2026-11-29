@@ -978,6 +978,28 @@
       return this.actorMeshes.get(key);
     }
 
+    testFixture(id,key) {
+      this.fixtureTests??=new Map();
+      const k=id+':'+key;
+      this.fixtureTests.set(k,!this.fixtureTests.get(k));
+    }
+
+    drawSash(lot,seconds) {
+      if (!['ramble','range'].includes(lot.id)) return;
+      if (!this.sashMesh) {
+        const m=new Mesh(),trim=color('#d5ccaf');
+        m.box(-.94,0,0,1.88,.055,.044,trim);
+        for(const x of [-.94,.89])m.box(x,.055,0,.05,.43,.045,trim);
+        m.box(-.94,.48,0,1.88,.04,.042,trim);
+        this.sashMesh=this.renderer.upload(m);
+      }
+      const k=lot.id+':living',target=this.fixtureTests?.get(k)?(lot.id==='range'?.10:.40):0;
+      const dt=Math.min(.1,Math.max(0,seconds-(lot.sashTime??seconds)));
+      lot.sashTime=seconds;lot.sashOpen=(lot.sashOpen||0)+(target-(lot.sashOpen||0))*(1-Math.exp(-dt*7));
+      const pt=toWorld(lot,-lot.w*.27,-lot.d/2+.37);
+      this.renderer.draw(this.sashMesh,pt.x,lot.y+.947+lot.sashOpen,pt.z,lot.yaw);
+    }
+
     drawEvidence(target,camera) {
       if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4)) return;
       const size=target.key==='roof'?'roof':target.key==='rear'?'wall':'fixture';
@@ -1346,6 +1368,7 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
+      for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34)this.drawSash(lot,seconds);
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
         this.boardChips??=new Map();
         this.boardStages.forEach((stage,i)=>{

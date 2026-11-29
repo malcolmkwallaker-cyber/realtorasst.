@@ -1018,6 +1018,9 @@
       this.dialog(note[1],[note[2],'Flag a significant defect for +14 base trust, or routine wear for −2. Logging routine wear earns +9, but overlooking a defect costs 5. Agent perks and the 100-point cap apply.'],[
         button('Flag for follow-up',() => log(true)),
         button('Log as routine',() => log(false)),
+        ...(['ramble','range'].includes(g.career.file.id) && note[0]==='living'?[button('Test the sash',()=>{
+          g.world.testFixture(g.career.file.id,'living');this.close();this.notice(g.career.file.id==='range'?'The sash sticks just above the sill.':'The sash slides freely.');
+        })]:[]),
         button('View evidence photo',()=>{
           const id=g.career.file.id,photos=ND.listingPhotos[id];
           this.album(id,Math.max(0,photos.findIndex(pic=>pic.id===note[0])),()=>this.observation(note));
