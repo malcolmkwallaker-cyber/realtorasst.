@@ -361,6 +361,7 @@
       byId('open-phone').onclick = () => this.ui.phone();
       byId('open-menu').onclick = () => this.ui.pause();
       byId('interact').onclick = () => this.interact();
+      byId('world-pin').onclick=()=>this.inspectEvidence();
       byId('mouse-look').onclick = () => this.captureLook();
       byId('touch-view').onclick = () => this.toggleView();
       byId('tag-fire').onclick = () => this.tag?.fire();
@@ -444,7 +445,14 @@
         if (!this.canLook() || !event.isPrimary || event.button!==0) return;
         canvas.focus({preventScroll:true});
         if (this.tag && event.pointerType === 'mouse' && event.button === 0) this.tag.fire();
-        if (document.pointerLockElement === canvas) return;
+        if (document.pointerLockElement === canvas) {
+          const pin=byId('world-pin');
+          if(!pin.hidden && pin.classList.contains('evidence-pin')){
+            const box=pin.getBoundingClientRect();
+            if(Math.abs(box.left+box.width/2-canvas.clientWidth/2)<box.width/2+12 && Math.abs(box.top+box.height/2-canvas.clientHeight/2)<32)this.inspectEvidence();
+          }
+          return;
+        }
         if (event.pointerType==='mouse' && !this.lockUnavailable) this.captureLook();
         if (document.pointerLockElement===canvas) return;
         try { canvas.setPointerCapture(event.pointerId); } catch {}
@@ -964,6 +972,14 @@
       return picks[0] || null;
     }
 
+    inspectEvidence() {
+      if(!this.playing() || this.career.record.stage!=='tour')return;
+      const goal=this.goal().point;
+      if(!goal?.evidence)return;
+      const note=this.career.file.notes.find(n=>n[1]===goal.label && !this.career.record.notes.includes(n[0]));
+      if(note)this.ui.observation(note);
+    }
+
     interact() {
       if (!this.playing()) return;
       this.updateInteraction()?.play();
@@ -1299,6 +1315,7 @@
       const target = this.driving && this.gps && distance(this.player,this.gps.target)>40 ? this.gps.target : goal.point;
       if (!target) { el.hidden = true; return; }
       el.classList.toggle('evidence-pin',!!target.evidence);
+      if (target.evidence && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)) {el.hidden=true;return;}
       if (target.walkMarker && !target.evidence && !this.world.clearPath({x:camera.eye[0],z:camera.eye[2]},target,.09)) {
         el.hidden=true;
         return;
