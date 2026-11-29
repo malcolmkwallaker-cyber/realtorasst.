@@ -402,7 +402,18 @@
       mesh.box(w/2-.318,1.14,-d/2+1.54,.035,.25,.19,c('#555956'));
       mesh.box(w/2-.35,.97,-d/2+1.56,.03,.16,.11,ivory);
       for(const dz of [1.58,1.63])mesh.box(w/2-.36,1.04,-d/2+dz,.018,.045,.012,charcoal);
-      mesh.box(w/2-1.81,.016,d/2-.73,1.21,.021,.52,c('#706252'),M.oak);
+      const panelX=w/2-.355;
+      for(const dz of [1.55,1.67])for(const dx of [-.03,.03])
+        mesh.box(panelX,.983,-d/2+dz+dx,.012,.043,.012,charcoal);
+      for(let j=0;j<5;j++){
+        const x=-.94+j*.29,y=.034-Math.sin(j*Math.PI/4)*.024;
+        mesh.box(x,y,rear-.70,.277,.027,.65,c(j%2?'#997a5c':'#aa8968'),M.boards);
+      }
+      for(const side of [-1,1]){
+        let x=-w*.27+side*.88, y=1.98;
+        for(let j=0;j<5;j++){const nx=x+side*(j%2?.025:.086),ny=y+.047;
+          beam(mesh,[x,y,-d/2+.255],[nx,ny,-d/2+.255],.008,c('#756f62'));x=nx;y=ny;}
+      }
     }
     if (lot.id==='hoyt') {
       const z=rear-.085;
@@ -541,7 +552,9 @@
         const pitch = (x) => h+rise*(1-x/(w/2+.32))+.032;
         for(const x of [2.14,2.47,2.80])mesh.quad([x,pitch(x),front+.22],[x+.31,pitch(x+.31),front+.22],[x+.31,pitch(x+.31),front+.71],[x,pitch(x),front+.71],c('#a27a50'),M.boards);
         mesh.quad([2.29,pitch(2.29),.94],[2.86,pitch(2.86),.94],[2.86,pitch(2.86),1.61],
-          [2.29,pitch(2.29),1.61],[.68,.61,.54],M.cedar);
+          [2.29,pitch(2.29),1.61],c('#675b50'),M.granite);
+        for(const [x,z,t] of [[2.06,1.04,'#787063'],[2.38,1.37,'#746b61'],[2.70,1.37,'#918579']])
+          mesh.quad([x,pitch(x)+.012,z],[x+.31,pitch(x+.31)+.012,z],[x+.31,pitch(x+.31)+.012,z+.24],[x,pitch(x)+.012,z+.24],c(t),M.shingles);
         const heel=[2.39,pitch(2.39),1.67], lip=[2.97,pitch(2.97)+.22,1.54];
         mesh.quad([2.4,pitch(2.4)+.004,1.62],[2.99,pitch(2.99)+.004,1.54],
           [2.99,pitch(2.99)+.004,2.04],[2.4,pitch(2.4)+.004,2.04],c('#4b4540'));
