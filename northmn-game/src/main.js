@@ -1290,7 +1290,7 @@
       if (this.ui.panel || !this.started || this.transit) return;
       const visitor = this.world.visitor;
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
-      const people=this.world.people.slice().sort((a,b)=>distance(this.player,a)-distance(this.player,b));
+      const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
       for (const person of people) {
         if (person.late || person.id===this.player.agent || distance(this.player,person)>105) continue;

@@ -197,6 +197,14 @@
       this.dashDigits=Array.from({length:10},(_,i)=>renderer.upload(Models.dashboardDigit(i)));
       this.trafficModels = ['#838989','#794b3f','#b9b2a0','#3b4958','#6e705a'].map((paint) =>
         renderer.upload(Models.suv(color(paint), true)));
+      this.residentialParking=Object.values(this.features).filter(l=>l.id!=='office').map((lot,i)=>{
+        const pt=toWorld(lot,-lot.w/2-2.3,1.2);
+        return {...pt,yaw:lot.yaw,model:i%this.trafficModels.length};
+      });
+      this.residents=Object.values(this.features).filter(l=>l.id!=='office').map((lot,i)=>({
+        ...ND.agents[['parker','kaila','matt','adam','tania'][i]],id:'neighbor-'+i,name:['Robin','Alex','Drew','Jo','Lou'][i],short:'neighbor',
+        lot,yaw:lot.yaw,walking:true,steps:0
+      }));
       this.truckMesh=renderer.upload(Models.loggingTruck());
       this.deerMesh=renderer.upload(Models.deer());
       this.deer=null;
@@ -1328,6 +1336,15 @@
           if(!this.phoneMesh){const m=new Mesh();m.box(-.055,0,-.016,.11,.18,.027,color('#405867'),M.glass);this.phoneMesh=render.upload(m);}
           const at=toWorld({...person,yaw:facing},.23,-.10);render.draw(this.phoneMesh,at.x,person.y+.84,at.z,facing);
         }
+      }
+      for(const other of this.residentialParking) if(visible(other.x,other.z,3) && Math.hypot(other.x-player.x,other.z-player.z)<170)
+        render.draw(this.trafficModels[other.model],other.x,this.height(other.x,other.z)+.13,other.z,other.yaw);
+      for(const neighbor of this.residents) {
+        const lot=neighbor.lot;
+        if(Math.hypot(lot.x-player.x,lot.z-player.z)>80)continue;
+        const t=seconds*.22+lot.w,pt=toWorld(lot,Math.sin(t)*3,-lot.d/2-lot.setback+1.3);
+        Object.assign(neighbor,pt,{y:this.height(pt.x,pt.z),yaw:lot.yaw+(Math.cos(t)>0?Math.PI/2:-Math.PI/2)});
+        if(visible(pt.x,pt.z,1.7))render.draw(this.actor(neighbor.id,Math.sin(t*11)>0?1:-1,neighbor),pt.x,neighbor.y,pt.z,neighbor.yaw);
       }
       for (const other of this.traffic) {
         if (!visible(other.x,other.z,other.truck?7:3)) continue;
