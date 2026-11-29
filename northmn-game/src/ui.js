@@ -559,7 +559,11 @@
           const handedOff = c.delegateShowing();
           if (handedOff) g.clearRoute();
           g.changed(handedOff ? agent+' is covering the showing.' : agent+' is booked during that window.');
-          this.phone('deal');
+          if (!handedOff) return this.phone('deal');
+          const others=ND.files.filter(f=>f!==c.file && ['lead','schedule','offer','title'].includes(c.state.files[f.id].stage));
+          this.dialog('Your showing is covered',[agent+' will send notes after the appointment. Pick another file to work now.'],[
+            ...others.map(f=>button(f.client+' · '+status[c.state.files[f.id].stage],()=>{c.select(f.id);g.changed();this.phone('deal');})),
+            button('Back to inbox',()=>this.phone('inbox'))]);
         },true),
         button('Keep the showing',() => this.phone('deal')),
       ]);
