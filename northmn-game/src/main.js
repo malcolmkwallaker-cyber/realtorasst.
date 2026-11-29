@@ -1263,7 +1263,9 @@
       }
       if (this.driving) {
         const seat = ND.toWorld(this.car,-.427,-.19);
-        return ND.frame([seat.x,ground+1.68,seat.z],yaw,pitch-.075,aspect,Math.PI/(2.91-speedFov));
+        const ahead=ND.toWorld(this.car,0,-8),grade=clamp(Math.atan2(this.world.height(ahead.x,ahead.z)-ground,8),-.18,.18);
+        this.roadPitch=mix(this.roadPitch||0,grade,1-Math.exp(-dt*3));
+        return ND.frame([seat.x,ground+1.68,seat.z],yaw,pitch-.075+(this.comfort.steady?0:this.roadPitch*.63),aspect,Math.PI/(2.91-speedFov));
       }
       if (this.walkCamera) {
         const vehicle=distance(p,this.car)<8 ? this.car : null;
