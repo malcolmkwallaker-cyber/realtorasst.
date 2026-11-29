@@ -657,9 +657,13 @@
       if (!Array.isArray(r.log) || !r.log.length) return '';
       const who = { you:'You', seller:'Seller', buyer:'Buyer' };
       const label = (entry) => who[entry.by]+({ list:' listed at', hold:' held at', final:' final', accept:' accepted', new:' (new buyer)' }[entry.kind]||'');
-      return '<ol class="nego-log" aria-label="Negotiation">'+r.log.slice(-6).map((entry) => '<li class="'+escape(entry.by)+'"><span>'+
-        escape(label(entry))+'</span><strong>'+money(entry.amount)+(entry.credit ? ' · '+money(entry.credit)+' costs' : '')+
-        '</strong></li>').join('')+'</ol>';
+      const history=r.log.slice(-6);
+      return '<ol class="nego-log" aria-label="Negotiation">'+history.map((entry,i)=>{
+        const prev=history[i-1],delta=prev?entry.amount-prev.amount:0;
+        const change=prev?(delta?(delta>0?'↑ +':'↓ −')+money(Math.abs(delta)):'Price held'):'Opening terms';
+        return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
+          '</strong><small>'+change+' · '+money(entry.credit||0)+' seller costs</small></li>';
+      }).join('')+'</ol>';
     }
 
     celebrate(s) {

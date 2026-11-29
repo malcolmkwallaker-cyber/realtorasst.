@@ -32,6 +32,9 @@
 .offer-scale {height:5px;background:#b9bbab;position:relative;margin:1rem .4rem .65rem}
 .offer-scale i,.offer-scale b {position:absolute;top:-4px;height:13px;border-left:2px solid #676356}
 .offer-scale b {top:-6px;height:16px;border-color:#91632f;border-width:4px}
+.nego-log li {display:grid;grid-template-columns:1fr auto;gap:.12rem .6rem;border-inline-start:3px solid #91b5a1}
+.nego-log li.seller,.nego-log li.buyer {border-inline-start-style:double;border-inline-start-color:#d5b985}
+.nego-log small {grid-column:1/-1;opacity:.85}.nego-log .signed {background:#52664f}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
