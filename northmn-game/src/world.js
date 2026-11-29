@@ -355,6 +355,7 @@
           this.obstacle(lot, lot.w / 2 - 1.49, -lot.d / 2 + .5, 2.61, .64);
           this.obstacle(lot, lot.w / 2 - 2.38, -1.11, 1.37, .84);
           this.obstacle(lot,lot.w/2-.63,-lot.d/2+1.58,.54,.54);
+          if(lot.id==='cabin')this.obstacle(lot,.83,-lot.d/2+.56,.45,.46);
           const bathX=lot.w/2-2.38, bathZ=lot.d/2-2.32;
           this.obstacle(lot,bathX+.05,bathZ+1.035,.10,2.07);
           this.obstacle(lot,bathX+1.67,bathZ+.05,.96,.10);
@@ -1180,8 +1181,8 @@
       const front=-lot.d/2;
       const anchors={
         ramble:{living:[-lot.w*.27,front+.28,1.05],kitchen:[lot.w/2-1.4,front+.75,.99],rear:[-.48,lot.d/2-.31,.58]},
-        range:{kitchen:[lot.w/2-.34,front+1.6,1.15],roof:[2.84,1.6,2.74+1.68*(1-2.84/(lot.w/2+.32))+.18],rear:[-.29,lot.d/2-.79,.073]},
-        cabin:{kitchen:[lot.w/2-.58,-2.23,.55],rear:[-.13,lot.d/2-.31,1.36]},
+        range:{kitchen:[lot.w/2-.34,front+3.95,1.15],roof:[2.84,1.6,2.74+1.68*(1-2.84/(lot.w/2+.32))+.18],rear:[-.29,lot.d/2-.79,.073]},
+        cabin:{kitchen:[.83,front+.79,.55],rear:[-.13,lot.d/2-.31,1.36]},
         hoyt:{rear:[.48,lot.d/2-.36,1.17],kitchen:[lot.w/2-.32,-1.82,1.41]}
       };
       const a=anchors[lot.id]?.[key];

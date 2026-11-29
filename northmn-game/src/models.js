@@ -436,12 +436,12 @@
         mesh.ellipsoid(outlet+(scatter()-.50)*.55,.007+scatter()*.042,wall+.14+scatter()*.77,r,r*.50,r*1.3,c(i%2?'#7c7464':'#a79a80'),M.granite,5,2);
       }
     } else if (lot.id==='range') {
-      mesh.box(w/2-.309,1.06,-d/2+1.46,.093,.44,.39,c('#797d76'));
-      mesh.box(w/2-.318,1.14,-d/2+1.54,.035,.25,.19,c('#555956'));
-      mesh.box(w/2-.35,.97,-d/2+1.56,.03,.16,.11,ivory);
-      for(const dz of [1.58,1.63])mesh.box(w/2-.36,1.04,-d/2+dz,.018,.045,.012,charcoal);
+      mesh.box(w/2-.309,1.06,-d/2+3.78,.093,.44,.39,c('#797d76'));
+      mesh.box(w/2-.318,1.14,-d/2+3.86,.035,.25,.19,c('#555956'));
+      mesh.box(w/2-.35,.97,-d/2+3.88,.03,.16,.11,ivory);
+      for(const dz of [3.90,3.95])mesh.box(w/2-.36,1.04,-d/2+dz,.018,.045,.012,charcoal);
       const panelX=w/2-.355;
-      for(const dz of [1.55,1.67])for(const dx of [-.03,.03])
+      for(const dz of [3.87,3.99])for(const dx of [-.03,.03])
         mesh.box(panelX,.983,-d/2+dz+dx,.012,.043,.012,charcoal);
       for(let j=0;j<5;j++){
         const x=-.94+j*.29,y=.034-Math.sin(j*Math.PI/4)*.024;
@@ -469,20 +469,20 @@
       mesh.triangle([w/2-.356,1.04,-2.20],[w/2-.356,1.09,-2.20],[w/2-.356,1.04,-2.16],c('#958166'));
     }
     if (cabin) {
-      mesh.round(w/2-.58,.02,-2.03,.23,.22,.79,c('#497682'),-1,10);
-      const cx=w/2-.58;
-      mesh.ellipsoid(cx,.80,-2.03,.223,.125,.223,c('#527f88'),M.paint,14,5);
-      mesh.box(cx-.16,.40,-2.25,.31,.18,.012,ivory);
-      for(let i=0;i<3;i++)mesh.box(cx-.13,.44+i*.037,-2.26,.19-i*.02,.010,.008,steel);
-      beam(mesh,[cx,.21,-2.0],[w/2-.24,.21,-1.94],.046,steel);
-      mesh.round(cx-.29,.039,-1.91,.06,.06,.10,c('#7c9eac'),-1,12);
-      mesh.round(cx-.29,.139,-1.91,.060,.058,.06,c('#c4d0c2'),-1,12);
-      mesh.round(cx-.29,.199,-1.91,.038,.038,.032,ivory,-1,12);
+      const cx=.83, tankZ=-d/2+.56;
+      mesh.round(cx,.02,tankZ,.23,.22,.79,c('#497682'),M.paint,14);
+      mesh.ellipsoid(cx,.80,tankZ,.223,.125,.223,c('#527f88'),M.paint,14,5);
+      mesh.box(cx-.15,.40,tankZ+.217,.31,.18,.012,ivory);
+      for(let i=0;i<3;i++)mesh.box(cx-.13,.44+i*.037,tankZ+.232,.19-i*.02,.010,.008,steel);
+      beam(mesh,[cx,.21,tankZ],[cx,.21,-d/2+.20],.046,steel);
+      mesh.round(cx+.30,.039,tankZ+.16,.06,.06,.10,c('#7c9eac'),-1,12);
+      mesh.round(cx+.30,.139,tankZ+.16,.060,.058,.06,c('#c4d0c2'),-1,12);
+      mesh.round(cx+.30,.199,tankZ+.16,.038,.038,.032,ivory,-1,12);
       mesh.box(-.84,.95,rear-.037,1.41,.88,.035,wood);
       mesh.box(-.79,1.00,rear-.052,1.31,.78,.02,ivory);
       for(let i=0;i<3;i++)beam(mesh,[-.58,1.56-i*.078,rear-.066],[.05,1.46-i*.078,rear-.066],.014,c('#657c65'));
-      mesh.round(w/2-.58,.81,-2.03,.055,.048,.14,steel,-1,8);
-      mesh.box(w/2-.64,.938,-2.07,.118,.070,.077,c('#b09265'));
+      mesh.round(cx,.81,tankZ,.055,.048,.14,steel,-1,8);
+      mesh.box(cx-.06,.938,tankZ-.04,.118,.070,.077,c('#b09265'));
     }
   }
 
