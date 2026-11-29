@@ -45,6 +45,8 @@
       miles:0,trust:0,roadNotes:0,showingDelays:0 };
   }
 
+  const eventForDay=report=>events[report?.event]||events[0];
+
   function worked(day) {
     return Boolean(day.net || day.files || day.showings || day.missed || day.delegated || day.offers || day.inspections ||
       day.titles || day.closings || day.lost || day.miles>.01 || day.trust || day.roadNotes || day.showingDelays || day.rivals);
@@ -635,7 +637,7 @@
     }
 
     recapEvent(report) {
-      return events[report.event] || events[0];
+      return eventForDay(report);
     }
 
     weather(nearLake) {
@@ -1166,5 +1168,5 @@
     }
   }
 
-  Object.assign(ND, { coinValue:COIN_VALUE,careerRanks,files, visitors, Career, status, restore, persist, money, time });
+  Object.assign(ND, { eventForDay,coinValue:COIN_VALUE,careerRanks,files, visitors, Career, status, restore, persist, money, time });
 })();

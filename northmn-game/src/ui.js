@@ -1569,7 +1569,7 @@
         Math.hypot(p.x-site.x,p.z-site.z)<Math.hypot(p.x-best.x,p.z-best.z)?site:best,this.game.world.features.office);
       const shots=ND.listingPhotos[lot.id],inside=this.game.world.interiorAt(p.x,p.z);
       const hour=(save.career.minute%1440)/60;
-      const snowy=save.career.day && this.game.career.recapEvent(save.career.day).id==='snow';
+      const snowy=ND.eventForDay(save.career.day).id==='snow';
       const id=snowy?'winter':inside?(lot.id==='office'?'desk':'living'):hour<6||hour>19?'night':'front';
       return shots.find(p=>p.id===id)||shots[0];
     }
