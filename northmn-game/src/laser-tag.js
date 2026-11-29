@@ -189,8 +189,8 @@
       if(this.score.textContent!==score)this.score.textContent=score;
       const slots=document.getElementById('tag-vests'),state=this.rivals.map(r=>r.tagged?'1':'0').join('');
       if(slots.dataset.state!==state){
-        slots.dataset.state=state;slots.replaceChildren();
-        for(const r of this.rivals){const tag=document.createElement('span');tag.className='vest-token'+(r.tagged?' tagged':'');
+        const prior=slots.dataset.state||'';slots.dataset.state=state;slots.replaceChildren();
+        for(const [index,r] of this.rivals.entries()){const tag=document.createElement('span');tag.className='vest-token'+(r.tagged?' tagged':'')+(r.tagged && prior[index]==='0'?' just-tagged':'');
           tag.textContent=r.tagged?'✓':r.name.slice(0,1);tag.setAttribute('aria-label',r.name+(r.tagged?' tagged':' active'));slots.append(tag);}
       }
       this.hud.classList.toggle('on-target',Boolean(this.aimedRival()));

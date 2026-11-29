@@ -339,7 +339,7 @@
       hud.querySelector('h2').textContent=snow?'Snowbank course':'Tanya’s Laser Tag';
       hud.querySelector('.tag-heading span').textContent=snow?'Grand Rapids · Ice shack':'Tanya Sage';
       hud.querySelector('.tag-score > span').hidden=snow;
-      byId('tag-exit').lastChild.textContent=snow?' Return to work':' Leave match';
+      byId('tag-exit').lastChild.textContent=snow?' ↩ Return to work':' ↩ Leave match';
       byId('tag-fire').lastChild.textContent=snow?' Jump':' Fire';
       byId('tag-score').textContent=snow?'0 / 4 landings':'0 / 5 tagged';
       this.tag = snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
