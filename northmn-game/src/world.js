@@ -1017,8 +1017,8 @@
       if (this.visitor?.id!==profile.id || this.visitor.site!==lot.id || this.visitor.indoor!==indoor) {
         const z = indoor ? -lot.d/2+1.35 : -lot.d/2-1.62;
         const farSide = local(lot,lot.parking.x,lot.parking.z)[0]>0 ? -1 : 1;
-        const clear = (p) => this.allowed(p.x,p.z,.23,false) && Math.hypot(player.x-p.x,player.z-p.z)>.58;
-        const options = (indoor ? [.91,-.91,.37,-.37] : [2.06,2.46,-2.06,-2.46].map((x)=>x*farSide))
+        const clear = (p) => this.allowed(p.x,p.z,.23,false) && Math.hypot(player.x-p.x,player.z-p.z)>=2;
+        const options = (indoor ? [2.55,-2.55,3.14,-3.14] : [2.06,2.46,-2.06,-2.46].map((x)=>x*farSide))
           .map((x)=>toWorld(lot,x,z));
         const position = options.find(clear) || options.find((p)=>this.allowed(p.x,p.z,.23,false));
         if (!position) { this.visitor = null; return; }
@@ -1037,7 +1037,7 @@
           visitor.station=next[0];
           const marker=points[next[0]];
           const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],1,
-            p=>this.clearPath(marker,p,.16));
+            p=>this.clearPath(marker,p,.16) && Math.hypot(p.x-player.x,p.z-player.z)>=2);
           visitor.route=side ? this.walkingRoute(lot,visitor,side,.30) : [];
         }
         const point = visitor.route[0];
@@ -1064,7 +1064,7 @@
         if (trail.length>30) trail.shift();
       }
       while (trail.length>1 && Math.hypot(visitor.x-trail[0].x,visitor.z-trail[0].z)<.23) trail.shift();
-      if (Math.hypot(player.x-visitor.x,player.z-visitor.z)<1.39) return;
+      if (Math.hypot(player.x-visitor.x,player.z-visitor.z)<=2.05) return;
       const target = trail[0];
       const dx = target.x-visitor.x;
       const dz = target.z-visitor.z;
@@ -1074,7 +1074,7 @@
       const x = visitor.x+dx/span*step;
       const z = visitor.z+dz/span*step;
       for (const [px,pz] of [[x,z],[x,visitor.z],[visitor.x,z]]) {
-        if (!contains(lot,px,pz,-.14) || !this.allowed(px,pz,.20,false)) continue;
+        if (Math.hypot(px-player.x,pz-player.z)<2 || !contains(lot,px,pz,-.14) || !this.allowed(px,pz,.20,false)) continue;
         const moved = Math.hypot(px-visitor.x,pz-visitor.z);
         if (moved<.001) continue;
         visitor.yaw = Math.atan2(px-visitor.x,visitor.z-pz);
