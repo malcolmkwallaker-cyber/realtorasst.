@@ -95,6 +95,8 @@
     const snow = color('#ecf1ed');
     mesh.ellipsoid(0,.1,0,1.78,.48,1.15,snow,-1,10,4);
     mesh.ellipsoid(1.11,.05,.38,.86,.30,.73,snow,-1,8,4);
+    mesh.ellipsoid(0,.027,.03,1.80,.19,1.16,color('#a5b5b6'),-1,12,4);
+    for(let j=0;j<5;j++) mesh.ellipsoid(-.78+j*.39,.35,.16,.34,.15,.47,color(j%2?'#d4e0df':'#e6e9df'),-1,9,4);
     return mesh;
   }
 

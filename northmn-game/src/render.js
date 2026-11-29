@@ -317,8 +317,10 @@
       if (vMaterial == -4) paint = texture(uSign,vUV).rgb;
       if (vMaterial == -7) paint = texture(uPlate,vUV).rgb;
       if (vMaterial == -8) paint = texture(uStreetLetters,vUV).rgb;
-      if (!indoors && uSnow>.02 && (vMaterial==1 || vMaterial==4 || vMaterial==10)) {
-        float cover = uSnow*(.31+.69*noise(vPosition.xz*.42))*smoothstep(.12,.66,n.y);
+      if (!indoors && uSnow>.02 && (vMaterial==1 || vMaterial==4 || vMaterial==10 || vMaterial==11 || vMaterial==14 || vMaterial==8)) {
+        float shelterNoise=noise(vPosition.xz*.42);
+        float cover=uSnow*(.31+.69*shelterNoise)*smoothstep(.12,.66,n.y);
+        if(vMaterial==8)cover*=.43+.35*noise(vPosition.xz*vec2(.82,.23));
         paint = mix(paint,vec3(.81,.87,.89),cover*(vMaterial==10?.43:.88));
       }
       float bounce = .07 + .17 * max(n.y, 0.);
@@ -415,7 +417,9 @@
       }
       if (vMaterial == -3) lit = paint * 1.09;
       if (!indoors) {
-        float groundHaze = exp(-max(0.,vPosition.y-uEye.y)*.065);
+        float groundHaze=exp(-max(0.,vPosition.y-uEye.y+1.1)*.12);
+        if(vMaterial==9)groundHaze*=1.29;
+        groundHaze*=1.-.22*max(0.,dot(dir,uSun))*uDay;
         float dust = (uLow ? 0. : .00014*groundHaze)+uMist*groundHaze*.00146;
         float fogWeight = 1. - exp(-dist * (.00037 + uRain * .0017 + dust));
         lit = mix(lit, skyColor(dir), fogWeight);
