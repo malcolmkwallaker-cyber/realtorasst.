@@ -715,6 +715,7 @@
       const y = h*(base+tier*spacing);
       const rad = width*(1-tier*taper);
       const top = h*(tip+tier*(1-tip)/4);
+      const lean=(tier+1)*h*.004,stagger=Math.sin(offset+tier*4.1)*h*.012;
       const n = low ? 6 : 8;
       for (let i = 0; i < n; i++) {
         const a = offset + (i + tier / 3) * Math.PI * 2 / n;
@@ -723,13 +724,23 @@
         const u = [.88,.58,1,.71][(i + 1) % 4];
         mesh.triangle([Math.cos(b) * rad * u, y + h * (.03 + .035 * u), Math.sin(b) * rad * u],
           [Math.cos(a) * rad * t, y + h * (.03 + .035 * t), Math.sin(a) * rad * t],
-          [0, top, 0], shades[tier % 3], M.needles, [[0,0],[.91,0],[.54,1.17]]);
+          [lean, top+stagger, -lean*.46], shades[tier % 3].map((v,k)=>v*(.84+tier*.044)+(k===2?.036:0)), M.needles, [[0,0],[.91,0],[.54,1.17]]);
       }
     }
   }
 
   function birch(mesh, h, r, low = false) {
-    mesh.round(0, -.15, 0, .17, .07, h * .87, [.85,.82,.74], M.drywall, 5);
+    mesh.round(0,-.15,0,.17,.07,h*.87,c('#e4dfcb'),-1,low?5:8);
+    if(!low){
+      for(let i=0;i<9;i++){
+        const a=i*2.397,at=h*(.07+i*.075),rad=.168-i*.008;
+        mesh.at(0,at,0,a,()=>{
+          mesh.box(-.055,0,rad*.91,.11,.018,.012,c('#615e54'));
+          if(i%3===0) mesh.triangle([-.06,.019,rad],[.075,.085,rad-.005],[.048,.041,rad+.047],c('#d1c4ad'));
+        });
+      }
+      if(Math.sin(h*42)>.35)beam(mesh,[.1,-.12,0],[.51,h*.64,-.22],.15,c('#c6c1ae'));
+    }
     for (let i = 0; i < 5; i++) {
       const a = i * 2.399;
       const end = [Math.cos(a) * h * .126, h * (.58 + r() * .32), Math.sin(a) * h * .126];
