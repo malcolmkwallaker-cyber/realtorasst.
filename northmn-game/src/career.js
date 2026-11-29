@@ -787,6 +787,7 @@
       this.record.rivalVisit=this.record.showAt;
       this.day.showingDelays++;
       if (incident.title==='Two showings overlap') {
+        this.record.contestedAt=this.record.showAt;
         const scores=this.state.rivalScores??={office:0,pines:0};
         if(choice==='wait') scores.pines++;else scores.office++;
       }

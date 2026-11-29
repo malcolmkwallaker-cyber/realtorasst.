@@ -966,6 +966,7 @@
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
         else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
+      if(this.world.rival)add(this.world.rival,2.4,'Talk to Alex · Split Pine',()=>this.ui.dialog('Alex Reed · Split Pine',['Our slots crossed. Check the showing board in Ledger to recover a contested appointment.'],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);
       const visitor = this.world.visitor;
       if (visitor) add(visitor,1.85,'Talk to '+visitor.name,() => this.ui.talkToVisitor(visitor),true);
       picks.sort((a,b)=>a.d-b.d);
@@ -1351,6 +1352,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      if(this.world.rival)people.unshift(this.world.rival);
       for (const person of people) {
         if (person.late || person.id===this.player.agent || distance(this.player,person)>105) continue;
         const pos = ND.project(camera,[person.x,person.y+(person.style==='small'?1.46:1.82),person.z]);

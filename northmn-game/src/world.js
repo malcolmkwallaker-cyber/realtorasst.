@@ -1057,6 +1057,12 @@
       const file = career.file;
       const lot = this.features[file.id];
       const { stage } = career.record;
+      this.rival=null;
+      if(!driving && career.record.contestedAt===career.record.showAt && Number.isFinite(career.record.contestedAt) &&
+        ['booked','tour'].includes(stage) && Math.hypot(player.x-lot.x,player.z-lot.z)<50) {
+        const pt=toWorld(lot,-2.1,-lot.d/2-1.3);
+        this.rival={...ND.visitors.range,id:'split-pine-agent',name:'Alex Reed',short:'Alex',title:'Split Pine',...pt,y:this.height(pt.x,pt.z),yaw:lot.yaw,steps:0};
+      }
       if(this.handoff && (this.handoff.site!==file.id || stage!=='sign' || driving || Math.hypot(player.x-this.handoff.client.x,player.z-this.handoff.client.z)>8))this.handoff=null;
       if(this.handoff){this.visitor=this.handoff.client;return;}
       const showing = ['booked','tour','offer','inspection'].includes(stage);
@@ -1327,7 +1333,9 @@
 
     drawPeopleAndVehicles(player, car, seconds, showPlayer, carView, visible) {
       const render = this.renderer;
-      const people = this.visitor ? [...this.people,this.visitor] : this.people;
+      const people=[...this.people];
+      if(this.visitor)people.push(this.visitor);
+      if(this.rival)people.push(this.rival);
       for (const person of people) {
         if (person.late || person.id === player.agent || Math.hypot(person.x-player.x,person.z-player.z) > 105 ||
             !visible(person.x,person.z,1.6)) continue;
