@@ -888,6 +888,19 @@
           const y = this.geo.height(x,z);
           const birch = random() < (urban ? .36 : .17);
           mesh.at(x,y,z,random()*6.28,() => (birch ? Models.birch : Models.pine)(mesh,h,random,low));
+          const sample=Math.abs(Math.floor(x*3+z*7))%9;
+          if(!urban && sample<3){
+            mesh.at(x,y,z,(x+z)%6.28,()=>{
+              mesh.floor(-.88,.025,-.58,1.76,1.16,birch?color('#ac9862'):color('#74694c'),M.grass);
+              if(sample===0){
+                Models.beam(mesh,[-.22,.13,.63],[1.35,.105,1.02],.18,color('#837154'),M.bark);
+                mesh.round(.89,.025,-.32,.203,.18,.32,color('#8d795f'),M.bark,7);
+                mesh.round(.89,.346,-.32,.144,.144,.009,color('#a99875'),-1,9);
+              }else if(!low) for(let j=0;j<4;j++){
+                const t=j*1.43;mesh.triangle([.21,.035,.28],[.21+Math.cos(t)*.34,.42,.28+Math.sin(t)*.34],[.28,.09,.37],color('#657650'));
+              }
+            });
+          }
           if (!low && (urban || dist < 4500)) {
             softShadow(mesh,x-h*.22,z+h*.28,h*.16,h*.13,(a,b) => this.geo.height(a,b)+.031);
           }
