@@ -759,7 +759,7 @@
       mesh.ellipsoid(-.024,1.635*h,-.062,.080,.042,.060,hair,-1,10,5);
       if (['long','bob','small'].includes(agent.style)) {
         mesh.ellipsoid(0, 1.498*h, .066, .103, agent.style === 'long' ? .218 : .127, .067, hair,-1,12,6);
-        for (const side of [-1,1]) mesh.ellipsoid(side*.083,1.522*h,.024,.039,.132,.091,hair,-1,8,5);
+        for (const side of [-1,1]) mesh.ellipsoid(side*.091,1.532*h,.052,.028,.125,.064,hair,-1,8,5);
       }
     }
     if (agent.style === 'broccoli') {
@@ -772,10 +772,10 @@
       const beard = c('#392921');
       const highlights = c('#46352c');
       mesh.ellipsoid(0,1.395*h,-.093,.128,.166*h,.109,beard,-1,14,8);
-      mesh.ellipsoid(0,1.276*h,-.141,.101,.145*h,.086,beard,-1,14,7);
+      mesh.ellipsoid(0,1.298*h,-.126,.081,.130*h,.067,beard,-1,14,7);
       for (const side of [-1,1]) {
         mesh.ellipsoid(side*.077,1.446*h,-.066,.052,.103*h,.087,beard,-1,10,6);
-        mesh.ellipsoid(side*.048,1.32*h,-.169,.052,.127*h,.064,highlights,-1,10,6);
+        mesh.ellipsoid(side*.043,1.338*h,-.153,.040,.113*h,.052,highlights,-1,10,6);
         mesh.ellipsoid(side*.027,1.522*h,-.145,.049,.018*h,.036,highlights,-1,8,4);
       }
     } else if (agent.style === 'beard' || agent.style === 'shortbeard') {
