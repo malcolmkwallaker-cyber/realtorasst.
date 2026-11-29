@@ -258,6 +258,21 @@
           mesh.box(-.59,.93,-.049,1.18,.63,.03,color('#a6b5a3'));
           for(let i=0;i<4;i++)Models.beam(mesh,[-.45+i*.22,1.07+(i%2)*.22,-.055],[-.23+i*.22,1.07+((i+1)%2)*.22,-.055],.022,color('#487a83'));
         });
+        if(!gravel){
+          const [cx,cz]=edge(2.15,3.2);
+          this.launchDock={x:cx,z:cz,y:waterY+.33,yaw,w:1.37,d:7.68};
+          mesh.at(cx,waterY,cz,yaw,()=>{
+            mesh.box(-.664,.17,-3.84,1.328,.14,7.68,color('#9e927e'),M.boards);
+            for(let k=0;k<24;k++)mesh.box(-.685,.306,-3.84+k*.32,1.37,.028,.310,color(k%4?'#bcb09a':'#aea28d'),M.boards);
+            for(const t of [-3.45,-.19,3.13])for(const side of [-1,1]){
+              const x=side*.60;mesh.round(x,-1.25,t,.077,.069,1.67,color('#63685f'),M.bark,8);
+              if(t<0)for(const rad of [.18,.32]){
+                for(let k=0;k<5;k++){const a=k*.42-.95,b=a+.40;
+                  Models.beam(mesh,[x+side*Math.cos(a)*rad,.012,t+Math.sin(a)*rad],[x+side*Math.cos(b)*rad,.012,t+Math.sin(b)*rad],.011,color('#aabaac'));}
+              }
+            }
+          });
+        }
         this.fixedMeshes.push({x:shore.x,z:shore.z,radius:26,mesh:this.renderer.upload(mesh)});
         const [px,pz]=edge(-12,0);stops[id]={id,label,town:'Cohasset',x:px,z:pz,yaw};
       }
@@ -669,6 +684,7 @@
     }
 
     height(x, z) {
+      if(this.launchDock && contains(this.launchDock,x,z,0))return this.launchDock.y;
       if (this.bridgeDeck && contains(this.bridgeDeck,x,z,0)) {
         return Math.max(this.geo.height(x,z),this.bridgeDeck.y);
       }
@@ -687,7 +703,9 @@
       const [x0,z0,x1,z1] = this.geo.bounds;
       if (x < x0 || z < z0 || x > x1 || z > z1) return false;
       const onBridge = this.bridgeDeck && contains(this.bridgeDeck,x,z,-radius);
-      if (!onBridge && this.geo.wet(x,z)) {
+      const onDock=this.launchDock && contains(this.launchDock,x,z,-radius*.56);
+      if(onDock && driving)return false;
+      if (!onBridge && !onDock && this.geo.wet(x,z)) {
         const road = this.geo.nearest(x,z,13);
         if (!road || road.distance + radius > road.segment.width / 2 + .55) return false;
       }
