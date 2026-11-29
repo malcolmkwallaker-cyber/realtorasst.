@@ -381,6 +381,9 @@
         event.preventDefault();
         this.keys.add(event.code);
         if (event.repeat) return;
+        if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(event.code)) {
+          (this.stepStarts??=new Map()).set(event.code,performance.now());
+        }
         switch (event.code) {
           case 'KeyE': this.interact(); break;
           case 'KeyP': this.ui.phone(); break;
@@ -388,7 +391,15 @@
           case 'KeyC': this.toggleView(); break;
         }
       });
-      window.addEventListener('keyup',(event) => this.keys.delete(event.code));
+      window.addEventListener('keyup',(event) => {
+        this.keys.delete(event.code);
+        if (this.playing() && !this.driving && this.stepStarts?.has(event.code)) {
+          const elapsed=(performance.now()-this.stepStarts.get(event.code))/1000;
+          const remaining=Math.max(0,.13-elapsed);
+          this.stepStarts.delete(event.code);
+          if (remaining) {this.keys.add(event.code);this.moveFoot(remaining);this.keys.delete(event.code);}
+        }
+      });
       window.addEventListener('blur',() => { this.keys.clear(); this.save(); });
       window.addEventListener('pagehide',() => this.save());
       document.addEventListener('visibilitychange',() => {
