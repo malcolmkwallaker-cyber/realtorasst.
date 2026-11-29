@@ -381,6 +381,7 @@
           const r=career.state.files[file.id],profile=ND.portraits[file.staff];
           if(profile){const img=document.createElement('img');img.src=profile;img.alt='';img.className='headshot';row.prepend(img);}
           row.classList.toggle('new-file',r.stage==='lead');
+          row.dataset.fileState=r.stage==='closed'?'complete':r.stage==='lead'?'new':'active';
           if(file.id===career.file.id){
             const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent=file.intake;
             row.querySelector('.row-text').append(preview);
