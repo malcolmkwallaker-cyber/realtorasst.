@@ -957,22 +957,22 @@
       for (const person of people) {
         if (person.late || person.id===player.agent) continue;
         if (!person.yieldTo && nearby.length) {
-          const marker=nearby.find(p=>Math.hypot(p.x-person.x,p.z-person.z)<.84);
+          const marker=nearby.find(p=>Math.hypot(p.x-person.x,p.z-person.z)<1.26);
           if (marker) {
             const others=[player,...people.filter(o=>o!==person && !o.late && o.id!==player.agent)];
-            person.yieldTo=this.standingSpot(marker,others,1,p=>this.clearPath(person,p,.23) &&
+            person.yieldTo=this.standingSpot(marker,others,1.5,p=>this.clearPath(person,p,.23) &&
               nearby.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>.98));
           }
         }
         if (!person.yieldTo) continue;
         const dx=person.yieldTo.x-person.x,dz=person.yieldTo.z-person.z;
-        const span=Math.hypot(dx,dz),step=Math.min(span,dt*2);
+        const span=Math.hypot(dx,dz),step=Math.min(span,dt*3.2);
         if (span>.001) {
           person.x+=dx*step/span;person.z+=dz*step/span;
           person.y=this.height(person.x,person.z);
           person.yaw=Math.atan2(dx,-dz);person.steps=(person.steps||0)+step*5;person.walking=true;
         }
-        if (step>=span) {person.yieldTo=null;person.station=null;}
+        if (step>=span) {person.yieldTo=null;person.route=[];}
       }
     }
 
