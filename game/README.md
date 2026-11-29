@@ -2,7 +2,8 @@
 
 A 16-bit retro arcade game about two rival real estate agents battling to be
 the #1 Realtor in Northern Minnesota. SNES/Genesis-inspired pixel art, chiptune
-audio, mini-games, boss showdowns, upgrades, save/load, and a leaderboard.
+audio, minigames, showdowns, upgrades, save/resume, and a local Hall of Fame.
+See [Playtest 2 changes and tests](PLAYTEST-2.md).
 
 ## Play it (zero install)
 
@@ -15,7 +16,7 @@ node tools/bundle.js
 ```
 
 This creates `dist/realtor-rivals.html` — a single self-contained HTML file
-(~100 KB). Email it, text it, AirDrop it, or drop it on any static host
+. Email it, text it, AirDrop it, or drop it on any static host
 (GitHub Pages, Netlify, a USB stick). It runs offline in any browser on
 web, Mac, and Windows.
 
@@ -42,12 +43,12 @@ npm run dist:win    # build an installer .exe
 
 ## How to play
 
-- **Goal:** sell more homes than your rival over a 3-month season (April–June).
+- **Goal:** score more race points over a 3-month season (April–June). Homes sold and contests both count; ties use home-sale volume.
 - **Pick your agent:**
   - **Malcolm** — brown-haired social media wizard. Special: **Viral Video**
     (post a ridiculous video; leads and followers pour in).
   - **Bridger** — red-haired, red-bearded closer. Special: **Power Close**
-    (win a tough appointment or negotiation instantly).
+    (choose one eligible lead to advance one stage for 1 energy).
 - **Each day** spend energy on actions: call/text leads, follow up, host open
   houses, film videos, pitch listings, show homes, write offers, negotiate,
   fix inspections, and close sales. Most actions launch a quick mini-game —
@@ -77,7 +78,7 @@ npm run dist:win    # build an installer .exe
   low appraisals, ghosting leads, greedy sellers, deal-sniping rivals...
   and the occasional deer, bear, or moose at a showing.
 
-**Controls:** Arrow keys / WASD + Enter/Space, or just click. `M` mutes.
+**Controls:** Arrow keys / WASD + Enter/Space, or click or tap. `M` mutes.
 `Esc` backs out. Progress autosaves each day; finish a season to enter the
 Hall of Fame leaderboard.
 
@@ -102,5 +103,4 @@ tools/bundle.js       one-file HTML bundler for easy sharing
 ```
 
 Systems are data-driven (add a lead type, upgrade, event, or boss by adding
-an entry in `data.js`) with room for future expansion: multiplayer seasons,
-more towns, more mini-games.
+an entry in `data.js`) with room for future expansion: more towns and more minigames. Local pass-and-play and shared-seed modes work without a server.

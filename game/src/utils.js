@@ -31,14 +31,15 @@ G.H = 270;
 
 G.clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 G.lerp = (a, b, t) => a + (b - a) * t;
-G.rand = (lo, hi) => lo + Math.random() * (hi - lo);
+G.random = () => Math.random();
+G.rand = (lo, hi) => lo + G.random() * (hi - lo);
 G.randInt = (lo, hi) => Math.floor(G.rand(lo, hi + 1));
-G.chance = (p) => Math.random() < p;
-G.choice = (arr) => arr[Math.floor(Math.random() * arr.length)];
+G.chance = (p) => G.random() < p;
+G.choice = (arr) => arr[Math.floor(G.random() * arr.length)];
 G.shuffle = (arr) => {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(G.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -48,7 +49,7 @@ G.dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
 // Weighted choice: items = [{weight, ...}]
 G.weightedChoice = (items) => {
   const total = items.reduce((s, it) => s + (it.weight || 1), 0);
-  let r = Math.random() * total;
+  let r = G.random() * total;
   for (const it of items) {
     r -= (it.weight || 1);
     if (r <= 0) return it;

@@ -113,7 +113,6 @@ G.State = {
       rivalry: 0,
       dayVolume: 0,
       bigfootToday: false,
-      mentorUsedToday: false,   // one major mentor benefit per day
       marketVisibility: 40,     // 0..100 public-marketing momentum
       eventHistory: [],         // last 5 event ids (no immediate repeats)
       followReport: null,       // yesterday's follow-up summary
@@ -123,7 +122,7 @@ G.State = {
         reputation: 50, commercialDeals: 0,
         leadsReceived: 0, bossWins: 0,
       },
-      rival: { homesSold: 0, commission: 0, followers: 150 },
+      rival: { homesSold: 0, commission: 0, followers: 150, volume: 0, points: 0, leads: [], sales: [], lastRunDay: 0 },
       leads: [],
       upgrades: {},
       log: [],
@@ -144,6 +143,8 @@ G.State = {
     }
     if (this.perk() === 'influencer') { this.spawnLead('facebook'); this.spawnLead('facebook'); }
 
+    this.ensureSeasonHistory();
+    if (!this.humanRivalMode()) this.addRivalLead(1);
     this.rollWeather();
     this.pushLog('Season started. Go get \'em!');
     return this.s;
@@ -177,7 +178,6 @@ G.State = {
     st.stats.commercialDeals = st.stats.commercialDeals ?? 0;
     // v2 migration: difficulty modes, mentor limit, momentum, follow-up tracking
     st.difficulty = G.Data.BALANCE[st.difficulty] ? st.difficulty : 'standard';
-    st.mentorUsedToday = st.mentorUsedToday || false;
     st.marketVisibility = st.marketVisibility == null ? 40 : st.marketVisibility;
     st.eventHistory = st.eventHistory || [];
     st.followReport = st.followReport || null;
@@ -204,6 +204,7 @@ G.State = {
       }
     }
     this.s = st;
+    this.ensureSeasonHistory();
     if (!this.s.weather) this.rollWeather();
     return st;
   },
@@ -224,6 +225,192 @@ G.State = {
     if (this.s.charId === 'bridger') return G.Data.CHARACTERS.malcolm;
     return G.Data.CHARACTERS.bridger;
   },
+  raceMode() { return G.Race?.mode(this.s) || this.s.mode || 'season'; },
+  humanRivalMode() { return this.raceMode() === 'pass'; },
+  isSprint() { return this.raceMode() === 'sprint'; },
+
+  ensureSeasonHistory() {
+    const s = this.s;
+    s.stats.residentialVolume ??= 0;
+    s.race = s.race || {};
+    s.race.contestPoints ??= 0;
+    s.race.pendingCredit ??= 0;
+    s.race.sales ??= [];
+    s.race.minigames ??= {};
+    s.race.contests ??= [];
+    s.race.finalContracts ??= [];
+    s.race.lastBattleDay ??= 0;
+    s.race.comebackUsed ??= false;
+    const r = s.rival;
+    r.volume ??= 0;
+    r.points ??= 0;
+    r.leads ??= [];
+    r.sales ??= [];
+    r.lastRunDay ??= 0;
+    r.lastQuotes ??= [];
+    return s.race;
+  },
+
+  recordSale(name, value, commission, commercial = false, offseason = false) {
+    const s = this.s;
+    const race = this.ensureSeasonHistory();
+    if (!commercial) {
+      s.stats.residentialVolume += value;
+      if (this.isSprint() && s.stats.homesSold >= 10) race.sprintWinner ??= 'player';
+    }
+    const day = Math.min(this.totalDay(), G.Data.SEASON.daysPerMonth * G.Data.SEASON.months.length);
+    race.sales.push({ name, value, commission, commercial, day, offseason });
+  },
+
+  recordMiniGame(id, score) {
+    if (typeof score !== 'number' || !Number.isFinite(score)) return;
+    const history = this.ensureSeasonHistory().minigames;
+    const e = history[id] || (history[id] = { runs: 0, total: 0, best: 0 });
+    const raw = G.clamp(score, 0, 1);
+    e.runs++;
+    e.total += raw;
+    e.best = Math.max(e.best, raw);
+  },
+
+  standings() {
+    const s = this.s;
+    const h = this.ensureSeasonHistory();
+    const player = { homes: s.stats.homesSold, volume: s.stats.residentialVolume,
+      points: s.stats.homesSold + h.contestPoints + h.pendingCredit };
+    const r = s.rival;
+    const peer = G.Race?.peer?.(s);
+    const rival = peer ? { homes: peer.stats.homesSold, volume: peer.stats.residentialVolume || 0,
+      points: peer.stats.homesSold + (peer.race.contestPoints || 0) + (peer.race.pendingCredit || 0) } :
+      { homes: r.homesSold, volume: r.volume, points: r.homesSold + r.points };
+    if (this.isSprint()) {
+      player.points = player.homes;
+      rival.points = rival.homes;
+    }
+    return { player, rival };
+  },
+
+  rivalCadence() { return { casual: 4, standard: 3, hard: 2 }[this.s.difficulty] || 3; },
+
+  // Seed the competitive work, not cosmetic commentary, from the market day.
+  rivalRandom(day, tag) {
+    let hash = 2166136261;
+    for (const ch of [this.s.race?.seed || G.Race?.starting?.seed || this.s.seed || this.s.charId, day, tag].join(':')) {
+      hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619);
+    }
+    return (hash >>> 0) / 4294967296;
+  },
+
+  addRivalLead(day) {
+    const r = this.s.rival;
+    const places = ['Grand Rapids bungalow', 'Cohasset rambler', 'Coleraine starter home',
+      'Deer River split-level', 'Pokegama cabin', 'Bovey cape cod',
+      'Hibbing townhome', 'Marcell lake place', 'Bigfork farmhouse',
+      'Jasper Lake cottage', 'Taconite duplex', 'Wabana walkout'];
+    const nameList = ['The Hansons', 'The Lindbergs', 'The Nelsons', 'The Swensons',
+      'The Halvorsons', 'The Moens', 'The Nybergs', 'The Carlsons',
+      'The Bakken family', 'The Ericksons', 'The Lunds', 'The Bergs'];
+    const step = Math.floor((day - 1) / this.rivalCadence());
+    const offset = Math.floor(this.rivalRandom(1, 'market') * places.length);
+    const i = (step + offset) % places.length;
+    const value = Math.round((180000 + this.rivalRandom(day, 'price') * 340000) / 1000) * 1000;
+    r.leads.push({ name: nameList[i], property: places[i], value, day, stage: 'NEW' });
+  },
+
+  rivalPipeline() {
+    this.ensureSeasonHistory();
+    return this.s.rival.leads.slice();
+  },
+
+  takeRivalNews() {
+    const r = this.s.rival;
+    const notice = r.news || null;
+    r.news = null;
+    return notice;
+  },
+
+  runRivalDay() {
+    const s = this.s;
+    this.ensureSeasonHistory();
+    if (s.seasonOver || s.pendingBoss || this.humanRivalMode()) return [];
+    const r = s.rival, today = this.totalDay(), rival = this.rivalChar();
+    if (r.lastRunDay === today) return r.dayLines || [];
+    r.lastRunDay = today;
+    const lines = r.dayLines = [];
+    const cadence = this.rivalCadence();
+    // Bring legacy saves onto a visible pipeline without dropping prior totals.
+    if ((today - 1) % cadence === 0 && !r.leads.some(l => l.day === today)) this.addRivalLead(today);
+    if (!r.leads.length && !r.sales.length) this.addRivalLead(today);
+    const comeback = this.standings().rival.points - this.standings().player.points >= 4;
+    const timeToClose = s.difficulty === 'hard' ? 2 : 3;
+    for (const l of r.leads) {
+      const age = today - l.day;
+      l.stage = age >= timeToClose ? 'READY TO CLOSE' : age >= 2 ? 'PENDING' : age >= 1 ? 'UNDER OFFER' : 'NEW';
+    }
+    const ready = r.leads.find(l => l.stage === 'READY TO CLOSE');
+    if (ready && (!comeback || today % 2 === 0)) {
+      const comm = Math.round(ready.value * 0.027);
+      r.homesSold++;
+      if (this.isSprint() && r.homesSold >= 10) s.race.sprintWinner ??= 'rival';
+      r.commission += comm;
+      r.volume += ready.value;
+      r.sales.push({ ...ready, commission: comm, closedDay: today });
+      r.leads.splice(r.leads.indexOf(ready), 1);
+      const closing = ready.name + ' closed on the ' + ready.property + ' for ' + G.money(ready.value) +
+        ' (' + G.money(comm) + ' commission).';
+      lines.push(rival.name + ': ' + closing);
+      r.news = { title: 'RIVAL SOLD A HOME: ' + G.money(ready.value), text: closing };
+      this.pushLog(rival.name + ': ' + closing);
+    } else if (ready && comeback) {
+      lines.push(rival.name + "'s lender fell behind. No rival closing today.");
+    }
+    if (r.leads.length) {
+      const active = r.leads[0];
+      lines.push(rival.name + "'s " + active.property + ' is ' + active.stage + '.');
+    }
+    r.followers += (rival.id === 'malcolm' ? 20 : 9) + (ready && r.sales.at(-1)?.closedDay === today ? 24 : 0);
+    const quiet = ['Checked the lockbox. Found an old hotdish recipe.',
+      'Practiced the listing pitch behind a gas station.',
+      'Got stuck behind a pontoon. The pontoon won.',
+      'Held a showing. The neighbor asked about the cabinets.',
+      'Swapped fishing reports at the title office.',
+      'Put 100 flyers in the car. Forgot the flyers.',
+      'Left a voicemail long enough to qualify as a podcast.'];
+    const sold = ['Took a SOLD selfie and blocked the mailbox.',
+      'Promised the buyers a secret walleye spot. No coordinates yet.',
+      'Forgot whose UFF DA mug was in the closing gift.',
+      'Brought bars to closing. Forgot the napkins.',
+      'Said the cold was character-building, then started the car remotely.'];
+    const quotes = r.sales.at(-1)?.closedDay === today ? sold : quiet;
+    const open = quotes.filter(q => !r.lastQuotes.includes(q));
+    const quote = (open.length ? open : quotes)[Math.floor(this.rivalRandom(today, 'quote') * (open.length || quotes.length))];
+    r.lastQuotes.push(quote);
+    if (r.lastQuotes.length >= 5) r.lastQuotes.shift();
+    lines.push(rival.name + ': "' + quote + '"');
+    return lines;
+  },
+
+  listingBattleInfo() {
+    const s = this.s;
+    const history = this.ensureSeasonHistory();
+    let reason = '';
+    if (this.humanRivalMode() || ['daily', 'sprint'].includes(this.raceMode())) reason = 'FULL SEASON ONLY';
+    else if (s.seasonOver || s.pendingBoss || s.pendingBattle) reason = 'EVENT RUNNING';
+    else if (history.lastBattleDay === this.totalDay()) reason = 'PLAYED TODAY';
+    else if (s.energy < 1) reason = 'NO ENERGY';
+    return { ok: !reason, reason,
+      description: 'Spend 1E for a listing battle and 1 race point for a win. Scheduled battles are free on Days 3 and 6.' };
+  },
+
+  challengeListingBattle() {
+    if (!this.listingBattleInfo().ok) return false;
+    this.s.energy--;
+    this.s.pendingBattle = true;
+    this.s.race.battleSource = 'challenge';
+    this.s.race.lastBattleDay = this.totalDay();
+    this.autosave();
+    return true;
+  },
+
   has(up) { return !!this.s.upgrades[up]; },
   commercialOk() { return this.s.commercialUnlocked || this.has('commercialdiv'); },
 
@@ -232,7 +419,7 @@ G.State = {
   },
 
   maxEnergy() {
-    return G.Data.SEASON.baseEnergy
+    return G.Data.SEASON.baseEnergy + (this.isSprint() ? 1 : 0)
       + (this.has('ai') ? 1 : 0)
       + (this.has('corporateHQ') ? 1 : 0)
       + (this.s.parkingLotTalk > 0 ? 1 : 0)  // Blake's parking lot talk: motivation +100%
@@ -387,7 +574,7 @@ G.State = {
 
     const lead = {
       id: ++s.leadSeq,
-      name: G.choice(G.Data.LEAD_NAMES),
+      name: this.uniqueLeadName(),
       type: type.id,
       label: type.label,
       seller: !!type.seller,
@@ -414,9 +601,22 @@ G.State = {
     return lead;
   },
 
+  uniqueLeadName() {
+    const s = this.s;
+    const used = s.seasonLeadNames ||= [...new Set(s.leads.map(l => l.name))];
+    const choices = G.Data.LEAD_NAMES.filter(name => !used.includes(name));
+    const name = choices.length ? G.choice(choices) : G.choice(G.Data.LEAD_NAMES) + ' #' + s.leadSeq;
+    used.push(name);
+    return name;
+  },
+
+  leadLabel(l) { return l.name + ' · ' + l.label + ' · ' + this.exactPrice(l.value); },
+  exactPrice(n) { return '$' + Math.round(n).toLocaleString('en-US'); },
+
   // Mark a lead as personally contacted today
   touch(lead) {
     lead.lastContactDay = this.totalDay();
+    lead.lastActivityDay = this.totalDay();
     lead.daysSinceContact = 0;
     lead.contactAttempts = (lead.contactAttempts || 0) + 1;
   },
@@ -449,6 +649,7 @@ G.State = {
   advance(lead, toStage) {
     lead.stage = toStage;
     lead.daysInStage = 0;
+    lead.lastActivityDay = this.totalDay();
     if (toStage !== 'attendee') { lead.qualified = true; lead.followUpDeadline = null; }
     if (toStage === 'active') {
       if (lead.seller) {
@@ -495,7 +696,7 @@ G.State = {
           ? { ok: true } : { ok: false, reason: 'NO BUYERS READY' };
       case 'offer':
         return this.offerReadyLeads().length
-          ? { ok: true } : { ok: false, reason: 'NO CLIENTS READY' };
+          ? { ok: true } : { ok: false, reason: 'NO READY CLIENT' };
       case 'negotiate':
         return this.leadsInStage('offer').length
           ? { ok: true } : { ok: false, reason: 'NO OFFERS OUT' };
@@ -522,6 +723,14 @@ G.State = {
     return cost;
   },
 
+  offerReadiness() {
+    const ready = this.offerReadyLeads().length;
+    const waiting = this.leadsInStage('active').filter(l => l.seller).length;
+    return ready ? ready + ' ready: a signed buyer or a marketed listing.' :
+      waiting ? 'Seller listings need ' + (this.has('photographer') ? 'no prep day' : '1 prep day') + '; overpriced listings need 2 extra days.' :
+        'First sign a buyer at a showing or take a seller listing.';
+  },
+
   offerReadyLeads() {
     return this.leadsInStage('active').filter(l => {
       if (l.seller) {
@@ -535,10 +744,11 @@ G.State = {
   closableLeads() {
     const pre = this.s.effects.preapproved;
     // New pendings must sit a couple days (TC trims one, never below 1)
-    let wait = this.bal().pendingDaysBeforeClose;
-    if (this.has('tc')) wait = Math.max(1, wait - 1);
+    const wait = this.closeWait();
     return this.leadsInStage('pending').filter(l => !l.issue && (pre || l.delay <= 0) && l.daysInStage >= wait);
   },
+
+  closeWait() { return Math.max(1, this.bal().pendingDaysBeforeClose - Number(this.has('tc') || this.isSprint())); },
 
   // Extra score from gear + weather + rookie level (applied to minigame results)
   scoreAdjust(id) {
@@ -568,21 +778,22 @@ G.State = {
   // ----------------------------------------------------------
   // Close a single lead: shared by close action, Brad, commercial
   // ----------------------------------------------------------
-  closeLead(l, lines) {
+  closeLead(l, lines, opts = {}) {
     const s = this.s;
     const rate = l.commercial ? 0.005 : 0.027;
-    const comm = Math.round(l.value * rate);
+    const comm = Math.round(l.value * rate) + (!l.commercial && s.charId === 'bridger' ? 500 : 0);
     // Commercial deals are their own stat - they do NOT count as homes sold
     if (l.commercial) s.stats.commercialDeals++;
     else s.stats.homesSold++;
     s.stats.commission += comm;
     s.cash += comm;
     s.dayVolume += l.value;
+    this.recordSale(l.name, l.value, comm, !!l.commercial, !!opts.offseason);
     s.marketVisibility = G.clamp(s.marketVisibility + 5, 0, 100);  // SOLD signs sell
-    lines.push('SOLD! ' + l.name + ' - ' + G.money(l.value) + ' (+' + G.money(comm) + ' commission)');
+    lines.push('SOLD! ' + l.name + ' - ' + this.exactPrice(l.value) + ' (+' + this.exactPrice(comm) + ' commission)');
     s.stats.happiness = G.clamp(s.stats.happiness + 4, 0, 100);
 
-    if (G.chance(0.5)) {
+    if (!opts.offseason && G.chance(0.5)) {
       s.stats.reviews++;
       this.addReputation(2);
       lines.push('+ 5-STAR REVIEW: "' + G.choice([
@@ -591,7 +802,7 @@ G.State = {
       ]) + '"');
     }
     const refChance = 0.35 + s.stats.happiness / 400 + (this.has('retreat') ? 0.1 : 0);
-    if (G.chance(refChance)) {
+    if (!opts.offseason && G.chance(refChance)) {
       const n = this.perk() === 'grandpa' ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const r = this.spawnLead('referral');
@@ -615,10 +826,13 @@ G.State = {
   // ----------------------------------------------------------
   // Perform an action. score: 0..1 from a minigame (or null)
   // ----------------------------------------------------------
-  performAction(id, score) {
+  performAction(id, score, rawScore = score) {
     const s = this.s;
     const ch = this.char();
+    const availability = this.actionAvailable(id);
+    if (!availability.ok) return { sold: 0, lines: [availability.reason + '. No energy spent.'] };
     s.energy -= this.actionCost(id);
+    this.recordMiniGame(id, rawScore);
     if (score !== null && score !== undefined) {
       score = G.clamp(score + this.scoreAdjust(id), 0, 1);
     }
@@ -647,7 +861,7 @@ G.State = {
             lines.push(l.name + ' is warming: ' + l.warmth + '/' + (l.stage === 'new' ? bal.warmThreshold : bal.apptThreshold) + ' to advance.');
           }
         }
-        if (!picked.length) lines.push('Straight to voicemail. All of them. Brutal.');
+        if (!picked.length) lines.push(score > 0 ? 'Left a voicemail. No appointment yet.' : 'Straight to voicemail. All of them. Brutal.');
         break;
       }
 
@@ -667,7 +881,10 @@ G.State = {
             this.advance(l, 'appt'); lines.push(l.name + ' set an appointment by text!'); advanced++;
           }
         }
-        if (targets.length && !advanced) lines.push('Everyone is "def interested!!" but nobody committed. Keep warming them.');
+        if (targets.length && !advanced) lines.push(score >= 0.8
+          ? 'Strong replies. No appointment yet; follow up once they warm up.'
+          : score >= 0.45 ? 'A few replies came back. Keep warming those leads.'
+          : 'No appointment. Quick, specific replies usually work best.');
         break;
       }
 
@@ -683,7 +900,8 @@ G.State = {
           if (wasEmpty) { s.energy = Math.min(s.energy + 1, this.maxEnergy()); lines.push('COFFEE REFILLED to 100%! Blake is back to 100 mph. (+1 energy)'); }
           else lines.push('Coffee topped off to 100%. The cup that never empties, empties into Blake.');
         }
-        lines.push(grade(score) + ' ' + G.choice(G.Data.FLAVOR.followup));
+        lines.push(grade(score) + (score >= 0.7 ? ' Timely replies build trust.' : ' A personal check-in is better than radio silence.'));
+        lines.push('Reply quality earns warmth; overdue leads get half the boost (rounded up).');
         // Contact a limited number of people - most at-risk first
         const riskOrder = { 'ABOUT TO GHOST': 0, 'AT RISK': 1, 'DUE TODAY': 2, 'SAFE': 3 };
         const pool = this.leadsInStage('attendee', 'new', 'hot', 'appt', 'active')
@@ -699,7 +917,7 @@ G.State = {
           if (l.stage === 'attendee') {
             // Open house attendee: this follow-up decides if they become business
             if (score >= 0.45 && !late) {
-              const roll = Math.random();
+              const roll = G.random();
               if (roll < 0.5) {
                 l.stage = 'new'; l.qualified = true; l.followUpDeadline = null;
                 l.warmth = G.clamp(l.warmth + 15, 0, 100);
@@ -735,7 +953,8 @@ G.State = {
           if (l.stage === 'new' && l.warmth >= bal.warmThreshold) {
             this.advance(l, 'hot'); lines.push(l.name + ' warmed up! (+' + gain + ' warmth)');
           } else if (l.stage === 'hot' && l.warmth >= bal.apptThreshold && G.chance(0.4 + score * 0.4)) {
-            this.advance(l, 'appt'); lines.push(l.name + ' says "ope, yeah, let\'s meet!"');
+            this.advance(l, 'appt');
+            lines.push(l.name + (l.seller ? ' booked a LISTING APPT.' : ' booked a buyer showing.'));
           } else if (l.stage === 'active') {
             s.stats.happiness = G.clamp(s.stats.happiness + 1, 0, 100);
             lines.push(l.name + ' (client) feels looked after.');
@@ -754,7 +973,7 @@ G.State = {
         }
         // Excellent follow-up occasionally creates something special
         if (score >= 0.9 && G.chance(0.5)) {
-          const roll = Math.random();
+          const roll = G.random();
           if (roll < 0.4) {
             const r = this.spawnLead('referral');
             if (r) { s.stats.referrals++; G.Profile.bump('referrals'); lines.push('+ A delighted lead referred ' + r.name + '!'); }
@@ -763,7 +982,7 @@ G.State = {
             if (r) lines.push('+ Past client ' + r.name + ' wants a market analysis!');
           } else {
             const cold = this.leadsInStage('new').sort((a, b) => a.warmth - b.warmth)[0];
-            if (cold) { cold.warmth = G.clamp(cold.warmth + 25, 0, 100); lines.push('+ ' + cold.name + ' unexpectedly got MOTIVATED. (+25 warmth)'); }
+            if (cold) { cold.warmth = G.clamp(cold.warmth + 25, 0, 100); lines.push('+ ' + cold.name + ' got MOTIVATED. A great follow-up can warm one cold lead by up to 25.'); }
           }
         }
         if (!picked.length) lines.push('Nobody to follow up with. A rare, eerie silence.');
@@ -787,7 +1006,8 @@ G.State = {
 
         let qualified = 0, attendees = 0;
         if (band === 0) {
-          lines.push('Only visitor was a neighbor who "just loves floor plans."');
+          lines.push(score > 0 ? 'Some visitors signed in, but nobody qualified for follow-up.' :
+            'No sign-ins this time. One neighbor still asked for the floor plan.');
           this.addReputation(-1);
           bumpMomentum(-5);
           if (listing && G.chance(0.4)) {
@@ -849,6 +1069,10 @@ G.State = {
       }
 
       case 'video': {
+        if (rawScore == null || rawScore < 0.3) {
+          lines.push('The edit stayed in drafts. No new followers or leads. Hit at least 30% to publish.');
+          break;
+        }
         const gain = Math.round((80 + 420 * score) * this.followerGainMult());
         s.stats.followers += gain;
         lines.push(grade(score) + ' Video posted: "' + G.choice([
@@ -913,7 +1137,7 @@ G.State = {
               this.advance(l, 'active');
               lines.push(l.name + ' is now YOUR buyer client!');
             } else {
-              lines.push(l.name + ' "didn\'t vibe with the carpet." Still at appt.');
+              lines.push(this.leadLabel(l) + ': ' + G.choice(['The rooms did not click.', 'The layout needs another look.', 'They want to compare one more property.']) + ' Still at appointment.');
             }
           } else if (score >= 0.55) {
             this.advance(l, 'offer');
@@ -953,18 +1177,18 @@ G.State = {
         if (power >= 0.45) {
           this.advance(l, 'pending');
           if (power >= 0.8) {
+            const asking = l.value;
             l.value = Math.round(l.value * 1.05);
-            lines.push('MASTERCLASS. Deal agreed ABOVE asking: ' + G.money(l.value) + '!');
+            lines.push('MASTERCLASS. ' + l.name + ' is PENDING: ' + this.exactPrice(asking) + ' asking → ' + this.exactPrice(l.value) + ' negotiated (+5%).');
           } else {
             lines.push('Deal agreed! ' + l.name + ' at ' + G.money(l.value) + ' is PENDING.');
           }
+          lines.push('Closing normally opens after ' + this.closeWait() + ' day(s) if financing and inspection are clear.');
           const issueChance = l.overpriced ? 0.5 : 0.3;
           if (G.chance(issueChance) && !(this.has('tc') && G.chance(0.5))) {
             l.issue = true;
-            lines.push('...but the inspection flagged ' + G.choice([
-              'a mystery switch that does nothing', 'squirrels with a lease',
-              'a roof "older than disco"', '"moisture concerns" (it\'s Minnesota)',
-            ]) + '. Fix it before closing!');
+            l.issueDetail = G.choice(['a mystery switch', 'squirrels in the attic', 'a roof older than disco', 'basement moisture']);
+            lines.push('The inspection flagged ' + l.issueDetail + '. Run INSPECTION, then CLOSE SALES once clear.');
           }
         } else {
           l.warmth = G.clamp(l.warmth - 5, 0, 100);
@@ -981,10 +1205,12 @@ G.State = {
         this.touch(l);
         if (score >= 0.4) {
           l.issue = false;
-          lines.push(grade(score) + ' Issues fixed on ' + l.name + '\'s deal!');
+          l.issueDetail = null;
+          lines.push(grade(score) + ' Repairs verified for ' + this.leadLabel(l) + '.');
+          lines.push('Inspection cleared. ' + (this.closableLeads().includes(l) ? 'CLOSE SALES is ready.' : 'Wait out the remaining closing or financing time.'));
           lines.push('The inspector nodded approvingly. High praise.');
         } else {
-          lines.push('The repair guy "can maybe swing by Thursday." Issue remains.');
+          lines.push(l.name + ': ' + (l.issueDetail || 'repairs') + ' still need sign-off. Try INSPECTION again; the deal stays pending.');
         }
         break;
       }
@@ -1005,7 +1231,6 @@ G.State = {
         // Jeff's Commercial Takeover deal - negotiate minigame result.
         // Commercial money is great, but it does NOT count as homes sold.
         const J = G.Data.JEFF;
-        s.mentorUsedToday = true;
         const power = G.clamp(score + ch.negotiateBonus, 0, 1);
         if (power >= 0.75) {
           const value = G.randInt(750000, 3000000);
@@ -1014,6 +1239,7 @@ G.State = {
           s.stats.commission += comm;
           s.stats.commercialDeals++;
           s.dayVolume += value;
+          this.recordSale('Jeff’s commercial deal', value, comm, true);
           lines.push('COMMERCIAL TAKEOVER! ' + G.choice(J.dealLines));
           lines.push('DEAL CLOSED: ' + G.money(value) + ' (+' + G.money(comm) + ' commission!)');
           lines.push('JEFF: "Told you. Cap rates don\'t lie."');
@@ -1036,23 +1262,10 @@ G.State = {
   // ----------------------------------------------------------
   // Legendary power-ups: Brad Nolan & Jeff Nobleza
   // ----------------------------------------------------------
-  // One major mentor benefit per day - visiting a second mentor gets a rain check
-  mentorBusy() {
-    if (!this.s.mentorUsedToday) return null;
-    return { lines: ['You already leaned on a mentor today.', G.choice([
-      '"Spread the wisdom out. Sleep on it." they say.',
-      'Two mentors in one day is how you end up with a podcast.',
-      'Their assistant offers you a granola bar and a smile.',
-    ]), '(One mentor power-up per day - come back tomorrow.)'], used: true };
-  },
-
   visitBrad() {
     const s = this.s;
     if (s.bradUsed) return { lines: ['Brad is out closing loans. Back tomorrow. His voicemail is just air horns.'], used: true };
-    const busy = this.mentorBusy();
-    if (busy) return busy;
     s.bradUsed = true;
-    s.mentorUsedToday = true;
     const B = G.Data.BRAD;
     const lines = [B.name + ' - ' + B.title];
     lines.push(...B.intro);
@@ -1089,22 +1302,17 @@ G.State = {
     const s = this.s;
     const J = G.Data.JEFF;
     if (!s.commercialUnlocked) {
-      const busy = this.mentorBusy();
-      if (busy) return busy;
       s.commercialUnlocked = true;
-      s.mentorUsedToday = true;
       // one cold commercial opportunity - it still needs nurturing
       const l1 = this.spawnLead('ex1031', { force: true });
-      l1.warmth = 25;
+      if (l1) l1.warmth = 25;
       const lines = [J.name + ' - ' + J.title, ...J.intro, '', ...J.unlockLines,
-        '', '+ COLD OPPORTUNITY: ' + l1.name + ' might need a 1031 Exchange. Warm them up!'];
+        '', l1 ? '+ COLD OPPORTUNITY: ' + l1.name + ' might need a 1031 Exchange.' : 'Commercial unlocked. Your pipeline is full; leave room for a referral.'];
       return { unlock: true, lines };
     }
     if (s.jeffCooldown > 0) {
       return { lines: ['JEFF: "Nothing on the desk today. Check back in ' + s.jeffCooldown + ' day(s)."', 'He is studying a blueprint upside down. It still makes him money.'], used: true };
     }
-    const busy = this.mentorBusy();
-    if (busy) return busy;
     if (s.energy < this.actionCost('commercial')) {
       return { lines: ['JEFF: "This deal needs your FULL attention. Come back with 2 energy."'], used: true };
     }
@@ -1122,14 +1330,11 @@ G.State = {
       return { lines: ['BLAKE: "Systems are still running - give it ' + s.blakeCooldown + ' day(s)."',
         G.choice(B.coffee), '"' + G.choice(['Scale beats hustle.', 'Work smarter, not harder.']) + '"'], used: true };
     }
-    const busy = this.mentorBusy();
-    if (busy) return busy;
     if (s.energy < 1) {
       return { lines: ['BLAKE: "Love the energy. Wait. You have none. Come back with 1 energy."'], used: true };
     }
     s.energy -= 1;
     s.blakeCooldown = 6;
-    s.mentorUsedToday = true;
     const lines = [B.name + ' - ' + B.title];
 
     if (G.chance(B.talkChance)) {
@@ -1180,14 +1385,11 @@ G.State = {
       return { lines: ['TYLER: "The systems are running. Give it ' + s.tylerCooldown + ' day(s)."',
         '"' + G.choice(['Consistency beats intensity.', 'The basics always win.']) + '"'], used: true };
     }
-    const busy = this.mentorBusy();
-    if (busy) return busy;
     if (s.energy < 1) {
       return { lines: ['TYLER: "A system needs an operator. Come back with 1 energy."'], used: true };
     }
     s.energy -= 1;
     s.tylerCooldown = 5;
-    s.mentorUsedToday = true;
     s.tylerTier = Math.min(s.tylerTier + 1, 3);
     const lines = [T.name + ' - ' + T.title];
 
@@ -1227,9 +1429,19 @@ G.State = {
   // ----------------------------------------------------------
   // Special ability (once per day) - per character
   // ----------------------------------------------------------
-  useAbility() {
+  abilityCandidates() {
+    return this.leadsInStage('new', 'hot', 'appt', 'offer').concat(this.offerReadyLeads());
+  },
+
+  useAbility(leadId) {
     const s = this.s;
     if (s.abilityUsed) return null;
+    let target;
+    if (s.charId === 'bridger') {
+      target = this.abilityCandidates().find(l => l.id === leadId);
+      if (s.energy < 1 || !target) return null;
+      s.energy--;
+    }
     s.abilityUsed = true;
     const lines = [];
     const perk = this.perk();
@@ -1265,8 +1477,12 @@ G.State = {
       }
     } else if (s.charId === 'bridger') {
       lines.push('POWER CLOSE! Bridger straightens his tie...');
-      const r = advanceBest();
-      lines.push(r || '...but there was nobody to close. He closed a car door, powerfully.');
+      const before = G.Data.STAGE_LABELS[target.stage];
+      const next = { new: 'hot', hot: 'appt', appt: 'active', active: 'offer', offer: 'pending' }[target.stage];
+      this.touch(target);
+      this.advance(target, next);
+      lines.push(this.leadLabel(target) + ': ' + before + ' → ' + G.Data.STAGE_LABELS[next] + '.');
+      lines.push('Spent 1 energy. Financing and inspections still apply.');
     } else if (perk === 'grandpa') {
       lines.push('THE ROLODEX! Grandpa licks a thumb and flips...');
       for (let i = 0; i < 2; i++) {
@@ -1461,7 +1677,7 @@ G.State = {
     }
     for (const src of hits.slice(bal.maxPassiveLeadsPerDay)) {
       // consolation: buzz instead of a full lead
-      const r = Math.random();
+      const r = G.random();
       if (r < 0.4) {
         const cold = this.leadsInStage('new', 'hot').sort((a, b) => a.warmth - b.warmth)[0];
         if (cold) cold.warmth = G.clamp(cold.warmth + 3, 0, 100);
@@ -1493,7 +1709,7 @@ G.State = {
         passiveLines.push(l.name + ' expected an OPEN HOUSE by now. Their patience thins.');
       }
       if (l.listingMomentum <= 15) {
-        const r = Math.random();
+        const r = G.random();
         if (r < 0.35) {
           s.stats.happiness = G.clamp(s.stats.happiness - 2, 0, 100);
           passiveLines.push(l.name + ' called: "What exactly are you DOING to sell our house?"');
@@ -1551,92 +1767,105 @@ G.State = {
       s.openHouseEngine--; if (s.openHouseEngine === 0) passiveLines.push('Open House Engine wrapped up.');
     }
 
-    // 4. rival AI + trash talk scaled by rivalry
-    const rivalLines = [];
-    const rc = this.rivalChar();
-    const closeChance = bal.rivalCloseChances[Math.min(s.month, 2)];
-    let rivalCloses = G.chance(closeChance) ? 1 : 0;
-    if (G.chance(bal.rivalDoubleChance)) rivalCloses++;
-    for (let i = 0; i < rivalCloses; i++) {
-      const val = G.randInt(150000, s.month === 2 ? 600000 : 420000);
-      s.rival.homesSold++;
-      s.rival.commission += Math.round(val * 0.027);
-      rivalLines.push(rc.name + ' closed a ' + G.money(val) + ' sale' + G.choice([
-        '. Ugh.', ' and posted about it. Twice.', '. The nerve.', ' with a SOLD selfie.', '.',
-      ]));
-    }
-    s.rival.followers += G.randInt(20, 120);
-    const tier = Math.min(2, Math.floor(s.rivalry / 2));
-    const talkPool = (G.Data.TRASH_TALK[rc.id] || G.Data.TRASH_TALK.bridger)[tier];
-    if (G.chance(0.35 + tier * 0.15)) {
-      rivalLines.push(G.choice(talkPool));
-    } else if (!rivalCloses && G.chance(0.5)) {
-      rivalLines.push(rc.name + ' ' + G.choice([
-        'spent all day arguing in a Facebook group.', 'got a flat tire on the logging road.',
-        'is "rebranding." Again.', 'held an open house. One guy came for the cookies.',
-        'left a voicemail 4 minutes long.',
-      ]));
-    }
+    // 4. Update the visible rival pipeline if no live player action did so.
+    const rivalLines = this.runRivalDay();
 
     // 5. random event: easter eggs are rare and checked first.
     // Regular events are weighted (minor 1.0 / medium 0.6 / major 0.2),
     // only eligible events fire, and the last 5 never repeat.
     let eventText = null, eventGood = null;
-    if (G.chance(0.05)) {
-      const ev = G.choice(G.Data.EASTER_EGGS);
-      const extra = this.applyEventFx(ev.fx);
-      if (extra !== false) { eventText = ev.text + (extra ? ' ' + extra : ''); eventGood = true; }
-    }
-    if (!eventText && G.chance(bal.eventChance)) {
-      const negative = G.chance(bal.negativeEventShare);
-      const recent = s.eventHistory || (s.eventHistory = []);
-      const pickFrom = (pool) => {
-        const ok = pool.filter(ev => !recent.includes(ev.id) && this.eventEligible(ev));
-        return ok.length ? G.weightedChoice(ok.map(e => ({ ...e, weight: e.w || 1 }))) : null;
-      };
-      let ev = pickFrom(negative ? G.Data.OBSTACLES : G.Data.FUNNY_EVENTS);
-      // if no negative event can bite, fall back to a minor always-on setback
-      if (!ev && negative) {
-        const minors = G.Data.OBSTACLES.filter(e => (e.w || 1) >= 1 && !recent.includes(e.id) && this.eventEligible(e));
-        ev = minors.length ? G.choice(minors) : null;
-      }
-      if (ev) {
+    const rollMarketEvent = () => {
+      if (G.chance(0.05)) {
+        const ev = G.choice(G.Data.EASTER_EGGS);
         const extra = this.applyEventFx(ev.fx);
-        if (extra !== false) {
-          eventText = ev.text + (extra ? ' ' + extra : '');
-          eventGood = !negative;
-          recent.push(ev.id);
-          if (recent.length > 5) recent.shift();
+        if (extra !== false) { eventText = ev.text + (extra ? ' ' + extra : ''); eventGood = true; }
+      }
+      if (!eventText && G.chance(bal.eventChance)) {
+        const negative = G.chance(bal.negativeEventShare);
+        const recent = s.eventHistory || (s.eventHistory = []);
+        const pickFrom = (pool) => {
+          const ok = pool.filter(ev => !recent.includes(ev.id) && this.eventEligible(ev));
+          return ok.length ? G.weightedChoice(ok.map(e => ({ ...e, weight: e.w || 1 }))) : null;
+        };
+        let ev = pickFrom(negative ? G.Data.OBSTACLES : G.Data.FUNNY_EVENTS);
+        // if no negative event can bite, fall back to a minor always-on setback
+        if (!ev && negative) {
+          const minors = G.Data.OBSTACLES.filter(e => (e.w || 1) >= 1 && !recent.includes(e.id) && this.eventEligible(e));
+          ev = minors.length ? G.choice(minors) : null;
+        }
+        if (ev) {
+          const extra = this.applyEventFx(ev.fx);
+          if (extra !== false) {
+            eventText = ev.text + (extra ? ' ' + extra : '');
+            eventGood = !negative;
+            recent.push(ev.id);
+            if (recent.length > 5) recent.shift();
+          }
         }
       }
+    };
+    if (G.Race?.withDayRandom) G.Race.withDayRandom(s, 'market-event', rollMarketEvent);
+    else rollMarketEvent();
+
+    // 6. Rivalry listings have announced dates, plus a once-per-season comeback invitation.
+    const tomorrow = s.dayOfMonth + 1;
+    const totalTomorrow = today + 1;
+    const fullSeason = !this.humanRivalMode() && !['daily', 'sprint'].includes(this.raceMode());
+    const history = this.ensureSeasonHistory();
+    const standings = this.standings();
+    const gap = standings.rival.points - standings.player.points;
+    if (fullSeason && tomorrow <= G.Data.SEASON.daysPerMonth && !s.pendingBattle) {
+      if (tomorrow === 3 || tomorrow === 6) {
+        s.pendingBattle = true;
+        history.battleSource = 'scheduled';
+        history.lastBattleDay = totalTomorrow;
+        passiveLines.push('Tomorrow: FREE LISTING BATTLE (+1 race point to the winner).');
+      } else if (gap >= 4 && !history.comebackUsed && tomorrow < G.Data.SEASON.daysPerMonth) {
+        s.pendingBattle = true;
+        history.comebackUsed = true;
+        history.battleSource = 'comeback';
+        history.lastBattleDay = totalTomorrow;
+        passiveLines.push('COME-BACK LISTING tomorrow! Old clients called in a favor.');
+      }
     }
 
-    // 6. head-to-head listing battle trigger (rivalry system)
-    if (s.month >= 1 && s.battleDoneMonth !== s.month && !s.pendingBoss &&
-        s.dayOfMonth >= 3 && G.chance(0.22 + s.rivalry * 0.05)) {
-      s.pendingBattle = true;
-      s.battleDoneMonth = s.month;
-    }
-
-    // 7. advance calendar
+    // 7. Advance calendar. A short Daily and a first-to-10 Sprint have no extra post-game actions.
     let bossTime = false;
+    const mode = this.raceMode();
+    const limit = G.Race?.dayLimit(s) ?? G.Data.SEASON.daysPerMonth * G.Data.SEASON.months.length;
+    const shortFinish = mode === 'daily' && today >= limit ||
+      this.isSprint() && (s.stats.homesSold >= 10 || s.rival.homesSold >= 10 || today >= limit);
+    if (shortFinish) {
+      if (this.isSprint() && today >= limit && s.stats.homesSold < 10 && s.rival.homesSold < 10) {
+        passiveLines.push('The sprint clock ran out. Most homes sold wins; ties go to closed volume.');
+      }
+      this.finishSeason(passiveLines, { skipPending: true });
+      return { eventText, eventGood, rivalLines, passiveLines, bossTime, battleTime: false, seasonOver: true, report };
+    }
     s.dayOfMonth++;
     if (s.dayOfMonth > G.Data.SEASON.daysPerMonth) {
       bossTime = true;
       s.pendingBoss = true;
-      if (s.rival.homesSold > s.stats.homesSold) s.rivalry++;
+      if (standings.rival.points > standings.player.points) s.rivalry++;
+    }
+    if (fullSeason && s.month === G.Data.SEASON.months.length - 1 && tomorrow === G.Data.SEASON.daysPerMonth) {
+      passiveLines.push('FINAL DAY TOMORROW: a tie on race points goes to home-sale volume.');
+      passiveLines.push('Signed contracts get a 2-day closing window after the last showdown.');
     }
 
     // 8. energy + daily resets + weather for tomorrow
     let energyPenalty = 0;
     if (s.effects.snowTomorrow) { energyPenalty++; passiveLines.push('You lost an hour shoveling the driveway. (-1 energy)'); }
     if (s.effects.distracted) { energyPenalty++; s.effects.distracted = false; }
-    s.energy = Math.max(0, this.maxEnergy() - energyPenalty);
+    const oldBuffs = s.parkingLotTalk;
+    const nextMaxEnergy = Math.max(1, this.maxEnergy() - (oldBuffs === 1 ? 1 : 0));
+    s.energyReason = [s.effects.snowTomorrow ? 'snow cleanup (-1)' : '', energyPenalty - Number(!!s.effects.snowTomorrow) ? 'late night (-1)' : '',
+      this.perk() === 'blake' && s.coffee <= 0 ? 'out of coffee (-1)' : ''].filter(Boolean).join(', ');
+    s.energy = Math.max(0, nextMaxEnergy - energyPenalty);
     s.effects.snowTomorrow = false;
     s.effects.preapproved = false;
     s.abilityUsed = false;
     s.bradUsed = false;
-    s.mentorUsedToday = false;
     if (s.jeffCooldown > 0) s.jeffCooldown--;
     if (s.blakeCooldown > 0) s.blakeCooldown--;
     if (s.tylerCooldown > 0) s.tylerCooldown--;
@@ -1667,7 +1896,7 @@ G.State = {
       case 'lowAppraisal': case 'floodHit': case 'septicHit': case 'apprHigh': return st('offer', 'pending');
       case 'financeDelay': case 'coldFeet': return st('pending');
       case 'ghostLead': return st('new', 'hot', 'appt');
-      case 'stolenDeal': return st('offer');
+      case 'stolenDeal': return !this.humanRivalMode() && this.leadsInStage('offer').some(l => !l.commercial);
       case 'greedySeller': case 'zestimateFrame': return this.leadsInStage('active').some(l => l.seller && !l.overpriced);
       case 'valueHit5': return st('active', 'offer', 'pending');
       case 'hotTub': return this.leadsInStage('active', 'appt').some(l => !l.seller);
@@ -1686,8 +1915,9 @@ G.State = {
       case 'inspectionIssue': {
         const t = this.leadsInStage('pending').filter(l => !l.issue);
         if (!t.length) return false;
-        G.choice(t).issue = true;
-        return '';
+        const l = G.choice(t);
+        l.issue = true; l.issueDetail = 'unexpected repairs';
+        return this.leadLabel(l) + ': go to INSPECTION for repair sign-off.';
       }
       case 'lowAppraisal': {
         const t = this.leadsInStage('offer', 'pending');
@@ -1699,8 +1929,9 @@ G.State = {
       case 'financeDelay': {
         const t = this.leadsInStage('pending');
         if (!t.length) return false;
-        G.choice(t).delay = 2;
-        return '';
+        const l = G.choice(t);
+        l.delay = 2;
+        return this.leadLabel(l) + ': financing holds closing for 2 days.';
       }
       case 'snowstorm':
         s.effects.snowTomorrow = true;
@@ -1710,7 +1941,7 @@ G.State = {
         return '';
       case 'roadDetour':
         s.effects.detour = 1;
-        return '';
+        return 'Tomorrow: showings and open houses take a 15-point performance penalty.';
       case 'caramelRolls': {
         const t = this.leadsInStage('new', 'hot').sort((a, b) => b.warmth - a.warmth)[0];
         if (!t) return false;
@@ -1747,14 +1978,17 @@ G.State = {
         return '(RIP ' + l.name + ')';
       }
       case 'stolenDeal': {
-        const t = this.leadsInStage('offer');
-        if (!t.length) return false;
+        const t = this.leadsInStage('offer').filter(l => !l.commercial);
+        if (!t.length || this.humanRivalMode()) return false;
         const l = G.choice(t);
         this.removeLead(l);
-        s.rival.homesSold++;
-        s.rival.commission += Math.round(l.value * 0.027);
+        const today = this.totalDay();
+        this.ensureSeasonHistory();
+        // A stolen offer still has to close; it cannot manufacture a double-sale day.
+        this.s.rival.leads.push({ name: l.name, property: l.label || 'contested home',
+          value: l.value, day: today - 1, stage: 'UNDER OFFER' });
         s.rivalry++;
-        return '(' + l.name + ' - gone! The rivalry deepens.)';
+        return '(' + l.name + ' joined the rival pipeline at ' + G.money(l.value) + '.)';
       }
       case 'rateJump':
         for (const l of s.leads) if (!l.seller && l.stage !== 'closed') l.value = Math.round(l.value * 0.95);
@@ -1767,7 +2001,7 @@ G.State = {
         if (!t.length) return false;
         const l = G.choice(t);
         this.advance(l, 'offer');
-        return '(' + l.name + ' back to offer stage)';
+        return this.leadLabel(l) + ': PENDING → OFFER IN. Renegotiate to restart the closing clock.';
       }
       case 'greedySeller': {
         const t = this.leadsInStage('active').filter(l => l.seller && !l.overpriced);
@@ -1781,8 +2015,9 @@ G.State = {
         const t = this.leadsInStage('active', 'offer', 'pending');
         if (!t.length) return false;
         const l = G.choice(t);
+        const before = l.value;
         l.value = Math.round(l.value * 0.95);
-        return '(' + l.name + ' now ' + G.money(l.value) + ')';
+        return l.name + ': ' + this.exactPrice(before) + ' → ' + this.exactPrice(l.value) + ' (-5%).';
       }
       case 'floodHit': {
         const t = this.leadsInStage('offer', 'pending');
@@ -1917,12 +2152,22 @@ G.State = {
     return G.Data.BOSSES.find(b => b.id === id) || G.Data.BOSSES[0];
   },
 
+  showdownStakes() {
+    if (this.humanRivalMode()) return 'Win: +1 race point and a cash bonus. No automatic opponent point.';
+    if (this.isSprint()) return 'Win: cash, leads, and reputation. First to 10 actual home sales wins.';
+    return 'Win: +1 race point and a cash bonus. Loss: +1 rival race point. Neither counts as a home sale.';
+  },
+
   resolveBoss(won) {
     const s = this.s;
     const boss = this.currentBoss();
+    const history = this.ensureSeasonHistory();
+    if (!s.pendingBoss) return { lines: ['This showdown is already recorded.'], seasonOver: s.seasonOver };
+    const day = Math.min(this.totalDay() - 1, G.Data.SEASON.daysPerMonth * G.Data.SEASON.months.length);
     const lines = [];
     if (won) {
       s.stats.bossWins++;
+      if (!this.isSprint()) history.contestPoints++;
       s.cash += boss.reward.cash;
       s.stats.commission += boss.reward.cash;
       s.stats.followers += Math.round(boss.reward.followers * this.followerGainMult());
@@ -1931,36 +2176,65 @@ G.State = {
       s.stats.happiness = G.clamp(s.stats.happiness + 8, 0, 100);
       this.addReputation(6);
       lines.push('YOU BEAT ' + boss.name + '!');
+      if (!this.isSprint()) lines.push('+1 race point. No home sale counted.');
       lines.push('+' + G.money(boss.reward.cash) + ' bonus, +' + bossLeads + ' lead' + (bossLeads === 1 ? '' : 's') + ', +followers!');
       if (boss.final) {
         G.Profile.award('megaslayer');
         if (s.stats.bossWins >= 3) G.Profile.unlock('veteran', 'You won every boss battle this season!');
       }
     } else {
-      s.rival.homesSold++;
+      if (!this.isSprint() && !this.humanRivalMode()) s.rival.points++;
       s.stats.happiness = G.clamp(s.stats.happiness - 6, 0, 100);
       this.addReputation(-3);
-      lines.push(boss.name + ' takes the round...');
-      lines.push('They win a listing you wanted. It stings.');
+      lines.push(boss.name + ' takes the showdown.');
+      if (!this.isSprint() && !this.humanRivalMode()) lines.push('+1 rival race point. No home sale counted.');
     }
+    history.contests.push({ type: 'Showdown', name: boss.name, day, won });
     s.pendingBoss = false;
     s.bossIndex++;
-    s.month++;
-    s.dayOfMonth = 1;
-    if (s.month >= G.Data.SEASON.months.length) {
-      s.seasonOver = true;
-      // season-end unlocks
-      G.Profile.unlock('grandpa', 'You finished a season!');
-      if (s.stats.homesSold < s.rival.homesSold) {
-        G.Profile.unlock('rookie', 'You lost the season. The Rookie respects the grind.');
-      }
-      if (s.stats.followers >= 5000) G.Profile.unlock('influencer', 'You reached 5,000 followers!');
-      G.Save.clear();
+    if (s.month + 1 >= G.Data.SEASON.months.length) {
+      // Resolve contracts while the calendar still identifies the last season day.
+      s.dayOfMonth = G.Data.SEASON.daysPerMonth;
+      this.finishSeason(lines);
     } else {
+      s.month++;
+      s.dayOfMonth = 1;
       this.rollWeather();
       this.autosave();
     }
     return { lines, seasonOver: s.seasonOver };
+  },
+
+  finishSeason(lines = [], { skipPending = false } = {}) {
+    const s = this.s;
+    if (s.seasonOver) return;
+    const h = this.ensureSeasonHistory();
+    if (!skipPending) {
+      const grace = 2;
+      for (const l of this.leadsInStage('pending').slice()) {
+        const needs = Math.max(l.delay || 0, this.bal().pendingDaysBeforeClose - l.daysInStage, 0);
+        if (!l.issue && needs <= grace) {
+          h.finalContracts.push({ name: l.name, value: l.value, outcome: 'CLOSED IN GRACE PERIOD' });
+          // No post-season referrals or extra unearned interaction.
+          this.closeLead(l, lines, { offseason: true });
+        } else {
+          const credit = l.commercial ? 0 : 0.5;
+          h.pendingCredit += credit;
+          const outcome = l.issue ? 'INSPECTION HOLD' : 'FINANCING HOLD';
+          h.finalContracts.push({ name: l.name, value: l.value, outcome, credit });
+          lines.push(l.name + ': ' + outcome + (credit ? '. +0.5 race point, not a sale.' : '. Not a sale.'));
+        }
+      }
+    }
+    s.seasonOver = true;
+    if (this.raceMode() !== 'daily') {
+      G.Profile.unlock('grandpa', 'You finished a season!');
+      if (this.seasonComparison() < 0) G.Profile.unlock('rookie', 'You lost the season. The Rookie respects the grind.');
+    }
+    if (s.stats.followers >= 5000) G.Profile.unlock('influencer', 'You reached 5,000 followers!');
+    G.Results?.recordCompleted?.();
+    if (G.Race?.clearActiveSave) G.Race.clearActiveSave();
+    else if (!this.humanRivalMode()) G.Save.clear();
   },
 
   // ----------------------------------------------------------
@@ -1968,10 +2242,16 @@ G.State = {
   // ----------------------------------------------------------
   resolveBattle(won) {
     const s = this.s;
+    if (!s.pendingBattle) return { lines: ['This listing battle is already recorded.'] };
+    const h = this.ensureSeasonHistory();
     s.pendingBattle = false;
     s.rivalry++;
+    h.lastBattleDay = this.totalDay();
+    h.contests.push({ type: 'Listing battle', name: this.rivalChar().name, day: this.totalDay(), won,
+      source: h.battleSource || 'scheduled' });
     const lines = [];
     if (won) {
+      h.contestPoints++;
       const l = this.spawnLead(G.chance(0.5) ? 'luxury' : 'lakedev', { force: true });
       l.stage = 'active';
       l.listingMomentum = 50;
@@ -1979,38 +2259,67 @@ G.State = {
       l.seller = true;
       this.s.stats.listings++;
       this.addReputation(8);
-      lines.push('THE SELLERS CHOSE YOU!');
+      lines.push('THE SELLERS CHOSE YOU! +1 race point.');
+      if (l.commercial) lines.push('Commercial listing: boosts income, not homes sold.');
       lines.push('+ LISTING: ' + l.name + ' at ' + G.money(l.value) + '!');
       lines.push(this.rivalChar().name + ' drove away very slowly. Menacingly slowly.');
     } else {
-      s.rival.homesSold++;
+      s.rival.points++;
       this.addReputation(-4);
       s.stats.happiness = G.clamp(s.stats.happiness - 4, 0, 100);
-      lines.push('The sellers went with ' + this.rivalChar().name + '...');
+      lines.push('The sellers went with ' + this.rivalChar().name + '. +1 rival race point.');
       lines.push('"It was the laminated flyers," they said. LAMINATED. FLYERS.');
     }
     this.autosave();
     return { lines };
   },
 
+  seasonDetails() {
+    const s = this.s, h = this.ensureSeasonHistory();
+    const rc = this.rivalChar();
+    const best = [...h.sales].filter(r => !r.commercial).sort((a, b) => b.value - a.value)[0];
+    const bestMini = Object.entries(h.minigames).sort((a, b) => b[1].best - a[1].best || b[1].runs - a[1].runs)[0];
+    const swing = [...h.contests].reverse().find(c => c.won) || h.contests.at(-1);
+    return {
+      standings: this.standings(), rivalName: rc.name, rivalTitle: rc.title,
+      rivalStrengths: [...(rc.strengths || [])], rivalAbility: rc.ability.name, rivalAbilityDesc: rc.ability.desc,
+      rivalFollowers: G.Race?.peer?.(s)?.stats.followers ?? s.rival.followers,
+      rivalCommission: G.Race?.peer?.(s)?.stats.commission ?? s.rival.commission,
+      rivalLeads: this.rivalPipeline(), rivalSales: s.rival.sales,
+      sales: h.sales, minigames: h.minigames, contests: h.contests, finalContracts: h.finalContracts,
+      bestSale: best || null, bestMini: bestMini || null, turningPoint: swing || null,
+      scores: this.scoreBreakdown(), stats: { ...s.stats },
+      charId: s.charId, difficulty: s.difficulty, mode: this.raceMode(), seed: s.race.seed || s.seed || null,
+    };
+  },
+
   // ----------------------------------------------------------
   // Scoring
   // ----------------------------------------------------------
-  seasonScore() {
+  scoreBreakdown() {
     const st = this.s.stats;
-    return Math.round(
-      st.homesSold * 1000 +
-      st.commission / 100 +
-      st.reviews * 50 +
-      st.followers / 10 +
-      st.happiness * 10 +
-      st.reputation * 10 +
-      st.bossWins * 750 +
-      st.referrals * 100 +
-      st.commercialDeals * 500
-    );
+    return [
+      ['Homes sold x 1,000', st.homesSold * 1000],
+      ['Earnings / $100', st.commission / 100],
+      ['Reviews x 50', st.reviews * 50],
+      ['Followers / 10', st.followers / 10],
+      ['Happiness x 10', st.happiness * 10],
+      ['Reputation x 10', st.reputation * 10],
+      ['Showdown victories x 750', st.bossWins * 750],
+      ['Referrals x 100', st.referrals * 100],
+      ['Commercial closings x 500', st.commercialDeals * 500],
+    ];
   },
 
-  playerWon() { return this.s.stats.homesSold > this.s.rival.homesSold; },
-  tied() { return this.s.stats.homesSold === this.s.rival.homesSold; },
+  seasonScore() { return Math.round(this.scoreBreakdown().reduce((total, row) => total + row[1], 0)); },
+
+  seasonComparison() {
+    const winner = this.isSprint() && this.s.race?.sprintWinner;
+    if (winner) return winner === 'player' ? 1 : -1;
+    const { player, rival } = this.standings();
+    return player.points - rival.points || player.volume - rival.volume;
+  },
+
+  playerWon() { return this.seasonComparison() > 0; },
+  tied() { return this.seasonComparison() === 0; },
 };

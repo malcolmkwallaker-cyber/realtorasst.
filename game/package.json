@@ -1,7 +1,7 @@
 {
   "name": "realtor-rivals",
   "productName": "Bridger vs. Malcolm: Realtor Rivals",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "16-bit retro real estate showdown set in Northern Minnesota",
   "main": "electron/main.js",
   "scripts": {

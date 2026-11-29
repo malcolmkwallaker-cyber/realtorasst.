@@ -7,6 +7,7 @@
 
 G.Input = {
   keys: {},        // currently held (physical + virtual holds)
+  edges: {},
   pressed: {},     // pressed this frame (physical + virtual)
   mouse: {
     x: -1, y: -1,
@@ -25,12 +26,13 @@ G.Input = {
     try { this.touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
 
     window.addEventListener('keydown', (e) => {
+      if (e.target?.closest?.('input, textarea, select, [contenteditable=true]')) return;
       // avoid page scroll on game keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) {
         e.preventDefault();
       }
       const k = this.norm(e.key);
-      if (!this.keys[k]) this.pressed[k] = true;
+      if (!this.keys[k] && !e.repeat) this.press(k);
       this.keys[k] = true;
       this.anyKeyPressed = true;
       G.Audio.ensure(); // unlock audio on first gesture
@@ -39,6 +41,8 @@ G.Input = {
     window.addEventListener('keyup', (e) => {
       this.keys[this.norm(e.key)] = false;
     });
+
+    window.addEventListener('blur', () => { this.keys = {}; this.edges = {}; this.pressed = {}; });
 
     const toGame = (e) => {
       const r = canvas.getBoundingClientRect();
@@ -86,7 +90,7 @@ G.Input = {
       this.drag.active = false;
     };
     canvas.addEventListener('pointerup', (e) => { e.preventDefault(); up(e); }, { passive: false });
-    canvas.addEventListener('pointercancel', () => up(null));
+    canvas.addEventListener('pointercancel', () => { this.mouse.down = false; this.drag.active = false; });
     window.addEventListener('pointerup', () => { this.mouse.down = false; this.drag.active = false; });
   },
 
@@ -96,8 +100,13 @@ G.Input = {
   },
 
   // --- virtual controls (on-screen buttons inject key presses) ---
-  pressVirtual(k) {
+  press(k) {
+    this.edges[k] = (this.edges[k] || 0) + 1;
     this.pressed[k] = true;
+  },
+  count(k) { return this.edges[k] || (this.pressed[k] ? 1 : 0); },
+  pressVirtual(k) {
+    this.press(k);
     this._virtualHeld = this._virtualHeld || {};
   },
   holdVirtual(k, on) {
@@ -134,6 +143,7 @@ G.Input = {
 
   endFrame() {
     this.pressed = {};
+    this.edges = {};
     this.mouse.clicked = false;
     this.mouse.released = false;
     this.mouse.tapped = false;

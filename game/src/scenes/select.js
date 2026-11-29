@@ -7,8 +7,9 @@
 G.Engine.register('select', {
   ORDER: ['bridger', 'malcolm', 'grandpa', 'influencer', 'veteran', 'rookie', 'blake', 'tyler'],
 
-  enter() {
+  enter(params = {}) {
     this.t = 0;
+    this.mode = params.mode || 'season';
     this.index = 0;
     this.phase = 'char';      // char | difficulty
     this.diffIndex = 1;       // default STANDARD
@@ -17,7 +18,7 @@ G.Engine.register('select', {
   DIFFS: ['casual', 'standard', 'hard'],
 
   charAt(i) { return G.Data.CHARACTERS[this.ORDER[i]]; },
-  isUnlocked(i) { return G.Profile.unlocked(this.ORDER[i]); },
+  isUnlocked(i) { return this.mode === 'pass' ? i < 2 : G.Profile.unlocked(this.ORDER[i]); },
 
   update(dt) {
     this.t += dt;
@@ -65,9 +66,7 @@ G.Engine.register('select', {
   startGame() {
     G.Audio.fanfare();
     const ch = this.charAt(this.index);
-    G.State.newGame(ch.id, this.DIFFS[this.diffIndex]);
-    G.State.autosave();
-    G.Engine.goto('map', { newDay: true });
+    G.Race.start(this.mode, G.Race.freshSeed(ch.id, this.DIFFS[this.diffIndex], this.mode), ch.id, this.DIFFS[this.diffIndex]);
   },
 
   render(ctx) {
@@ -79,7 +78,7 @@ G.Engine.register('select', {
       return;
     }
 
-    G.UI.text(ctx, 'CHOOSE YOUR AGENT', G.W / 2, 8, { align: 'center', size: 13, color: G.C.yellow, shadow: true });
+    G.UI.text(ctx, (this.mode === 'pass' ? 'CHOOSE PLAYER ONE' : 'CHOOSE YOUR AGENT'), G.W / 2, 8, { align: 'center', size: 13, color: G.C.yellow, shadow: true });
     G.UI.text(ctx, G.CT('< LEFT / RIGHT >', '< TAP THE PORTRAITS BELOW >'), G.W / 2, 22, { align: 'center', size: 7, color: G.C.slate });
 
     const ch = this.charAt(this.index);
@@ -125,7 +124,7 @@ G.Engine.register('select', {
       G.UI.text(ctx, '?', 136, 78, { align: 'center', size: 26, color: G.C.slate });
       G.UI.text(ctx, 'LOCKED', 240, 90, { align: 'center', size: 12, color: G.C.slate });
       G.UI.text(ctx, 'HOW TO UNLOCK:', 240, 120, { align: 'center', size: 8, color: G.C.cyan });
-      G.UI.text(ctx, ch.unlockHint, 240, 134, { align: 'center', size: 8, color: G.C.yellow });
+      G.UI.text(ctx, this.mode === 'pass' ? 'CHOOSE BRIDGER OR MALCOLM' : ch.unlockHint, 240, 134, { align: 'center', size: 8, color: G.C.yellow });
     }
 
     // thumbnail strip
@@ -145,7 +144,9 @@ G.Engine.register('select', {
       }
     }
 
-    G.UI.text(ctx, G.CT('MOST HOMES SOLD BY END OF JUNE WINS. [ESC] BACK', 'MOST HOMES SOLD BY END OF JUNE WINS.'), G.W / 2, G.H - 8, { align: 'center', size: 6, color: G.C.gray });
+    const goal = this.mode === 'pass' ? 'TAKE TURNS. MOST HOMES SOLD WINS.' :
+      this.mode === 'sprint' ? 'FIRST TO 10 HOMES · 16 DAYS MAX · +1 ENERGY' : 'WIN ON RACE POINTS. SALES & CONTESTS COUNT.';
+    G.UI.text(ctx, G.CT(goal + '  [ESC] BACK', goal), G.W / 2, G.H - 8, { align: 'center', size: 6, color: G.C.gray });
   },
 
   renderDifficulty(ctx) {
@@ -154,9 +155,9 @@ G.Engine.register('select', {
     G.UI.text(ctx, ch.name + ' - HOW TOUGH IS THE MARKET?', G.W / 2, 28, { align: 'center', size: 8, color: G.C.gray });
 
     const DETAIL = {
-      casual: ['4 starting leads', 'Patient leads', 'Relaxed rival', 'Deals close in 1 day'],
-      standard: ['3 starting leads', 'Leads cool daily', 'Hungry rival', 'Deals pend 2 days'],
-      hard: ['2 starting leads', 'Leads cool FAST', 'Relentless rival', 'More setbacks'],
+      casual: ['4 starting leads', 'Patient leads', 'Rival: 1 lead / 4 days', 'Deals close in 1 day'],
+      standard: ['3 starting leads', 'Leads cool daily', 'Rival: 1 lead / 3 days', 'Deals pend 2 days'],
+      hard: ['2 starting leads', 'Leads cool FAST', 'Rival: 1 lead / 2 days', 'More setbacks'],
     };
     const COLS = [G.C.green, G.C.blue, G.C.red];
     for (let i = 0; i < 3; i++) {

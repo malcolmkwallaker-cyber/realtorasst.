@@ -20,9 +20,9 @@ G.Engine.register('howto', {
     G.UI.panel(ctx, 16, 8, G.W - 32, G.H - 16, { title: 'HOW TO PLAY', titleBg: G.C.teal });
 
     const L = [
-      ['GOAL: sell more homes than your rival in 3 months. Pick a DIFFICULTY', G.C.white],
-      ['(CASUAL / STANDARD / HARD) when you start - STANDARD is the real game.', G.C.white],
-      ['', 0],
+      ['GOAL: win the three-month race. Home sales and contest wins earn points.', G.C.white],
+      ['STANDARD is the intended pace. Share a seed to replay the same market.', G.C.white],
+      ['DAILY: one day. LOCAL: two humans alternate days. SPRINT: 10 sales or 16 days.', G.C.gray],
       ['THE PIPELINE & WARMTH', G.C.yellow],
       ['NEW > WARM > APPT > CLIENT > OFFER > PENDING > SOLD.', G.C.cyan],
       ['Leads advance on WARMTH: 40+ to go WARM, 65+ to book an APPT.', G.C.white],

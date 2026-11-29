@@ -419,10 +419,10 @@
   );
 
   D.OFFICES = [
-    { id: 'smallOffice',      name: 'SMALL OFFICE',      cost: 20000,  desc: 'A real desk! Your pipeline warms itself a little every day.' },
-    { id: 'downtownOffice',   name: 'DOWNTOWN OFFICE',   cost: 45000,  desc: 'Foot traffic! Daily walk-in lead chance.' },
+    { id: 'smallOffice',      name: 'SMALL OFFICE',      cost: 20000,  desc: 'A real desk! +2 warmth nightly for new leads, warm leads and appointments.' },
+    { id: 'downtownOffice',   name: 'DOWNTOWN OFFICE',   cost: 45000,  desc: 'Foot traffic! 10% chance of a walk-in lead each day, with room in your pipeline.' },
     { id: 'luxOffice',        name: 'LUXURY OFFICE',     cost: 80000,  desc: 'Marble everything. Listing values +5%, +10 reputation.' },
-    { id: 'waterfrontOffice', name: 'WATERFRONT OFFICE', cost: 120000, desc: 'Clients arrive by boat. Lake leads far more common.' },
+    { id: 'waterfrontOffice', name: 'WATERFRONT OFFICE', cost: 120000, desc: 'Clients arrive by boat. Lake leads get 2x weight when random leads are drawn.' },
     { id: 'corporateHQ',      name: 'CORPORATE HQ',      cost: 200000, desc: 'You ARE the market now. +1 ENERGY every day.' },
   ];
   D.TOYS = [
