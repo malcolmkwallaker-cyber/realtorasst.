@@ -48,7 +48,13 @@
         const sharp=Math.abs(change)>1.72;
         const turn=Math.abs(change)>2.5?'↶':sharp?(change>0?'↪':'↩'):(change>0?'↱':'↰');
         const p=at(d+18);
-        return {arrow:turn,instruction:(sharp?'Sharp ':'')+(change>0?'right':'left')+' in '+distance(d),nextRoad:p};
+        let following='',afterHeading=ahead;
+        for(let m=d+34;m<d+86 && closest.along+m+18<positions.at(-1);m+=17){
+          const direction=heading(at(m),at(m+18)),delta=relative(direction-afterHeading);
+          if(Math.abs(delta)>.65){following=delta>0?'↱':'↰';break;}
+          afterHeading=direction;
+        }
+        return {arrow:turn,following,instruction:(sharp?'Sharp ':'')+(change>0?'right':'left')+' in '+distance(d),nextRoad:p};
       }
       previous=ahead;
     }

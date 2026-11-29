@@ -1343,7 +1343,7 @@
       nav.hidden=!this.driving || !route;
       if (!nav.hidden) {
         const next=ND.guidance(route.route,this.car,route.target);
-        byId('nav-arrow').textContent=next.arrow;
+        const icon=byId('nav-arrow');icon.textContent=next.arrow;icon.dataset.after=next.following||'';
         const street=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment.name;
         byId('nav-step').textContent=next.instruction+(street?' · '+street:'');
       }

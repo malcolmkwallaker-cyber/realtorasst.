@@ -274,6 +274,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
   font-size: .77rem;
   text-align: center;
 }
+#nav-arrow[data-after]:not([data-after=""])::after{content:attr(data-after);font-size:.60em;vertical-align:top;color:#e3dfc7;margin-left:.05rem}
 #nav-arrow { color: var(--accent); font-size: 1.55rem; line-height: 1; }
 .road-warning {
   top: max(88px,calc(env(safe-area-inset-top) + 78px));
