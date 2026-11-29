@@ -571,6 +571,9 @@
       const x = side * width;
       mesh.quad([x*.93,base,-hood],[x*.73,top,-hood+.57],[x*.73,top,long-.49],[x*.93,base,long-.15],
         glass, M.glass);
+      beam(mesh,[x*.93,base,-hood],[x*.73,top,-hood+.57],.062,darkTrim);
+      beam(mesh,[x*.73,top,long-.49],[x*.93,base,long-.15],.074,darkTrim);
+      beam(mesh,[x*.94,base,-hood],[x*.94,base,long-.15],.046,steel);
       beam(mesh, [x*.94,base,.19],[x*.735,top,.25],.079,tint);
       mesh.box(x - .065, .35, -long+.3, .13, .14, long * 2 - .6, darkTrim);
       mesh.box(side * (width - .19) - .13, base-.075, -long-.06, .26, .11, .045, c('#f2efdd'), M.lamp);

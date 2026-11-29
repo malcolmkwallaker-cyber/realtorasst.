@@ -4,7 +4,7 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyT','KeyR','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -393,6 +393,7 @@
         }
         switch (event.code) {
           case 'KeyE': this.interact(); break;
+          case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');} break;
           case 'KeyR': if (this.driving) this.car.cruise=this.car.cruise?0:Math.max(10,this.car.speed); break;
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
@@ -1350,7 +1351,7 @@
 
     headlightBeam(minutes) {
       const hour = minutes%1440/60;
-      if (!this.driving || (hour>=7 && hour<18 && this.rain<.25)) return null;
+      if (!this.driving || (!this.manualLights && hour>=7 && hour<18 && this.rain<.25)) return null;
       const front = ND.toWorld(this.car,0,-2.23);
       return {position:[front.x,this.world.height(this.car.x,this.car.z)+.99,front.z],
         forward:angle(this.car.yaw,-.065)};
