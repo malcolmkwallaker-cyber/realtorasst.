@@ -1057,7 +1057,8 @@
       const anchors={
         ramble:{living:[-lot.w*.27,front+.28,1.05],kitchen:[lot.w/2-1.4,front+.75,.99],rear:[-.48,lot.d/2-.31,.58]},
         range:{kitchen:[lot.w/2-.34,front+1.6,1.15],roof:[2.84,1.6,2.74+1.68*(1-2.84/(lot.w/2+.32))+.18],rear:[lot.w/2-1.2,lot.d/2-.69,.16]},
-        cabin:{kitchen:[lot.w/2-.58,-2.03,.89]}
+        cabin:{kitchen:[lot.w/2-.58,-2.23,.55],rear:[-.13,lot.d/2-.31,1.36]},
+        hoyt:{rear:[.48,lot.d/2-.36,1.17],kitchen:[lot.w/2-.32,-1.82,1.41]}
       };
       const a=anchors[lot.id]?.[key];
       return a?{...toWorld(lot,a[0],a[1]),y:lot.y,markerHeight:a[2]}:null;
