@@ -565,6 +565,14 @@
           mesh.box(side*6.29-.75,-.14,-51,1.50,.23,102,[.82,.83,.81],M.concrete);
           mesh.floor(side*4.92-.04,.022,-50,.08,100,white,-1);
         }
+        for(let z=-48;z<=48;z+=12){
+          mesh.floor(-6.27,.016,z,12.54,.035,color('#454a47'));
+          for(const s of [-1,1])mesh.box(s*6.79-.056,.01,z,.112,.94,.14,metal);
+        }
+        for(const s of [-1,1]){
+          mesh.box(s*6.79-.042,.91,-50,.084,.075,100,metal);
+          for(const z of [-50,49.8])mesh.box(s*6.79-.105,.76,z,.21,.13,.12,color('#e4bb73'),M.lamp);
+        }
         for (let z=-49; z<49; z+=11) mesh.floor(-.05,.025,z,.10,4.2,yellow,-1);
       });
     }
@@ -803,6 +811,13 @@
             if (this.geo.wet(x,z) || this.exclusion(x,z,1)) continue;
             mesh.at(x,this.geo.height(x,z),z,s.heading-Math.PI/2,()=>Models.streetMarker(mesh,s.name,cross.name));
             boxes.push({x,z,yaw:s.heading-Math.PI/2,w:.12,d:.12,kind:'street sign',name:s.name,cross:cross.name});
+            const onRoad=(alongDist,across)=>{
+              const px=corner.x+ux*alongDist-uz*across,pz=corner.z+uz*alongDist+ux*across;
+              return [px,this.geo.ground(px,pz,true)+.214,pz];
+            };
+            mesh.quad(onRoad(width+2.5,.24),onRoad(width+2.67,.24),onRoad(width+2.67,width-.65),onRoad(width+2.5,width-.65),white);
+            if(s.type<2)for(let stripe=-width+.65;stripe<width-.6;stripe+=1.42)
+              mesh.quad(onRoad(width-.72,stripe),onRoad(width+.73,stripe),onRoad(width+.73,stripe+.35),onRoad(width-.72,stripe+.35),white);
             signed.add(corner);
           }
         }
