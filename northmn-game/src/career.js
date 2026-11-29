@@ -27,13 +27,13 @@
 
   const showingDelays = [
     { title:'Wrong driveway', minutes:8, trust:-2,
-      line:'A second open-house sign pointed your buyer to the house next door. You call and walk them over.' },
+      line:'A second open-house sign pointed your buyer to the house next door. Your client is waiting there for directions.' },
     { title:'Calendar mix-up', minutes:6, trust:-1,
-      line:'Your client got a reminder with the wrong start time. You check the appointment and confirm access.' },
+      line:'Your client got a reminder with the wrong start time. They are waiting for you to confirm access.' },
     { title:'Lockbox code changed', minutes:12, trust:-2,
-      line:'The listing office sends you the updated code after you call from the porch.' },
+      line:'The code on file no longer opens the lockbox. The listing office has the updated code.' },
     { title:'Two showings overlap', minutes:15, trust:-2,
-      line:'Another agent is still finishing their walkthrough. You offer your client a look at the yard while you wait.' },
+      line:'Another agent is still finishing their walkthrough. Your client is at the door. Split Pine’s agent is still inside.' },
   ];
 
   function makeDay(index,seed) {
