@@ -125,8 +125,8 @@
   }
 
   function papers(mesh, x, y, z) {
-    mesh.box(x, y, z, .30, .012, .23, ivory);
-    mesh.triangle([x+.253,y+.013,z+.23],[x+.30,y+.031,z+.23],[x+.30,y+.013,z+.18],ivory);
+    mesh.box(x, y, z, .30, .012, .23, ivory,M.paper);
+    mesh.triangle([x+.253,y+.013,z+.23],[x+.30,y+.031,z+.23],[x+.30,y+.013,z+.18],ivory,M.paper);
     for (let i = 0; i < 4; i++) mesh.box(x + .035, y + .013, z + .047 + i * .034, .19, .002, .004, steel);
   }
 
@@ -1116,6 +1116,7 @@
       mesh.ellipsoid(0,1.454*h,-.062,.108,.096,.091,c('#8e8e88'),-1,12,7);
       mesh.ellipsoid(0,1.521*h,-.127,.067,.027,.034,hair,-1,10,5);
     }
+    for(let i=0;i<mesh.data.length;i+=12)if(mesh.data[i+6]===skin[0] && mesh.data[i+7]===skin[1] && mesh.data[i+8]===skin[2])mesh.data[i+11]=M.skin;
     if(seated){
       // Fold at the hip and knee while keeping the shoe soles on the floor.
       for(let i=0;i<mesh.data.length;i+=12){

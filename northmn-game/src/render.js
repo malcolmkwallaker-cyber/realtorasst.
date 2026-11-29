@@ -25,7 +25,7 @@
   const SURFACE = Object.freeze({
     asphalt: 0, grass: 1, concrete: 2, siding: 3, shingles: 4, brick: 5,
     oak: 6, bark: 7, gravel: 8, water: 9, needles: 10, cedar: 11, drywall: 12,
-    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9,
+    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11,
   });
 
   function color(hex) {
@@ -438,6 +438,8 @@
         vec3 winter=lit/(1.+max(lit-vec3(.82),vec3(0.))*.40);
         lit=mix(lit,winter,uSnow);
       }
+      if(vMaterial==-10){float luminance=dot(light,vec3(.23,.65,.12));lit=mix(lit,paint*max(.62,luminance),.26+.18*uSnow);}
+      if(vMaterial==-11)lit=paint*mix(vec3(dot(light,vec3(.23,.65,.12))),light,.27);
       if (vMaterial == -3) lit = paint * (1.16-.07*uDay);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
