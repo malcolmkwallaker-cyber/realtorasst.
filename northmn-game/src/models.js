@@ -642,7 +642,7 @@
     for (let i=0;i<3;i++) plant(mesh,-6.7+i*.93,-.12,front-.91,.66);
   }
 
-  function featured(mesh, lot) {
+  function featured(mesh, lot, interiorGeometry) {
     const { w, d, type } = lot;
     const office = type === 'office';
     const cabin = type === 'cabin';
@@ -729,7 +729,7 @@
       for (const x of [-w/2+.239,w/2-.283]) {
         mesh.box(x,.075,front+.239,.045,2.78,d-.48,[.86,.84,.78],M.drywall);
       }
-      officeInterior(mesh);
+      if(interiorGeometry)interiorGeometry(()=>officeInterior(mesh));else officeInterior(mesh);
     } else {
       const rise = cabin ? 2.5 : 1.68;
       roof(mesh, w, d, h, rise);
@@ -745,7 +745,7 @@
         }
       }
       mesh.box(-w / 2 + .14, 2.49, front + .18, w - .28, .06, d - .29, [.76,.77,.73], M.drywall);
-      homeInterior(mesh,lot);
+      if(interiorGeometry)interiorGeometry(()=>homeInterior(mesh,lot));else homeInterior(mesh,lot);
       if (lot.id === 'range') {
         const pitch = (x) => h+rise*(1-x/(w/2+.32))+.032;
         for(const x of [2.14,2.47,2.80])mesh.quad([x,pitch(x),front+.22],[x+.31,pitch(x+.31),front+.22],[x+.31,pitch(x+.31),front+.71],[x,pitch(x),front+.71],c('#a27a50'),M.boards);

@@ -443,7 +443,15 @@
       const meshes = [];
       for (const lot of Object.values(this.features)) {
         const mesh = new Mesh();
-        mesh.at(lot.x, lot.y, lot.z, lot.yaw, () => Models.featured(mesh, lot));
+        const furniture=new Mesh(),summary=new Mesh();
+        const split=draw=>{const start=mesh.data.length;draw();furniture.data=mesh.data.slice(start);mesh.data.length=start;};
+        mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>Models.featured(mesh,lot,split));
+        summary.at(lot.x,lot.y,lot.z,lot.yaw,()=>{
+          if(lot.id==='office'){
+            summary.box(2.47,.89,-2.40,2.50,.10,.93,color('#8d806d'),M.oak);
+            summary.box(3.25,.98,-1.72,.59,.37,.052,color('#52605a'));
+          }else summary.box(-lot.w/2+.25,0,-lot.d/2+.76,2.63,.76,.81,color('#aab09f'),M.cloth);
+        });
         const nearDoor = lot.type === 'office' ? 1.62 : 1.04;
         const wallSize = (lot.w - nearDoor) / 2;
         for (const side of [-1, 1]) {
@@ -487,7 +495,7 @@
         const asphalt = lot.type === 'cabin' ? M.gravel : M.asphalt;
         this.driveway(mesh, lot, asphalt);
         this.yard(mesh,lot);
-        meshes.push({x:lot.x,z:lot.z,radius:25,mesh:this.renderer.upload(mesh)});
+        meshes.push({x:lot.x,z:lot.z,radius:25,mesh:this.renderer.upload(mesh),interior:this.renderer.upload(furniture),summary:this.renderer.upload(summary)});
       }
       const bridge = new Mesh();
       this.bridge(bridge);
@@ -1892,8 +1900,10 @@
       for (const tile of this.tiles.values()) if (tileVisible(tile,CHUNK)) render.draw(tile.mesh);
       for (const tile of backdrops) render.draw(tile.water);
       for (const lot of this.fixedMeshes) {
-        if (Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]) < 830 &&
-            visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
+        const range=Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]);
+        if(range>=830 || !visibleFrom(camera,lot.x,lot.z,lot.radius))continue;
+        render.draw(lot.mesh);
+        if(lot.interior && range<110)render.draw(range<(render.low?28:47)?lot.interior:lot.summary);
       }
       const office=this.features.office;
       if(parkingGuide)this.drawParkingGuide(parkingGuide,car,seconds);
@@ -2092,7 +2102,7 @@
       for (const tile of this.tiles.values()) {
         if (near((tile.ix+.5)*CHUNK,(tile.iz+.5)*CHUNK,CHUNK*.71)) render.draw(tile.mesh);
       }
-      for (const lot of this.fixedMeshes) if (near(lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
+      for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(lot.interior)render.draw(lot.interior);}
       for(const entry of this.doors)if(near(entry.site.x,entry.site.z,9))this.drawEntryDoor(entry,seconds);
       for (const { site,mesh } of this.soldSigns) {
         if (this.sold.has(site.id) && near(site.x,site.z,12)) render.draw(mesh);
