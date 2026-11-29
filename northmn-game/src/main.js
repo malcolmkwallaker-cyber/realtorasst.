@@ -1134,6 +1134,8 @@
       const route = this.geo.route(this.driving ? this.car : this.player,target);
       if (!route) { this.ui.notice('This destination is outside the road network.'); return; }
       this.gps = { id,target,route };
+      const file=ND.files.find(f=>f.id===id);
+      if(file)for(const note of file.notes)this.world.evidenceModel(note[0]);
       this.routeAt = {x:this.player.x,z:this.player.z};
       this.save();
       if (openMap) {

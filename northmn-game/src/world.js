@@ -1540,9 +1540,8 @@
       this.renderer.draw(this.sashMesh,pt.x,lot.y+.947+lot.sashOpen,pt.z,lot.yaw);
     }
 
-    drawEvidence(target,camera) {
-      if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4)) return;
-      const size=target.key==='roof'?'roof':target.key==='rear'?'wall':'fixture';
+    evidenceModel(key) {
+      const size=key==='roof'?'roof':key==='rear'?'wall':'fixture';
       this.evidenceMeshes??=new Map();
       const cacheKey=size+(this.renderer.low?'-low':'-full');
       if(!this.evidenceMeshes.has(cacheKey)){
@@ -1557,8 +1556,13 @@
         }
         this.evidenceMeshes.set(cacheKey,this.renderer.upload(mesh));
       }
+      return this.evidenceMeshes.get(cacheKey);
+    }
+
+    drawEvidence(target,camera) {
+      if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4))return;
       const facing=Math.atan2(camera.eye[0]-target.x,target.z-camera.eye[2]);
-      this.renderer.draw(this.evidenceMeshes.get(cacheKey),target.x,target.y+target.markerHeight,target.z,facing);
+      this.renderer.draw(this.evidenceModel(target.key),target.x,target.y+target.markerHeight,target.z,facing);
     }
 
     evidence(lot,key) {
