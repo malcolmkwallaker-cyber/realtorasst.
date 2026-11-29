@@ -1105,13 +1105,13 @@
 
     thermalEvidence() {
       const fig=document.createElement('figure'),canvas=document.createElement('canvas');
-      canvas.width=480;canvas.height=320;
-      const ctx=canvas.getContext('2d'), field=ctx.createImageData(480,320);
+      canvas.width=480;canvas.height=288;
+      const ctx=canvas.getContext('2d'), field=ctx.createImageData(canvas.width,canvas.height);
       const stops=[[27,23,60],[56,50,117],[124,55,111],[200,91,74],[246,167,81],[254,231,149]];
-      for(let y=0;y<320;y++) for(let x=0;x<480;x++) {
-        const inDoor=x>=153 && x<310 && y>11 && y<306;
-        const inGlass=x>171 && x<290 && y>37 && y<135;
-        const jamb=Math.exp(-Math.pow((x-309)/12,2))*Math.exp(-Math.pow((y-177)/116,4));
+      for(let y=0;y<canvas.height;y++) for(let x=0;x<canvas.width;x++) {
+        const inDoor=x>=180 && x<302 && y>24 && y<272;
+        const inGlass=x>196 && x<286 && y>48 && y<129;
+        const jamb=Math.exp(-Math.pow((x-182)/8,2))*Math.exp(-Math.pow((y-167)/78,4));
         const temp=(inGlass?.50:inDoor?.72:.88)-.58*jamb+.015*Math.sin(x*.071+y*.028);
         const pos=Math.min(4.999,Math.max(0,temp*5)),i=Math.floor(pos),a=stops[i],b=stops[i+1],k=(y*480+x)*4;
         for(let j=0;j<3;j++)field.data[k+j]=a[j]+(b[j]-a[j])*(pos-i);
