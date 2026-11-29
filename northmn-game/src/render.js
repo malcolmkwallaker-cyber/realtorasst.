@@ -359,7 +359,15 @@
       }
       if (vMaterial == -4) paint = texture(uSign,vUV).rgb;
       if (vMaterial == -7) paint = texture(uPlate,vUV).rgb;
-      if (vMaterial == -8) paint = texture(uStreetLetters,vUV).rgb;
+      if (vMaterial == -8){
+        vec3 glyph=texture(uStreetLetters,vUV).rgb;
+        float oblique=1.-abs(dot(n,-dir));
+        if(!uLow && dist<23.){
+          vec3 neighbor=texture(uStreetLetters,vUV+fwidth(vUV)*.21).rgb;
+          glyph=max(glyph,neighbor*oblique*.86);
+        }
+        paint=mix(glyph,vec3(.20,.38,.31),smoothstep(uLow?24.:55.,uLow?42.:90.,dist)*.86);
+      }
       if (!indoors && uSnow>.02 && (vMaterial==1 || vMaterial==4 || vMaterial==10 || vMaterial==11 || vMaterial==14 || vMaterial==8)) {
         float shelterNoise=noise(vPosition.xz*.42);
         float surfaceUp=vMaterial==1 || vMaterial==4?abs(n.y):max(0.,n.y);
