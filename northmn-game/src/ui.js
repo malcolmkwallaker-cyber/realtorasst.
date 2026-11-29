@@ -189,6 +189,7 @@
         button('Back to the property',() => this.close(),true),
         button('Replay voice',() => this.game.sound.say(line,person.id)),
       ]);
+      this.game.world.dialogSpeaker=person.id;
       this.game.sound.say(line,person.id);
     }
 

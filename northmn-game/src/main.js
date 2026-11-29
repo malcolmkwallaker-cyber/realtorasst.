@@ -1268,6 +1268,14 @@
         return ND.frame([seat.x,ground+1.68,seat.z],yaw,pitch-.075+(this.comfort.steady?0:this.roadPitch*.63),aspect,Math.PI/(2.91-speedFov));
       }
       if (this.walkCamera) {
+        const talk=this.ui.panel==='dialog' && this.world.dialogSpeaker;
+        const other=talk && [this.world.visitor,...this.world.people].find(o=>o && o.id===talk && !o.late && distance(o,p)<4.2);
+        if(other){
+          const office=this.world.interiorAt(p.x,p.z),mid={x:(p.x+other.x)/2,z:(p.z+other.z)/2};
+          const aim=direction(p,other),angle=aim+(office?.74:1.06),dx=-Math.sin(angle),dz=Math.cos(angle),desired=office?2.34:3.74;
+          const back=this.world.cameraDistance(mid.x,mid.z,dx,dz,desired,null,true);
+          if(back>1.1){const eye={x:mid.x+dx*back,z:mid.z+dz*back};return ND.frame([eye.x,this.world.height(eye.x,eye.z)+1.69,eye.z],direction(eye,mid),-.10,aspect,office?1.09:1.18);}
+        }
         const vehicle=distance(p,this.car)<8 ? this.car : null;
         const trace=offset=>{
           const dx=-Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
