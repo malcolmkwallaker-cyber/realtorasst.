@@ -882,7 +882,15 @@
 
     terrain(mesh, x0, z0, size, steps, background) {
       const n = size / steps;
-      const heights = [];
+      const heights = [],normals=new Map();
+      const normal=(point)=>{
+        let n=normals.get(point);
+        if(!n){
+          const [x,,z]=point,gx=this.geo.height(x+4,z)-this.geo.height(x-4,z),gz=this.geo.height(x,z+4)-this.geo.height(x,z-4);
+          const len=Math.hypot(gx,8,gz);n=[-gx/len,8/len,-gz/len];normals.set(point,n);
+        }
+        return n;
+      };
       const nearby = Object.values(this.features).map(lot=>({lot,r:Math.hypot(lot.w,lot.d)/2}))
         .filter(({lot,r})=>lot.x+r>x0 && lot.z+r>z0 && lot.x-r<x0+size && lot.z-r<z0+size);
       for (let j = 0; j <= steps; j++) {
@@ -906,10 +914,6 @@
           const foundations = nearby.filter(({lot,r})=>
             lot.x+r>a[0] && lot.z+r>a[2] && lot.x-r<c[0] && lot.z-r<c[2]);
           if (!foundations.length) {
-            const normal=([x,,z])=>{
-              const gx=this.geo.height(x+4,z)-this.geo.height(x-4,z),gz=this.geo.height(x,z+4)-this.geo.height(x,z-4);
-              const len=Math.hypot(gx,8,gz);return [-gx/len,8/len,-gz/len];
-            };
             mesh.quad(d,c,b,a,tint,material,n/4.8,n/4.8,[d,c,b,a].map(normal));
             continue;
           }
@@ -1233,9 +1237,9 @@
           const road = this.geo.nearest(x,z,12);
           if (road && road.distance < road.segment.width/2+(urban ? 3.2 : 5)) continue;
           if (boxes.some((box) => contains(box,x,z,.7))) continue;
-          const rise=this.geo.height(x,z)-(this.geo.height(x+13,z)+this.geo.height(x-13,z)+this.geo.height(x,z+13)+this.geo.height(x,z-13))*.25;
+          const y=this.geo.height(x,z);
+          const rise=y-(this.geo.height(x+13,z)+this.geo.height(x-13,z)+this.geo.height(x,z+13)+this.geo.height(x,z-13))*.25;
           const h=((urban ? 4.7 : 5.6) + random()*(urban ? 9 : 12))*Math.max(.77,1-Math.max(0,rise)*.055);
-          const y = this.geo.height(x,z);
           const birch = random() < (urban ? .36 : .17);
           mesh.at(x,y,z,random()*6.28,() => (birch ? Models.birch : Models.pine)(mesh,h,random,low));
           const sample=Math.abs(Math.floor(x*3+z*7))%9;
