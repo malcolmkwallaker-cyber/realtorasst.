@@ -335,7 +335,15 @@
         float windowGlow=daylight*exp(-abs(abs(across)-uRoomHalfSize.x*.55)*.48);
         vec3 localPoint=vec3(across,vPosition.y-uRoomCenter.y,fromFront);
         float lamp=1./(1.+dot(localPoint-vec3(-uRoomHalfSize.x+.43,1.48,1.89),localPoint-vec3(-uRoomHalfSize.x+.43,1.48,1.89))*.55);
-        light=mix(light,vec3(.91,.88,.84)+.15*uDay,.89)+vec3(.60,.69,.76)*windowGlow+vec3(.85,.54,.25)*lamp;
+        float recess=smoothstep(1.6,2.5,localPoint.y)*smoothstep(.65,1.,abs(across)/uRoomHalfSize.x);
+        float stripes=1.-smoothstep(.016,.065,abs(fract((across+fromFront*uSun.x)*.84)-.5));
+        float floorBeam=windowGlow*smoothstep(.65,.98,n.y)*(1.-stripes*.70);
+        float roomDepth=smoothstep(.28,.90,fromFront/(uRoomHalfSize.y*2.));
+        float overhead=1./(1.+dot(localPoint-vec3(0.,2.65,2.2),localPoint-vec3(0.,2.65,2.2))*.55);
+        vec3 fill=mix(vec3(.57,.58,.59),vec3(.94,.925,.90),uDay)*(1.-recess*.13-roomDepth*.045);
+        light=mix(light,fill,.88)+vec3(.58,.65,.70)*windowGlow+uSunTint*floorBeam*.44;
+        light+=vec3(.85,.55,.29)*(lamp+.28*overhead)*(1.10-.45*uDay);
+        light+=vec3(.052,.032,.014)*(1.-smoothstep(0.,1.1,localPoint.y));
       }
       vec3 lit = paint * light;
       if (!indoors && uHeadlights && dist<73.) {
