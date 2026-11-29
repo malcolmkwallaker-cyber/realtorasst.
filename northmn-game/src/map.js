@@ -273,6 +273,10 @@
         ctx.fillRect(x(view.car.x)-3,z(view.car.z)-4,6,8);
         ctx.strokeRect(x(view.car.x)-3,z(view.car.z)-4,6,8);
       }
+      if(view.previewCenter && !mini){
+        const cx=x(view.player.x),cz=z(view.player.z),sw=w*6/view.zoom,sh=h*6/view.zoom;
+        ctx.save();ctx.strokeStyle='#f3d89d';ctx.setLineDash([3,3]);ctx.strokeRect(cx-sw/2,cz-sh/2,sw,sh);ctx.restore();
+      }
       if (view.player && onScreen(view.player)) {
         ctx.save();
         ctx.translate(x(view.player.x),z(view.player.z));

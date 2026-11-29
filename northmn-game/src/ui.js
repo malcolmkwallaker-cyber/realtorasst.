@@ -1711,6 +1711,10 @@
           this.drawMap();
         };this.content.querySelector('.map-buttons').append(fit);
       }
+      const previewCenter=()=>{this.centerPreview=true;this.drawMap();};
+      const stopPreview=()=>{this.centerPreview=false;this.drawMap();};
+      localButton.onpointerenter=localButton.onfocus=previewCenter;
+      localButton.onpointerleave=localButton.onblur=stopPreview;
       byId('local-map').onclick = () => {
         const initial={...this.mapPose},start=performance.now(),token=++flight;
         const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:240;
@@ -1815,7 +1819,7 @@
         '" aria-current="'+(g.gps?.id===id)+'">'+escape(label)+(town?'<span class="tag">'+escape(town)+'</span>':'')+'</button>').join('') ||
         '<p>No places match.</p>';
       this.content.querySelectorAll('[data-place]').forEach((item)=> {
-        item.onclick = () => g.setGPS(item.dataset.place);
+        item.onclick = () => {const id=item.dataset.place;g.setGPS(id);Array.from(this.content.querySelectorAll('[data-place]')).find(b=>b.dataset.place===id)?.focus({preventScroll:true});};
       });
     }
 
@@ -1857,7 +1861,7 @@
     drawMap() {
       if (this.panel !== 'map' || !this.mapPose) return;
       const g = this.game;
-      g.maps.draw(byId('regional-map'),g.mapView(this.mapPose));
+      g.maps.draw(byId('regional-map'),g.mapView({...this.mapPose,previewCenter:this.centerPreview}));
     }
   }
 
