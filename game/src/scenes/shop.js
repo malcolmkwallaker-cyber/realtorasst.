@@ -31,7 +31,7 @@ G.Engine.register('shop', {
         id: u.id,
         disabled: owned || !afford || lockedByOrder,
         note: owned ? 'OWNED' : lockedByOrder ? 'LOCKED' : G.money(u.cost),
-        desc: u.desc + (lockedByOrder ? ' (Buy the previous office first.)' : ''),
+        desc: u.desc + (lockedByOrder ? ' Unlock: own ' + G.Data.OFFICES[i - 1].name + ' first; then ' + G.State.exactPrice(u.cost) + '.' : ''),
         cost: u.cost,
       };
     });
@@ -40,7 +40,8 @@ G.Engine.register('shop', {
     const keep = this.menu ? this.menu.index : 0;
     this.menu = new G.Menu(items, {
       x: 12, y: 52, w: 210, rowH: 14,
-      maxVisible: 13,
+      maxVisible: Math.min(13, Math.floor((G.H - 65) / 14)),
+      focusDisabled: true,
       onSelect: (it) => {
         if (it.id === 'back') { G.Engine.goto('map'); return; }
         if (G.State.buyUpgrade(it.id)) {
@@ -52,6 +53,7 @@ G.Engine.register('shop', {
       },
     });
     this.menu.index = Math.min(keep, items.length - 1);
+    this.menu.follow();
   },
 
   update(dt) {

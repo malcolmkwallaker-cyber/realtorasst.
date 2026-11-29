@@ -8,6 +8,7 @@ G.Engine.register('map', {
   MAP_X: 150,
 
   enter(params = {}) {
+    if (params.newDay) this.rivalNews = null;
     this.t = 0;
     this.mode = 'menu';           // menu | drive | stats | pipeline
     this.pipeScroll = 0;
@@ -30,11 +31,12 @@ G.Engine.register('map', {
     }
 
     const loc = G.Data.MAP.locations.office;
-    if (this.carX === undefined) { this.carX = loc.x; this.carY = loc.y; }
+    if (this.carX === undefined || params.newDay || !Number.isFinite(this.carX)) { this.carX = loc.x; this.carY = loc.y; }
     this.carTarget = null;
     this.pendingAction = null;
 
     this.buildMenu();
+    if (!params.newDay) this.showRivalNews();
     G.Audio.startMusic();
 
     if (params.newDay) {
@@ -45,7 +47,7 @@ G.Engine.register('map', {
 
     if (params.result) {
       const { actionId, score } = params.result;
-      this.resolveAction(actionId, score);
+      this.resolveAction(actionId, score, params.result.summary, params.result.rawScore);
     }
     if (params.jeffDeal) {
       // returning from Jeff's negotiate minigame is handled via result above
@@ -65,46 +67,43 @@ G.Engine.register('map', {
       label: a.label, id: a.id, kind: 'action',
       disabled: !avail.ok,
       note: avail.ok ? '-' + G.State.actionCost(a.id) + 'E' : avail.reason,
-      desc: a.desc,
+      desc: a.id === 'offer' ? G.State.offerReadiness() :
+        a.desc + (['show', 'openhouse'].includes(a.id) && G.State.s.effects.detour ? ' Detour: -15 points today.' : ''),
     };
   },
 
   mentorItems() {
     const s = G.State.s;
     const items = [];
-    const mentorNote = (openNote) => s.mentorUsedToday ? 'MENTOR USED' : openNote;
-    const mentorLock = s.mentorUsedToday; // one mentor power-up per day
     items.push({
-      label: '$ BRAD (BANK)', id: 'brad', kind: 'visit',
-      disabled: s.bradUsed || mentorLock,
-      note: s.bradUsed ? 'GONE' : mentorNote('FREE'),
-      desc: 'Visit Brad Nolan, The Mortgage Wizard. CLEAR TO CLOSE awaits. (1 mentor/day)',
+      label: '$ BRAD (BANK)', id: 'brad', kind: 'visit', disabled: s.bradUsed,
+      note: s.bradUsed ? 'USED' : 'FREE',
+      desc: 'Free once per day: preapproval, clear financing delays, +10 reputation and buyer warmth.',
     });
-    const jeffAvail = !mentorLock && (!s.commercialUnlocked || (s.jeffCooldown <= 0 && s.energy >= G.State.actionCost('commercial')));
+    const jeffCost = G.State.actionCost('commercial');
     items.push({
       label: '# JEFF (PLAZA)', id: 'jeff', kind: 'visit',
-      disabled: !jeffAvail,
-      note: !s.commercialUnlocked ? mentorNote('MEET') : (s.jeffCooldown > 0 ? s.jeffCooldown + 'D' : mentorNote('-2E')),
-      desc: 'Visit Jeff Nobleza, The Commercial King. Big money (not homes sold). (1 mentor/day)',
+      disabled: s.commercialUnlocked && (s.jeffCooldown > 0 || s.energy < jeffCost),
+      note: !s.commercialUnlocked ? 'FREE MEET' : s.jeffCooldown > 0 ? s.jeffCooldown + 'D' : s.energy < jeffCost ? 'NO ENERGY' : '-' + jeffCost + 'E',
+      desc: s.commercialUnlocked ? 'Spend ' + jeffCost + ' energy on a commercial negotiation for commission, not homes.' : 'Free introduction unlocks commercial deals and your first opportunity.',
     });
     items.push({
-      label: '> BLAKE (LAB)', id: 'blake', kind: 'visit',
-      disabled: s.blakeCooldown > 0 || mentorLock || s.energy < 1,
-      note: s.blakeCooldown > 0 ? s.blakeCooldown + 'D' : mentorNote('-1E'),
-      desc: 'Visit Blake Suddath, The Growth Guru. AI OVERDRIVE, SCALE MODE, or the RARE 22-min parking lot talk. (1 mentor/day)',
+      label: '> BLAKE (LAB)', id: 'blake', kind: 'visit', disabled: s.blakeCooldown > 0 || s.energy < 1,
+      note: s.blakeCooldown > 0 ? s.blakeCooldown + 'D' : s.energy < 1 ? 'NO ENERGY' : '-1E',
+      desc: 'Spend 1 energy for AI lead sources and cash overnight. Six-day cooldown.',
     });
     items.push({
-      label: '= TYLER (SYS)', id: 'tyler', kind: 'visit',
-      disabled: s.tylerCooldown > 0 || mentorLock || s.energy < 1,
-      note: s.tylerCooldown > 0 ? s.tylerCooldown + 'D' : mentorNote('-1E'),
-      desc: 'Visit Tyler Lewis, The Systems Architect. Cirql Scan + compounding systems. (1 mentor/day)',
+      label: '= TYLER (SYS)', id: 'tyler', kind: 'visit', disabled: s.tylerCooldown > 0 || s.energy < 1,
+      note: s.tylerCooldown > 0 ? s.tylerCooldown + 'D' : s.energy < 1 ? 'NO ENERGY' : '-1E',
+      desc: 'Spend 1 energy to warm leads and strengthen your nightly system. Five-day cooldown.',
     });
     const ab = G.State.char().ability;
+    const close = s.charId === 'bridger';
+    const note = s.abilityUsed ? 'USED' : close && s.energy < 1 ? 'NO ENERGY' : close && !G.State.abilityCandidates().length ? 'NO TARGET' : close ? '-1E' : 'FREE';
     items.push({
       label: '* ' + ab.name, id: 'ability', kind: 'ability',
-      disabled: G.State.s.abilityUsed,
-      note: G.State.s.abilityUsed ? 'USED' : 'FREE',
-      desc: ab.desc,
+      disabled: !['FREE', '-1E'].includes(note), note,
+      desc: close ? 'Pick a lead and advance it one stage for 1 energy. Does not clear inspections or delays.' : ab.desc,
     });
     return items;
   },
@@ -131,6 +130,10 @@ G.Engine.register('map', {
       }
       items.push(...this.mentorItems());
     }
+    if (!touch || this.cat === 'clients') {
+      const b = G.State.listingBattleInfo?.();
+      if (b) items.push({ id: 'challenge', kind: 'challenge', label: 'LISTING BATTLE', disabled: !b.ok, note: b.ok ? '-1E' : b.reason, desc: b.description });
+    }
     // SHOP / STATS / PIPELINE / END DAY live as fixed buttons below the list
 
     const keepIndex = this.menu ? this.menu.index : 0;
@@ -149,7 +152,9 @@ G.Engine.register('map', {
   },
 
   onMenuPick(it) {
-    const s = G.State.s;
+    if (!it || it.disabled || this.mode !== 'menu') return;
+    G.State.runRivalDay?.();
+    this.showRivalNews();
     if (it.kind === 'action') {
       const a = G.Data.ACTIONS.find(x => x.id === it.id);
       const loc = G.Data.MAP.locations[a.loc];
@@ -181,14 +186,19 @@ G.Engine.register('map', {
       this.carTarget = { x: loc.x, y: loc.y + 12 };
       this.mode = 'drive';
       G.Audio.swoosh();
+    } else if (it.id === 'challenge') {
+      if (G.State.challengeListingBattle?.()) G.Engine.goto('battle');
     } else if (it.id === 'ability') {
-      const res = G.State.useAbility();
-      if (res) {
-        this.particles.spawn(74, 140, { count: 20, colors: [G.C.yellow, G.C.cyan, G.C.lime] });
-        G.Popup.show({
-          title: G.State.char().ability.name, lines: res.lines,
-          color: G.C.purple, onClose: () => this.buildMenu(),
-        });
+      if (G.State.s.charId !== 'bridger') this.finishAbility();
+      else {
+        this.mode = 'ability';
+        const items = G.State.abilityCandidates().map(l => ({
+          id: l.id, label: G.State.leadLabel(l), note: G.Data.STAGE_LABELS[l.stage]
+        }));
+        items.push({ id: 'back', label: 'CANCEL' });
+        this.abilityMenu = new G.Menu(items, { x: 58, y: 66, w: 364, rowH: 19,
+          maxVisible: Math.floor((G.H - 98) / 19),
+          onSelect: l => { this.mode = 'menu'; if (l.id !== 'back') this.finishAbility(l.id); } });
       }
     } else if (it.id === 'shop') {
       G.Engine.goto('shop');
@@ -201,9 +211,24 @@ G.Engine.register('map', {
     }
   },
 
+  finishAbility(targetId) {
+    const res = G.State.useAbility(targetId);
+    if (!res) return;
+    this.buildMenu();
+    this.particles.spawn(74, 140, { count: 20, colors: [G.C.yellow, G.C.cyan, G.C.lime] });
+    G.State.autosave();
+    G.Popup.show({ title: G.State.char().ability.name, lines: res.lines, color: G.C.purple });
+  },
+
+  showRivalNews() {
+    const n = G.State.takeRivalNews?.();
+    if (n) { this.rivalNews = n.text; G.Toast.push(n.title, G.UI.fit(G.Engine.ctx, n.text, 222, 7)); }
+  },
+
   // ----------------------------------------------------------
   visitBrad() {
     const res = G.State.visitBrad();
+    G.State.autosave();
     if (res.sold) {
       G.Audio.cash();
       G.Engine.shake = 5;
@@ -221,6 +246,7 @@ G.Engine.register('map', {
 
   visitJeff() {
     const res = G.State.visitJeff();
+    G.State.autosave();
     if (res.unlock) {
       G.Audio.fanfare();
       G.Engine.shake = 4;
@@ -254,6 +280,7 @@ G.Engine.register('map', {
 
   visitBlake() {
     const res = G.State.visitBlake();
+    G.State.autosave();
     const scaling = G.State.s.scaleMode > 0 && !res.used;
     if (!res.used) {
       G.Audio[scaling ? 'fanfare' : 'ability']();
@@ -277,6 +304,7 @@ G.Engine.register('map', {
   visitTyler() {
     const before = { sys: G.State.s.systemOverride, oh: G.State.s.openHouseEngine };
     const res = G.State.visitTyler();
+    G.State.autosave();
     const override = G.State.s.systemOverride > before.sys;
     if (!res.used) {
       G.Audio[override ? 'fanfare' : 'ability']();
@@ -298,8 +326,9 @@ G.Engine.register('map', {
   },
 
   // ----------------------------------------------------------
-  resolveAction(actionId, score) {
-    const res = G.State.performAction(actionId, score);
+  resolveAction(actionId, score, summary, rawScore) {
+    const res = G.State.performAction(actionId, score, rawScore);
+    G.State.autosave();
     const a = G.Data.ACTIONS.find(x => x.id === actionId);
     if (res.sold > 0) {
       G.Audio.cash();
@@ -308,19 +337,10 @@ G.Engine.register('map', {
     }
     G.Popup.show({
       title: (a ? a.label : 'RESULTS') + ' - RESULTS',
-      lines: res.lines,
+      lines: [...(summary ? [summary, ''] : []), ...res.lines,
+        ...(G.State.s.energy <= 0 ? ['', 'Out of energy. End the day when ready.'] : [])],
       color: res.sold > 0 ? G.C.green : G.C.blue,
-      onClose: () => {
-        this.buildMenu();
-        if (G.State.s.energy <= 0) {
-          G.Popup.show({
-            title: 'OUT OF ENERGY',
-            lines: ['You are running on fumes and gas station coffee.', 'Time to end the day.'],
-            color: G.C.slate,
-            onClose: () => this.endDay(),
-          });
-        }
-      },
+      onClose: () => this.buildMenu(),
     });
   },
 
@@ -338,7 +358,7 @@ G.Engine.register('map', {
       let bossTime = false;
       if (s.dayOfMonth > G.Data.SEASON.daysPerMonth) { s.pendingBoss = true; bossTime = true; }
       s.energy = G.State.maxEnergy();
-      s.abilityUsed = false; s.bradUsed = false;
+      s.abilityUsed = false; s.bradUsed = false; s.energyReason = '';
       if (s.jeffCooldown > 0) s.jeffCooldown--;
       if (s.blakeCooldown > 0) s.blakeCooldown--;
       if (s.tylerCooldown > 0) s.tylerCooldown--;
@@ -346,6 +366,8 @@ G.Engine.register('map', {
       try { G.State.autosave(); } catch (_) {}
       r = { passiveLines: ['(An error was caught and the day advanced safely.)'], rivalLines: [], eventText: null, eventGood: false, bossTime };
     }
+    this.buildMenu();
+    this.showRivalNews();
     const lines = [];
     if (r.passiveLines.length) lines.push(...r.passiveLines, '');
     // FOLLOW-UP REPORT: who you reached, who is slipping, who you lost
@@ -363,13 +385,19 @@ G.Engine.register('map', {
     } else {
       lines.push('Your rival was suspiciously quiet today.');
     }
-    lines.push('', 'SCORE: YOU ' + s.stats.homesSold + ' - RIVAL ' + s.rival.homesSold);
+    const board = G.State.standings?.();
+    const peer = G.Race?.peer(s);
+    const score = board ? 'SCORE: YOU ' + board.player.points + ' - ' + ((peer ? peer.charId.toUpperCase() : 'RIVAL') + ' ' + board.rival.points) :
+      'SOLD: YOU ' + s.stats.homesSold + ' - RIVAL ' + s.rival.homesSold;
+    lines.push('', score);
 
     G.Popup.show({
       title: 'END OF DAY', lines, color: G.C.navy,
       onClose: () => {
         const proceed = () => {
-          if (r.bossTime) G.Engine.goto('boss');
+          if (r.seasonOver) (G.Race ? G.Race.endTurn('seasonEnd') : G.Engine.goto('seasonEnd'));
+          else if (r.bossTime) G.Engine.goto('boss');
+          else if (G.Race) G.Race.endTurn('map', { newDay: true });
           else G.Engine.goto('map', { newDay: true });
         };
         if (r.eventText) {
@@ -421,7 +449,9 @@ G.Engine.register('map', {
     if (this.mode === 'drive') {
       const tgt = this.carTarget;
       const d = G.dist(this.carX, this.carY, tgt.x, tgt.y);
-      if (d < 3) {
+      if (d <= Math.max(3, 130 * dt)) {
+        this.carX = tgt.x; this.carY = tgt.y;
+        this.carTarget = null;
         this.mode = 'menu';
         const a = this.pendingAction;
         this.pendingAction = null;
@@ -429,6 +459,7 @@ G.Engine.register('map', {
         if (a.id === '_blake') { this.visitBlake(); return; }
         if (a.id === '_tyler') { this.visitTyler(); return; }
         if (a.id === '_jeff') { this.visitJeff(); return; }
+        if (!a || !G.State.actionAvailable(a.id).ok) { this.buildMenu(); return; }
         if (a.minigame) {
           G.Engine.goto(a.minigame, { actionId: a.id });
         } else {
@@ -442,10 +473,16 @@ G.Engine.register('map', {
       return;
     }
 
+    if (this.mode === 'ability') {
+      if (G.Input.cancel()) { this.mode = 'menu'; return; }
+      this.abilityMenu.update();
+      return;
+    }
     if (this.mode === 'stats' || this.mode === 'pipeline') {
       if (this.mode === 'pipeline') {
-        if (G.Input.up()) { this.pipeScroll = Math.max(0, this.pipeScroll - 1); return; }
-        if (G.Input.down()) { this.pipeScroll++; return; }
+        if (G.Input.p('f') || G.Input.clickedRect(297, 16, 136, 12)) { this.pipeUrgent = !this.pipeUrgent; this.pipeScroll = 0; return; }
+        if (G.Input.up()) { this.pipeScroll = Math.max(0, this.pipeScroll - G.Input.count('ArrowUp') - G.Input.count('w')); return; }
+        if (G.Input.down()) { this.pipeScroll += G.Input.count('ArrowDown') + G.Input.count('s'); return; }
         // touch: swipe to scroll the list
         if (G.Input.touch && G.Input.drag.active) {
           this._pipeDrag = (this._pipeDrag || 0) - G.Input.drag.frameDY;
@@ -454,18 +491,27 @@ G.Engine.register('map', {
         }
       }
       const closeTap = G.Input.touch ? G.Input.mouse.tapped : G.Input.mouse.clicked;
-      if (G.Input.cancel() || G.Input.confirm() || closeTap) {
+      if (G.Input.cancel() || G.Input.confirm() || (closeTap && G.Input.inRect(170, G.H - 31, 140, 21))) {
         this.mode = 'menu'; G.Audio.back();
       }
       return;
     }
 
-    // hotkeys for the bottom nav
-    if (G.Input.p('p')) { this.mode = 'pipeline'; this.pipeScroll = 0; G.Audio.select(); return; }
-    if (G.Input.p('t')) { this.mode = 'stats'; G.Audio.select(); return; }
-    if (G.Input.p('b')) { G.Engine.goto('shop'); G.Audio.select(); return; }
-    if (G.Input.p('z')) { this.endDay(); return; }
-
+    // Hotkeys and pointer activation happen in update, never behind a modal.
+    const I = G.Input, touch = I.touch;
+    const pick = (x, y, w, h) => touch ? I.tappedRect(x, y, w, h) : I.clickedRect(x, y, w, h);
+    const by1 = G.H - (touch ? 74 : 68), by2 = G.H - (touch ? 55 : 53), bh = touch ? 17 : 13;
+    if (I.p('p') || pick(4, by2, 70, bh)) { this.mode = 'pipeline'; this.pipeScroll = 0; this.pipeUrgent = false; G.Audio.select(); return; }
+    if (I.p('t') || pick(77, by1, 69, bh)) {
+      if (G.Engine.scenes.seasonLog) G.Engine.goto('seasonLog', { live: true }); else this.mode = 'stats';
+      G.Audio.select(); return;
+    }
+    if (I.p('b') || pick(4, by1, 70, bh)) { G.Engine.goto('shop'); G.Audio.select(); return; }
+    if (I.p('z') || pick(77, by2, 69, bh)) { this.endDay(); return; }
+    if (touch) {
+      const i = this.CATS.findIndex((_, i) => pick(3 + i * 48, 45, 47, 16));
+      if (i >= 0) { this.cat = this.CATS[i].id; this.buildMenu(); G.Audio.move(); return; }
+    }
     this.menu.update();
   },
 
@@ -485,13 +531,20 @@ G.Engine.register('map', {
 
     if (this.mode === 'stats') this.renderStats(ctx);
     if (this.mode === 'pipeline') this.renderPipeline(ctx);
+    if (this.mode === 'ability') {
+      ctx.fillStyle = 'rgba(26,28,44,.88)'; ctx.fillRect(0, 0, G.W, G.H);
+      G.UI.panel(ctx, 46, 24, 388, G.H - 47, { title: 'POWER CLOSE: PICK A LEAD', titleBg: G.C.purple, bg: G.C.ink });
+      G.UI.text(ctx, '1 ENERGY · ONE STAGE · NO INSPECTION WAIVERS', 58, 47, { size: 7, color: G.C.yellow });
+      this.abilityMenu.render(ctx);
+    }
 
     if (this.banner) {
       const a = Math.min(1, this.banner.t);
       ctx.globalAlpha = a;
       ctx.fillStyle = G.C.ink;
-      ctx.fillRect(0, 110, G.W, 34);
-      G.UI.text(ctx, this.banner.text, G.W / 2, 122, { align: 'center', size: 12, color: G.C.yellow });
+      ctx.fillRect(this.MAP_X + 3, G.H - 29, G.W - this.MAP_X - 6, 18);
+      const details = s.energyReason ? ' · ' + s.energyReason : '';
+      G.UI.text(ctx, G.UI.fit(ctx, this.banner.text + details, G.W - this.MAP_X - 12, 7), (G.W + this.MAP_X) / 2, G.H - 24, { align: 'center', size: 7, color: G.C.yellow });
       ctx.globalAlpha = 1;
     }
   },
@@ -673,9 +726,7 @@ G.Engine.register('map', {
       let tx = 3;
       for (const c of this.CATS) {
         const sel = this.cat === c.id;
-        if (G.UI.button(ctx, c.label, tx, 45, 47, 16, { size: 6, selected: sel, bg: sel ? G.C.blue : G.C.ink })) {
-          if (this.cat !== c.id) { this.cat = c.id; this.buildMenu(); G.Audio.move(); }
-        }
+        G.UI.button(ctx, c.label, tx, 45, 47, 16, { size: 6, selected: sel, bg: sel ? G.C.blue : G.C.ink });
         tx += 48;
       }
     }
@@ -687,10 +738,10 @@ G.Engine.register('map', {
     const bh = touch ? 17 : 13;
     const by1 = G.H - (touch ? 74 : 68);
     const by2 = G.H - (touch ? 55 : 53);
-    if (G.UI.button(ctx, touch ? 'SHOP' : 'SHOP [B]', 4, by1, 70, bh, { size: 7 })) { G.Engine.goto('shop'); G.Audio.select(); }
-    if (G.UI.button(ctx, touch ? 'STATS' : 'STATS [T]', 77, by1, 69, bh, { size: 7 })) { this.mode = 'stats'; G.Audio.select(); }
-    if (G.UI.button(ctx, touch ? 'PIPELINE' : 'PIPELINE [P]', 4, by2, 70, bh, { size: 7 })) { this.mode = 'pipeline'; this.pipeScroll = 0; G.Audio.select(); }
-    if (G.UI.button(ctx, touch ? 'END DAY' : 'END DAY [Z]', 77, by2, 69, bh, { size: 7, color: G.C.orange })) { this.endDay(); }
+    G.UI.button(ctx, touch ? 'SHOP' : 'SHOP [B]', 4, by1, 70, bh, { size: 7 });
+    G.UI.button(ctx, touch ? 'STATS' : 'STATS [T]', 77, by1, 69, bh, { size: 7 });
+    G.UI.button(ctx, touch ? 'PIPELINE' : 'PIPELINE [P]', 4, by2, 70, bh, { size: 7 });
+    G.UI.button(ctx, touch ? 'END DAY' : 'END DAY [Z]', 77, by2, 69, bh, { size: 7, color: G.C.orange });
 
     const it = this.menu.items[this.menu.index];
     if (it && it.desc) {
@@ -709,15 +760,21 @@ G.Engine.register('map', {
     const s = G.State.s;
     const w = 210, x = G.W - w - 4, y = 3;
     ctx.fillStyle = 'rgba(26,28,44,0.85)';
-    ctx.fillRect(x, y, w, 22);
+    ctx.fillRect(x, y, w, this.rivalNews ? 45 : 34);
     ctx.strokeStyle = G.C.slate;
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 21);
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, this.rivalNews ? 44 : 33);
     G.UI.text(ctx, G.State.monthName() + ' D' + Math.min(s.dayOfMonth, G.Data.SEASON.daysPerMonth) + '/' + G.Data.SEASON.daysPerMonth, x + 5, y + 3, { size: 7, color: G.C.white });
-    G.UI.text(ctx, 'YOU ' + s.stats.homesSold, x + 5, y + 12, { size: 7, color: G.C.lime });
-    G.UI.text(ctx, 'RIVAL ' + s.rival.homesSold, x + 50, y + 12, { size: 7, color: G.C.red });
+    const board = G.State.standings?.();
+    const peer = G.Race?.peer(s);
+    const p = board?.player || { homes: s.stats.homesSold, volume: s.stats.volume || 0, points: s.stats.homesSold };
+    const q = board?.rival || { homes: s.rival.homesSold, volume: 0, points: s.rival.homesSold };
+    const sum = b => b.homes + ' SOLD · ' + G.money(b.volume) + ' · ' + b.points + ' PTS';
+    G.UI.text(ctx, 'YOU ' + sum(p), x + 5, y + 13, { size: 7, color: G.C.lime });
+    G.UI.text(ctx, (peer ? peer.charId.toUpperCase() : 'RIVAL') + ' ' + sum(q), x + 5, y + 23, { size: 7, color: G.C.red });
+    if (this.rivalNews) G.UI.text(ctx, G.UI.fit(ctx, this.rivalNews, w - 10, 6), x + 5, y + 34, { size: 6, color: G.C.yellow });
     const wd = G.State.weatherData();
     G.UI.text(ctx, wd.label, x + w - 5, y + 3, { align: 'right', size: 7, color: G.C.cyan });
-    G.UI.text(ctx, 'LEADS ' + s.leads.length + '/' + G.State.bal().maxActivePipeline + '  FLW ' + s.stats.followers, x + w - 5, y + 12, { align: 'right', size: 7, color: G.C.yellow });
+
   },
 
   renderStats(ctx) {
@@ -762,7 +819,7 @@ G.Engine.register('map', {
     // sort: most at-risk first, then by stage depth
     const order = G.Data.STAGES;
     const riskRank = { 'ABOUT TO GHOST': 0, 'AT RISK': 1, 'DUE TODAY': 2, 'SAFE': 3 };
-    const leads = s.leads.slice().sort((a, b) =>
+    const leads = s.leads.filter(l => !this.pipeUrgent || G.State.leadRisk(l) !== 'SAFE').sort((a, b) =>
       (riskRank[G.State.leadRisk(a)] - riskRank[G.State.leadRisk(b)]) ||
       (order.indexOf(b.stage) - order.indexOf(a.stage)));
     const perPage = Math.floor((G.H - 70) / 15); // rows fit above the footer
@@ -771,7 +828,8 @@ G.Engine.register('map', {
     const visible = leads.slice(this.pipeScroll, this.pipeScroll + perPage);
 
     // column headers
-    G.UI.text(ctx, 'NAME', 48, 28, { size: 6, color: G.C.slate });
+    G.UI.button(ctx, this.pipeUrgent ? 'DUE / AT RISK [F]' : 'ALL · FILTER [F]', 301, 13, 131, 10, { size: 6, color: this.pipeUrgent ? G.C.yellow : G.C.white });
+    G.UI.text(ctx, 'NAME / CLIENT TYPE', 48, 28, { size: 6, color: G.C.slate });
     G.UI.text(ctx, 'STAGE', 138, 28, { size: 6, color: G.C.slate });
     G.UI.text(ctx, 'WARMTH', 196, 28, { size: 6, color: G.C.slate });
     G.UI.text(ctx, 'IDLE', 248, 28, { size: 6, color: G.C.slate });
@@ -780,17 +838,20 @@ G.Engine.register('map', {
 
     let y = 38;
     if (!leads.length) {
-      G.UI.text(ctx, 'NO LEADS. HOST AN OPEN HOUSE OR MAKE A VIDEO!', G.W / 2, 120, { align: 'center', size: 8, color: G.C.gray });
+      G.UI.text(ctx, this.pipeUrgent ? 'NO DUE OR AT-RISK LEADS.' : 'NO LEADS. HOST AN OPEN HOUSE OR MAKE A VIDEO!', G.W / 2, 120, { align: 'center', size: 8, color: G.C.gray });
     }
     for (const l of visible) {
       const risk = G.State.leadRisk(l);
       const riskCol = risk === 'SAFE' ? G.C.lime : risk === 'DUE TODAY' ? G.C.yellow : risk === 'AT RISK' ? G.C.orange : G.C.red;
-      G.UI.text(ctx, l.name, 48, y, { size: 6, color: G.C.white });
+      G.UI.text(ctx, G.UI.fit(ctx, l.name, 91, 6), 48, y - 1, { size: 6, color: G.C.white });
+      G.UI.text(ctx, G.UI.fit(ctx, '#' + l.id + ' ' + (l.label || ''), 91, 5), 48, y + 6, { size: 5, color: G.C.slate });
       const sc = G.Data.STAGE_COLORS[l.stage];
       G.UI.text(ctx, G.Data.STAGE_LABELS[l.stage] + (l.issue ? '!' : ''), 138, y, { size: 6, color: l.issue ? G.C.red : sc });
-      G.UI.bar(ctx, 196, y + 1, 40, 5, l.warmth / 100, l.warmth >= 65 ? G.C.lime : l.warmth >= 40 ? G.C.orange : G.C.red);
-      G.UI.text(ctx, (l.daysSinceContact || 0) + 'D', 250, y, { size: 6, color: (l.daysSinceContact || 0) >= 2 ? G.C.red : G.C.gray });
-      G.UI.text(ctx, G.money(l.value), 278, y, { size: 6, color: G.C.yellow });
+      G.UI.bar(ctx, 196, y + 1, 28, 5, l.warmth / 100, l.warmth >= 65 ? G.C.lime : l.warmth >= 40 ? G.C.orange : G.C.red);
+      G.UI.text(ctx, String(l.warmth), 227, y, { size: 6, color: G.C.white });
+      const idle = l.lastActivityDay == null ? Math.min(l.daysInStage || 0, l.daysSinceContact || 0) : Math.max(0, G.State.totalDay() - l.lastActivityDay);
+      G.UI.text(ctx, idle + 'D', 250, y, { size: 6, color: idle >= 2 ? G.C.red : G.C.gray });
+      G.UI.text(ctx, G.State.exactPrice(l.value), 278, y, { size: 6, color: G.C.yellow });
       G.UI.text(ctx, l.stage === 'attendee' ? 'FOLLOW UP NOW' : risk, 330, y, { size: 6, color: riskCol });
       y += 15;
     }

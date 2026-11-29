@@ -136,7 +136,7 @@ G.Data.CHARACTERS = {
     strengths: ['NEGOTIATE +25%', 'LISTING PITCH +15%', 'LUXURY VALUE +20%'],
     ability: {
       name: 'POWER CLOSE',
-      desc: 'Win a tough appointment or negotiation instantly. Your best lead jumps a stage. Once per day.',
+      desc: 'Spend 1 energy to move a lead you choose one stage, once per day. +$500 commission per home sold.',
     },
     videoBonus: 0,
     openHouseBonus: 0,
@@ -174,6 +174,16 @@ G.Data.LEAD_NAMES = [
   'THE LINDQUISTS', 'MARGE & VERN', 'THE DAHLS', 'KENNY MOE', 'THE HALVORSONS',
   'THE SETHERS', 'PAT & PAT', 'THE GUSTAFSONS', 'WANDA SCHMIDT', 'THE THORSONS',
   'BIG MIKE', 'THE RUUDS', 'DARLENE & CHUCK', 'THE OSTLUNDS', 'LITTLE MIKE',
+  'MARA EKLUND', 'RAY HENDRICKSON', 'SASHA MATTSON', 'THE NYSTROMS', 'ELI & JORDAN',
+  'JUNE PELTOLA', 'TESSA MORIN', 'THE VIKS', 'MIA BOISVERT', 'SAM BENSON',
+  'KEISHA REED', 'ANA RIVERA', 'NOAH LARIVIERE', 'THE CHANGS', 'MABEL RUOKOLA',
+  'JESSIE HOLT', 'MAYA & KATE', 'OMAR ALI', 'WALT TIMM', 'THE RANTANENS',
+  'RITA BELL', 'TAI NGUYEN', 'FRANK PIERCE', 'EVAN JENSEN', 'LAUREL VANG',
+  'HELENA PETERS', 'NICK & INEZ', 'JULIAN CROSS', 'SONIA BLAIR', 'ANNA & LEE',
+  'SHIRLEY LEMAY', 'MIGUEL SOTO', 'DONTE HARRIS', 'LEAH CARVER', 'MORGAN WYATT',
+  'KIM & KELLY', 'THE TAMMS', 'MATT VAARA', 'ARI KIM', 'NINA BEAULIEU',
+  'JONI WELLS', 'THE KINNUNENS', 'LUCIA & EVA', 'JAYDEN FOX', 'TAYLOR FROST',
+  'THE LAVOIES', 'PARKER LANE', 'TOMI KORHONEN', 'GRAY REYES', 'ALEX DIDRIKSON',
 ];
 
 // Pipeline stages ('attendee' = open-house sign-in awaiting follow-up)

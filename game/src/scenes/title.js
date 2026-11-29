@@ -10,27 +10,45 @@ G.Engine.register('title', {
     for (let i = 0; i < 40; i++) {
       this.snow.push({ x: G.rand(0, G.W), y: G.rand(0, G.H), v: G.rand(8, 25), drift: G.rand(-6, 6) });
     }
+    this.modes = false;
     this.buildMenu();
     G.Audio.startMusic();
   },
 
   buildMenu() {
-    const items = [{ label: 'NEW SEASON', id: 'new' }];
+    this.seed = G.Save.load()?.race?.seed;
+    const items = this.modes ? [
+      { label: 'STANDARD SEASON', id: 'season' },
+      { label: 'DAILY CHALLENGE', id: 'daily' },
+      { label: 'PLAY A FRIEND SEED', id: 'seeded' },
+      { label: 'LOCAL PASS & PLAY', id: 'pass' },
+      { label: 'RACE TO 10 SALES', id: 'sprint' },
+      { label: 'BACK', id: 'back' },
+    ] : [{ label: 'NEW SEASON / MODES', id: 'new' }];
+    if (!this.modes) {
     if (G.Save.hasSave()) items.push({ label: 'CONTINUE', id: 'continue' });
     items.push({ label: 'HOW TO PLAY', id: 'howto' });
-    items.push({ label: 'LEADERBOARD', id: 'leaderboard' });
+    items.push({ label: 'LOCAL HALL OF FAME', id: 'leaderboard' });
     items.push({ label: 'ACHIEVEMENTS', id: 'achievements' });
     // Cloud sign-in (only shown once you've configured Supabase in cloud.js)
     if (G.Cloud && G.Cloud.enabled()) {
       items.push({ label: G.Cloud.signedIn() ? 'SIGNED IN' : 'SIGN IN / SAVE', id: 'signin' });
     }
+    }
     this.menu = new G.Menu(items, {
-      x: G.W / 2 - 60, y: 162, w: 120, rowH: 13,
+      x: G.W / 2 - 73, y: 142, w: 146, rowH: 16,
       onSelect: (it) => {
-        if (it.id === 'new') G.Engine.goto('select');
+        if (it.id === 'new' || it.id === 'back') {
+          this.modes = it.id === 'new';
+          this.buildMenu();
+          return;
+        }
+        if (G.Race.modes.includes(it.id)) {
+          this.pickMode(it.id);
+          return;
+        }
         if (it.id === 'continue') {
-          if (G.State.loadGame()) G.Engine.goto('map');
-          else { G.Audio.bad(); this.buildMenu(); }
+          if (!G.Race.resume()) { G.Audio.bad(); this.buildMenu(); }
         }
         if (it.id === 'howto') G.Engine.goto('howto');
         if (it.id === 'leaderboard') G.Engine.goto('leaderboard');
@@ -52,12 +70,50 @@ G.Engine.register('title', {
     });
   },
 
+  pickMode(mode, replace = false) {
+    if (!replace && G.Save.hasSave()) {
+      G.Race.dialog({
+        title: 'Start a new game?',
+        prompt: 'Your current season will be replaced when the new game begins.',
+        extra: ['Start new game', () => {
+          const dialog = document.querySelector('.race-dialog');
+          dialog.addEventListener('close', () => this.pickMode(mode, true), {once: true});
+          dialog.close();
+        }],
+      });
+      return;
+    }
+    if (mode === 'seeded') {
+      G.Race.dialog({
+        title: 'Play a friend’s seed',
+        prompt: 'Enter the seed to replay the same market and settings.',
+        submit: raw => {
+          const seed = G.Race.seed(raw);
+          if (!seed) return 'Use 1–32 letters, numbers, and hyphens.';
+          const setup = G.Race.replay(seed);
+          if (!setup) return 'That seed is for local pass-and-play. Choose that mode instead.';
+          G.Race.start(setup.mode, seed, setup.char, setup.difficulty);
+        },
+      });
+    } else if (mode === 'daily') {
+      G.Race.start(mode, G.Race.dailySeed(), 'bridger', 'standard');
+    } else {
+      G.Engine.goto('select', {mode});
+    }
+  },
+
   update(dt) {
     this.t += dt;
     for (const s of this.snow) {
       s.y += s.v * dt;
       s.x += s.drift * dt;
       if (s.y > G.H) { s.y = -2; s.x = G.rand(0, G.W); }
+    }
+    if (G.Race.dialogOpen) return;
+    if (this.modes && G.Input.cancel()) {
+      this.modes = false;
+      this.buildMenu();
+      return;
     }
     this.menu.update();
   },
@@ -97,6 +153,11 @@ G.Engine.register('title', {
     G.UI.text(ctx, 'MALCOLM', G.W / 2 + 66, 48 + bounce, { align: 'center', size: 22, color: G.C.lime, shadow: true });
     G.UI.text(ctx, '- REALTOR RIVALS -', G.W / 2, 80, { align: 'center', size: 12, color: G.C.white, shadow: true });
     G.UI.text(ctx, 'A NORTHERN MINNESOTA SALES SHOWDOWN', G.W / 2, 98, { align: 'center', size: 7, color: G.C.gray });
+
+    const seed = this.seed || G.State.s?.race?.seed;
+    G.UI.text(ctx, 'DAILY ' + G.Race.dailySeed() + (seed ? '  /  LAST SEED ' + seed : ''), G.W / 2, 111,
+      {align: 'center', size: 6, color: G.C.cyan});
+    G.UI.text(ctx, 'v' + G.Race.version, G.W - 5, 6, {align: 'right', size: 7, color: G.C.gray});
 
     // characters flanking the menu
     const hop = Math.abs(Math.sin(this.t * 3)) * 3;

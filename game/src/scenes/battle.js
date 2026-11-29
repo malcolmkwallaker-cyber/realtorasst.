@@ -38,7 +38,7 @@ G.Engine.register('battle', {
       this.q = q;
       this.opts = G.shuffle([{ t: q.good, ok: true }, { t: q.bad[0], ok: false }, { t: q.bad[1], ok: false }]);
       this.sel = 0;
-      this.timer = 7;
+      this.timer = 10;
       this.phase = 'choice';
     } else if (this.round === 2) {
       const dirs = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
@@ -47,12 +47,13 @@ G.Engine.register('battle', {
       this.showTimer = 0.4;
       this.inputIdx = 0;
       this.simonState = 'show';
+      this.replays = 1;
       this.phase = 'simon';
     } else {
       const bonus = (G.State.char().negotiateBonus || 0) * 0.3 + G.State.s.stats.reputation / 1500;
-      const width = G.clamp(0.16 + bonus, 0.1, 0.3);
+      const width = G.clamp(0.25 + bonus, 0.25, 0.42);
       this.zone = { start: G.rand(0.2, 0.8 - width), width };
-      this.needle = 0; this.dir = 1; this.speed = 2.1; this.locked = false;
+      this.needle = 0; this.dir = 1; this.speed = 0.92;
       this.phase = 'needle';
     }
   },
@@ -61,17 +62,7 @@ G.Engine.register('battle', {
     if (won) { this.wins++; this.flash = { text: 'ROUND WON!', color: G.C.lime, t: 1 }; G.Audio.good(); }
     else { this.losses++; this.flash = { text: this.rival.name + ' TAKES IT!', color: G.C.red, t: 1 }; G.Audio.bad(); }
     this.phase = 'between';
-    setTimeout(() => {
-      this.round++;
-      if (this.round >= 4) {
-        this.phase = 'result';
-        this.t = 0;
-        this.won = this.wins > this.losses || (this.wins === this.losses && G.State.s.stats.reputation >= 50);
-        if (this.won) G.Audio.fanfare(); else G.Audio.sadTromb();
-      } else {
-        this.startRound();
-      }
-    }, 1000);
+    this.betweenT = 1;
   },
 
   update(dt) {
@@ -80,24 +71,35 @@ G.Engine.register('battle', {
     if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
 
     if (this.phase === 'intro') {
-      if (this.t > 0.5 && (G.Input.confirm() || G.Input.mouse.clicked)) {
+      if (G.Input.confirm() || G.Input.mouse.clicked) {
         G.Audio.select();
         this.startRound();
       }
       return;
     }
 
+    if (this.phase === 'between') {
+      if ((this.betweenT -= dt) > 0) return;
+      this.round++;
+      if (this.round >= 4) {
+        this.phase = 'result';
+        this.t = 0;
+        this.won = this.wins > this.losses || (this.wins === this.losses && G.State.s.stats.reputation >= 50);
+        if (this.won) G.Audio.fanfare(); else G.Audio.sadTromb();
+      } else this.startRound();
+      return;
+    }
+
     if (this.phase === 'choice') {
-      this.timer -= dt;
-      if (this.timer <= 0) { this.roundOver(false); return; }
-      if (G.Input.up())   { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-      if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
+      const move = G.MinigamePresses('ArrowDown', 's') - G.MinigamePresses('ArrowUp', 'w');
+      if (move) { this.sel = ((this.sel + move) % 3 + 3) % 3; G.Audio.move(); }
       let picked = -1;
       if (G.Input.confirm()) picked = this.sel;
       for (let i = 0; i < 3; i++) {
         if (G.Input.clickedRect(60, 130 + i * 30, 360, 26, 3)) picked = i;
       }
       if (picked >= 0) { this.sel = picked; this.roundOver(this.opts[picked].ok); }
+      else if ((this.timer -= dt) <= 0) this.roundOver(false);
       return;
     }
 
@@ -107,8 +109,16 @@ G.Engine.register('battle', {
         if (this.showTimer <= 0) {
           this.showIdx++;
           if (this.showIdx >= this.seq.length) this.simonState = 'input';
-          else { this.showTimer = 0.55; G.Audio.tick(); }
+          else { this.showTimer = this.showIdx === this.seq.length - 1 ? 1.4 : 0.82; G.Audio.tick(); }
         }
+        return;
+      }
+      if (this.replays && (G.Input.p('r') || G.Input.clickedRect(160, 209, 150, 30))) {
+        this.replays--;
+        this.simonState = 'show';
+        this.showIdx = -1;
+        this.showTimer = 0.35;
+        this.inputIdx = 0;
         return;
       }
       G.TouchBtns.check(this.PAD);
@@ -128,20 +138,18 @@ G.Engine.register('battle', {
     }
 
     if (this.phase === 'needle') {
-      if (this.locked) return;
-      this.needle += this.dir * this.speed * dt;
-      if (this.needle > 1) { this.needle = 1; this.dir = -1; }
-      if (this.needle < 0) { this.needle = 0; this.dir = 1; }
       if (G.Input.confirm() || G.Input.mouse.clicked) {
-        this.locked = true;
-        const hit = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
-        this.roundOver(hit);
+        this.roundOver(this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width);
+        return;
       }
+      this.needle += this.dir * this.speed * dt;
+      if (this.needle >= 1) { this.needle = 1; this.dir = -1; }
+      if (this.needle <= 0) { this.needle = 0; this.dir = 1; }
       return;
     }
 
     if (this.phase === 'result') {
-      if (this.t > 0.8 && (G.Input.confirm() || G.Input.mouse.clicked)) {
+      if (G.Input.confirm() || G.Input.mouse.clicked) {
         const res = G.State.resolveBattle(this.won);
         G.Popup.show({
           title: this.won ? 'LISTING BATTLE WON!' : 'LISTING BATTLE LOST',
@@ -195,7 +203,7 @@ G.Engine.register('battle', {
 
     if (this.phase === 'choice') {
       G.UI.text(ctx, this.q.prompt, G.W / 2, 122, { align: 'center', size: 8, color: G.C.white });
-      G.UI.bar(ctx, 140, 118, 200, 4, this.timer / 7, this.timer < 2 ? G.C.red : G.C.orange);
+      G.UI.bar(ctx, 140, 118, 200, 4, this.timer / 10, this.timer < 2 ? G.C.red : G.C.orange);
       for (let i = 0; i < 3; i++) {
         const y = 130 + i * 30;
         const sel = this.sel === i;
@@ -214,7 +222,13 @@ G.Engine.register('battle', {
       const startX = G.W / 2 - n * 16;
       G.UI.text(ctx, this.simonState === 'show' ? 'WATCH THE WINNING PRESENTATION FLOW...' : G.CT('REPEAT IT WITH ARROW KEYS!', 'REPEAT IT ON THE PAD!'),
         G.W / 2, 128, { align: 'center', size: 9, color: this.simonState === 'show' ? G.C.orange : G.C.cyan });
-      if (this.simonState === 'input') G.TouchBtns.draw(ctx, this.PAD);
+      if (this.simonState === 'input') {
+        G.TouchBtns.draw(ctx, this.PAD);
+        if (this.replays) {
+          G.UI.panel(ctx, 160, 209, 150, 30, { bg: G.C.ink, border: G.C.cyan });
+          G.UI.text(ctx, G.CT('[R] REPLAY ONCE', 'REPLAY ONCE'), 235, 220, { align: 'center', size: 8, color: G.C.white });
+        }
+      }
       for (let i = 0; i < n; i++) {
         const x = startX + i * 32;
         let show = false, litUp = false;
@@ -245,7 +259,7 @@ G.Engine.register('battle', {
 
     if (this.phase === 'result') {
       G.UI.text(ctx, this.won ? 'THEY PICKED YOU!' : 'THEY PICKED... THEM.', G.W / 2, 140, { align: 'center', size: 18, color: this.won ? G.C.lime : G.C.red, shadow: true });
-      if (this.t > 0.8 && Math.floor(this.t * 2) % 2 === 0) {
+      if (Math.floor(this.t * 2) % 2 === 0) {
         G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP -'), G.W / 2, 180, { align: 'center', size: 8, color: G.C.yellow });
       }
     }

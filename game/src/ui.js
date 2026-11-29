@@ -6,9 +6,6 @@
 // Pick instruction text for the current input style
 G.CT = (keyboard, touchText) => (G.Input && G.Input.touch) ? touchText : keyboard;
 
-// Pick instruction text for the current input style
-G.CT = (keyboard, touchText) => (G.Input && G.Input.touch) ? touchText : keyboard;
-
 G.UI = {
   // Crisp-ish retro text
   text(ctx, str, x, y, opts = {}) {
@@ -27,6 +24,13 @@ G.UI = {
   measure(ctx, str, size = 8, bold = true) {
     ctx.font = (bold ? 'bold ' : '') + size + 'px monospace';
     return ctx.measureText(str).width;
+  },
+
+  fit(ctx, str, w, size = 8) {
+    str = String(str);
+    if (this.measure(ctx, str, size) <= w) return str;
+    while (str.length && this.measure(ctx, str + '…', size) > w) str = str.slice(0, -1);
+    return str + '…';
   },
 
   // Word-wrap text into lines that fit maxWidth
@@ -100,13 +104,14 @@ G.Menu = class {
     this.w = opts.w || 140; this.rowH = opts.rowH || 13;
     this.maxVisible = opts.maxVisible || items.length;
     this.scroll = 0;
+    this.focusDisabled = !!opts.focusDisabled;
     this.onSelect = opts.onSelect || (() => {});
     this.skipDisabled(1);
   }
 
   skipDisabled(dir) {
     let guard = 0;
-    while (this.items[this.index] && this.items[this.index].disabled && guard++ < this.items.length) {
+    while (!this.focusDisabled && this.items[this.index] && this.items[this.index].disabled && guard++ < this.items.length) {
       this.index = (this.index + dir + this.items.length) % this.items.length;
     }
     this.follow();
@@ -120,12 +125,19 @@ G.Menu = class {
 
   update() {
     const I = G.Input;
-    if (I.up())   { this.index = (this.index - 1 + this.items.length) % this.items.length; this.skipDisabled(-1); G.Audio.move(); }
-    if (I.down()) { this.index = (this.index + 1) % this.items.length; this.skipDisabled(1); G.Audio.move(); }
+    if (!this.items.length) return;
+    const moves = I.count('ArrowDown') + I.count('s') - I.count('ArrowUp') - I.count('w');
+    for (let n = 0; n < Math.abs(moves); n++) {
+      const d = Math.sign(moves);
+      this.index = (this.index + this.items.length + d) % this.items.length;
+      this.skipDisabled(d);
+    }
+    if (moves) G.Audio.move();
     if (I.confirm()) {
       const it = this.items[this.index];
       if (it && !it.disabled) { G.Audio.select(); this.onSelect(it, this.index); }
       else G.Audio.bad();
+      return;
     }
     const visCount = Math.min(this.maxVisible, this.items.length);
     // touch: dragging over the list scrolls it
@@ -148,6 +160,7 @@ G.Menu = class {
           const it = this.items[i];
           if (it && !it.disabled) { this.index = i; G.Audio.select(); this.onSelect(it, i); }
           else G.Audio.bad();
+          break;
         }
       }
     }
@@ -167,8 +180,10 @@ G.Menu = class {
         ctx.fillRect(this.x, ry, this.w, this.rowH - 1);
       }
       const ty = ry + Math.max(2, Math.floor((this.rowH - 9) / 2));
-      G.UI.text(ctx, (sel ? '>' : ' ') + it.label, this.x + 3, ty, {
-        size: this.rowH >= 14 ? 9 : 8,
+      const size = this.rowH >= 14 ? 9 : 8;
+      const room = it.note ? Math.max(49, this.w - 10 - G.UI.measure(ctx, it.note, 7)) : this.w - 6;
+      G.UI.text(ctx, G.UI.fit(ctx, (sel ? '>' : ' ') + it.label, room, size), this.x + 3, ty, {
+        size,
         color: it.disabled ? G.C.slate : (sel ? G.C.white : G.C.gray),
       });
       if (it.note) {
@@ -200,12 +215,18 @@ G.Popup = {
     if (this.active) { this.queue.push(opts); return; }
     this.active = opts;
     this.t = 0;
+    this.page = 0;
+    this.pageCount = 1;
+    this.openedFrame = G.Engine.frame;
   },
 
   update(dt) {
     if (!this.active) return false;
+    if (this.openedFrame === G.Engine.frame) return true;
     this.t = (this.t || 0) + dt;
-    if (this.t > 0.25 && (G.Input.confirm() || G.Input.cancel() || G.Input.mouse.clicked)) {
+    const I = G.Input;
+    if (I.confirm() || I.cancel() || (I.touch ? I.mouse.tapped : I.mouse.clicked)) {
+      if (!I.cancel() && this.page + 1 < (this.pageCount || 1)) { this.page++; return true; }
       const closed = this.active;
       this.active = null;
       G.Audio.select();
@@ -226,7 +247,11 @@ G.Popup = {
     for (const line of (o.lines || [])) {
       for (const l of G.UI.wrap(ctx, line, w - 24)) wrapped.push(l);
     }
-    const h = 40 + wrapped.length * 10 + (o.sprite ? 40 : 0);
+    const perPage = Math.max(1, Math.floor((G.H - 56 - (o.sprite ? 40 : 0)) / 10));
+    this.pageCount = Math.max(1, Math.ceil(wrapped.length / perPage));
+    this.page = Math.min(this.page, this.pageCount - 1);
+    const visible = wrapped.slice(this.page * perPage, (this.page + 1) * perPage);
+    const h = 40 + visible.length * 10 + (o.sprite ? 40 : 0);
     const x = (G.W - w) / 2;
     const y = G.clamp((G.H - h) / 2, 8, G.H);
 
@@ -241,13 +266,13 @@ G.Popup = {
       G.drawSprite(ctx, G.Sprites[o.sprite], x + w / 2 - 16, ty, 2);
       ty += 38;
     }
-    for (const l of wrapped) {
+    for (const l of visible) {
       G.UI.text(ctx, l, x + 12, ty, { color: o.textColor || G.C.white });
       ty += 10;
     }
-    if ((this.t || 0) > 0.25 && Math.floor(this.t * 2) % 2 === 0) {
-      G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP TO CONTINUE -'), x + w / 2, y + h - 12, { align: 'center', size: 7, color: G.C.yellow });
-    }
+    const pageHint = this.pageCount > 1 ? ' (' + (this.page + 1) + '/' + this.pageCount + ')' : '';
+    G.UI.text(ctx, G.CT('[ENTER] CONTINUE', 'TAP TO CONTINUE') + pageHint,
+      x + w / 2, y + h - 12, { align: 'center', size: 7, color: G.C.yellow });
   },
 };
 

@@ -12,6 +12,7 @@ G.Engine = {
   pendingScene: null,
   shake: 0,
   time: 0,
+  frame: 0,
 
   init(canvas) {
     this.canvas = canvas;
@@ -34,6 +35,7 @@ G.Engine = {
       last = now;
       dt = Math.min(dt, 0.05);
       this.time += dt;
+      this.frame++;
       // A thrown error must never kill the animation loop (that = permanent freeze).
       try {
         this.update(dt);
@@ -92,6 +94,12 @@ G.Engine = {
   // Fade out, switch, fade in
   goto(name, params) {
     if (this.pendingScene) return;
+    if (name === 'followupGame') {
+      this.set(name, params);
+      this.fade = 0;
+      this.fadeDir = 0;
+      return;
+    }
     this.pendingScene = { name, params };
     this.fadeDir = 1;
   },

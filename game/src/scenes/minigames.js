@@ -52,14 +52,17 @@ G.TouchBtns = {
 // Shared minigame scaffolding
 // def: { title, subtitle, howto:[], duration, init(), play(dt), draw(ctx), bonus() }
 // ------------------------------------------------------------
+G.MinigamePresses = (...keys) => keys.reduce((n, k) => n + (G.Input.count ? G.Input.count(k) : Number(G.Input.p(k))), 0);
 G.makeMinigame = (name, def) => {
   const scene = {
-    enter(params) {
+    enter(params = {}) {
       this.actionId = params.actionId;
       this.phase = 'intro';
       this.t = 0;
       this.playT = 0;
       this.score = 0;
+      this.rawScore = 0;
+      this.nextStep = null;
       this.flash = null; // {text, color, t}
       this.particles = new G.Particles();
       def.init.call(this);
@@ -70,14 +73,18 @@ G.makeMinigame = (name, def) => {
 
     finish(rawScore) {
       if (this.phase === 'done') return;
-      let sc = G.clamp(rawScore, 0, 1);
+      this.rawScore = G.clamp(rawScore, 0, 1);
+      let sc = this.rawScore;
       if (def.bonus) sc = G.clamp(sc + def.bonus.call(this), 0, 1);
       this.score = sc;
+      this.grade = sc >= 0.85 ? 'S' : sc >= 0.7 ? 'A' : sc >= 0.5 ? 'B' : sc >= 0.3 ? 'C' : 'D';
       this.phase = 'done';
       this.t = 0;
       G.Input.vibrate(sc >= 0.6 ? 20 : 45);
       if (sc >= 0.6) G.Audio.great(); else if (sc >= 0.35) G.Audio.good(); else G.Audio.sadTromb();
     },
+
+    after(seconds, run) { this.nextStep = { seconds, run }; },
 
     pop(text, color) { this.flash = { text, color: color || G.C.yellow, t: 0.7 }; },
 
@@ -87,7 +94,7 @@ G.makeMinigame = (name, def) => {
       if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
 
       if (this.phase === 'intro') {
-        if (this.t > 0.3 && (G.Input.confirm() || G.Input.mouse.clicked)) {
+        if (G.Input.confirm() || G.Input.mouse.clicked) {
           this.phase = 'play';
           this.t = 0;
           G.Audio.select();
@@ -95,14 +102,24 @@ G.makeMinigame = (name, def) => {
         return;
       }
       if (this.phase === 'play') {
+        if (this.nextStep) {
+          this.nextStep.seconds -= dt;
+          if (this.nextStep.seconds <= 0) {
+            const step = this.nextStep;
+            this.nextStep = null;
+            step.run();
+          }
+          return;
+        }
         this.playT += dt;
         def.play.call(this, dt);
         if (def.duration && this.playT >= def.duration) this.finish(def.timeUp ? def.timeUp.call(this) : this.score);
         return;
       }
       if (this.phase === 'done') {
-        if (this.t > 0.5 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-          G.Engine.goto('map', { result: { actionId: this.actionId, score: this.score } });
+        if (this.t >= 0.85 || G.Input.confirm() || G.Input.mouse.clicked) {
+          const summary = def.gradeLines ? def.gradeLines.call(this) : G.pct(this.score);
+          G.Engine.goto('map', { result: { actionId: this.actionId, score: this.score, rawScore: this.rawScore, grade: this.grade, summary } });
         }
       }
     },
@@ -127,14 +144,14 @@ G.makeMinigame = (name, def) => {
             y += 11;
           }
         }
-        if (Math.floor(this.t * 2) % 2 === 0) {
-          G.UI.text(ctx, G.CT('- PRESS ENTER TO START -', '- TAP TO START -'), G.W / 2, 182, { align: 'center', size: 8, color: G.C.yellow });
-        }
+        G.UI.text(ctx, G.CT('ENTER OR CLICK TO START', 'TAP TO START'), G.W / 2, 182, { align: 'center', size: 8, color: G.C.yellow });
         return;
       }
 
-      def.draw.call(this, ctx);
-      this.particles.render(ctx);
+      if (this.phase === 'play') {
+        def.draw.call(this, ctx);
+        this.particles.render(ctx);
+      }
 
       // timer bar
       if (def.duration && this.phase === 'play') {
@@ -143,21 +160,19 @@ G.makeMinigame = (name, def) => {
       }
 
       // flash text
-      if (this.flash) {
+      if (this.phase === 'play' && this.flash) {
         G.UI.text(ctx, this.flash.text, G.W / 2, 110, { align: 'center', size: 14, color: this.flash.color, shadow: true });
       }
 
       if (this.phase === 'done') {
         ctx.fillStyle = 'rgba(26,28,44,0.8)';
         ctx.fillRect(0, 0, G.W, G.H);
-        const grade = this.score >= 0.85 ? 'S' : this.score >= 0.7 ? 'A' : this.score >= 0.5 ? 'B' : this.score >= 0.3 ? 'C' : 'D';
+        const grade = this.grade;
         const gcol = this.score >= 0.7 ? G.C.lime : this.score >= 0.4 ? G.C.yellow : G.C.red;
         G.UI.text(ctx, 'RANK', G.W / 2, 82, { align: 'center', size: 10, color: G.C.gray });
         G.UI.text(ctx, grade, G.W / 2, 98, { align: 'center', size: 44, color: gcol, shadow: true });
         G.UI.text(ctx, def.gradeLines ? def.gradeLines.call(this) : Math.round(this.score * 100) + '%', G.W / 2, 152, { align: 'center', size: 9, color: G.C.white });
-        if (this.t > 0.5 && Math.floor(this.t * 2) % 2 === 0) {
-          G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP -'), G.W / 2, 190, { align: 'center', size: 8, color: G.C.yellow });
-        }
+        G.UI.text(ctx, G.CT('RESULTS NEXT - ENTER TO SKIP', 'RESULTS NEXT - TAP TO SKIP'), G.W / 2, 190, { align: 'center', size: 8, color: G.C.yellow });
       }
     },
   };
@@ -179,7 +194,7 @@ G.makeMinigame('callGame', {
     return [
       G.CT('Your lead answers! Hit SPACE/ENTER (or click) when the needle is in the GREEN sweet-talk zone.',
            'Your lead answers! TAP anywhere when the needle is in the GREEN sweet-talk zone.'),
-      '3 calls. Green = appointment. Red = voicemail abyss.',
+      '3 calls. Green = hit, yellow = half credit for a callback.',
     ];
   },
   bg: G.C.navy,
@@ -189,18 +204,16 @@ G.makeMinigame('callGame', {
     this.hits = 0;
     this.needle = 0;
     this.dir = 1;
-    this.speed = 1.6;
-    this.zone = { start: 0.4, width: 0.2 };
+    this.callbacks = 0;
+    this.prospectPractice = Math.min(0.09, G.State.s.stats.leadsReceived / 240) + (G.State.has('crm') ? 0.045 : 0);
+    this.speed = 0.68;
+    this.zone = { start: 0.34, width: 0.32 + this.prospectPractice };
     this.locked = false;
     G.Audio.ring();
   },
 
   play(dt) {
     if (this.locked) return;
-    this.needle += this.dir * this.speed * dt;
-    if (this.needle > 1) { this.needle = 1; this.dir = -1; }
-    if (this.needle < 0) { this.needle = 0; this.dir = 1; }
-
     if (G.Input.confirm() || G.Input.mouse.clicked) {
       this.locked = true;
       const inZone = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
@@ -209,20 +222,30 @@ G.makeMinigame('callGame', {
         this.pop(G.choice(['"OH YEAH, LET\'S MEET!"', '"YOU BETCHA!"', '"FINALLY, A REAL AGENT!"']), G.C.lime);
         G.Audio.good();
         this.particles.spawn(G.W / 2, 130, { count: 12, colors: [G.C.lime, G.C.cyan] });
+      } else if (this.needle >= this.zone.start - 0.055 && this.needle <= this.zone.start + this.zone.width + 0.055) {
+        this.callbacks++;
+        this.pop('VOICEMAIL, BUT THEY CALLED BACK!', G.C.yellow);
+        G.Audio.good();
       } else {
         this.pop(G.choice(['VOICEMAIL...', '"NEW PHONE WHO DIS"', '*DIAL TONE*']), G.C.red);
         G.Audio.bad();
       }
-      setTimeout(() => {
+      this.after(0.55, () => {
         this.calls++;
-        if (this.calls >= 3) { this.finish(this.hits / 3); return; }
+        if (this.calls >= 3) { this.finish((this.hits + this.callbacks / 2) / 3); return; }
         this.locked = false;
-        this.speed += 0.55;
-        this.zone.width = Math.max(0.12, this.zone.width - 0.03);
-        this.zone.start = G.rand(0.15, 0.85 - this.zone.width);
+        this.speed += 0.15;
+        this.zone.width = 0.32 + this.prospectPractice - this.calls * 0.025;
+        this.zone.start = G.rand(0.12, 0.88 - this.zone.width);
+        this.needle = 0;
+        this.dir = 1;
         G.Audio.ring();
-      }, 700);
+      });
+      return;
     }
+    this.needle += this.dir * this.speed * dt;
+    if (this.needle >= 1) { this.needle = 1; this.dir = -1; }
+    if (this.needle <= 0) { this.needle = 0; this.dir = 1; }
   },
 
   draw(ctx) {
@@ -236,15 +259,18 @@ G.makeMinigame('callGame', {
     ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
     ctx.fillStyle = G.C.red;
     ctx.fillRect(mx, my, mw, mh);
+    ctx.fillStyle = G.C.yellow;
+    ctx.fillRect(mx + (this.zone.start - 0.055) * mw, my, (this.zone.width + 0.11) * mw, mh);
     ctx.fillStyle = G.C.green;
     ctx.fillRect(mx + this.zone.start * mw, my, this.zone.width * mw, mh);
     // needle
     ctx.fillStyle = G.C.white;
     ctx.fillRect(mx + this.needle * mw - 1, my - 5, 3, mh + 10);
-    G.UI.text(ctx, 'HITS: ' + this.hits, G.W / 2, 200, { align: 'center', size: 9, color: G.C.lime });
+    G.UI.text(ctx, 'HITS: ' + this.hits + '   CALLBACKS: ' + this.callbacks, G.W / 2, 200, { align: 'center', size: 9, color: G.C.lime });
+    G.UI.text(ctx, 'GREEN: ' + G.pct(this.zone.width) + ' OF METER  |  PROSPECTING PRACTICE: +' + G.pct(this.prospectPractice), G.W / 2, 219, { align: 'center', size: 7, color: G.C.white });
   },
 
-  gradeLines() { return this.hits + ' APPOINTMENT' + (this.hits === 1 ? '' : 'S') + ' FROM 3 CALLS'; },
+  gradeLines() { return this.hits + ' CLEAN HITS / ' + this.callbacks + ' CALLBACKS'; },
 });
 
 // ------------------------------------------------------------
@@ -257,6 +283,14 @@ G.TEXT_ROUNDS = [
   { msg: 'Is the basement dry?', good: 'Inspection says yes - report attached!', bad: ['Depends how you define "lake".', 'It has a built-in pool (unintentional).'] },
   { msg: 'We love it but the price...', good: 'Let\'s write a smart offer together!', bad: ['Prices are fake. Money is fake.', 'Have you tried being richer?'] },
   { msg: 'Do the appliances stay?', good: 'Washer, dryer & fridge all stay!', bad: ['The fridge chooses who stays.', 'Everything must go... including you?'] },
+  { msg: 'Can our pontoon fit at the dock?', good: 'Let me get dock depth and dimensions.', bad: ['A pontoon fits wherever it believes.', 'Only if you fold it in half.'] },
+  { msg: 'Does that driveway get plowed?', good: 'I will check the winter maintenance plan.', bad: ['Winter is a mindset.', 'Have you tried a dog sled?'] },
+  { msg: 'What does that shared well cost?', good: 'Let me send the agreement for you to review.', bad: ['Pay the well in quarters.', 'Free if you carry your own bucket.'] },
+  { msg: 'Can we bring our dog to the showing?', good: 'I’ll check with the seller first.', bad: ['Only if the dog can open a lockbox.', 'Bring the whole sled team.'] },
+  { msg: 'Is the fish house part of the sale?', good: 'I’ll confirm what’s included in writing.', bad: ['The walleye already claimed it.', 'Yep, and the whole lake.'] },
+  { msg: 'Is the sauna wood-fired?', good: 'I’ll verify the heater and send a photo.', bad: ['It runs on spite.', 'Just stand by the oven.'] },
+  { msg: 'What if we need to sell first?', good: 'Let’s talk through timing and options.', bad: ['Put both houses on a trailer.', 'The problem will solve itself.'] },
+  { msg: 'How old is the septic system?', good: 'I’ll request the installation records.', bad: ['It predates the state fair.', 'Don’t ask questions you don’t want answered.'] },
 ];
 
 G.makeMinigame('textGame', {
@@ -266,7 +300,7 @@ G.makeMinigame('textGame', {
     return [
       G.CT('Leads are texting! Pick the PROFESSIONAL reply with UP/DOWN + ENTER (or click) before the patience meter empties.',
            'Leads are texting! TAP the PROFESSIONAL reply before the patience meter empties.'),
-      '4 messages. Speed earns bonus points.',
+      'Four messages. SMOOTH is the percentage answered correctly on time.',
     ];
   },
   bg: G.C.teal,
@@ -284,22 +318,15 @@ G.makeMinigame('textGame', {
     const opts = G.shuffle([{ t: r.good, ok: true }, { t: r.bad[0], ok: false }, { t: r.bad[1], ok: false }]);
     this.opts = opts;
     this.sel = 0;
-    this.timer = 5;
+    this.timer = 10;
     this.answered = false;
     G.Audio.tick();
   },
 
   play(dt) {
     if (this.answered) return;
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      this.pop('TOO SLOW! LEAD WANDERED OFF', G.C.red);
-      G.Audio.bad();
-      this.nextRound();
-      return;
-    }
-    if (G.Input.up()) { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-    if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
+    const move = G.MinigamePresses('ArrowDown', 's') - G.MinigamePresses('ArrowUp', 'w');
+    if (move) { this.sel = ((this.sel + move) % 3 + 3) % 3; G.Audio.move(); }
 
     const cardH = G.Input.touch ? 32 : 30;
     let picked = -1;
@@ -311,25 +338,28 @@ G.makeMinigame('textGame', {
     if (picked >= 0) {
       this.sel = picked;
       if (this.opts[picked].ok) {
-        const speedBonus = this.timer > 3 ? 0.25 : 0;
-        this.points += 0.75 + speedBonus;
-        this.pop(speedBonus ? 'LIGHTNING THUMBS! +BONUS' : 'SMOOTH REPLY!', G.C.lime);
+        this.points++;
+        this.pop('SMOOTH REPLY!', G.C.lime);
         G.Audio.good();
       } else {
         this.pop('...THEY LEFT YOU ON READ', G.C.red);
         G.Audio.bad();
       }
       this.nextRound();
+    } else if ((this.timer -= dt) <= 0) {
+      this.pop('TOO SLOW! LEAD WANDERED OFF', G.C.red);
+      G.Audio.bad();
+      this.nextRound();
     }
   },
 
   nextRound() {
     this.answered = true;
-    setTimeout(() => {
+    this.after(0.65, () => {
       this.round++;
-      if (this.round >= 4) { this.finish(this.points / this.max); return; }
+      if (this.round >= this.max) { this.finish(this.points / this.max); return; }
       this.newRound();
-    }, 650);
+    });
   },
 
   draw(ctx) {
@@ -341,7 +371,8 @@ G.makeMinigame('textGame', {
     G.UI.text(ctx, r.msg, 70, 64, { size: 9, color: G.C.white });
     // patience
     G.UI.text(ctx, 'PATIENCE', 60, 92, { size: 7, color: G.C.gray });
-    G.UI.bar(ctx, 120, 92, 240, 7, this.timer / 5, this.timer < 1.5 ? G.C.red : G.C.orange);
+    G.UI.bar(ctx, 120, 92, 240, 7, this.timer / 10, this.timer < 2 ? G.C.red : G.C.orange);
+    G.UI.text(ctx, Math.max(0, Math.ceil(this.timer)) + 's', 370, 91, { size: 8, color: G.C.white });
     // replies (full card is tappable; taller cards on touch)
     const cardH = G.Input.touch ? 32 : 30;
     for (let i = 0; i < 3; i++) {
@@ -351,11 +382,12 @@ G.makeMinigame('textGame', {
       ctx.fillRect(60, y, 360, cardH - 4);
       ctx.strokeStyle = sel ? G.C.yellow : G.C.slate;
       ctx.strokeRect(60.5, y + 0.5, 359, cardH - 5);
-      G.UI.text(ctx, (sel ? '> ' : '  ') + this.opts[i].t, 68, y + (cardH - 12) / 2, { size: 8, color: sel ? G.C.white : G.C.gray });
+      const lines = G.UI.wrap(ctx, (sel ? '> ' : '  ') + this.opts[i].t, 344, 8);
+      lines.slice(0, 2).forEach((line, j) => G.UI.text(ctx, line, 68, y + (cardH - lines.length * 10) / 2 + j * 10, { size: 8, color: sel ? G.C.white : G.C.gray }));
     }
   },
 
-  gradeLines() { return 'REPLY GAME: ' + Math.round(this.score * 100) + '% SMOOTH'; },
+  gradeLines() { return this.points + '/4 RIGHT ON TIME | ' + Math.round(this.score * 100) + '% SMOOTH'; },
 });
 
 // ------------------------------------------------------------
@@ -367,8 +399,8 @@ G.makeMinigame('listingGame', {
   howto() {
     return [
       'The seller wants to hear THE PITCH, in exactly the right order.',
-      G.CT('Watch the arrow sequence, then repeat it with the ARROW KEYS.',
-           'Watch the arrow sequence, then repeat it on the TOUCH PAD.'),
+      G.CT('Watch the sequence, then use the ARROW KEYS. Press R to replay it once.',
+           'Watch the sequence, then use the TOUCH PAD. REPLAY repeats it once.'),
       '3 rounds. Each round gets longer. No pressure.',
     ];
   },
@@ -393,6 +425,7 @@ G.makeMinigame('listingGame', {
   },
 
   newSeq() {
+    this.replays = 1;
     const len = 3 + this.round;
     const dirs = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
     this.seq = Array.from({ length: len }, () => G.choice(dirs));
@@ -414,7 +447,7 @@ G.makeMinigame('listingGame', {
           this.state = 'input';
           this.pop('YOUR TURN!', G.C.cyan);
         } else {
-          this.showTimer = 0.55;
+          this.showTimer = this.showIdx === this.seq.length - 1 ? 1.3 : 0.8;
           G.Audio.tick();
         }
       }
@@ -422,6 +455,14 @@ G.makeMinigame('listingGame', {
     }
 
     if (this.state !== 'input') return;
+    if (this.replays && (G.Input.p('r') || G.Input.clickedRect(160, 214, 150, 32))) {
+      this.replays--;
+      this.state = 'show';
+      this.showIdx = -1;
+      this.showTimer = 0.35;
+      this.inputIdx = 0;
+      return;
+    }
 
     const dirs = { ArrowUp: G.Input.up(), ArrowDown: G.Input.down(), ArrowLeft: G.Input.left(), ArrowRight: G.Input.right() };
     for (const [key, hit] of Object.entries(dirs)) {
@@ -435,21 +476,22 @@ G.makeMinigame('listingGame', {
           this.state = 'between';
           G.Audio.good();
           this.pop('NAILED IT!', G.C.lime);
-          setTimeout(() => {
+          this.after(0.9, () => {
             this.round++;
             if (this.round >= 3) this.finish(this.done / 3);
             else this.newSeq();
-          }, 700);
+          });
         }
       } else {
         G.Audio.bad();
-        this.pop('"UM, THE ZILLOW SAYS..."', G.C.red);
+        const expected = this.seq[this.inputIdx].substring(5).toUpperCase();
+        this.pop('STEP ' + (this.inputIdx + 1) + ' WAS ' + expected, G.C.red);
         this.state = 'between';
-        setTimeout(() => {
+        this.after(0.9, () => {
           this.round++;
           if (this.round >= 3) this.finish(this.done / 3);
           else this.newSeq();
-        }, 700);
+        });
       }
       break;
     }
@@ -485,7 +527,13 @@ G.makeMinigame('listingGame', {
 
     G.UI.text(ctx, this.state === 'show' ? 'MEMORIZE THE PITCH...' : G.CT('REPEAT IT WITH ARROW KEYS!', 'REPEAT IT ON THE PAD!'),
       G.CT ? (G.Input.touch ? 200 : G.W / 2) : G.W / 2, 196, { align: G.Input.touch ? 'center' : 'center', size: 9, color: this.state === 'show' ? G.C.orange : G.C.cyan });
-    if (this.state === 'input') G.TouchBtns.draw(ctx, this.PAD);
+    if (this.state === 'input') {
+      G.TouchBtns.draw(ctx, this.PAD);
+      if (this.replays) {
+        G.UI.panel(ctx, 160, 214, 150, 32, { bg: G.C.ink, border: G.C.cyan });
+        G.UI.text(ctx, G.CT('[R] REPLAY ONCE', 'REPLAY ONCE'), 235, 226, { align: 'center', size: 8, color: G.C.white });
+      }
+    }
   },
 
   bonus() { return G.State.has('drone') ? 0.05 : 0; },
@@ -500,14 +548,14 @@ G.makeMinigame('showGame', {
   subtitle: 'HYPE THE FEATURES ON CUE',
   howto() {
     return [
-      G.CT('You are touring buyers through the house. When a feature lights up, press its KEY before the excitement fades!',
+      G.CT('You are touring buyers through the house. When a feature lights up, press its KEY or click the feature before the excitement fades!',
            'You are touring buyers through the house. When a feature lights up, TAP IT before the excitement fades!'),
       G.CT('Keys: A S D F. 6 features. Sell that granite.', '6 features. Sell that granite.'),
     ];
   },
   bg: G.C.navy,
 
-  duration: 18,
+  duration: 26,
 
   init() {
     this.features = [
@@ -525,6 +573,7 @@ G.makeMinigame('showGame', {
     this.hits = 0;
     this.misses = 0;
     this.spawnT = 0.8;
+    this.cueWindow = 3;
   },
 
   play(dt) {
@@ -532,7 +581,7 @@ G.makeMinigame('showGame', {
       this.spawnT -= dt;
       if (this.spawnT <= 0 && this.idx < this.queue.length) {
         this.active = this.queue[this.idx++];
-        this.activeT = 1.6;
+        this.activeT = this.cueWindow;
         G.Audio.tick();
       } else if (this.idx >= this.queue.length && !this.active) {
         this.finish(this.hits / this.queue.length);
@@ -540,18 +589,8 @@ G.makeMinigame('showGame', {
       return;
     }
 
-    this.activeT -= dt;
-    if (this.activeT <= 0) {
-      this.misses++;
-      this.pop('"...IS THAT WATER DAMAGE?"', G.C.red);
-      G.Audio.bad();
-      this.active = null;
-      this.spawnT = 0.7;
-      return;
-    }
-
-    // touch: tap the glowing feature itself (generous 26px hitbox)
-    if (G.Input.touch && G.Input.mouse.clicked) {
+    // Mouse and touch both accept the visible feature.
+    if (G.Input.mouse.clicked) {
       const m = G.Input.mouse;
       if (G.dist(m.x, m.y, this.active.x, this.active.y) <= 26) {
         this.hits++;
@@ -582,8 +621,15 @@ G.makeMinigame('showGame', {
         }
         this.active = null;
         this.spawnT = 0.7;
-        break;
+        return;
       }
+    }
+    if ((this.activeT -= dt) <= 0) {
+      this.misses++;
+      this.pop('THE TOUR MOVED ON', G.C.red);
+      G.Audio.bad();
+      this.active = null;
+      this.spawnT = 0.7;
     }
   },
 
@@ -616,7 +662,7 @@ G.makeMinigame('showGame', {
         ctx.fill();
         G.UI.text(ctx, G.Input.touch ? '!' : f.key.toUpperCase(), f.x, f.y - 4, { align: 'center', size: 9, color: G.C.yellow });
         G.UI.text(ctx, f.label, f.x, f.y - 24, { align: 'center', size: 8, color: G.C.white, shadow: true });
-        G.UI.bar(ctx, f.x - 15, f.y + 14, 30, 4, this.activeT / 1.6, G.C.orange);
+        G.UI.bar(ctx, f.x - 15, f.y + 14, 30, 4, this.activeT / this.cueWindow, G.C.orange);
       } else {
         ctx.fillStyle = 'rgba(244,244,244,0.25)';
         ctx.beginPath();
@@ -652,7 +698,6 @@ G.makeMinigame('negotiateGame', {
     this.bar = 0.35;
     this.phase2 = 'talk'; // talk | listen
     this.phaseT = 2.5;
-    this.mash = 0;
   },
 
   play(dt) {
@@ -663,15 +708,15 @@ G.makeMinigame('negotiateGame', {
       G.Audio[this.phase2 === 'talk' ? 'good' : 'thud']();
     }
 
-    // opponent pressure
-    this.bar -= 0.045 * dt;
-
-    if (G.Input.p(' ') || G.Input.p('Enter') || G.Input.mouse.clicked) {
+    // Listening protects the gains earned while talking.
+    if (this.phase2 === 'talk') this.bar -= 0.018 * dt;
+    const presses = Math.min(6, G.MinigamePresses(' ', 'Enter') + Number(G.Input.mouse.clicked));
+    if (presses) {
       if (this.phase2 === 'talk') {
-        this.bar += 0.035;
+        this.bar += 0.06 * presses;
         G.Audio.tick();
       } else {
-        this.bar -= 0.06;
+        this.bar -= 0.045 * presses;
         this.pop('"LET ME FINISH!" -THEM', G.C.red);
         G.Audio.bad();
       }
@@ -684,7 +729,7 @@ G.makeMinigame('negotiateGame', {
 
   draw(ctx) {
     const talk = this.phase2 === 'talk';
-    ctx.fillStyle = talk ? 'rgba(56,183,100,0.15)' : 'rgba(177,62,83,0.2)';
+    ctx.fillStyle = talk ? '#153d34' : '#542734';
     ctx.fillRect(0, 24, G.W, G.H - 24);
 
     G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 90, 64, 3);
@@ -692,8 +737,9 @@ G.makeMinigame('negotiateGame', {
     G.UI.text(ctx, 'YOU', 111, 122, { align: 'center', size: 8, color: G.C.lime });
     G.UI.text(ctx, 'OTHER AGENT', 361, 122, { align: 'center', size: 8, color: G.C.red });
 
-    G.UI.text(ctx, talk ? G.CT('>>> TALK! MASH SPACE! <<<', '>>> TALK! TAP TAP TAP! <<<') : G.CT('*** LISTEN... DO NOT PRESS ***', '*** LISTEN... DO NOT TAP ***'),
-      G.W / 2, 44, { align: 'center', size: 12, color: talk ? G.C.lime : G.C.red, shadow: true });
+    G.UI.panel(ctx, 106, 28, 268, 34, { bg: G.C.ink, border: talk ? G.C.lime : G.C.orange });
+    G.UI.text(ctx, (talk ? G.CT('TALK!  MASH SPACE', 'TALK!  TAP REPEATEDLY') : 'LISTEN!  HOLD STILL') + '  ' + Math.ceil(this.phaseT) + 's',
+      G.W / 2, 38, { align: 'center', size: 13, color: talk ? G.C.lime : G.C.yellow, shadow: true });
 
     // tug bar
     const bx = 60, by = 160, bw = 360, bh = 20;
@@ -829,13 +875,13 @@ G.makeMinigame('videoGame', {
   howto() {
     return [
       'Film the perfect listing video! Notes fall down 3 lanes.',
-      G.CT('Press LEFT / DOWN / RIGHT when a note reaches the glowing line.',
+      G.CT('Press LEFT / DOWN / RIGHT or click that lane inside the glowing band.',
            'TAP a lane button when its note reaches the glowing line.'),
       'Great timing = great content = leads.',
     ];
   },
   bg: G.C.purple,
-  duration: 16,
+  duration: 25,
 
   LANE_BTNS: [
     { label: 'LEFT',  key: 'ArrowLeft',  x: 106, y: 216, w: 68, h: 38, size: 9 },
@@ -846,14 +892,15 @@ G.makeMinigame('videoGame', {
   init() {
     this.lanes = ['ArrowLeft', 'ArrowDown', 'ArrowRight'];
     this.notes = [];
-    let t = 1.2;
+    let t = 2.2;
     for (let i = 0; i < 14; i++) {
       this.notes.push({ lane: G.randInt(0, 2), t, hit: false, missed: false });
-      t += G.rand(0.55, 1.0);
+      t += G.rand(0.8, 1.26);
     }
     this.hits = 0;
     this.combo = 0;
-    this.FALL = 3.0;   // seconds from top to line
+    this.HIT_WINDOW = 0.35;
+    this.FALL = 3.25;   // seconds from top to line
     this.LINE_Y = G.H - 70;
   },
 
@@ -861,16 +908,21 @@ G.makeMinigame('videoGame', {
     this.LINE_Y = G.H - 70; // track live height (rotation mid-game)
     G.TouchBtns.check(this.LANE_BTNS);
     const inputs = [G.Input.left(), G.Input.down(), G.Input.right()];
+    const clickLane = Math.round((G.Input.mouse.x - 140) / 100);
+    if (G.Input.mouse.clicked && clickLane >= 0 && clickLane < 3 &&
+        Math.abs(G.Input.mouse.x - (140 + clickLane * 100)) <= 40 &&
+        G.Input.mouse.y >= 24 && !G.TouchBtns.hitAny(this.LANE_BTNS)) inputs[clickLane] = true;
+    const visibleT = this.playT - dt;
     for (let lane = 0; lane < 3; lane++) {
       if (!inputs[lane]) continue;
       // find nearest unhit note in this lane near the line
       let best = null, bestD = 1;
       for (const n of this.notes) {
         if (n.lane !== lane || n.hit || n.missed) continue;
-        const d = Math.abs(n.t - this.playT);
+        const d = Math.abs(n.t - visibleT);
         if (d < bestD) { bestD = d; best = n; }
       }
-      if (best && bestD <= 0.18) {
+      if (best && bestD <= this.HIT_WINDOW) {
         best.hit = true;
         this.hits++;
         this.combo++;
@@ -885,7 +937,7 @@ G.makeMinigame('videoGame', {
     }
     // mark misses
     for (const n of this.notes) {
-      if (!n.hit && !n.missed && this.playT - n.t > 0.2) {
+      if (!n.hit && !n.missed && visibleT - n.t > this.HIT_WINDOW) {
         n.missed = true;
         this.combo = 0;
       }
@@ -905,6 +957,9 @@ G.makeMinigame('videoGame', {
       ctx.fillStyle = 'rgba(26,28,44,0.6)';
       ctx.fillRect(laneX[i] - 18, 24, 36, G.H - 24);
     }
+    const tolerance = (this.LINE_Y - 24) * this.HIT_WINDOW / this.FALL;
+    ctx.fillStyle = 'rgba(115,239,247,0.22)';
+    ctx.fillRect(110, this.LINE_Y - tolerance, 260, tolerance * 2);
     // hit line
     const pulse = Math.abs(Math.sin(this.t * 4));
     ctx.fillStyle = 'rgba(115,239,247,' + (0.5 + pulse * 0.5) + ')';
@@ -933,6 +988,7 @@ G.makeMinigame('videoGame', {
   },
 
   bonus() {
+    if (this.hits / this.notes.length < 0.3) return 0;
     let b = G.State.char().videoBonus || 0;
     if (G.State.has('camera')) b += 0.15;
     return b;
@@ -945,23 +1001,65 @@ G.makeMinigame('videoGame', {
 // the relationship alive. Your score drives warmth gains and
 // whether at-risk leads (and open-house attendees) stick around.
 // ------------------------------------------------------------
+const FOLLOWUP_MAY = [
+  { msg: 'Our lender asked for updated pay stubs. Are we in trouble?',
+    good: 'Often routine. Let’s ask what changed and when they need them.',
+    bad: ['I’ll tell the seller you are fully approved.', 'Let’s switch lenders before asking why.'] },
+  { msg: 'We want the cabin, but the association limits rentals.',
+    good: 'Let’s confirm the rules and rerun the numbers without rent.',
+    bad: ['Offer now and check the rules during closing.', 'Use rental income in the budget if it looks likely.'] },
+  { msg: 'The sellers said they will fix the deck. Is a text enough?',
+    good: 'Let’s get the scope, deadline and verification into the agreement.',
+    bad: ['Save their text and leave the contract alone.', 'Ask for a promise that they will do it before winter.'] },
+  { msg: 'The appraisal came back low. Do we need to walk?',
+    good: 'Let’s read the contingency and compare renegotiation and cash options.',
+    bad: ['Tell the seller they have to cut the price.', 'Assume the lender will use the signed contract price.'] },
+  { msg: 'We only saw the road after dark. Is it maintained?',
+    good: 'I’ll verify who maintains it and ask for the written agreement.',
+    bad: ['The nearby roads are public so this one is too.', 'A plow went by once, so we are covered.'] },
+];
+const FOLLOWUP_JUNE = [
+  { msg: 'The home we like has a shared dock and a narrow path.',
+    good: 'Let’s verify written access rights and walk the route together.',
+    bad: ['The neighbor’s verbal okay makes it permanent.', 'Price it as private frontage and sort access out later.'] },
+  { msg: 'We can close sooner if we skip the well test, right?',
+    good: 'Let’s check lender requirements and ask whether the test can move up.',
+    bad: ['Waive it now and test once you own it.', 'Use the old listing description instead of the report.'] },
+  { msg: 'Two offers came in. Should we waive the inspection?',
+    good: 'Let’s weigh other terms first and spell out the risk of waiving.',
+    bad: ['Waive it if the repairs look cosmetic in photos.', 'Waive first; the seller can put it back later.'] },
+  { msg: 'The repair credit changed. Does it still cover our plan?',
+    good: 'Let’s compare written bids and check how the lender treats the credit.',
+    bad: ['Take the higher-sounding number and assume it is cash.', 'Confirm by phone and leave the paperwork unchanged.'] },
+  { msg: 'The survey shows the fire pit over the lot line.',
+    good: 'Let’s review the survey and have the boundary resolved in writing.',
+    bad: ['Past use usually means it is included.', 'Move the marker before the next showing.'] },
+];
+
 G.makeMinigame('followupGame', {
   title: 'FOLLOW-UP HOUR',
   subtitle: 'SAY THE RIGHT THING',
   howto() {
     return [
       'Your leads wrote back! Pick the reply that keeps the relationship alive.',
-      G.CT('UP/DOWN + ENTER (or click). 3 conversations.', 'TAP the best reply. 3 conversations.'),
+      G.CT('UP/DOWN + ENTER (or click). Later months bring more conversations.', 'TAP the best reply. Later months bring more conversations.'),
       'Great replies warm leads up. Bad ones lose them.',
     ];
   },
   bg: '#4a3429',
 
   init() {
-    this.rounds = G.shuffle(G.Data.FOLLOWUP_ROUNDS).slice(0, 3);
+    this.month = Math.min(2, Math.max(0, G.State.s.month || 0));
+    const newQuestions = this.month === 2 ? FOLLOWUP_JUNE : this.month === 1 ? FOLLOWUP_MAY : [];
+    this.max = 3 + this.month;
+    this.rounds = G.shuffle([
+      ...G.shuffle(newQuestions).slice(0, this.month + 1),
+      ...G.shuffle(G.Data.FOLLOWUP_ROUNDS).slice(0, this.max - (this.month ? this.month + 1 : 0)),
+    ]);
     this.round = 0;
     this.points = 0;
-    this.max = 3;
+    this.goodReplies = 0;
+    this.patience = [11, 10, 9][this.month];
     this.newRound();
   },
 
@@ -969,22 +1067,15 @@ G.makeMinigame('followupGame', {
     const r = this.rounds[this.round];
     this.opts = G.shuffle([{ t: r.good, ok: true }, { t: r.bad[0], ok: false }, { t: r.bad[1], ok: false }]);
     this.sel = 0;
-    this.timer = 8;
+    this.timer = this.patience;
     this.answered = false;
     G.Audio.tick();
   },
 
   play(dt) {
     if (this.answered) return;
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      this.pop('YOU LEFT THEM ON READ', G.C.red);
-      G.Audio.bad();
-      this.nextRound();
-      return;
-    }
-    if (G.Input.up()) { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-    if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
+    const move = G.MinigamePresses('ArrowDown', 's') - G.MinigamePresses('ArrowUp', 'w');
+    if (move) { this.sel = ((this.sel + move) % 3 + 3) % 3; G.Audio.move(); }
 
     const cardH = G.Input.touch ? 36 : 32;
     let picked = -1;
@@ -995,7 +1086,8 @@ G.makeMinigame('followupGame', {
     if (picked >= 0) {
       this.sel = picked;
       if (this.opts[picked].ok) {
-        this.points += 1;
+        this.points++;
+        this.goodReplies++;
         this.pop(G.choice(['PERFECT TOUCH!', 'THEY FEEL HEARD!', 'RELATIONSHIP: STRONGER']), G.C.lime);
         G.Audio.good();
         G.Input.vibrate(12);
@@ -1006,21 +1098,25 @@ G.makeMinigame('followupGame', {
         G.Input.vibrate(35);
       }
       this.nextRound();
+    } else if ((this.timer -= dt) <= 0) {
+      this.pop('YOU LEFT THEM ON READ', G.C.red);
+      G.Audio.bad();
+      this.nextRound();
     }
   },
 
   nextRound() {
     this.answered = true;
-    setTimeout(() => {
+    this.after(0.65, () => {
       this.round++;
-      if (this.round >= 3) { this.finish(this.points / this.max); return; }
+      if (this.round >= this.max) { this.finish(this.points / this.max); return; }
       this.newRound();
-    }, 650);
+    });
   },
 
   draw(ctx) {
-    const r = this.rounds[Math.min(this.round, 2)];
-    G.UI.text(ctx, 'CONVO ' + Math.min(this.round + 1, 3) + '/3', 8, 32, { size: 8, color: G.C.white });
+    const r = this.rounds[Math.min(this.round, this.max - 1)];
+    G.UI.text(ctx, 'CONVO ' + Math.min(this.round + 1, this.max) + '/' + this.max, 8, 32, { size: 8, color: G.C.white });
     G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 20, 48, 2);
     // incoming message
     G.UI.panel(ctx, 50, 44, 380, 42, { bg: G.C.ink, border: G.C.gray });
@@ -1029,7 +1125,8 @@ G.makeMinigame('followupGame', {
       G.UI.text(ctx, line, 60, 64 + i * 9, { size: 8, color: G.C.white });
     }
     G.UI.text(ctx, 'PATIENCE', 50, 96, { size: 7, color: G.C.gray });
-    G.UI.bar(ctx, 110, 96, 240, 7, this.timer / 8, this.timer < 2.5 ? G.C.red : G.C.orange);
+    G.UI.bar(ctx, 110, 96, 240, 7, this.timer / this.patience, this.timer < 2.5 ? G.C.red : G.C.orange);
+    G.UI.text(ctx, Math.max(0, Math.ceil(this.timer)) + 's', 362, 95, { size: 8, color: G.C.white });
     // reply cards
     const cardH = G.Input.touch ? 36 : 32;
     for (let i = 0; i < 3; i++) {
@@ -1047,7 +1144,7 @@ G.makeMinigame('followupGame', {
   },
 
   bonus() { return G.State.has('crm') ? 0.05 : 0; },
-  gradeLines() { return Math.round(this.points) + '/3 GREAT REPLIES'; },
+  gradeLines() { return this.goodReplies + '/' + this.max + ' GREAT REPLIES'; },
 });
 
 // ------------------------------------------------------------
@@ -1058,10 +1155,10 @@ G.makeMinigame('openHouseGame', {
   subtitle: 'CATCH LEADS - DODGE TIRE KICKERS',
   howto() {
     return [
-      G.CT('Guests are flooding in! Move your SIGN-IN SHEET with LEFT/RIGHT to catch falling guests.',
+      G.CT('Move your SIGN-IN SHEET with LEFT/RIGHT or by moving the mouse over the play area.',
            'Guests are flooding in! DRAG anywhere - the SIGN-IN SHEET follows your finger.'),
       'YELLOW STARS are hot leads (+2). WHITE guests are leads (+1).',
-      'RED tire kickers just want free cookies (-1). Avoid!',
+      'RED tire kickers just want free cookies (-1). Avoid! The weather changes how many people show up.',
     ];
   },
   bg: G.C.teal,
@@ -1072,7 +1169,12 @@ G.makeMinigame('openHouseGame', {
     this.items = [];
     this.spawnT = 0;
     this.points = 0;
-    this.MAX = 14;
+    this.MAX = 10; // 3/5/7/9 points earn C/B/A/S
+    this.turnout = G.State.weatherMod('openhouse');
+    const weather = G.State.weatherData();
+    this.weatherName = weather.label;
+    if (weather.id === 'rain' || weather.id === 'fog') this.turnout = -0.13;
+    this.lastPointer = G.Input.mouse.x;
   },
 
   play(dt) {
@@ -1080,14 +1182,15 @@ G.makeMinigame('openHouseGame', {
     const sp = 220 * dt;
     if (G.Input.held('ArrowLeft') || G.Input.held('a')) this.px -= sp;
     if (G.Input.held('ArrowRight') || G.Input.held('d')) this.px += sp;
-    if (G.Input.mouse.down && G.Input.mouse.x > 0) {
-      if (G.Input.touch) {
-        // finger drag: the sheet tracks the finger closely
-        this.px += (G.Input.mouse.x - this.px) * Math.min(1, dt * 14);
-      } else if (Math.abs(G.Input.mouse.x - this.px) > 8) {
-        this.px += Math.sign(G.Input.mouse.x - this.px) * sp;
+    const mx = G.Input.mouse.x;
+    if (mx >= 0 && mx <= G.W && G.Input.mouse.y >= 24 && G.Input.mouse.y <= G.H) {
+      if (G.Input.touch && G.Input.mouse.down) {
+        this.px += (mx - this.px) * Math.min(1, dt * 14);
+      } else if (!G.Input.touch && mx !== this.lastPointer) {
+        this.px = mx;
       }
     }
+    this.lastPointer = mx;
     // optional hold zones: press-and-hold the bottom corners to steer
     if (G.Input.touch && G.Input.mouse.down && G.Input.mouse.y > G.H - 30) {
       if (G.Input.mouse.x < 60) this.px -= sp;
@@ -1098,13 +1201,13 @@ G.makeMinigame('openHouseGame', {
     // spawn
     this.spawnT -= dt;
     if (this.spawnT <= 0) {
-      this.spawnT = G.rand(0.45, 0.85);
-      const roll = Math.random();
+      this.spawnT = G.rand(0.66, 0.92) * G.clamp(1 - 1.6 * this.turnout, 0.75, 1.55);
+      const roll = G.rand(0, 1);
       this.items.push({
         x: G.rand(50, G.W - 50),
-        y: 20,
-        v: G.rand(60, 110) + this.playT * 3,
-        kind: roll < 0.15 ? 'star' : roll < 0.62 ? 'guest' : 'kicker',
+        y: 46,
+        v: G.rand(60, 87) + this.playT * 1.6,
+        kind: roll < 0.15 ? 'star' : roll < 0.76 ? 'guest' : 'kicker',
       });
     }
 
@@ -1130,7 +1233,10 @@ G.makeMinigame('openHouseGame', {
     ctx.fillStyle = 'rgba(26,28,44,0.3)';
     ctx.fillRect(0, 24, G.W, G.H - 24);
     G.drawSprite(ctx, G.Sprites.houseStarter, G.W / 2 - 21, 26, 3);
-    G.UI.text(ctx, 'SIGN-INS: ' + this.points, 8, 32, { size: 9, color: G.C.lime });
+    G.UI.text(ctx, 'SIGN-INS: ' + this.points + '  |  S: 9+', 8, 31, { size: 8, color: G.C.lime });
+    G.UI.text(ctx, 'STAR +2  GUEST +1  RED -1', G.W - 8, 31, { align: 'right', size: 8, color: G.C.yellow });
+    G.UI.text(ctx, this.weatherName.toUpperCase() + ' | ' + (this.turnout < 0 ? 'FEWER VISITORS' : this.turnout > 0 ? 'MORE VISITORS' : 'NORMAL TURNOUT'),
+      8, 43, { size: 7, color: G.C.white });
 
     for (const it of this.items) {
       if (it.kind === 'star') {
