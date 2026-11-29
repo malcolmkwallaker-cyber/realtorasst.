@@ -1142,6 +1142,8 @@
       } else if(gesture && (side===1 || gesture==='cold' || gesture==='file')){
         const shoulder=[side*torso,1.25*h,-.012];
         const poses={
+          sign:[[torso+.07,.992,-.079],[.091,.827,-.239]],
+          sketch:[[torso+.03,1.095,-.16],[-.055,1.116,-.27]],
           phone:[[torso+.046,1.015,-.058],[.16,1.19,-.22]],
           call:[[torso+.105,1.204,-.042],[.133,1.527,-.037]],
           watch:[[torso+.050,1.045,-.054],[-.016,1.118,-.20]],
@@ -1163,6 +1165,8 @@
         if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paint);
           mesh.box(-.126,1.04*h,-.247,.244,.159,.006,c('#e0dac6'),M.paper);
           mesh.ellipsoid(.122,1.118*h,-.249,.024,.045,.018,skin,M.skin,6,4);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
+        if(side===1 && gesture==='sign')mesh.box(.085,.805*h,-.27,.014,.087,.016,steel);
+        if(side===1 && gesture==='sketch'){mesh.box(-.13,1.075*h,-.297,.244,.013,.169,c('#e5dec8'),M.paper);mesh.box(-.061,1.090*h,-.28,.103,.003,.011,c('#846e51'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
         mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);

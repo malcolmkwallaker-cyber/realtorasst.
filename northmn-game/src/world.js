@@ -2148,7 +2148,9 @@
         if(d>5)person.greeted=false;
         let gesture='';
         if(!person.walking && d<20 && person.id!=='brother-malcolm'){
-          if(replyAge>.08 && replyAge<.48)gesture='nod';
+          if(this.handoff && person===this.visitor)gesture='sign';
+          else if(cue && person.site==='cabin' && this.fixtureLook.key==='rear')gesture='sketch';
+          else if(replyAge>.08 && replyAge<.48)gesture='nod';
           else if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
           else if(this.dialogSpeaker)gesture='';
           else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
