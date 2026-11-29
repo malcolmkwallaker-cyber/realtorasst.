@@ -60,7 +60,7 @@ ND.captureArt = function captureArt(g) {
     const pics=[at('front',exterior,[off,1.67,z-11.2],[0,1.80,z+.22],{zoom:1.03})];
     if(id!=='cabin')pics.push(at('winter',exterior+' in winter',[off,1.67,z-11.2],[0,1.80,z+.22],{snow:1,zoom:1.03}));
     if(id==='office'){
-      pics.push(at('desk','Reception and signing desk',[-1.2,1.54,z+1.15],[3.74,.97,-1.93],{interior:true}));
+      pics.push(at('desk','Reception desk from the intake approach',[3.54,1.60,-3.57],[3.67,1.045,-1.94],{interior:true,zoom:1.32}));
       pics.push(at('night','Porch after dusk',[2.6,1.67,z-6.8],[0,1.19,z],{hour:20.4}));
     }else{
       pics.push(at('living','Living room and front sash',[.40,1.50,lot.partitionZ-.28],[-width*.27,1.4,z+.4],{interior:true}));
