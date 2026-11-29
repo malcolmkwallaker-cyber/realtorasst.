@@ -279,7 +279,7 @@
               const bought=career.purchase(item.id);g.changed(bought?item.name+' purchased.':'Insufficient funds.');this.phone('ledger');
             }));
           }
-          if (state.tank < 99) actions.push(button('Arrange fuel delivery',() => this.refuel()));
+          if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost),() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);
           break;
@@ -1238,7 +1238,7 @@
       }
       const miles = selected.route.meters * ND.MILES;
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
-      el.innerHTML = '<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road</p>'+
+      el.innerHTML = '<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+g.career.tripFuel(miles).toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
         Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+

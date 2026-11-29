@@ -1074,11 +1074,13 @@
         volume:this.state.volume,nextAt:r.nextAt,promotions:careerRanks.slice(beforeRank+1,this.rankIndex+1) };
     }
 
+    tripFuel(miles) { return miles*.36*(this.owns('tires')?.85:1); }
+
     drive(meters, assisted = false) {
       const miles = meters * ND.MILES;
       this.state.mileage += miles;
       this.day.miles += miles;
-      this.state.tank = Math.max(0,this.state.tank - miles * .36*(this.owns('tires')?.85:1));
+      this.state.tank = Math.max(0,this.state.tank - this.tripFuel(miles));
       if (assisted) this.addTime(this.driveMinutes(miles));
     }
 

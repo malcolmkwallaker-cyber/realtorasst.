@@ -1037,7 +1037,7 @@
       if (!route) { this.ui.notice('The GPS could not find a route from your SUV.'); return; }
       const miles = route.meters * ND.MILES;
       if (this.career.state.cash<6) {this.ui.notice('Fast Travel costs $6. Drive manually to use fuel only.');return;}
-      if (miles*.36 >= this.career.state.tank) {
+      if (this.career.tripFuel(miles)>this.career.state.tank) {
         this.ui.notice('There isn’t enough fuel for this drive. Arrange fuel from your phone ledger.');
         return;
       }
