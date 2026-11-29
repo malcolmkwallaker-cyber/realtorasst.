@@ -987,6 +987,15 @@
       if (this.backdrops.has(id)) return;
       const mesh = new Mesh();
       this.terrain(mesh,ix*BACKDROP,iz*BACKDROP,BACKDROP,12,true);
+      const r=rng(ix*19391+iz*22079);
+      for(let j=0;j<36;j++){
+        const x=(ix+r())*BACKDROP,z=(iz+r())*BACKDROP;
+        if(this.geo.wet(x,z) || this.geo.nearest(x,z,23) || this.exclusion(x,z,30))continue;
+        const y=this.geo.height(x,z)-.60,h=6+r()*8;
+        for(const angle of [0,1.57])mesh.at(x,y,z,angle,()=>{
+          mesh.triangle([-h*.19,0,0],[0,h,0],[h*.20,0,0],color('#50694f'));
+        });
+      }
       const first = this.renderer.upload(mesh);
       const water = new Mesh();
       this.wetland(water,ix*BACKDROP,iz*BACKDROP,BACKDROP);
@@ -1017,7 +1026,7 @@
       Object.assign(this,{traffic,deer,wildlifeTimer});
     }
 
-    stream(x,z) {
+    stream(x,z,heading=null) {
       const at = regionView(x,z);
       const cx = Math.floor(x/BACKDROP);
       const cz = Math.floor(z/BACKDROP);
@@ -1029,7 +1038,7 @@
         for (let i = -reach; i <= reach; i++) {
           for (let j = -reach; j <= reach; j++) {
             if (Math.hypot(i,j) > 3.65) continue;
-            if (!this.tiles.has(ND.key(at.x0+i,at.z0+j))) near.push([at.x0+i,at.z0+j,i*i+j*j]);
+            if (!this.tiles.has(ND.key(at.x0+i,at.z0+j))) near.push([at.x0+i,at.z0+j,i*i+j*j-(heading===null?0:(i*Math.sin(heading)-j*Math.cos(heading))*.58)]);
           }
         }
         this.pending = near.sort((a,b) => a[2]-b[2]);
