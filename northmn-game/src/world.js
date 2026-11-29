@@ -1947,6 +1947,12 @@
             m.ellipsoid(side*.052,.136,0,.46,.23+(i%3)*.04,.77,i%3===2?ice:fresh,-1,9,4);
           });
         }
+        for(const side of [-1,1]){
+          for(let i=0;i<11;i++){
+            const t=i/10,at=toWorld(park,side*.79+(1-t)*(1-t)*1.43,-7.9+t*5.05);
+            m.at(at.x,this.height(at.x,at.z)+.024,at.z,park.yaw-.39*(1-t),()=>m.ellipsoid(0,.002,0,.107,.005,.30,i<4?fresh:ice,-1,8,3));
+          }
+        }
         for(const x of [-.75,.75])for(let i=0;i<6;i++){
           const p=toWorld(park,x,-3+i);
           m.at(p.x,this.height(p.x,p.z)+.017,p.z,park.yaw,()=>m.floor(-.15,0,-.49,.3,.98,color(i%3?'#b5c3c4':'#c3cbca')));
