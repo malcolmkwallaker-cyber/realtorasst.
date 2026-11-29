@@ -1588,7 +1588,7 @@
       const stats = report.worked===false ? '<p>No fieldwork was logged for this day.</p>' :
         '<dl class="details">'+marks.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';
       const travel=c.state.ledger.find(line=>line.kind==='travel-time' && Math.floor(line.day/1440)===report.index);
-      const minutes=travel?Math.round(travel.amount):null;
+      const minutes=travel?Math.round(Number(travel.item)||travel.amount||0):null;
       const driveBar=minutes===null?'':'<label class="recap-drive">Travel <meter min="0" max="720" value="'+Math.min(720,minutes)+'"></meter> '+minutes+' min</label>';
       const bars=[['Showings',report.showings],['Inspections',report.inspections],['Closings',report.closings]];
       const maxCount=Math.max(4,...[...c.state.recaps,c.day].flatMap(d=>[d.showings||0,d.inspections||0,d.closings||0]));

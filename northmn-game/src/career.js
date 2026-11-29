@@ -608,7 +608,7 @@
         this.state.minute=(day.index+1)*DAY-1;
         this.checkShowings(this.state.minute);
         this.refreshDeals();
-        const net = this.state.ledger.filter((line)=>line.kind!=='opening' && Math.floor(line.day/DAY)===day.index)
+        const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
           .reduce((sum,line)=>sum+line.amount,0);
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
         if (this.state.recaps.length>21) this.state.recaps.shift();
@@ -1088,10 +1088,10 @@
       let entry=this.travelEntry;
       if(!entry || Math.floor(entry.day/DAY)!==day || !book.includes(entry)){
         entry=book.find(line=>line.kind==='travel-time' && Math.floor(line.day/DAY)===day);
-        if(!entry){entry={kind:'travel-time',label:'Driving minutes',amount:0,day:this.state.minute};book.push(entry);}
+        if(!entry){entry={kind:'travel-time',label:'Driving minutes',amount:0,item:'0',day:this.state.minute};book.push(entry);}
         this.travelEntry=entry;
       }
-      entry.amount+=minutes;
+      entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
     tripFuel(miles) { return miles*.36*(this.owns('tires')?.85:1); }
