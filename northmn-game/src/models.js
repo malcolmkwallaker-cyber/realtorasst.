@@ -493,8 +493,12 @@
         for(const x of [2.14,2.47,2.80])mesh.quad([x,pitch(x),front+.22],[x+.31,pitch(x+.31),front+.22],[x+.31,pitch(x+.31),front+.71],[x,pitch(x),front+.71],c('#a27a50'),M.boards);
         mesh.quad([2.29,pitch(2.29),.94],[2.86,pitch(2.86),.94],[2.86,pitch(2.86),1.61],
           [2.29,pitch(2.29),1.61],[.68,.61,.54],M.cedar);
-        mesh.quad([2.48,pitch(2.48),1.65],[2.83,pitch(2.83)+.10,1.65],[2.83,pitch(2.83)+.10,2.11],
-          [2.48,pitch(2.48),2.11],steel);
+        const heel=[2.39,pitch(2.39),1.67], lip=[2.97,pitch(2.97)+.22,1.54];
+        mesh.quad([2.4,pitch(2.4)+.004,1.62],[2.99,pitch(2.99)+.004,1.54],
+          [2.99,pitch(2.99)+.004,2.04],[2.4,pitch(2.4)+.004,2.04],c('#4b4540'));
+        mesh.quad(heel,lip,[2.97,pitch(2.97)+.09,2.09],[2.39,pitch(2.39),2.09],c('#888c83'));
+        beam(mesh,heel,lip,.018,c('#cbd0bd'));
+        mesh.box(2.15,h+2.09,1.84,.64,.08,.64,c('#545c59'));
       }
       if (cabin) {
         mesh.box(-w / 2 + .16, -.27, front - 2.5, w - .32, .27, 2.64, wood, M.cedar);
