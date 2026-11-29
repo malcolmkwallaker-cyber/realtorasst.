@@ -318,8 +318,11 @@
         vec2 axis=vec2(-uRoomAxis.y,uRoomAxis.x);
         float fromFront=dot(delta,axis)+uRoomHalfSize.y;
         float daylight=uDay*(1.-uRain*.32)*exp(-max(0.,fromFront)*.23);
-        float bounce=.98+.14*max(n.y,0.);
-        light=mix(light,vec3(1.01,.97,.90)*bounce,.83)+vec3(.18,.21,.23)*daylight;
+        float across=dot(delta,uRoomAxis);
+        float windowGlow=daylight*exp(-abs(abs(across)-uRoomHalfSize.x*.55)*.48);
+        vec3 localPoint=vec3(across,vPosition.y-uRoomCenter.y,fromFront);
+        float lamp=1./(1.+dot(localPoint-vec3(-uRoomHalfSize.x+.43,1.48,1.89),localPoint-vec3(-uRoomHalfSize.x+.43,1.48,1.89))*.55);
+        light=mix(light,vec3(.91,.88,.84)+.15*uDay,.89)+vec3(.60,.69,.76)*windowGlow+vec3(.85,.54,.25)*lamp;
       }
       vec3 lit = paint * light;
       if (!indoors && uHeadlights && dist<73.) {
