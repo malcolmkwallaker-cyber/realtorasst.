@@ -1212,14 +1212,14 @@
     return mesh;
   }
 
-  function deer(phase=0) {
+  function deer(phase=0,distant=false) {
     const mesh=new Mesh();
     const coat=c('#9b7550');
     const hoof=c('#3d332b');
-    mesh.ellipsoid(0,.94,.09,.29,.31,.67,coat,-1,9,4);
+    mesh.ellipsoid(0,.94,.09,.29,.31,.67,coat,-1,distant?6:9,distant?3:4);
     beam(mesh,[0,.98,-.37],[0,1.44,-.60],.26,coat);
     mesh.ellipsoid(0,1.47,-.70,.174,.181,.295,coat,-1,9,4);
-    mesh.ellipsoid(0,1.39,-.94,.104,.079,.092,hoof,-1,7,4);
+    if(!distant)mesh.ellipsoid(0,1.39,-.94,.104,.079,.092,hoof,-1,7,4);
     mesh.ellipsoid(0,1.04,.65,.094,.13,.145,ivory,-1,6,4);
     for (const side of [-1,1]) {
       mesh.ellipsoid(side*(.145+.026*Math.sin(phase+side)),1.63+side*.019*Math.sin(phase),-.59,.079,.12,.066,coat,-1,7,4);

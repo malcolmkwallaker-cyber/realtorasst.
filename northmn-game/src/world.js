@@ -1944,13 +1944,21 @@
           if(Math.hypot(player.x-other.x,player.z-other.z)<55)render.draw(this.trailerWheels[Math.floor((other.wheelPhase||0)*12/Math.PI)%8],rear.x,base,rear.z,yaw);
         }else render.draw(this.trafficModels[other.model],other.x,base+.065,other.z,other.yaw);
       }
-      if (this.deer && visible(this.deer.x,this.deer.z,1.2)) {
-        const d=this.deer;
-        const pose=d.age<1.05?0:Math.floor(d.age*9)%8;
+      if (this.deer) {
+        const d=this.deer, sideX=Math.cos(d.yaw),sideZ=Math.sin(d.yaw);
+        const count=Math.sin(d.startX+d.startZ)>.05?3:1;
         this.deerPoses??=new Map([[0,this.deerMesh]]);
-        if(!this.deerPoses.has(pose))this.deerPoses.set(pose,render.upload(Models.deer(pose*Math.PI/4)));
-        const crouch=d.age>.78 && d.age<1.15?-.049:0;
-        render.draw(this.deerPoses.get(pose),d.x,this.height(d.x,d.z)+crouch+Math.sin(pose*Math.PI/2)*.021,d.z,d.yaw);
+        for(let i=0;i<count;i++){
+          const age=d.age-i*.41;
+          if(age<0)continue;
+          const t=i?clamp((age-.98)/3.65,0,1.18):clamp((age-1.05)/4.8,0,1.08);
+          const x=d.startX+d.dx*t+i*sideX*1.42,z=d.startZ+d.dz*t+i*sideZ*1.42;
+          if(!visible(x,z,1.23))continue;
+          const far=Math.hypot(x-player.x,z-player.z)>75,pose=age<.98?0:Math.floor(age*9+i)%8,key=far?'far':pose;
+          if(!this.deerPoses.has(key))this.deerPoses.set(key,render.upload(Models.deer(pose*Math.PI/4,far)));
+          const crouch=age>.78 && age<1.15?-.049:0;
+          render.draw(this.deerPoses.get(key),x,this.height(x,z)+crouch+Math.sin(pose*Math.PI/2)*.021,z,d.yaw);
+        }
       }
       if (!carView && Math.hypot(car.x-player.x,car.z-player.z)<340 && visible(car.x,car.z,3)) {
         const base=this.height(car.x,car.z)+.055;
