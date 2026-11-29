@@ -822,6 +822,8 @@
           }
         }
         const asphalt = s.type === 3 ? M.gravel : M.asphalt;
+        const iron=this.geo.townFor(s.a.x,s.a.z).name;
+        const shoulderTint=['Hibbing','Virginia','Hoyt Lakes'].includes(iron)?[.95,.76,.64]:[.88,.87,.83];
         for (let p = start; p < end; p += 7) {
           const q = Math.min(p+7, end);
           const y = .118 + (3-s.type) * .013;
@@ -833,7 +835,7 @@
           if (avenue) {
             for (const side of [-1, 1]) {
               this.roadStrip(mesh,s,p,q,side*(width-.41)-.045,side*(width-.41)+.045,white,-1,y+.032);
-              this.roadStrip(mesh,s,p,q,side*(width+.73)-.71,side*(width+.73)+.71,[.88,.87,.83],M.gravel,y-.039);
+              this.roadStrip(mesh,s,p,q,side*(width+.73)-.71,side*(width+.73)+.71,shoulderTint,M.gravel,y-.039);
             }
           }
           if (urban && s.type <= 2 && s.name) {
@@ -930,8 +932,8 @@
       const segments = this.geo.roads.area(x0-11,z0-11,x0+CHUNK+11,z0+CHUNK+11);
       this.drawRoads(mesh,segments,x0,z0,urban,boxes);
       this.shoreline(mesh,x0,z0,CHUNK);
-      if(!urban && segments.length){
-        const road=segments.find(s=>s.length>25 && s.type<=2);
+      if(!urban && segments.size){
+        const road=Array.from(segments).find(s=>s.length>25 && s.type<=2);
         if(road){
           const rx=(road.a.x+road.b.x)*.5,rz=(road.a.z+road.b.z)*.5;
           const range=dist<17000 && ['Hibbing','Virginia','Hoyt Lakes'].includes(center.name);
