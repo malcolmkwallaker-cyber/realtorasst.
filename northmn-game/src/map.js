@@ -7,6 +7,8 @@
     local: '#64756a', secondary: '#939d84', highway: '#ccbd94', route: '#f3cc86', label: '#efe8d6',
   };
 
+  const miniMapPixelLimit=view=>view.mini?2.5:2;
+
   class MapPainter {
     constructor(geo) {
       this.geo = geo;
@@ -20,7 +22,7 @@
       const w = rect.width;
       const h = rect.height;
       if (!w || !h) return;
-      const scale = Math.min(devicePixelRatio || 1, 1.6);
+      const scale = Math.min(devicePixelRatio || 1, miniMapPixelLimit(view));
       const px = Math.round(w * scale);
       const py = Math.round(h * scale);
       if (canvas.width !== px || canvas.height !== py) {

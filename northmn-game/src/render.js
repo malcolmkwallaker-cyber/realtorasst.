@@ -514,7 +514,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.gl = canvas.getContext('webgl2', {
-        alpha: false, antialias: false, powerPreference: 'high-performance',
+        alpha: false, antialias: preferredGraphics()!=='low', powerPreference: 'high-performance',
       });
       if (!this.gl) throw new Error('WebGL 2 is required to render North Desk.');
       const gl = this.gl;
