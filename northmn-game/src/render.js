@@ -470,10 +470,8 @@
 
     setQuality(mode,automatic=false) {
       if (!['high','medium','low'].includes(mode)) return false;
-      if (!automatic) {
-        this.adaptiveGraphics=false;
-        try { localStorage.setItem(graphicsKey,mode); } catch {}
-      }
+      if (!automatic) this.adaptiveGraphics=false;
+      try { localStorage.setItem(graphicsKey,mode); } catch {}
       if (this.quality===mode) return false;
       this.quality = mode;
       return true;
