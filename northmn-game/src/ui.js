@@ -799,7 +799,7 @@
 
     appointmentWait(at, reopen) {
       const g = this.game;
-      return button('Wait here until '+time(at),() => {
+      return button('Wait here until '+time(at,Math.floor(at/1440)!==g.career.day.index),() => {
         if (g.career.waitFor(at)) g.changed();
         reopen();
       });

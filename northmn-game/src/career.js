@@ -625,7 +625,7 @@
     }
 
     canWait(at) {
-      return Number.isFinite(at) && at>this.state.minute && Math.floor(at/DAY)===this.day.index;
+      return Number.isFinite(at) && at>this.state.minute && at<=this.nextWorkday+DAY-1 && Math.floor(at/DAY)<=this.day.index+1;
     }
 
     waitFor(at) {
