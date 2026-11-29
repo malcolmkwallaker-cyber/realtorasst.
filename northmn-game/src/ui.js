@@ -388,13 +388,15 @@
         form.onsubmit=event=>this.submitOffer(event,form);
         const f=career.file,preview=document.createElement('div');preview.className='offer-paper';
         const low=Number(form.elements.price.min),high=Math.max(f.limit,f.list,low+1);
+        const previous=career.record.log?.filter(row=>row.by==='you').at(-1);
         const percent=v=>100*Math.max(0,Math.min(1,(v-low)/(high-low)));
         const redraw=()=>{
           const amount=form.elements.price.value,credit=Number(form.elements.credit.value);
           preview.innerHTML='<strong>'+escape(g.world.features[f.id].name)+'</strong><div class="offer-scale"><i style="left:'+percent(f.list)+'%"></i>'+
-            (amount?'<b style="left:'+percent(Number(amount))+'%"></b>':'')+'</div><small>List '+money(f.list)+' · Approved up to '+money(f.limit)+'</small>'+
-            '<dl><dt>Proposed price</dt><dd>'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd>'+money(credit)+'</dd>'+
-            '<dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>';
+            '<em class="ceiling-tick" aria-label="Buyer ceiling" style="left:'+percent(f.limit)+'%"></em>'+(amount?'<b style="left:'+percent(Number(amount))+'%"></b>':'')+'</div><small>List '+money(f.list)+' · Approved up to '+money(f.limit)+'</small>'+
+            '<dl><dt>Proposed price</dt><dd class="'+(previous && amount && Number(amount)!==previous.amount?'changed-term':'')+'">'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd class="'+(previous && credit!==(previous.credit||0)?'changed-term':'')+'">'+money(credit)+'</dd><dt>Earnest money</dt><dd>To be agreed</dd>'+
+            '<dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>'+
+            (previous && amount?'<p class="offer-difference">Net change '+(Number(amount)-credit>=previous.amount-(previous.credit||0)?'↑ ':'↓ ')+money(Math.abs(Number(amount)-credit-previous.amount+(previous.credit||0)))+'</p>':'');
         };form.prepend(preview);form.addEventListener('input',redraw);redraw();
       }
       const listing = this.content.querySelector('#listing-form');
@@ -586,7 +588,7 @@
       }
       if (r.stage === 'closed') extra = '<p>'+money(r.price)+' closed · '+money(r.credit)+' seller credit.</p>'+
         (Number.isFinite(r.nextAt) ? '<p class="detail">The SOLD sign is up. A new lead comes in at this address '+time(r.nextAt,true)+'.</p>' : '');
-      if (r.stage === 'lost') extra = '<p>'+escape(r.outcome)+'</p><p class="detail">A new inquiry comes in '+time(r.nextAt,true)+'.</p>'+
+      if (r.stage === 'lost') extra = '<span class="withdrawn-mark">File withdrawn</span><p>'+escape(r.outcome)+'</p><p class="detail">A new inquiry comes in '+time(r.nextAt,true)+'.</p>'+
         this.negotiationLog(r);
       extra+='<p>'+escape(career.role(f.advisor))+' · Office ext. '+(201+ND.roster.findIndex(p=>p.id===f.advisor))+'</p>';
       if(r.contactLog?.length)extra+='<details><summary>Contact history</summary>'+r.contactLog.slice(-10).reverse().map(e=>'<p>'+escape(time(e.at,true)+' · '+e.kind+' · '+e.person)+'</p>').join('')+'</details>';
@@ -688,7 +690,7 @@
         const prev=history[i-1],delta=prev?entry.amount-prev.amount:0;
         const change=prev?(delta?(delta>0?'↑ +':'↓ −')+money(Math.abs(delta)):'Price held'):'Opening terms';
         return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
-          '</strong><small>'+change+' · '+money(entry.credit||0)+' seller costs</small></li>';
+          '</strong><small class="'+(prev && !delta?'unchanged':'')+'">'+change+'</small><small class="'+(prev && (entry.credit||0)===(prev.credit||0)?'unchanged':'')+'">Seller costs '+money(entry.credit||0)+(prev && (entry.credit||0)!==(prev.credit||0)?' (was '+money(prev.credit||0)+')':'')+'</small></li>';
       }).join('')+'</ol>';
     }
 

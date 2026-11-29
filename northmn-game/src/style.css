@@ -24,6 +24,11 @@
 .referral-paper.filed {background:#d3c7ad;color:#575a4f}.empty-pin {display:block;position:relative;height:1.8rem;border:1px dashed #e1cbb166}
 @media(prefers-reduced-motion:no-preference){.referral-paper.selected {animation:pin-paper .24s ease-out}@keyframes pin-paper{from{transform:translateY(-3px) rotate(-1deg)}to{transform:none}}}
 @media(max-width:520px){.pinned-referrals{grid-template-columns:1fr}.referral-paper img{float:right;width:62px;height:38px;margin:0 .18rem}}
+.ceiling-tick {position:absolute;top:-.27rem;height:.86rem;border-left:2px dashed #365951}
+.changed-term {font-weight:750;background:#f6d394}.offer-difference {border-top:1px solid #b5a988;margin:.4rem 0 0;padding-top:.3rem}
+.nego-log .unchanged {color:#c1c8bc}.withdrawn-mark {display:inline-block;border:2px solid #c58e7c;color:#e9aa91;padding:.16rem .42rem;transform:rotate(-3deg);text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+@media(min-width:850px){#offer-form {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.5rem 1rem}#offer-form .offer-paper{grid-row:1/6}#offer-form>label,#offer-form>.actions,#offer-form>.form-error{grid-column:2}}
+@media(max-width:600px){#offer-form .actions{position:sticky;bottom:0;background:var(--panel,#24372f);padding:.36rem 0}.nego-log {display:flex;flex-direction:column-reverse}}
 .detail-loupe {margin:.6rem 0}.detail-loupe summary {cursor:pointer;padding:.5rem 0;color:#f0d19a}.detail-loupe canvas {display:block;width:min(100%,520px);height:auto;border:1px solid #a29173}
 .activity-entry {display:block;width:100%;max-height:190px;height:auto;object-fit:cover;object-position:center 55%;border-radius:4px;margin-bottom:.7rem}
 .course-plan {display:flex;align-items:center;justify-content:space-around;gap:5px;background:#354e59;padding:1.6rem .7rem;border-radius:.5rem}
