@@ -297,7 +297,8 @@
           float phase=uv.y*92.+bend*7.0+sin(uv.x*3.3);
           float detail=(1.-smoothstep(.35,2.5,fwidth(phase)))*(1.-smoothstep(18.,75.,dist));
           paint *= 1.+.048*detail*sin(phase);
-        } else if(vMaterial==3 || vMaterial==11 || vMaterial==5) {
+        }
+        if(vMaterial==3 || vMaterial==11 || vMaterial==5) {
           vec2 surface=abs(n.x)>.6?vPosition.zy:vPosition.xy;
           if(vMaterial==5){
             float row=floor(surface.y/.103);
@@ -305,10 +306,17 @@
             vec2 seam=min(fract(cell),1.-fract(cell));
             float mortar=1.-smoothstep(.014,.105,min(seam.x,seam.y));
             float detail=1.-smoothstep(.05,.48,max(fwidth(cell.x),fwidth(cell.y)));
-            paint=mix(paint*(.97+.075*hash(floor(cell))),vec3(.52,.48,.405),mortar*detail*.38);
+            float cluster=hash(floor(vec2(cell.x*.18,row*.34)));
+            float pale=smoothstep(.974,.99,hash(floor(cell)+.73))*detail;
+            paint=mix(paint*(.95+.075*hash(floor(cell))+.043*cluster),vec3(.52,.48,.405),mortar*detail*.38);
+            paint=mix(paint,paint*.91+vec3(.13,.115,.092),pale);
           }else{
             float course=surface.y/.17,visible=1.-smoothstep(.08,.5,fwidth(course));
-            paint*=1.+visible*(.035-.094*exp(-fract(course)*14.))+.025*noise(surface*vec2(.95,2.5));
+            float board=surface.x/3.4+hash(vec2(floor(course),1.37)),joint=min(fract(board),1.-fract(board));
+            float end=(1.-smoothstep(.0007,.0029+fwidth(board),joint))*visible*(1.-smoothstep(10.,38.,dist));
+            float knots=noise(vec2(surface.x*2.,course*.17+hash(vec2(floor(course),4.87))*3.));
+            paint*=1.+visible*(.035-.094*exp(-fract(course)*14.)-.096*end)+.025*(knots-.5);
+            paint*=1.+.022*max(0.,n.x)*uDay;
           }
         } else if (vMaterial == 4) {
           vec2 row=uv*vec2(3.,6.);
