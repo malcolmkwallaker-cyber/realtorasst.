@@ -1105,6 +1105,14 @@
       ctx.translate(...pic.eye);const dx=pic.aim[0]-pic.eye[0],dz=pic.aim[1]-pic.eye[1];ctx.rotate(Math.atan2(dz,dx));
       ctx.fillStyle='#d8ad6266';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,Math.min(Math.hypot(dx,dz),4),-.40,.40);ctx.fill();
       ctx.beginPath();ctx.arc(0,0,3/s,0,Math.PI*2);ctx.fillStyle='#ffd990';ctx.fill();
+      if(pic.marker && pic.marker.every(v=>v>0 && v<1)){
+        const fig=this.content.querySelector('figure'),img=fig.querySelector('img'),frame=document.createElement('div');
+        frame.className='evidence-frame';img.replaceWith(frame);frame.append(img);
+        const mark=document.createElement('i');mark.className='photo-marker';mark.style.left=(pic.marker[0]*100)+'%';mark.style.top=(pic.marker[1]*100)+'%';
+        mark.hidden=true;frame.append(mark);const toggle=document.createElement('button');toggle.type='button';toggle.textContent='Show annotation';toggle.setAttribute('aria-pressed','false');
+        toggle.onclick=()=>{mark.hidden=!mark.hidden;toggle.textContent=mark.hidden?'Show annotation':'Hide annotation';toggle.setAttribute('aria-pressed',String(!mark.hidden));};
+        fig.append(toggle);
+      }
       const pair=({ramble:{rear:'outside',outside:'rear'},range:{roof:'front'},duluth:{rear:'front',pane:'living'},cabin:{winter:'front',front:'winter'}})[id]?.[pic.id];
       const paired=pair && photos.findIndex(p=>p.id===pair);
       if(pair && paired>=0){const other=photos[paired],b=document.createElement('button');b.className='paired-evidence';b.type='button';
