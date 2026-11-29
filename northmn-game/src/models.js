@@ -222,7 +222,19 @@
       const face = x+.033+i*.646;
       if(i!==2){
         mesh.box(face,.18,z+.613,.581,.62,.040,oak,M.oak);
-        mesh.box(face+.133,.716,z+.657,.28,.033,.035,steel);
+        if(i===0 || i===3){
+          const widths=i===0?[.252,.296]:[.548];
+          let start=face+.018;
+          for(const width of widths){
+            mesh.box(start,.62,z+.657,width,.154,.021,oak,M.oak);
+            mesh.box(start+width*.25,.684,z+.682,width*.50,.023,.030,steel);
+            mesh.box(start+width*.26,.703,z+.709,width*.22,.004,.004,c('#b9b3a0'));
+            start+=width+.013;
+          }
+        }else{
+          mesh.box(face+.133,.716,z+.657,.28,.033,.035,steel);
+          mesh.box(face+.154,.744,z+.691,.112,.005,.005,c('#b7b4a5'));
+        }
       }
       if (lot.id==='cabin' && i<3) {
         mesh.box(face,1.83,z+.015,.62,.045,.34,oak,M.oak);
@@ -230,7 +242,11 @@
       } else if (i<3) {
         mesh.box(face,1.995,z+.015,.61,.425,.32,oak,M.oak);
         mesh.box(face+.477,2.049,z+.338,.036,.13,.032,steel);
+        mesh.box(face+.008,1.979,z+.042,.59,.019,.28,c('#64695a'),M.shade);
       }
+    }
+    for(const [wide,offset] of [[1.32,0],[.62,1.97]]){
+      mesh.quad([x+offset,.903,z+.638],[x+offset+wide,.903,z+.638],[x+offset+wide,.917,z+.624],[x+offset,.917,z+.624],counter);
     }
     mesh.box(x,.957,z+.006,2.59,.17,.032,c('#b6c1b4'),M.concrete);
     for(let dx=.03;dx<2.59;dx+=.21)mesh.box(x+dx,.957,z+.04,.009,.168,.006,c('#8e9c8e'));
