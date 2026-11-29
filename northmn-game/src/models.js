@@ -530,7 +530,16 @@
       if (type === 'brick') window(mesh, s * w * .27 - 1.0, 3.43, front, 2, 1.25);
       mesh.at(s * (w / 2 + .01), 0, .14, -s * Math.PI / 2, () => {
         window(mesh, -1.32, 1.06, 0, 2.64, 1.1);
-        if(lot.id==='duluth' && s===1)mesh.box(-1.21,1.15,-.049,1.13,.87,.024,c('#bec7c2'),M.drywall);
+        if(lot.id==='duluth' && s===1){
+          mesh.box(-1.23,1.15,-.097,1.12,.87,.02,c('#a6b5b5'),M.glass);
+          const random=ND.rng(853);
+          for(let i=0;i<32;i++){
+            const x=-1.21+random()*1.05,y=1.17+random()*.73;
+            mesh.box(x,y,-.112,.011+random()*.023,.015+random()*.058,.006,c('#c5cec8'));
+          }
+          mesh.box(.09,1.15,-.096,1.16,.87,.018,c('#758f9e'),M.glass);
+          mesh.box(.12,1.18,-.111,1.10,.13,.01,c('#6d8778'));
+        }
       });
     }
     if (office) {
@@ -570,6 +579,7 @@
       }
     }
     if (lot.id==='duluth') {
+      for(let j=0;j<4;j++)mesh.box(w/2-.055,-.22-j*.20,-d/2+j*d/4,.13,.26+j*.20,d/4-.015,c('#958c7b'),M.concrete);
       const end=w/2+.68;
       for(let row=0;row<4;row++)for(let i=0;i<7;i++){
         const tilt=Math.max(0,i-3)*.042;
