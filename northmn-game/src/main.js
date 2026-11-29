@@ -1199,12 +1199,13 @@
 
     camera(dt) {
       const aspect = this.renderer.resize();
+      this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
       const p = this.player;
       if (!this.started) {
         const lot = this.world.features.office;
         const origin = ND.toWorld(lot,-12.8,-lot.d/2-9.25);
         const y = this.world.height(origin.x,origin.z) + 1.71;
-        const sway = Math.sin(this.seconds*.084)*.043;
+        const sway = this.reducedMotion ? 0 : Math.sin(this.seconds*.084)*.043;
         const yaw = direction(origin,lot) - .235 + sway;
         return ND.frame([origin.x,y,origin.z],yaw,-.018,aspect,Math.PI/3.14);
       }
@@ -1215,7 +1216,7 @@
       const yaw = p.yaw+(this.driving ? (this.carLook || 0) : 0);
       const pitch = p.pitch;
       const [fx,,fz] = angle(yaw);
-      const speedFov = this.driving ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
+      const speedFov = this.driving && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
       if (this.driving && this.driveCamera === 0) {
         const back = this.world.cameraDistance(p.x,p.z,-fx,-fz,7.65+Math.min(2.4,Math.abs(this.car.speed)*.083));
         const x = p.x-fx*back;
@@ -1242,6 +1243,10 @@
             if (eye.reach>=3.9) break;
           }
         }
+        const previous=this.chaseReach??eye.reach;
+        this.chaseReach=Math.min(eye.reach,previous+(eye.reach-previous)*(1-Math.exp(-dt*6)));
+        const t=this.chaseReach/Math.max(.001,eye.reach);
+        eye.x=p.x+(eye.x-p.x)*t;eye.z=p.z+(eye.z-p.z)*t;
         const room=this.world.interiorAt(eye.x,eye.z);
         const height=room?room.y+1.86:Math.max(ground+2.65,this.world.height(eye.x,eye.z)+1.7);
         const aim=Math.atan2(p.x+fx*1.15-eye.x,eye.z-p.z-fz*1.15);
@@ -1249,7 +1254,7 @@
       }
       const clearance = this.world.cameraDistance(p.x,p.z,Math.sin(yaw),-Math.cos(yaw),.76);
       const setback = clearance<.69 ? this.world.cameraDistance(p.x,p.z,-Math.sin(yaw),Math.cos(yaw),.73-clearance) : 0;
-      return ND.frame([p.x-Math.sin(yaw)*setback,ground+1.66+p.bob,p.z+Math.cos(yaw)*setback],
+      return ND.frame([p.x-Math.sin(yaw)*setback,ground+1.66+(this.reducedMotion?0:this.world.inside(p.x,p.z)?p.bob*.35:p.bob),p.z+Math.cos(yaw)*setback],
         yaw,pitch,aspect,Math.PI/3.04);
     }
 
