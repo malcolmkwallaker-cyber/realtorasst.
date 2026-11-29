@@ -1766,6 +1766,7 @@
       };
       canvas.style.touchAction='none';
       canvas.onpointerdown = (e) => {
+        this.content.querySelector('.pin-choices')?.remove();
         flight++;contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
         drag = { x:e.clientX,z:e.clientY,d:contacts.size>1?10:0 };
         canvas.setPointerCapture(e.pointerId);
@@ -1807,7 +1808,10 @@
             const options=document.createElement('div');options.className='pin-choices';options.setAttribute('aria-label','Places at this location');
             for(const item of hits.slice(0,8)){const b=document.createElement('button');b.type='button';b.textContent=item.label||item.id;
               b.onclick=()=>{options.remove();g.setGPS(item.id);};options.append(b);}
-            byId('map-route').before(options);
+            canvas.parentElement.append(options);
+            const left=ND.clamp(e.clientX-rect.left+9,4,Math.max(4,canvas.clientWidth-options.offsetWidth-4));
+            const top=ND.clamp(e.clientY-rect.top+6,4,Math.max(4,canvas.clientHeight-options.offsetHeight-4));
+            options.style.left=left+'px';options.style.top=top+'px';
           }
         }
         contacts.delete(e.pointerId);
@@ -1888,7 +1892,17 @@
     drawMap() {
       if (this.panel !== 'map' || !this.mapPose) return;
       const g = this.game;
-      g.maps.draw(byId('regional-map'),g.mapView({...this.mapPose,previewCenter:this.centerPreview}));
+      const canvas=byId('regional-map');
+      g.maps.draw(canvas,g.mapView({...this.mapPose,previewCenter:this.centerPreview}));
+      const property=g.world.features[g.gps?.id],cover=ND.listingPhotos[g.gps?.id]?.[0];
+      let thumb=canvas.parentElement.querySelector('.map-pin-photo');
+      if(!property || !cover){thumb?.remove();return;}
+      const pose=this.mapPose,at=property.threshold;
+      const x=canvas.clientWidth/2+(at.x-pose.x)/pose.zoom,y=canvas.clientHeight/2+(at.z-pose.z)/pose.zoom;
+      if(x<34 || y<50 || x>canvas.clientWidth-34 || y>canvas.clientHeight){thumb?.remove();return;}
+      if(!thumb){thumb=document.createElement('img');thumb.className='map-pin-photo';thumb.alt='';canvas.after(thumb);}
+      if(thumb.dataset.place!==property.id){thumb.src=cover.src;thumb.dataset.place=property.id;}
+      thumb.style.left=x+'px';thumb.style.top=(y-7)+'px';
     }
   }
 
