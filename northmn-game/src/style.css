@@ -106,7 +106,9 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .title-footer > span > span { padding: 0 .32em; color: var(--accent); }
 
 #hud { position: absolute; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
-#hud button { pointer-events: auto; }
+#hud button, #standalone-look { pointer-events: auto; }
+#standalone-look { background:#172925; color:white; padding:.4rem; }
+#mouse-look[hidden] + #standalone-look { display:none; }
 .location, .balance, .objective, .speedometer, .hud-tools, .mini { text-shadow: var(--shadow); }
 .location, .balance { position: absolute; top: max(22px, calc(env(safe-area-inset-top) + 12px)); display: grid; gap: 3px; }
 .location { left: max(24px, env(safe-area-inset-left)); }

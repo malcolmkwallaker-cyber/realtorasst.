@@ -397,29 +397,26 @@
         this.save();
       });
       let drag = null;
-      let dragged=false;
       canvas.oncontextmenu = (event) => event.preventDefault();
       canvas.onpointerdown = (event) => {
         if (!this.canLook() || !event.isPrimary || event.button!==0) return;
-        dragged=false;
         canvas.focus({preventScroll:true});
         if (this.tag && event.pointerType === 'mouse' && event.button === 0) this.tag.fire();
         if (document.pointerLockElement === canvas) return;
-        canvas.setPointerCapture(event.pointerId);
+        if (event.pointerType==='mouse' && !this.lockUnavailable) this.captureLook();
+        if (document.pointerLockElement===canvas) return;
+        try { canvas.setPointerCapture(event.pointerId); } catch {}
         drag = {cx:event.clientX,cy:event.clientY,x:event.clientX,y:event.clientY,id:event.pointerId};
       };
       canvas.onpointermove = (event) => {
         if (document.pointerLockElement===canvas || !drag || event.pointerId!==drag.id || !this.canLook()) return;
         const dx=event.clientX-drag.cx,dy=event.clientY-drag.cy;
-        dragged ||= Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>4;
         this.look(dx,dy,Math.PI/Math.max(1,canvas.clientWidth));
         drag.cx=event.clientX;
         drag.cy=event.clientY;
       };
       canvas.onpointercancel = canvas.onpointerup = canvas.onlostpointercapture = () => { drag = null; };
-      canvas.onclick=(event)=>{
-        if (!dragged && event.pointerType!=='touch' && event.pointerType!=='pen') this.captureLook();
-      };
+
       document.addEventListener('pointerlockchange',() => {
         drag = null;
         if (document.pointerLockElement===canvas) this.lockUnavailable = false;
@@ -453,6 +450,15 @@
 
     mouseLockFallback() {
       this.lockUnavailable = true;
+      if (window.self!==window.top && !document.getElementById('standalone-look')) {
+        const link=document.createElement('a');
+        link.id='standalone-look';
+        link.href=location.href;
+        link.target='_blank';
+        link.rel='noopener';
+        link.textContent='Open full game for mouse capture';
+        byId('mouse-look').after(link);
+      }
       this.updateMouseHint();
     }
 
