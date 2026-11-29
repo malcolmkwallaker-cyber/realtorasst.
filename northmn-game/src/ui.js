@@ -176,10 +176,13 @@
 
     dialog(title, copies, actions = [], speaker) {
       if (speaker && this.game.sound.enabled) {
-        actions = [...actions,button('Replay voice',() => this.game.sound.speak(speaker))];
+        actions = [...actions,button('Replay voice',()=>{
+          this.game.sound.speak(speaker);
+          const caption=this.content.querySelector('.voice-transcript');if(caption)caption.open=true;
+        })];
       }
       this.show(title,'dialog','<div class="dialog-copy">' + copies.map((copy) => '<p>'+escape(copy)+'</p>').join('') +
-        '</div>' + this.actions(actions));
+        '</div>'+(speaker?'<details class="voice-transcript"><summary>Voice caption and transcript</summary><p>'+escape(ND.voiceCaption(speaker))+'</p><p>'+copies.map(escape).join(' ')+'</p></details>':'')+this.actions(actions));
       this.listen(actions);
       if (speaker) this.game.sound.speak(speaker);
     }

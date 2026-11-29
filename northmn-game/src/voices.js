@@ -116,4 +116,5 @@
   }
 
   ND.voiceBuffer = voiceBuffer;
+  ND.voiceCaption=id=>voices[id]?.phrase||'Conversational murmur';
 })();
