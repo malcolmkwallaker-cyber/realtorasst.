@@ -357,6 +357,7 @@
         this.changed();
         if (this.career.record.stage==='booked') this.ui.lockbox(); else this.ui.beginInspection();
       };
+      byId('cruise').onclick=()=>{this.toggleCruise();this.canvas.focus();};
       byId('open-map').onclick = () => this.ui.map();
       byId('open-phone').onclick = () => this.ui.phone();
       byId('open-menu').onclick = () => this.ui.pause();
@@ -409,13 +410,14 @@
         event.preventDefault();
         this.keys.add(event.code);
         if (event.repeat) return;
+        if (this.driving && ['KeyW','ArrowUp'].includes(event.code)) this.throttleStarted=performance.now();
         if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(event.code)) {
           (this.stepStarts??=new Map()).set(event.code,performance.now());
         }
         switch (event.code) {
           case 'KeyE': this.interact(); break;
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');} break;
-          case 'KeyR': if (this.driving) this.car.cruise=this.car.cruise?0:Math.max(10,this.car.speed); break;
+          case 'KeyR': this.toggleCruise(); break;
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM': this.ui.map(); break;
@@ -424,6 +426,11 @@
       });
       window.addEventListener('keyup',(event) => {
         this.keys.delete(event.code);
+        if(this.playing() && this.driving && ['KeyW','ArrowUp'].includes(event.code) && Number.isFinite(this.throttleStarted)){
+          const remaining=.16-(performance.now()-this.throttleStarted)/1000;
+          this.throttleStarted=null;
+          if(remaining>0 && this.car.speed<3){this.keys.add(event.code);this.moveCar(remaining);this.keys.delete(event.code);}
+        }
         if (this.playing() && !this.driving && this.stepStarts?.has(event.code)) {
           const elapsed=(performance.now()-this.stepStarts.get(event.code))/1000;
           const remaining=Math.max(0,.13-elapsed);
@@ -576,6 +583,10 @@
     canWalk(x,z) {
       const [px,pz] = ND.local(this.car,x,z);
       return (Math.abs(px)>1.23 || Math.abs(pz)>2.51) && this.world.allowed(x,z,.30,false);
+    }
+
+    toggleCruise() {
+      if(this.driving)this.car.cruise=this.car.cruise?0:Math.max(10,this.car.speed);
     }
 
     moveCar(dt) {
@@ -1250,6 +1261,7 @@
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
       byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
+      byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
       byId('hud-town').textContent = town.name;
