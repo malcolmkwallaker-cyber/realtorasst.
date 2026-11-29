@@ -709,7 +709,17 @@
     } else {
       const rise = cabin ? 2.5 : 1.68;
       roof(mesh, w, d, h, rise);
-      mesh.box(2.19, h + .29, 1.9, .55, 1.80, .52, [.80,.83,.79], M.brick, .84);
+      mesh.box(2.19,h+.29,1.9,.55,1.80,.52,[.80,.83,.79],M.brick,.84);
+      mesh.box(2.135,h+2.079,1.845,.66,.073,.63,c('#98958a'),M.concrete);
+      mesh.box(2.268,h+2.144,1.994,.36,.116,.31,c('#9a715c'));
+      mesh.box(2.306,h+2.251,2.026,.286,.012,.244,c('#544b43'));
+      if(brick){
+        for(const side of [-1,1]){
+          mesh.box(side*w/2-.014,-.056,front+.03,.032,.19,d-.06,c('#776e65'),M.brick);
+          const left=side<0?-w/2:width/2;
+          mesh.box(left,-.05,front-.018,(w-width)/2,.195,.027,c('#827569'),M.brick);
+        }
+      }
       mesh.box(-w / 2 + .14, 2.49, front + .18, w - .28, .06, d - .29, [.76,.77,.73], M.drywall);
       homeInterior(mesh,lot);
       if (lot.id === 'range') {
