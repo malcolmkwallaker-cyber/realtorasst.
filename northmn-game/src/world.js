@@ -1063,6 +1063,21 @@
             this.roadStrip(mesh,s,p,q,-width,0,[.91,.85,.76],asphalt,y);
             this.roadStrip(mesh,s,p,q,0,width,[.93,.87,.79],asphalt,y+.009);
             for(const side of [-1,1])this.roadStrip(mesh,s,p,q,side*width*.47-.24,side*width*.47+.24,[.76,.73,.66],asphalt,y+.025);
+            const entry=s.a.edges.length>=3 && p<15,exit=s.b.edges.length>=3 && s.length-q<15;
+            if((entry||exit) && !this.renderer.low){
+              for(let at=p+.36;at<q-.11;at+=.62)this.roadStrip(mesh,s,at,at+.081,-width*.82,width*.79,[.79,.74,.60],M.gravel,y+.032);
+              if(entry && p<.5 || exit && s.length-q<.5){
+                const tip=entry?s.a:s.b,sign=entry?1:-1,ux=s.dx/s.length,uz=s.dz/s.length;
+                for(let j=0;j<9;j++){
+                  const d=(j%3)*.38+.09,k=-width*.53+j*.17,x=tip.x-ux*d*sign-uz*k,z=tip.z-uz*d*sign+ux*k;
+                  mesh.ellipsoid(x,this.geo.ground(x,z,true)+.195,z,.081,.022,.068,color('#988a72'),M.gravel,5,3);
+                }
+              }
+            }else if(!this.renderer.low && Math.sin(p+s.a.x)>.7){
+              const t=(p+q)*.5/s.length,k=width*.82*(Math.sin(p)>0?1:-1);
+              const x=s.a.x+s.dx*t-s.dz/s.length*k,z=s.a.z+s.dz*t+s.dx/s.length*k;
+              mesh.ellipsoid(x,this.geo.ground(x,z,true)+y+.043,z,.113,.057,.082,color('#938879'),M.granite,6,3);
+            }
           }else this.roadStrip(mesh,s,p,q,-width,width,avenue ? [.85,.87,.86] : [.93,.93,.89],asphalt,y);
           if (avenue) {
             for (const side of [-1, 1]) {
