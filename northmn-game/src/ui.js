@@ -145,7 +145,7 @@
       const tally=document.createElement('small');tally.textContent=found+' / '+items.length;
       const meter=document.createElement('progress');meter.max=items.length;meter.value=found;meter.setAttribute('aria-label',label+' collection');
       body.append(tally,meter);card.append(art,body);
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{transform:'translate(-16px,10px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:320,easing:'ease-out'});
+      if(!this.game.comfort.quietRewards && !matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{transform:'translate(-16px,10px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:320,easing:'ease-out'});
       clearTimeout(this.receiptTimer);this.receiptTimer=setTimeout(()=>{card.hidden=true;},4100);
     }
 
@@ -697,7 +697,7 @@
     celebrate(s) {
       const g = this.game;
       const site = g.world.features[s.id];
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduce = g.comfort.quietRewards || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const front=ND.listingPhotos[s.id][0],photo='<img class="closed-photo" src="'+front.src+'" alt="'+escape(front.name)+'">';
       const keys = '<svg class="keys-svg" viewBox="0 0 240 100" aria-hidden="true">'+
         '<rect x="0" y="52" width="44" height="24" rx="7" fill="#43574a"/><ellipse cx="56" cy="62" rx="17" ry="12" fill="#cc9a77"/>'+
@@ -1412,6 +1412,19 @@
       this.listen(actions);
     }
 
+    routeColors() {
+      const g=this.game,lot=g.world.features[g.career.file.id],origin=g.world.features.office.parking;
+      const route=g.gps?.route||g.geo.route(origin,lot.parking);
+      this.show('Route colors','map-preview','<div class="route-color-pair"></div>'+this.actions([button('Back to graphics',()=>this.graphics())]));
+      const path=route?.path||[],focus=path[Math.floor(path.length*.5)]||origin;
+      for(const contrast of [false,true]){
+        const fig=document.createElement('figure'),c=document.createElement('canvas'),label=document.createElement('figcaption');
+        label.textContent=contrast?'High contrast · dashed':'Standard · solid';fig.append(c,label);this.content.querySelector('.route-color-pair').append(fig);
+        g.maps.draw(c,{...g.mapView({x:focus.x,z:focus.z,zoom:4}),route,highContrast:contrast});
+      }
+      this.listen([button('Back to graphics',()=>this.graphics())]);
+    }
+
     graphics() {
       const g = this.game;
       const mode=g.renderer.quality;
@@ -1425,12 +1438,13 @@
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
         }),
-        ...[['steady','Steady camera'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
+        ...[['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
           button(label+' · '+(g.comfort[key]?'On':'Off'),()=>{
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
             g.frameDirty=true;this.graphics();
           })),
         button('Northland scene gallery',()=>this.sceneBook()),
+        button('Preview route colors',()=>this.routeColors()),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
           const left=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',left?'1':'0');}catch{}
           this.graphics();

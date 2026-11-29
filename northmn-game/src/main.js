@@ -1237,9 +1237,9 @@
       const yaw = p.yaw+(this.driving ? (this.carLook || 0) : 0);
       const pitch = p.pitch;
       const [fx,,fz] = angle(yaw);
-      const speedFov = this.driving && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
+      const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
       if (this.driving && this.driveCamera === 0) {
-        const back = this.world.cameraDistance(p.x,p.z,-fx,-fz,7.65+Math.min(2.4,Math.abs(this.car.speed)*.083));
+        const back = this.world.cameraDistance(p.x,p.z,-fx,-fz,7.65+(this.comfort.fixedLens||this.reducedMotion?0:Math.min(2.4,Math.abs(this.car.speed)*.083)));
         const x = p.x-fx*back;
         const z = p.z-fz*back;
         const y = Math.max(this.world.height(x,z)+1.6,ground+3.62);
