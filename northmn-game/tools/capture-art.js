@@ -78,7 +78,7 @@ ND.captureArt = function captureArt(g) {
         pics.push(at('pane','Clear and failed side panes',[width/2+3.4,1.60,.15],[width/2,1.60,.15],{zoom:.91}));
       }else if(id==='range'){
         pics.push(at('rear','Back room threshold',[-.90,.86,rear-2.12],[-.22,.06,rear-.70],{interior:true}));
-        pics.push(at('roof-walk','Roof line from the front walk',[width/2+1.24,1.67,z-8.18],[2.30,3.52,1.47],{hour:16.3,zoom:.76}));
+        pics.push(at('roof-walk','Roof line from the side of the front walk',[width/2+6.83,1.67,-.47],[2.74,3.59,1.60],{hour:16.3,zoom:.76}));
         pics.push(at('roof','Chimney flashing and shingle courses',[4.65,5.35,1.53],[2.68,3.78,1.83],{zoom:.85}));
       }else{
         pics.push(at('rear','Seller’s drain-field sketch',[-.18,1.37,rear-2.03],[-.13,1.37,rear-.28],{interior:true}));
