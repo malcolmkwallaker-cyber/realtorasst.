@@ -762,6 +762,13 @@
         '<div class="fee-strip" style="--commission:'+feeShare+'%"></div><dl><dt>Commission</dt><dd>'+money(s.commission)+'</dd><dt>Trust bonus</dt><dd>'+money(s.bonus||0)+'</dd><dt>Payout</dt><dd>'+money(s.earned)+'</dd></dl>'+
         '<p class="signature">'+escape(s.client)+'</p><p class="signature">'+escape(ND.agents[g.player.agent].name)+'</p>';
       this.content.querySelector('.cash-tick').after(page);
+      const completed=ND.files.filter(f=>g.career.state.files[f.id]?.stage==='closed');
+      if(completed.length>=ND.files.length){
+        const postcard=document.createElement('figure');postcard.className='survey-image region-card';
+        const image=document.createElement('img'),caption=document.createElement('figcaption');
+        image.src=ND.listingPhotos.duluth.find(p=>p.id==='lake').src;image.alt='Pokegama Lake from the road';
+        caption.textContent='Northland tour complete · Grand Rapids to Duluth';postcard.append(image,caption);page.after(postcard);
+      }
       this.listen(actions);
       g.sound.celebrate?.();
       if (reduce) return;
@@ -785,6 +792,7 @@
         previous = now;
         const age = (now-begin)/1000;
         ink.clearRect(0,0,canvas.width,canvas.height);
+        if(age<.45){requestAnimationFrame(fall);return;}
         ink.globalAlpha = Math.max(0,Math.min(1,(3.4-age)/.8));
         for (const bit of bits) {
           bit.vy += canvas.height*2.2*dt;
