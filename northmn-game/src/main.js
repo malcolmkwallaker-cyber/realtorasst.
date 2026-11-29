@@ -1238,8 +1238,8 @@
       if (visitor) people.unshift(visitor);
       for (const person of people) {
         if (person.late || person.id===this.player.agent || distance(this.player,person)>105) continue;
-        const pos = ND.project(camera,[person.x,person.y+(person.style==='small'?1.68:1.96),person.z]);
-        if (!pos || pos.some((v)=>v<.02 || v>.98) || !this.world.canSee(this.player,person)) continue;
+        const pos = ND.project(camera,[person.x,person.y+(person.style==='small'?1.46:1.82),person.z]);
+        if (!pos || pos.some((v)=>v<.02 || v>.98) || !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},person)) continue;
         let tag = person===visitor ? clientTag : this.nameTags.get(person.id);
         if (!tag) {
           tag = document.createElement('div');
@@ -1256,11 +1256,10 @@
         const half=tag.tagWidth/2,h=tag.tagHeight;
         const x=clamp(pos[0]*width,half+2,width-half-2);
         const anchor=clamp(pos[1]*height,h+2,height-2);
-        let y=anchor;
-        for (let row=0;row<=placed.length*2+2;row++) {
-          y=anchor+(row%2?-1:1)*Math.ceil(row/2)*(h+3);
-          if (y<h+2 || y>height-2) continue;
-          if (!placed.some(b=>Math.abs(b.x-x)<b.half+half+3 && y>b.top-2 && y-h<b.bottom+2)) break;
+        const y=anchor;
+        if (placed.some(b=>Math.abs(b.x-x)<b.half+half+3 && y>b.top-2 && y-h<b.bottom+2)) {
+          tag.hidden=true;
+          continue;
         }
         tag.style.left=x+'px';
         tag.style.top=y+'px';
