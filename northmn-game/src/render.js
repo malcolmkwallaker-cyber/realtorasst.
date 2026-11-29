@@ -25,7 +25,7 @@
   const SURFACE = Object.freeze({
     asphalt: 0, grass: 1, concrete: 2, siding: 3, shingles: 4, brick: 5,
     oak: 6, bark: 7, gravel: 8, water: 9, needles: 10, cedar: 11, drywall: 12,
-    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11, roadPaint:-12,
+    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11, roadPaint:-12, halo:-13, reflector:-14,
   });
 
   function color(hex) {
@@ -413,7 +413,7 @@
         float elevation=beamRay.y/max(1.,length(beamRay.xz));
         float cutoff=1.-smoothstep(.012,.075,elevation);
         float glow=cone*cutoff*(1.-smoothstep(4.,65.,travel))*(.55+.45*max(n.y,0.));
-        float reflective=(vMaterial==-8 || vMaterial==-7 || vMaterial==-12 || vMaterial==-4)?1.65:1.;
+        float reflective=(vMaterial==-8 || vMaterial==-7 || vMaterial==-12 || vMaterial==-4 || vMaterial==-14)?1.65:1.;
         lit+=paint*vec3(.92,.80,.61)*glow*reflective*(1.-.55*uDay);
         lit+=vec3(.26,.27,.25)*uSnow*glow*.17;
       }
@@ -522,6 +522,7 @@
       }
       if(vMaterial==-10){float luminance=dot(light,vec3(.23,.65,.12));lit=mix(lit,paint*max(.62,luminance),.26+.18*uSnow);}
       if(vMaterial==-11)lit=paint*mix(vec3(dot(light,vec3(.23,.65,.12))),light,.27);
+      if(vMaterial==-13)lit=paint*(1.-.44*uDay);
       if (vMaterial == -3) lit = paint * (1.04-.045*uDay)*(1.-uMist*smoothstep(20.,140.,dist)*.20);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
@@ -536,7 +537,7 @@
         lit = mix(lit, fogColor, fogWeight);
       }
       lit *= 1. + uExposure * (indoors ? .10 : .035);
-      oColor = vec4(lit, vMaterial == -5 ? mix(.235,.105,(!indoors?uSnow:0.)) : vMaterial == -9 ? .36 : 1.);
+      oColor = vec4(lit, vMaterial == -5 ? mix(.235,.105,(!indoors?uSnow:0.)) : vMaterial == -9 ? .36 : vMaterial==-13 ? (1.-uDay*.9)*.12 : 1.);
     }
   `;
 
@@ -560,7 +561,7 @@
     precision highp float;
     flat in int vMaterial;
     void main() {
-      if (vMaterial == -5 || vMaterial == 9) discard;
+      if (vMaterial == -5 || vMaterial==-13 || vMaterial == 9) discard;
     }
   `;
 

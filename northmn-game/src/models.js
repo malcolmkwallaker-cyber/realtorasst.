@@ -891,6 +891,8 @@
       beam(mesh, [0,tall-.43,0], [0,tall-.12,-1.28], .073, steel);
       mesh.box(-.11, tall - .187, -1.52, .22, .086, .47, steel);
       mesh.box(-.079, tall - .202, -1.47, .158, .016, .36, c('#e0cf9c'), M.lamp);
+      for(const radius of [.22,.32])mesh.ellipsoid(0,tall-.196,-1.30,radius,radius*.53,radius*1.16,c('#f0d4a2'),M.halo,8,4);
+      mesh.box(-.055,.80,-.132,.11,.075,.02,c('#d2c496'),M.reflector);
     }
   }
 
