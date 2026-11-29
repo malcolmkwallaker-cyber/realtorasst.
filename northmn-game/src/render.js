@@ -326,7 +326,7 @@
       float bounce = .07 + .17 * max(n.y, 0.);
       float shadow = max(dot(n,uSun), 0.);
       float sun = sunlight(shadow);
-      vec3 light = mix(vec3(.24,.31,.44), vec3(.42,.47,.54), uDay) + bounce;
+      vec3 light = mix(vec3(.26,.31,.42), vec3(.42,.47,.54), uDay) + bounce;
       light += uSunTint * (shadow * sun * uDay * (1. - uRain * .68));
       if (indoors) {
         vec2 delta=vPosition.xz-uRoomCenter.xz;
@@ -415,7 +415,8 @@
         lit = mix(lit,skyColor(reflect(dir,n)),.08+.24*pow(1.-angle,3.)) +
           vec3(.95,.78,.56)*(shine * sun * uDay * (1.-uRain*.58)*.55);
       }
-      if (vMaterial == -3) lit = paint * 1.09;
+      if (vMaterial == -3) lit = paint * (1.16-.07*uDay);
+      if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
         float groundHaze=exp(-max(0.,vPosition.y-uEye.y+1.1)*.12);
         if(vMaterial==9)groundHaze*=1.29;

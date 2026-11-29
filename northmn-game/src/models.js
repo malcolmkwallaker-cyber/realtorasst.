@@ -591,6 +591,10 @@
       });
     }
     for(const side of [-1,1]){
+      if(!office && side===1){
+        mesh.box(.83,1.73,front-.13,.14,.26,.10,charcoal);
+        mesh.box(.851,1.78,front-.164,.098,.15,.037,c('#ffe3a5'),M.lamp);
+      }
       if(!brick){
         mesh.box(side*w/2-(side===1?.14:.015),.015,front-.047,.16,h-.015,.13,ivory,M.boards);
         mesh.box(side*w/2-(side===1?.035:.016),.018,d/2-.14,.05,h-.018,.18,ivory,M.boards);
