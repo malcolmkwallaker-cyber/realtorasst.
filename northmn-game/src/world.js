@@ -1582,7 +1582,9 @@
         for (let i=0;i<(radius?12:1);i++) {
           const a=i*Math.PI/6;
           const p={x:center.x+radius*Math.cos(a),z:center.z+radius*Math.sin(a)};
-          if (this.interiorAt(p.x,p.z)!==room || !this.allowed(p.x,p.z,.28,false)) continue;
+          if (this.interiorAt(p.x,p.z)!==room || !this.allowed(p.x,p.z,room?.33:.28,false)) continue;
+          const floor=this.height(p.x,p.z);
+          if(Math.abs(this.height(p.x+.11,p.z)-floor)>.075 || Math.abs(this.height(p.x-.11,p.z)-floor)>.075)continue;
           if (others.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<.92) || (canReach && !canReach(p))) continue;
           return p;
         }
