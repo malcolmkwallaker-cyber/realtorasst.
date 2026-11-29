@@ -536,7 +536,7 @@
         lit = mix(lit, fogColor, fogWeight);
       }
       lit *= 1. + uExposure * (indoors ? .10 : .035);
-      oColor = vec4(lit, vMaterial == -5 ? .24 : vMaterial == -9 ? .36 : 1.);
+      oColor = vec4(lit, vMaterial == -5 ? mix(.235,.105,(!indoors?uSnow:0.)) : vMaterial == -9 ? .36 : 1.);
     }
   `;
 

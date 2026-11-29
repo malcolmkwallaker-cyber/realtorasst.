@@ -1093,6 +1093,7 @@
     const heavy = agent.style === 'heavy';
     const seated=gesture==='seated';if(seated)gesture='file';
     const carryingTV = agent.id === 'brother-malcolm';
+    mesh.ellipsoid(0,.014,0,.144,.006,.125,c('#655f54'),M.shade,8,3);
     const h = short ? .78 : heavy ? 1.065 : agent.id === 'gaige' ? 1.045 : agent.id==='parker'?1.08:agent.id==='inspector'?.95:1;
     const jacket = c(agent.shirt);
     const hair = c(agent.hair);

@@ -2124,7 +2124,7 @@
         }
       }
       for(const other of this.residentialParking) if(visible(other.x,other.z,3) && Math.hypot(other.x-player.x,other.z-player.z)<170)
-        render.draw(this.trafficModels[other.model],other.x,this.height(other.x,other.z)+.13,other.z,other.yaw);
+        render.draw(this.trafficModels[other.model],other.x,this.height(other.x,other.z)+.014,other.z,other.yaw);
       for(const neighbor of this.residents) {
         const lot=neighbor.lot;
         if(Math.hypot(lot.x-player.x,lot.z-player.z)>80)continue;
