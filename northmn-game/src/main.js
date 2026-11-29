@@ -73,7 +73,10 @@
       byId('load-status').hidden = true;
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
-      byId('resume-game').hidden = !this.saved;
+      const resume=byId('resume-game');resume.hidden=!this.saved;
+      resume.querySelector('img')?.remove();
+      if(this.saved){const photo=this.ui.locationPhoto(this.saved),img=document.createElement('img');
+        img.src=photo.src;img.alt=photo.name;img.className='resume-preview';resume.append(img);}
       byId('choose-agent').hidden = false;
       byId('choose-agent').querySelector('strong').textContent = ND.agents[this.choice].name;
       byId('title-graphics').hidden = false;

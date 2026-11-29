@@ -1299,6 +1299,17 @@
       ]);
     }
 
+    locationPhoto(save) {
+      if(!save?.player)return ND.listingPhotos.office[0];
+      const p=save.player;
+      const lot=Object.values(this.game.world.features).reduce((best,site)=>
+        Math.hypot(p.x-site.x,p.z-site.z)<Math.hypot(p.x-best.x,p.z-best.z)?site:best,this.game.world.features.office);
+      const shots=ND.listingPhotos[lot.id],inside=this.game.world.interiorAt(p.x,p.z);
+      const hour=(save.career.minute%1440)/60;
+      const id=inside?(lot.id==='office'?'desk':'living'):hour<6||hour>19?'night':'front';
+      return shots.find(p=>p.id===id)||shots[0];
+    }
+
     saveSlots() {
       const g=this.game,actions=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       for(let i=1;i<=3;i++) {

@@ -11,6 +11,8 @@
 #nav-step,.speedometer,#hud-clock {font-variant-numeric:tabular-nums}
 .map-buttons button:active {transform:translateY(1px);background:#53685b}
 .world-pin.nearby-cue {font-size:.72rem;opacity:.85}
+.resume-preview {width:3.6rem;height:2.1rem;object-fit:cover;border-radius:.26rem;vertical-align:middle;margin-left:.5rem}
+@media(max-width:600px){.title-content h1 {letter-spacing:-.055em}.start-options {padding-bottom:max(.5rem,env(safe-area-inset-bottom))}}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
