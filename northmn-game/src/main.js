@@ -864,7 +864,7 @@
         if (stage==='booked' || (stage==='schedule' && !r.unlocked)) {
           objective(doorAt(s),3.45,stage==='booked'?'Open lockbox':'Check property lockbox',() => this.ui.lockbox());
         } else if (stage==='inspection') {
-          objective(doorAt(s),3.45,r.inspectionWalk?'Enter for inspection':'Meet the inspector',() => this.ui.beginInspection());
+          objective(doorAt(s),4.8,r.inspectionWalk?'Enter for inspection':'Meet the inspector',() => this.ui.beginInspection());
         }
         for (const file of ND.files) {
           const lot = this.world.features[file.id];
@@ -881,7 +881,7 @@
         const remaining=c.file.notes.filter((note)=>!r.notes.includes(note[0]));
         for (const note of remaining) {
           if ((inListing && note[0]!=='roof') || (!inside && note[0]==='roof')) {
-            if (this.world.clearPath(p,points[note[0]])) objective(points[note[0]],note[0]==='roof'?3.45:3.12,'Inspect '+note[1].toLowerCase(),() => this.ui.observation(note));
+            if (this.world.clearPath(p,points[note[0]])) objective(points[note[0]],note[0]==='roof'?4.5:4.0,'Inspect '+note[1].toLowerCase(),() => this.ui.observation(note));
           }
         }
       }
@@ -892,7 +892,7 @@
         const [x,z] = ND.local(this.car,p.x,p.z);
         add(ND.toWorld(this.car,clamp(x,-.98,.98),clamp(z,-2.26,2.26)),1.86,'Enter SUV',() => this.enterCar(),true);
       }
-      if (objectives.length) return [...picks,...objectives].sort((a,b)=>a.d-b.d)[0];
+      if (objectives.length) return objectives.sort((a,b)=>a.d-b.d)[0];
       for (const person of this.world.people) {
         if (person.id === p.agent) continue;
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
