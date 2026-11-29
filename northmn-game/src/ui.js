@@ -78,6 +78,7 @@
       if (!this.panel) this.prevFocus = document.activeElement;
       this.panel = kind;
       this.window.dataset.panel=kind;
+      if(!this.rotationListener){this.rotationListener=()=>{if(this.panel==='phone')requestAnimationFrame(()=>this.content.querySelector('.nego-log li:last-child')?.scrollIntoView({block:'nearest'}));};window.addEventListener('orientationchange',this.rotationListener);}
       this.window.dataset.listing=this.game.career?.file?.id||'';
       this.overlay.classList.toggle('phone',kind === 'phone');
       this.window.classList.toggle('map-window',kind === 'map');

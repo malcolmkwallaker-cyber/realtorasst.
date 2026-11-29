@@ -7,7 +7,7 @@
 .survey-image img,.survey-image canvas,.listing-cover img {display:block;width:100%;height:auto;border-radius:.3rem}
 .survey-image figcaption,.listing-cover span {display:block;padding:.45rem 0;font-size:.84rem}
 .pin-choices {display:flex;gap:.35rem;flex-wrap:wrap;padding:.5rem 0}
-.route-preview {display:block;width:100%;max-height:8rem;object-fit:cover;border-radius:.35rem}
+.route-preview {display:block;width:100%;max-height:8rem;object-fit:cover;object-position:50% 59%;border-radius:.35rem}
 #nav-step,.speedometer,#hud-clock {font-variant-numeric:tabular-nums}#nav-arrow.branch{position:relative}#nav-arrow.branch::before{content:'';position:absolute;left:42%;top:0;width:2px;height:6px;background:#ceb77e;transform-origin:bottom;transform:rotate(var(--fork-angle))}
 @media(orientation:landscape) and (max-height:520px){#navigation{top:max(26px,env(safe-area-inset-top));max-width:32vw;font-size:.70rem;z-index:2}#speedometer{top:max(52px,env(safe-area-inset-top));bottom:auto;right:max(10px,env(safe-area-inset-right))}}
 #pickup-receipt {position:absolute;z-index:5;right:1.3rem;top:6.9rem;display:flex;gap:.68rem;align-items:center;background:#25392ff2;color:#fff5dc;padding:.46rem .7rem;border-left:3px solid #e6bd63;border-radius:4px;pointer-events:none}
