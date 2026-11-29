@@ -1011,17 +1011,26 @@
     mesh.round(0,-.045,0,.041,.037,2.45,steel,-1,7);
     const blade=(name,y,rotation)=>{
       const letters=Array.from(name);
-      const pitch=Math.min(.107,2.14/letters.length), width=letters.length*pitch+.12;
+      const suffix=/\s(?:Avenue|Ave|Street|St|Road|Rd|Drive|Dr|Boulevard|Blvd|Lane|Ln|Way|Trail|Trl)\.?$/i.exec(name);
+      const pitch=Math.min(.112,2.20/letters.length);
+      const advances=letters.map((l,i)=>pitch*(suffix && i>suffix.index?.82:1));
+      const width=advances.reduce((sum,n)=>sum+n,.12);
       mesh.at(0,y,0,rotation,()=>{
         mesh.box(-width/2,0,-.037,width,.225,.074,c('#32624e'));
         mesh.box(-.062,.04,.042,.124,.115,.039,steel);
+        mesh.box(-.061,.059,-.063,.122,.077,.026,steel);
+        for(const edge of [-1,1])mesh.box(edge*(width*.5-.04)-.014,.095,-.042,.028,.028,.083,c('#98a398'));
+        mesh.box(-.046,-.018,-.06,.092,.018,.122,c('#949e94'));
         for (const angle of [0,Math.PI]) mesh.at(0,0,0,angle,()=>{
+          let x=-width/2+.06;
           for (const [i,letter] of letters.entries()) {
             const n=Math.max(0,Math.min(94,letter.charCodeAt(0)-32));
             const u=(n%16+.22)/16,v=1-(Math.floor(n/16)+1)/8;
             const u2=u+.56/16,v2=v+1/8;
-            const x=-width/2+.06+i*pitch;
-            const a=[x,.014,.039], b=[x+pitch,.014,.039], d=[x,.21,.039], e=[x+pitch,.21,.039];
+            const advance=advances[i],suffixLetter=suffix && i>suffix.index;
+            const cap=suffixLetter?.177:!crossStreet?.218:.209,base=suffixLetter?.029:.014;
+            const a=[x,base,.041], b=[x+advance,base,.041], d=[x,cap,.041], e=[x+advance,cap,.041];
+            x+=advance;
             mesh.triangle(a,b,e,ivory,M.streetLetter,[[u,v],[u2,v],[u2,v2]]);
             mesh.triangle(a,e,d,ivory,M.streetLetter,[[u,v],[u2,v2],[u,v2]]);
           }
