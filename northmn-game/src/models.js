@@ -706,7 +706,7 @@
         beam(mesh,[side*.253,1.002,-.026],[side*.302,1.133,-.269],.095,jacket);
         mesh.ellipsoid(side*.302,1.147,-.290,.043,.050,.055,skin,-1,8,5);
       } else {
-        mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.071,.092*h,.077,jacket,M.cloth,9,5);
+        mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);
         mesh.ellipsoid(side*(torso+.034),1.04*h,-.015-stride*.40,heavy?.105:.064,.27*h,heavy?.11:.068,jacket,-1,8,5);
         mesh.ellipsoid(side*(torso+.038),.795*h,-.026-stride*.67,heavy?.060:.048,.078*h,.041,skin,-1,8,5);
       }
@@ -746,16 +746,17 @@
     mesh.ellipsoid(0, 1.555*h, -.112, .027, .037, .037, skin, -1, 8, 5);
     for (const side of [-1, 1]) {
       mesh.ellipsoid(side * .102, 1.55*h, -.004, .024, .043, .025, skin, -1, 6, 4);
-      mesh.ellipsoid(side*.040,1.574*h,-.103,.019,.009,.009,c('#dcd6bf'),-1,8,5);
-      mesh.ellipsoid(side*.039,1.573*h,-.111,.008,.008,.004,c('#413f38'),-1,8,5);
+      mesh.ellipsoid(side*.043,1.574*h,-.109,.023,.013,.013,c('#dcd6bf'),-1,8,5);
+      mesh.ellipsoid(side*.043,1.574*h,-.121,.010,.010,.007,c('#413f38'),-1,8,5);
       mesh.box(side*.041-.017,1.592*h,-.111,.036,.008,.012,hair);
     }
-    mesh.ellipsoid(.003,1.505*h,-.109,.026,.006,.008,c('#895e52'),-1,8,4);
+    mesh.ellipsoid(.003,1.504*h,-.113,.035,.009,.010,c('#895e52'),-1,8,4);
     if (agent.style === 'bald' || longBeard) {
       for (const side of [-1,1]) mesh.ellipsoid(side * .087, 1.583*h, .033, .027,.076,.079,hair,-1,8,5);
       if (longBeard) mesh.ellipsoid(0,1.534*h,.063,.096,.073*h,.063,hair,-1,12,5);
     } else {
       mesh.ellipsoid(0, 1.648*h, .015, .107,.067,.110,hair,-1,12,6);
+      mesh.ellipsoid(-.024,1.635*h,-.062,.080,.042,.060,hair,-1,10,5);
       if (['long','bob','small'].includes(agent.style)) {
         mesh.ellipsoid(0, 1.498*h, .066, .103, agent.style === 'long' ? .218 : .127, .067, hair,-1,12,6);
         for (const side of [-1,1]) mesh.ellipsoid(side*.083,1.522*h,.024,.039,.132,.091,hair,-1,8,5);
