@@ -160,11 +160,12 @@
         if(view.zoom<8){const px=x(lot.parking.x),py=z(lot.parking.z);ctx.moveTo(px-3,py-3);ctx.lineTo(px-3,py+2);ctx.lineTo(px+3,py+2);}
         ctx.strokeStyle='#fbebc6';ctx.lineWidth=2.6;ctx.setLineDash([1,4]);ctx.stroke();ctx.restore();
       }
-      const avoid = [];
+      const avoid=[];
+      const selectedStop=view.stops?.find(p=>p.active);
       const label = (text, px, py, fill, weight='500',size=11) => {
         ctx.font = weight+' '+size+'px system-ui';
         const len = ctx.measureText(text).width;
-        if(!mini && text===view.stops?.find(p=>p.active)?.label){px=ND.clamp(px,4,Math.max(4,w-len-4));py=ND.clamp(py,size+4,h-4);}
+        if(!mini && text===selectedStop?.label){px=ND.clamp(px,4,Math.max(4,w-len-4));py=ND.clamp(py,size+4,h-4);}
         const bounds=[px-2,py-size,px+len+2,py+3];
         if(mini && (Math.abs(px-w/2)>w*.48 || Math.abs(py-h/2)>h*.43))return;
         if (bounds[0]<0 || bounds[2]>w || bounds[1]<0 || bounds[3]>h ||
@@ -182,7 +183,6 @@
           const rank=(town)=>['Grand Rapids','Duluth','Hibbing','Virginia','Tower'].includes(town.name)?0:1;
           return rank(a)-rank(b);
         });
-        const selectedStop=view.stops?.find(p=>p.active);
         for (const t of towns) {
           if (!onScreen(t) || (view.zoom>180 && !['Grand Rapids','Hibbing','Virginia','Duluth','Tower','Grand Marais','International Falls'].includes(t.name))) continue;
           if(selectedStop && selectedStop.label!==t.name && Math.hypot(x(t.x)-x(selectedStop.x),z(t.z)-z(selectedStop.z))<20 && view.zoom>100)continue;
