@@ -1331,6 +1331,16 @@
         if (Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]) < 830 &&
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
+      const office=this.features.office;
+      if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
+        this.boardChips??=new Map();
+        this.boardStages.forEach((stage,i)=>{
+          const tint=({lead:'#b4ad98',schedule:'#cca259',booked:'#d4ae67',tour:'#559c9b',offer:'#8c89bd',closed:'#389a66',lost:'#ad625d'})[stage]||'#729abb';
+          if(!this.boardChips.has(tint)){const m=new Mesh();m.box(0,0,0,.17,.11,.024,color(tint),M.lamp);this.boardChips.set(tint,render.upload(m));}
+          const pt=toWorld(office,-.77,4.645);
+          render.draw(this.boardChips.get(tint),pt.x,office.y+1.20+i*.17,pt.z,office.yaw);
+        });
+      }
       const desk=this.partnerDesk;
       if (this.hasReferralBoard && Math.hypot(player.x-desk.x,player.z-desk.z)<240) render.draw(this.partnerMesh,desk.x,desk.y,desk.z,desk.yaw);
       if (this.hasReferralBoard && Math.hypot(player.x-this.features.office.x,player.z-this.features.office.z)<25) render.draw(this.referralBoard);

@@ -206,6 +206,7 @@
 
     syncDoors() {
       this.world.hasReferralBoard=this.career.rankIndex>=1;
+      this.world.boardStages=ND.files.map(file=>this.career.state.files[file.id].stage);
       for (const file of ND.files) {
         if (this.career.state.files[file.id].unlocked) this.world.unlocked.add(file.id);
         else this.world.unlocked.delete(file.id);
