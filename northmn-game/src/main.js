@@ -1406,7 +1406,10 @@
     weatherOverlay() {
       const canvas = byId('rain');
       const snow=this.weather.snow;
-      if (this.rain < .28 || (!snow && this.weather.label!=='Rain') || (!this.driving && this.world.inside(this.player.x,this.player.z))) {
+      const office=this.world.features.office,[px,pz]=ND.local(office,this.player.x,this.player.z);
+      const sheltered=!this.driving && (this.world.inside(this.player.x,this.player.z) ||
+        (Math.abs(px)<3.50 && pz>=office.porch.z-.14 && pz<=-office.d/2+.15));
+      if (this.rain < .08 || (!snow && this.weather.label!=='Rain') || sheltered) {
         canvas.hidden = true;
         return;
       }
@@ -1417,12 +1420,15 @@
       if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0,0,w,h);
+      const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?.24:1;
+      const fall=this.seconds*motion;
+      const density=ND.clamp(canvas.clientWidth*canvas.clientHeight/(1000*650),.30,1.6)*this.rain;
       if (snow) {
         ctx.fillStyle='rgba(231,243,246,.61)';
-        const count = this.renderer.low?39:91;
+        const count = Math.ceil((this.renderer.low?39:91)*density);
         for (let i=0;i<count;i++) {
-          const y=(i*2689+this.seconds*(75+i%7*13))%h;
-          const x=(i*2179+this.seconds*(24+i%9*4)+Math.sin(this.seconds*1.2+i)*12+w)%w;
+          const y=(i*2689+fall*(114-i%4*13+i%3*7))%h;
+          const x=(i*2179+fall*(24+i%9*4)+Math.sin(fall*1.2+i)*12+w)%w;
           ctx.beginPath();
           ctx.arc(x,y,Math.max(.55,(1+i%4*.43)*ratio),0,Math.PI*2);
           ctx.fill();
@@ -1432,9 +1438,9 @@
       ctx.strokeStyle='rgba(220,234,237,'+(this.rain*.43)+')';
       ctx.lineWidth=.8*ratio;
       ctx.beginPath();
-      for (let i=0;i<(this.renderer.low?56:112);i++) {
-        const x = (i*6797+this.seconds*55) % w;
-        const y = (i*8951+this.seconds*(350+i%7*33)) % h;
+      for (let i=0;i<(this.renderer.low?56:112)*density;i++) {
+        const x = (i*6797+fall*55) % w;
+        const y = (i*8951+fall*(350+i%7*33)) % h;
         ctx.moveTo(x,y);
         ctx.lineTo(x+4+i%3,y+11+i%6);
       }
