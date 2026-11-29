@@ -38,7 +38,15 @@ ND.captureArt = function captureArt(g) {
         ctx.lineWidth=2.6;ctx.strokeStyle=ink;ctx.setLineDash(dashes);trace();
       };
       for(const side of [-1,1])mark([start,fork,end].map(pt=>({x:pt.x+Math.cos(lot.yaw)*side*.81,z:pt.z+Math.sin(lot.yaw)*side*.81})),'#f8da92',[6,4]);
-      mark([start,park],'#f7edcf',[3,4]);ctx.setLineDash([]);
+      mark([start,park],'#f7edcf',[3,4]);
+      for(const side of [-1,1]){
+        const nx=Math.cos(lot.yaw)*side,nz=Math.sin(lot.yaw)*side;
+        for(let i=1;i<9;i++){
+          const t=i/10,x=start.x+(fork.x-start.x)*t,z=start.z+(fork.z-start.z)*t;
+          const k=t+(side<0?.025:-.025);
+          mark([{x:x+nx*1.06,z:z+nz*1.06},{x:start.x+(fork.x-start.x)*k+nx*1.48,z:start.z+(fork.z-start.z)*k+nz*1.48}],side<0?'#cebd90':'#d5ded0',[]);
+        }
+      }ctx.setLineDash([]);
     }
     return {id,name,eye:[eye[0],eye[2]],aim:[look[0],look[2]],marker:projected?.map(n=>Math.round(n*1000)/1000),src:c.toDataURL('image/webp',.79)};
   }
