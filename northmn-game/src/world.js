@@ -984,6 +984,23 @@
       this.fixtureTests.set(k,!this.fixtureTests.get(k));
     }
 
+    drawCabinet(lot,seconds) {
+      if(lot.id==='office')return;
+      this.cabinetMeshes??=new Map();
+      if(!this.cabinetMeshes.has(lot.id)){
+        const m=new Mesh(),wood=color(({cabin:'#895931',range:'#81988a',duluth:'#e8dcc6',hoyt:'#a5b3b1'})[lot.id]||'#bdab91');
+        m.box(0,.18,0,.581,.62,.04,wood,M.oak);
+        m.box(.26,.716,.044,.22,.032,.04,color('#a89e89'));
+        m.box(.26,.737,.081,.21,.006,.009,color('#d7caae'));
+        this.cabinetMeshes.set(lot.id,this.renderer.upload(m));
+      }
+      const k=lot.id+':kitchen',target=this.fixtureTests?.get(k)?1.44:0;
+      const dt=Math.min(.10,Math.max(0,seconds-(lot.cabinetTime??seconds)));
+      lot.cabinetTime=seconds;lot.cabinetAngle=(lot.cabinetAngle||0)+(target-(lot.cabinetAngle||0))*(1-Math.exp(-dt*7));
+      const pt=toWorld(lot,lot.w/2-2.8+.033+2*.646,-lot.d/2+.813);
+      this.renderer.draw(this.cabinetMeshes.get(lot.id),pt.x,lot.y,pt.z,lot.yaw+lot.cabinetAngle);
+    }
+
     drawSash(lot,seconds) {
       if (!['ramble','range'].includes(lot.id)) return;
       if (!this.sashMesh) {
@@ -1368,7 +1385,7 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
-      for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34)this.drawSash(lot,seconds);
+      for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);}
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
         this.boardChips??=new Map();
         this.boardStages.forEach((stage,i)=>{

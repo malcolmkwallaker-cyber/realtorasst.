@@ -1018,6 +1018,9 @@
       this.dialog(note[1],[note[2],'Flag a significant defect for +14 base trust, or routine wear for −2. Logging routine wear earns +9, but overlooking a defect costs 5. Agent perks and the 100-point cap apply.'],[
         button('Flag for follow-up',() => log(true)),
         button('Log as routine',() => log(false)),
+        ...(g.career.file.id==='ramble' && note[0]==='kitchen'?[button('Open or close the sink cabinet',()=>{
+          g.world.testFixture('ramble','kitchen');this.close();this.notice('Inspect the dry base, trap and two shutoffs below the sink.');
+        })]:[]),
         ...(['ramble','range'].includes(g.career.file.id) && note[0]==='living'?[button('Test the sash',()=>{
           g.world.testFixture(g.career.file.id,'living');this.close();this.notice(g.career.file.id==='range'?'The sash sticks just above the sill.':'The sash slides freely.');
         })]:[]),

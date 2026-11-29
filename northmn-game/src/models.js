@@ -170,12 +170,26 @@
     for (let dz=z+.42;dz<z+2.9;dz+=.47) {
       mesh.floor(.72,.017,dz,w/2-.96,.011,c('#747973'),-1);
     }
-    mesh.box(x,.07,z,2.59,.82,.61,oak,M.oak);
+    mesh.box(x,.07,z,1.29,.82,.61,oak,M.oak);
+    mesh.box(x+1.93,.07,z,.66,.82,.61,oak,M.oak);
+    mesh.box(x+1.29,.07,z,.64,.82,.06,oak,M.oak);
+    mesh.box(x+1.29,.12,z,.64,.045,.62,c('#ded2b3'),M.oak);
+    const plumbing=c('#b4b8a9');
+    const trap=[[1.43,.89,.32],[1.43,.43,.32],[1.47,.36,.32],[1.54,.34,.32],[1.61,.39,.32],[1.62,.47,.32],[1.62,.47,.11]];
+    for(let i=1;i<trap.length;i++)beam(mesh,[x+trap[i-1][0],trap[i-1][1],z+trap[i-1][2]],[x+trap[i][0],trap[i][1],z+trap[i][2]],.064,plumbing);
+    for(const [dx,tint] of [[1.34,'#a66a58'],[1.84,'#668c9a']]){
+      mesh.box(x+dx-.05,.54,z+.061,.10,.10,.018,steel);
+      beam(mesh,[x+dx,.59,z+.076],[x+dx,.83,z+.24],.025,steel);
+      if(dx<1.5)mesh.round(x+dx,.61,z+.14,.04,.04,.025,c(tint),-1,8);
+      else mesh.box(x+dx-.049,.61,z+.14,.098,.024,.03,c(tint));
+    }
     mesh.box(x,.026,z+.025,2.59,.063,.55,c('#676052'),M.oak);
     for (const i of [0,1,2,3]) {
       const face = x+.033+i*.646;
-      mesh.box(face,.18,z+.613,.581,.62,.040,oak,M.oak);
-      mesh.box(face+.133,.716,z+.657,.28,.033,.035,steel);
+      if(i!==2){
+        mesh.box(face,.18,z+.613,.581,.62,.040,oak,M.oak);
+        mesh.box(face+.133,.716,z+.657,.28,.033,.035,steel);
+      }
       if (lot.id==='cabin' && i<3) {
         mesh.box(face,1.83,z+.015,.62,.045,.34,oak,M.oak);
         mesh.round(face+.23,1.875,z+.20,.07,.068,.13,ivory,-1,9);
