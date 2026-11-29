@@ -151,11 +151,14 @@
     }
 
     talkToVisitor(person) {
-      this.dialog(person.name,[person.greeting],[
+      const c=this.game.career;
+      const line=c.record.stage==='offer'?'We have the walkthrough notes. Let’s compare the sales and talk price.':
+        c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
+      this.dialog(person.name,[line],[
         button('Back to the property',() => this.close(),true),
-        button('Replay voice',() => this.game.sound.say(person.greeting,person.id)),
+        button('Replay voice',() => this.game.sound.say(line,person.id)),
       ]);
-      this.game.sound.say(person.greeting,person.id);
+      this.game.sound.say(line,person.id);
     }
 
     actions(actions) {
@@ -706,7 +709,7 @@
       actions.push(button(onPhone ? 'Back to phone' : 'Back to work',() => onPhone ? this.phone(relevant ? 'deal' : 'team') : this.close()));
       const lines = ND.conversation(person,career,g.world.features[f.id]);
       if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
-      if (relevant) lines.push(f.guidance);
+      if (relevant && (advise || !career.record.reviewed) && !lines.includes(f.guidance)) lines.push(f.guidance);
       this.dialog(person.name,[person.title,...lines],actions,real);
     }
 
