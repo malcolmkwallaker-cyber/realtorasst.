@@ -472,7 +472,7 @@
         if(lane<0)lane=lanes.length;lanes[lane]=v.at+30;
         const top=percent(v.at),dep=percent(from),base='left:calc('+lane+' * var(--lane));width:var(--lane);';
         return '<i class="agenda-drive" style="'+base+'top:'+dep+'%;height:'+(top-dep)+'%"></i>'+
-          '<i class="agenda-block" title="'+escape(v.label+' · '+v.client)+'" style="'+base+'top:'+top+'%;height:'+(percent(v.at+30)-top)+'%"></i>';
+          '<i class="agenda-block'+(v.id===c.file.id?' current':'')+'" title="'+escape(v.label+' · '+v.client)+'" style="'+base+'top:'+top+'%;height:'+(percent(v.at+30)-top)+'%"></i>';
       }).join('');
       const gauge='<div class="agenda-scale" aria-hidden="true" style="--lane:'+100/lanes.length+'%">'+bands+
         (now>=start && now<=end?'<b class="agenda-now" style="top:'+percent(now)+'%"></b>':'')+'</div>';
@@ -480,7 +480,7 @@
         visits.map(({id,at,client,label,covered,travel},i)=>{
           const overlap=i>0 && at-(travel||0)<visits[i-1].at;
           const pic=ND.listingPhotos[id][0];
-          return '<li class="'+(at<=c.state.minute?'due ':'')+(overlap?'overlap':'')+'">'+
+          return '<li class="'+(at<=c.state.minute?'due ':'')+(id===c.file.id?'current ':'')+(overlap?'overlap':'')+'">'+
             (i===0?'<img src="'+pic.src+'" alt="'+escape(pic.name)+'">':'')+'<div><time>'+escape(time(at,true))+'</time><strong>'+escape(label+' · '+client)+'</strong>'+
             (travel!==null?'<small class="travel-leg">'+travel+' min drive · depart '+escape(time(at-travel,true))+'</small>':'')+
             (covered?'<small>'+escape(c.role(covered))+' covering</small>':'')+(overlap?'<small>Overlapping travel</small>':'')+'</div></li>';
