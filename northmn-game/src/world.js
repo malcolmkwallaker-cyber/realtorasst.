@@ -226,7 +226,7 @@
     makeLandmarks(){
       // Old Central School footprint and masonry: NPS National Register 77000746.
       // USGS 05211000 documents the mill's riverbank location.
-      const records=[['school','Old Central School',-93.529079,47.236429,22.8,22.8],['mill','Blandin riverfront',-93.530848,47.231254,30,23]];
+      const records=[['school','Old Central School',-93.529079,47.236429,22.8,22.8],['mill','Blandin riverfront',-93.530848,47.231254,30,23],['bait','Tackle shop',-93.534193,47.236116,11.8,8.4]];
       const result=[];
       for(const [id,label,lon,lat,width,depth] of records){
         const x=(lon+93.528636528576)*75600,z=(47.22611037831-lat)*111200;
@@ -252,6 +252,15 @@
               mesh.box(-1.13,1.15,-11.39,2.26,1.99,.081,glass);
             });
             for(const s of [-1,1])mesh.box(s*6.1-.40,11.3,-1.5,.81,3.26,.97,stone,M.brick);
+          }else if(id==='bait'){
+            mesh.box(-5.9,-.20,-4.2,11.8,3.64,8.4,color('#799080'),M.boards);
+            mesh.box(-6.04,3.42,-4.37,12.08,.16,8.74,color('#8e8d7f'),M.concrete);
+            for(const offset of [-4.03,2.23])mesh.box(offset,.76,4.2,1.91,1.39,.055,glass,M.glass);
+            mesh.box(-.59,.02,4.2,1.13,2.22,.069,stone,M.paint);
+            mesh.box(-3.03,2.44,4.22,6.03,.69,.097,color('#d1bc92'));
+            mesh.ellipsoid(0,2.79,4.35,.96,.211,.035,color('#4f6b60'),-1,12,4);
+            mesh.triangle([-.89,2.79,4.378],[-1.39,3.03,4.378],[-1.39,2.55,4.378],color('#516f63'));
+            mesh.ellipsoid(.64,2.85,4.383,.037,.037,.014,color('#e4dbb9'),-1,6,3);
           }else{
             mesh.box(-15,-.41,-11.5,30,8.37,23,color('#a28f78'),M.brick);
             mesh.box(-14.8,7.97,-11.25,29.60,.37,22.5,color('#747e78'),M.concrete);
