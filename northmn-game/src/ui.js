@@ -407,12 +407,18 @@
         const site=this.game.world.features[r.stage==='sign'?'office':file.id];
         const route=this.game.geo.route(this.game.car,site.parking);
         const travel=route?Math.ceil(c.driveMinutes(route.meters*ND.MILES)):null;
-        return [{at,client:file.client,label:labels[r.stage],covered:r.coveredBy,travel}];
+        return [{id:file.id,at,client:file.client,label:labels[r.stage],covered:r.coveredBy,travel}];
       }).sort((a,b)=>a.at-b.at);
       if (!visits.length) return '';
-      return '<section class="agenda" aria-label="Appointments"><h3>Appointments</h3><ul>'+
-        visits.map(({at,client,label,covered,travel}) => '<li><strong>'+escape(label+' · '+client)+'</strong><span>'+
-          escape(time(at,true)+(travel!==null?' · '+travel+' min drive · depart '+time(at-travel,true):'')+(covered?' · '+c.role(covered)+' covering':''))+'</span></li>').join('')+'</ul></section>';
+      return '<section class="agenda" aria-label="Appointments"><h3>Appointments · '+escape(time(c.state.minute,true))+'</h3><ol class="agenda-rail">'+
+        visits.map(({id,at,client,label,covered,travel},i)=>{
+          const overlap=i>0 && at-(travel||0)<visits[i-1].at;
+          const pic=ND.listingPhotos[id][0];
+          return '<li class="'+(at<=c.state.minute?'due ':'')+(overlap?'overlap':'')+'">'+
+            (i===0?'<img src="'+pic.src+'" alt="'+escape(pic.name)+'">':'')+'<div><time>'+escape(time(at,true))+'</time><strong>'+escape(label+' · '+client)+'</strong>'+
+            (travel!==null?'<small class="travel-leg">'+travel+' min drive · depart '+escape(time(at-travel,true))+'</small>':'')+
+            (covered?'<small>'+escape(c.role(covered))+' covering</small>':'')+(overlap?'<small>Overlapping travel</small>':'')+'</div></li>';
+        }).join('')+'</ol></section>';
     }
 
     deal() {

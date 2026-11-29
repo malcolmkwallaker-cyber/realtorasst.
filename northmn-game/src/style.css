@@ -19,6 +19,14 @@
 .tank-gauge.reserve i {background:#ecac76}#hud-clock::before {content:"◷ ";color:#e7d2a6}
 .new-file {border-inline-start:3px solid #d1ba88}
 .message-time {font-variant-numeric:tabular-nums;opacity:.88}
+.agenda-rail {list-style:none;padding-left:1rem;border-left:2px solid #8aa495;margin-left:.25rem}
+.agenda-rail li {position:relative;display:flex;gap:.55rem;margin:.5rem 0;padding:.34rem .2rem}
+.agenda-rail li::before {content:"";position:absolute;left:-1.36rem;top:.55rem;width:.52rem;height:.52rem;border-radius:50%;border:2px solid #b8caba;background:#263831}
+.agenda-rail .due::before,.agenda-rail li:last-child::before {background:#e4c78d}
+.agenda-rail .overlap {border-left:2px dashed #ddaf79;padding-left:.45rem}
+.agenda-rail time,.agenda-rail small {display:block;font-variant-numeric:tabular-nums;font-size:.77rem}
+.agenda-rail img {width:3.8rem;height:2.9rem;object-fit:cover;border-radius:.23rem}
+.travel-leg {border-left:2px dotted #a0af9a;padding-left:.4rem}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
