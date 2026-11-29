@@ -343,7 +343,7 @@
             if(!rivals.pines)return;rivals.pines--;rivals.office++;career.addTime(15);g.changed('You confirmed the client and recovered an appointment.');this.phone('ledger');
           }));
           const trustLog=[...state.recaps,state.day].flatMap(day=>day.trustLog||[]).reverse();
-          if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape(time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
+          if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape((/^[−-]/.test(item.line)?'▼ ':'')+time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
           const collected=career.state.arcade.collected||[];
           const groups=new Map();for(const prize of g.arcade.items){
             if(!prize.id || !ND.pickupArt[prize.kind])continue;
@@ -1558,7 +1558,7 @@
       this.show('Day '+(report.index+1)+' recap','recap','<p>'+escape(weather.title)+' · '+escape(weather.detail)+'</p>'+
         stats+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
           (i===stops.length-1 && item.photo?'<img class="route-preview" src="'+item.photo.src+'" alt="'+escape(item.photo.name)+'">':'')+
-          '<time>'+escape(time(item.minute))+'</time> <strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
+          '<time>'+escape(time(item.minute))+'</time> '+(/^[−-]/.test(item.line)?'<b aria-label="Trust loss">▼</b> ':'')+'<strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
         this.actions(actions));
       this.listen(actions);
     }
