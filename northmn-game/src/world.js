@@ -982,18 +982,21 @@
       if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4)) return;
       const size=target.key==='roof'?'roof':target.key==='rear'?'wall':'fixture';
       this.evidenceMeshes??=new Map();
-      if(!this.evidenceMeshes.has(size)){
+      const cacheKey=size+(this.renderer.low?'-low':'-full');
+      if(!this.evidenceMeshes.has(cacheKey)){
         const mesh=new Mesh(),tint=color('#e8b757');
         const width=size==='roof'?.45:size==='wall'?.55:.22,height=size==='wall'?.33:.18;
         for(const sx of [-1,1])for(const sy of [-1,1]){
           const x=sx*width,y=sy*height;
-          Models.beam(mesh,[x,y,0],[x-sx*width*.36,y,0],.02,tint);
-          Models.beam(mesh,[x,y,0],[x,y-sy*height*.45,0],.02,tint);
+          for(const [endX,endY] of [[x-sx*width*.36,y],[x,y-sy*height*.45]]){
+            Models.beam(mesh,[x,y,0],[endX,endY,0],this.renderer.low?.047:.035,color('#252d2b'));
+            Models.beam(mesh,[x,y,-.028],[endX,endY,-.028],this.renderer.low?.030:.022,tint,M.lamp);
+          }
         }
-        this.evidenceMeshes.set(size,this.renderer.upload(mesh));
+        this.evidenceMeshes.set(cacheKey,this.renderer.upload(mesh));
       }
       const facing=Math.atan2(camera.eye[0]-target.x,target.z-camera.eye[2]);
-      this.renderer.draw(this.evidenceMeshes.get(size),target.x,target.y+target.markerHeight,target.z,facing);
+      this.renderer.draw(this.evidenceMeshes.get(cacheKey),target.x,target.y+target.markerHeight,target.z,facing);
     }
 
     evidence(lot,key) {
