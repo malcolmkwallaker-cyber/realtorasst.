@@ -82,7 +82,12 @@
     const bronze = color('#a96e2c');
     token(mesh,outline(16,.36),.065,gold,bronze,M.lamp);
     token(mesh,outline(16,.265),.072,color('#f1a849'),bronze);
-    token(mesh,outline(4,.146),.082,cream,gold,M.lamp);
+    for(const side of [-1,1]){
+      const z=side*.085;
+      ND.Models.beam(mesh,[0,-.17,z],[0,.17,z],.021,cream);
+      for(let i=0;i<3;i++)for(const sign of [-1,1])
+        ND.Models.beam(mesh,[0,.09-i*.066,z],[sign*(.07+i*.027),.02-i*.066,z],.023,cream);
+    }
     return mesh;
   }
 
@@ -212,8 +217,10 @@
             !visibleFrom(camera,item.x,item.z,fixed?2.3:1.1) ||
             (item.id && !this.available(item,career))) continue;
         const spin = item.kind==='coin' ? 3.7 : 1.35;
-        const bob = fixed ? 0 : Math.sin(seconds*2.5+item.x*.12)*.11;
-        const yaw = fixed ? item.yaw : seconds*spin+item.z*.13;
+        const near=Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2])<45;
+        const animated=near && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const bob=fixed||!animated?0:Math.sin(seconds*2.5+item.x*.12)*.085;
+        const yaw=fixed?(item.yaw||0):item.kind==='coffee' || !animated?item.yaw||0:seconds*spin+item.z*.13;
         renderer.draw(this.meshes[item.kind],item.x,item.y+bob,item.z,yaw);
       }
       if (!carView && career.state.arcade.star>0 &&
