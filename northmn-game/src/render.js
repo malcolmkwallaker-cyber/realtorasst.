@@ -285,10 +285,10 @@
         if (vMaterial == 9) uv += vec2(uTime * .027, uTime * .013);
         vec3 tex = texture(uMaterials, vec3(uv, float(vMaterial))).rgb;
         paint *= tex;
-        if (vMaterial == 6 || vMaterial == 14) {
+        if (vMaterial == 6 || vMaterial == 14 || vMaterial == 11) {
           float bend=noise(vec2(uv.x*.9,uv.y*2.7));
           float phase=uv.y*92.+bend*7.0+sin(uv.x*3.3);
-          float detail=1.-smoothstep(.35,2.5,fwidth(phase));
+          float detail=(1.-smoothstep(.35,2.5,fwidth(phase)))*(1.-smoothstep(18.,75.,dist));
           paint *= 1.+.048*detail*sin(phase);
         } else if(vMaterial==3 || vMaterial==11 || vMaterial==5) {
           vec2 surface=abs(n.x)>.6?vPosition.zy:vPosition.xy;
@@ -312,6 +312,15 @@
           paint *= 1.+visible*(.044*(noise(floor(row))-.5)-.057*(1.-smoothstep(.012,.09,edge)));
         } else if (vMaterial == 1 && uLow) {
           paint *= .94+.12*noise(vPosition.xz*.13);
+        }
+      }
+      if(vMaterial==13 || vMaterial==2){
+        vec2 surface=abs(n.y)>.55?vPosition.xz:abs(n.x)>.60?vPosition.zy:vPosition.xy;
+        float grain=noise(surface*4.6);
+        paint*=.96+.075*grain;
+        if(!uLow && dist<42.){
+          float a=noise(surface*12.0),b=noise(surface*12.0+vec2(.27,0.));
+          n=normalize(n+vec3(b-a,0.,a-b)*.058*(1.-smoothstep(9.,42.,dist)));
         }
       }
       if (vMaterial == -4) paint = texture(uSign,vUV).rgb;
