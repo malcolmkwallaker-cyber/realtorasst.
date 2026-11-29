@@ -349,7 +349,14 @@
         lit+=paint*vec3(.92,.80,.61)*glow*reflective*(1.-.55*uDay);
         lit+=vec3(.26,.27,.25)*uSnow*glow*.17;
       }
-      if (vMaterial == 0) lit *= (1. - uRain * .28);
+      if(vMaterial==0){
+        float longSeam=abs(fract(vUV.y*1.27+.027*noise(vUV*.95))-.16);
+        float seam=(1.-smoothstep(.001,.011+fwidth(vUV.y),longSeam))*smoothstep(.46,.62,noise(vPosition.xz*.055));
+        lit*=(1.-uRain*.28)*(1.-seam*.28);
+      }else if(vMaterial==8){
+        lit*=1.-uRain*.22;
+        lit*=.94+.13*noise(vPosition.xz*.33);
+      }
       if (!uLow && vMaterial == 1) {
         float ground = noise(vPosition.xz*.066);
         float detail = noise(vPosition.xz*1.5);

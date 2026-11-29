@@ -810,7 +810,11 @@
         for (let p = start; p < end; p += 7) {
           const q = Math.min(p+7, end);
           const y = .118 + (3-s.type) * .013;
-          this.roadStrip(mesh,s,p,q,-width,width,avenue ? [.85,.87,.86] : [.93,.93,.89],asphalt,y);
+          if(s.type===3){
+            this.roadStrip(mesh,s,p,q,-width,0,[.91,.85,.76],asphalt,y);
+            this.roadStrip(mesh,s,p,q,0,width,[.93,.87,.79],asphalt,y+.009);
+            for(const side of [-1,1])this.roadStrip(mesh,s,p,q,side*width*.47-.24,side*width*.47+.24,[.76,.73,.66],asphalt,y+.025);
+          }else this.roadStrip(mesh,s,p,q,-width,width,avenue ? [.85,.87,.86] : [.93,.93,.89],asphalt,y);
           if (avenue) {
             for (const side of [-1, 1]) {
               this.roadStrip(mesh,s,p,q,side*(width-.41)-.045,side*(width-.41)+.045,white,-1,y+.032);
