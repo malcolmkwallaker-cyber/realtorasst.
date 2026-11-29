@@ -134,6 +134,17 @@
       if (!resume) this.ui.tutorial();
     }
 
+    quitToTitle() {
+      this.save();this.ui.close(false);this.keys.clear();this.sound.quiet();
+      if(document.pointerLockElement===this.canvas) document.exitPointerLock();
+      this.started=false;this.driving=false;this.tag=null;this.gps=null;
+      byId('hud').hidden=true;byId('title-screen').hidden=false;
+      byId('world-pin').hidden=true;byId('visitor-tag').hidden=true;byId('visitor-caption').hidden=true;
+      for(const tag of this.nameTags.values())tag.hidden=true;
+      this.setupScene(this.choice);this.startScreen();this.frameDirty=true;
+      byId('resume-game').focus();
+    }
+
     validPoint(point) {
       const [x0,z0,x1,z1] = this.geo.bounds;
       return point && [point.x,point.z,point.yaw].every(Number.isFinite) &&

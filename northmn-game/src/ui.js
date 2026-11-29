@@ -1211,6 +1211,7 @@
         button('Choose agent',() => this.choose()),
         button('First-day tutorial',() => this.tutorial()),
         button('End workday',() => this.endWorkday()),
+        button('Save and quit to title',()=>g.quitToTitle()),
         button('New career',() => this.newCareer()),
       ];
 
