@@ -687,7 +687,7 @@
         }
         case 'coffee':
           s.arcade.coffee = COFFEE_SECONDS;
-          message = 'Caribou Coffee boost · '+COFFEE_SECONDS+' seconds';
+          message = 'Road pickup · Caribou Coffee. Faster acceleration and walking for '+COFFEE_SECONDS+' seconds.';
           break;
         case 'star':
           s.arcade.star = STAR_SECONDS;

@@ -1210,7 +1210,7 @@
       const boost = byId('arcade-status');
       const { star,coffee } = c.state.arcade;
       boost.hidden = !star && !coffee;
-      if (!boost.hidden) boost.textContent = (star ? 'Top Producer Star' : 'Caribou Coffee boost')+
+      if (!boost.hidden) boost.textContent = (star ? 'Top Producer Star' : 'Road coffee · quicker acceleration and walking')+
         ' · '+Math.ceil(star||coffee)+'s';
       byId('hud-agent').textContent = ND.agents[c.state.agent].name;
       byId('hud-cash').textContent = money(c.state.cash);
