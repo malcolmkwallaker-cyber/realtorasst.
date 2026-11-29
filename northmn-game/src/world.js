@@ -1873,7 +1873,7 @@
       const r=this.renderer;
       if(!this.mirrorView || seconds-(this.mirrorAt??-Infinity)>.17 || seconds<this.mirrorAt){
         this.mirrorAt=seconds;
-        const m=new Mesh(),z=-1.108,ground=this.height(car.x,car.z),dark=(r.lightHour||12)<6 || r.lightHour>20;
+        const m=new Mesh(),z=-1.108,ground=this.height(car.x,car.z),dark=(r.lightHour??12)<6 || r.lightHour>20;
         const rect=(x,y,w,h,ink)=>m.quad([x,y,z], [x+w,y,z],[x+w,y+h,z],[x,y+h,z],color(ink),M.lamp);
         rect(-.152,1.645,.304,.077,dark?'#354552':'#a0b7bc');rect(-.152,1.645,.304,.037,dark?'#24342e':'#697d60');
         const screen=(x,d,h)=>[Math.max(-.151,Math.min(.151,-x/d*.17)),Math.max(1.646,Math.min(1.717,1.682+h/d*.11)),z+.001];
