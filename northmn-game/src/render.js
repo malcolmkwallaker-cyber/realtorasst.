@@ -437,7 +437,7 @@
         float detail = noise(vPosition.xz*1.5);
         lit *= mix(vec3(.66,.72,.60),vec3(1.23,1.16,.96),ground)*mix(.88,1.12,detail);
       }
-      if (!indoors && !uLow && n.y>.70 && (vMaterial == 0 || vMaterial == 2 || vMaterial==8)) {
+      if (!indoors && !uLow && n.y>.70 && (vMaterial == 0 || vMaterial == 2 || vMaterial==8 || vMaterial==14)) {
         float grain = noise(vPosition.xz * .31);
         float hollow=grain+.065*noise(vPosition.xz*.83);
         float damp=uWetness*(.16+.84*smoothstep(.23,.70,hollow));

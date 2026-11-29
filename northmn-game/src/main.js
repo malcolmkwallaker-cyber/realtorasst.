@@ -1462,10 +1462,11 @@
     weatherOverlay() {
       const canvas = byId('rain');
       const snow=this.weather.snow;
+      if(this.weather.label==='Rain')this.lastRainfall=true;else if(this.rain<=.12 || snow || this.weather.label==='Lake mist')this.lastRainfall=false;
       const office=this.world.features.office,[px,pz]=ND.local(office,this.player.x,this.player.z);
       const sheltered=!this.driving && (this.world.inside(this.player.x,this.player.z) ||
         (Math.abs(px)<3.50 && pz>=office.porch.z-.14 && pz<=-office.d/2+.15));
-      if (this.rain < .08 || (!snow && this.weather.label!=='Rain') || sheltered) {
+      if (this.rain < .08 || (!snow && this.weather.label!=='Rain' && !(this.lastRainfall && this.rain>.12 && this.weather.label==='Clear')) || sheltered) {
         canvas.hidden = true;
         return;
       }
