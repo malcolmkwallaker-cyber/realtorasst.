@@ -523,6 +523,8 @@
         (Number.isFinite(r.nextAt) ? '<p class="detail">The SOLD sign is up. A new lead comes in at this address '+time(r.nextAt,true)+'.</p>' : '');
       if (r.stage === 'lost') extra = '<p>'+escape(r.outcome)+'</p><p class="detail">A new inquiry comes in '+time(r.nextAt,true)+'.</p>'+
         this.negotiationLog(r);
+      extra+='<p>'+escape(career.role(f.advisor))+' · Office ext. '+(201+ND.roster.findIndex(p=>p.id===f.advisor))+'</p>';
+      if(r.contactLog?.length)extra+='<details><summary>Contact history</summary>'+r.contactLog.slice(-10).reverse().map(e=>'<p>'+escape(time(e.at,true)+' · '+e.kind+' · '+e.person)+'</p>').join('')+'</details>';
       if (!['lead','closed','lost'].includes(r.stage)) {
         actions.push(button('Call '+career.role(f.advisor),() => this.person(f.advisor,true,true)));
       }
@@ -699,14 +701,22 @@
       const f = career.file;
       const real = id === career.state.agent ? (id === 'malcolm' ? 'liz' : 'malcolm') : id;
       const person = ND.agents[real];
+      const extension='Office ext. '+(201+ND.roster.findIndex(p=>p.id===real));
+      const log=kind=>{
+        (career.record.contactLog??=[]).push({kind,person:person.name,at:career.state.minute});
+        g.save();
+      };
+      const textContact=()=>{log('Text sent');this.dialog(person.name,[extension,'Your appointment update was sent.'],[button('Back to phone',()=>this.phone('deal'))]);};
+      if(onPhone)log('Call');
       if (real==='bridger' && onPhone) {
-        this.dialog(person.name,['Bridger is unavailable...'],[
+        this.dialog(person.name,['Bridger is unavailable...',extension],[button('Text appointment update',textContact),
           button('Back to phone',() => this.phone(advise?'deal':'team'),true),
         ]);
         return;
       }
       const relevant = advise || id === f.advisor;
       const actions = [];
+      if(onPhone)actions.push(button('Text appointment update',textContact));
       if (real === 'tanya' && !relevant) actions.push(button('Join Tanya’s laser tag',() => this.tagInvite(),true));
       if (relevant && !career.record.reviewed) {
         actions.push(button('Log file review',() => {
@@ -720,7 +730,7 @@
       const lines = ND.conversation(person,career,g.world.features[f.id]);
       if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
       if (relevant && (advise || !career.record.reviewed) && !lines.includes(f.guidance)) lines.push(f.guidance);
-      this.dialog(person.name,[person.title,...lines],actions,real);
+      this.dialog(person.name,[person.title+(onPhone?' · '+extension:''),...lines],actions,real);
     }
 
     waitForBridger() {
