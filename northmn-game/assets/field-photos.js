@@ -29,14 +29,14 @@ ND.listingPhotos={
     },
     {
       "id": "desk",
-      "name": "Reception and signing desk",
+      "name": "Reception desk from the intake approach",
       "eye": [
-        -1.2,
-        -3.9
+        3.54,
+        -3.57
       ],
       "aim": [
-        3.74,
-        -1.93
+        3.67,
+        -1.94
       ],
       "src": "assets/photos/office-desk.webp"
     },
@@ -98,6 +98,71 @@ ND.listingPhotos={
       "name": "Tanya’s laser arena",
       "src": "assets/photos/office-arena.webp",
       "activity": true
+    },
+    {
+      "id": "intro-emily",
+      "name": "Emily Lutz at the referral board",
+      "eye": [
+        -0.4,
+        -1.9
+      ],
+      "aim": [
+        -1.94,
+        2.22
+      ],
+      "src": "assets/photos/office-intro-emily.webp"
+    },
+    {
+      "id": "intro-kaila",
+      "name": "Kaila Wass at the referral board",
+      "eye": [
+        -0.4,
+        -1.9
+      ],
+      "aim": [
+        -1.94,
+        2.22
+      ],
+      "src": "assets/photos/office-intro-kaila.webp"
+    },
+    {
+      "id": "intro-tania",
+      "name": "Tania Suonvieri at the referral board",
+      "eye": [
+        -0.4,
+        -1.9
+      ],
+      "aim": [
+        -1.94,
+        2.22
+      ],
+      "src": "assets/photos/office-intro-tania.webp"
+    },
+    {
+      "id": "intro-stephanie",
+      "name": "Stephanie Mascarenas at the referral board",
+      "eye": [
+        -0.4,
+        -1.9
+      ],
+      "aim": [
+        -1.94,
+        2.22
+      ],
+      "src": "assets/photos/office-intro-stephanie.webp"
+    },
+    {
+      "id": "intro-adam",
+      "name": "Adam Marks at the referral board",
+      "eye": [
+        -0.4,
+        -1.9
+      ],
+      "aim": [
+        -1.94,
+        2.22
+      ],
+      "src": "assets/photos/office-intro-adam.webp"
     },
     {
       "id": "closing",
@@ -251,6 +316,19 @@ ND.listingPhotos={
         0.484
       ],
       "src": "assets/photos/ramble-kitchen.webp"
+    },
+    {
+      "id": "corner",
+      "name": "Front room and street from the inner corner",
+      "eye": [
+        3.99,
+        0.3
+      ],
+      "aim": [
+        -2.325,
+        -3.9699999999999998
+      ],
+      "src": "assets/photos/ramble-corner.webp"
     },
     {
       "id": "rear",
