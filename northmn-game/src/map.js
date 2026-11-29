@@ -13,6 +13,7 @@
     constructor(geo) {
       this.geo = geo;
       this.roads = geo.centerlines.map((line) => ({ ...line, bounds:ND.boxOf(line.points) }));
+      this.labelRoads=this.roads.filter(r=>r.name).sort((a,b)=>a.type-b.type);
     }
 
     draw(canvas, view) {
@@ -169,11 +170,40 @@
           label(b.name, x((b.bounds[0]+b.bounds[2])/2), z((b.bounds[1]+b.bounds[3])/2),'#b0ced0','500',10);
         }
         if (view.zoom < 22) {
-          const named = new Set();
-          for (const road of this.roads) {
-            if (!road.name || named.has(road.name) || !visible(road.bounds) || (view.zoom > 9 && road.type > 1)) continue;
-            named.add(road.name);
-            label(road.name,x((road.bounds[0]+road.bounds[2])/2)+4,z((road.bounds[1]+road.bounds[3])/2)-3,'#c1cbbd','500',10);
+          const named=new Map();
+          for(const road of this.labelRoads){
+            if(!road.name || !visible(road.bounds) || view.zoom>9 && road.type>1)continue;
+            let path=[],span=0;
+            for(let i=0;i<road.points.length;i+=2){
+              const px=x(road.points[i]),py=z(road.points[i+1]);
+              if(px<0 || px>w || py<0 || py>h){if(span>90)break;path=[];span=0;continue;}
+              const prev=path.at(-1);
+              if(prev)span+=Math.hypot(px-prev.x,py-prev.y);
+              path.push({x:px,y:py,d:span});
+            }
+            if(path.length<2 || span<60)continue;
+            ctx.font=(road.type<2?'600 ':'500 ')+'10px system-ui';
+            const letters=Array.from(road.name),widths=letters.map(c=>ctx.measureText(c).width),width=widths.reduce((a,b)=>a+b,0);
+            if(span<width+24)continue;
+            let seg=1;
+            const sample=d=>{
+              while(seg<path.length-1 && path[seg].d<d)seg++;
+              const a=path[seg-1],b=path[seg],t=(d-a.d)/Math.max(.001,b.d-a.d);
+              return [a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,Math.atan2(b.y-a.y,b.x-a.x)];
+            };
+            const [cx,cy,mid]=sample(span*.5),bounds=[cx-width*.55,cy-12,cx+width*.55,cy+9];
+            if((named.get(road.name)||[]).some(p=>Math.hypot(p[0]-cx,p[1]-cy)<230) || avoid.some(b=>b[0]<bounds[2] && b[2]>bounds[0] && b[1]<bounds[3] && b[3]>bounds[1]))continue;
+            const reverse=Math.cos(mid)<0,glyphs=[];seg=1;let at=(span-width)*.5;
+            for(let j=0;j<letters.length;j++){
+              const k=reverse?letters.length-1-j:j,t=sample(at+widths[k]*.5);at+=widths[k];
+              if(Math.cos(t[2]-mid)<.77){glyphs.length=0;break;}
+              glyphs.push([letters[k],t]);
+            }
+            if(!glyphs.length)continue;
+            if(!named.has(road.name))named.set(road.name,[]);named.get(road.name).push([cx,cy]);avoid.push(bounds);
+            ctx.save();ctx.textAlign='center';ctx.strokeStyle='#25352e';ctx.fillStyle='#e1dfcd';ctx.lineWidth=2.7;
+            for(const [letter,[px,py,angle]] of glyphs){ctx.save();ctx.translate(px,py);ctx.rotate(angle+(reverse?Math.PI:0));ctx.strokeText(letter,0,-3);ctx.fillText(letter,0,-3);ctx.restore();}
+            ctx.restore();
           }
         }
         const miles = view.zoom > 85 ? 10 : view.zoom > 20 ? 2 : view.zoom > 6 ? .5 : .1;
@@ -185,6 +215,11 @@
         ctx.moveTo(17,h-24); ctx.lineTo(17,h-19); ctx.lineTo(17+line,h-19); ctx.lineTo(17+line,h-24);
         ctx.lineWidth = 1.4; ctx.stroke();
         ctx.fillText(miles+' mi',17,h-27);
+      }
+      if(mini && view.zoom<5){
+        const nearby=this.geo.nearest(view.player.x,view.player.z,28),name=nearby?.segment.name;
+        if(name){const short=name.replace(/\b(Avenue|Street|Highway|Boulevard|Drive|Road)\b/gi,m=>({avenue:'Ave',street:'St',highway:'Hwy',boulevard:'Blvd',drive:'Dr',road:'Rd'})[m.toLowerCase()]);
+          label(short,7,h-19,'#e7e4ce','600',10);}
       }
       for (const p of view.stops || []) {
         if (!onScreen(p)) {
