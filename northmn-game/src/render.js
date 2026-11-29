@@ -301,8 +301,9 @@
         if(vMaterial==3 || vMaterial==11 || vMaterial==5) {
           vec2 surface=abs(n.x)>.6?vPosition.zy:vPosition.xy;
           if(vMaterial==5){
-            float row=floor(surface.y/.103);
-            vec2 cell=vec2(surface.x/.228+mod(row,2.)*.5,surface.y/.103);
+            float course=vPosition.y/.103;
+            float row=floor(course);
+            vec2 cell=vec2((vPosition.x+vPosition.z)/.228+mod(row,2.)*.5,course);
             vec2 seam=min(fract(cell),1.-fract(cell));
             float mortar=1.-smoothstep(.014,.105,min(seam.x,seam.y));
             float detail=1.-smoothstep(.05,.48,max(fwidth(cell.x),fwidth(cell.y)));
@@ -310,6 +311,8 @@
             float pale=smoothstep(.974,.99,hash(floor(cell)+.73))*detail;
             paint=mix(paint*(.95+.075*hash(floor(cell))+.043*cluster),vec3(.52,.48,.405),mortar*detail*.38);
             paint=mix(paint,paint*.91+vec3(.13,.115,.092),pale);
+            float lip=(1.-smoothstep(.018,.10,seam.y))*detail;
+            n=normalize(n+vec3(0.,lip*(fract(cell.y)<.5?.16:-.10),0.));
           }else{
             float course=surface.y/.17,visible=1.-smoothstep(.08,.5,fwidth(course));
             float board=surface.x/3.4+hash(vec2(floor(course),1.37)),joint=min(fract(board),1.-fract(board));
