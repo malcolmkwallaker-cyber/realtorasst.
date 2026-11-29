@@ -154,6 +154,7 @@
       const body=document.createElement('span');body.textContent=label;
       const tally=document.createElement('small');tally.textContent=found+' / '+items.length;
       const meter=document.createElement('progress');meter.max=items.length;meter.value=found;meter.setAttribute('aria-label',label+' collection');
+      if(found>0 && found%5===0 && !this.game.comfort.quietRewards){const star=document.createElement('i');star.className='counter-spark';star.setAttribute('aria-hidden','true');star.textContent='✦';tally.append(star);}
       body.append(tally,meter);card.append(art,body);
       if(!this.game.comfort.quietRewards && !matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{transform:'translate(-16px,10px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:320,easing:'ease-out'});
       clearTimeout(this.receiptTimer);this.receiptTimer=setTimeout(()=>{card.hidden=true;},4100);
