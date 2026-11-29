@@ -21,7 +21,7 @@
     const violet = color('#c88dff');
     const wall = color('#24223a');
     const dark = color('#181d2d');
-    mesh.box(-10,-.15,-16,20,.15,25,color('#33394a'),M.concrete,3.2);
+    mesh.box(-10,-.15,-16,20,.15,25,color('#33394a'),M.paint,3.2);
     mesh.box(-10,0,-16,.22,5,25,wall);
     mesh.box(9.78,0,-16,.22,5,25,wall);
     mesh.box(-10,0,-16,20,5,.22,wall);
@@ -32,7 +32,7 @@
     for (let i=-8; i<=8; i+=2) {
       mesh.box(i-.59,.42,-15.72,1.18,2.66,.13,dark);
       mesh.box(i-.39,.61,-15.54,.78,2.17,.030,color('#514568'),M.granite);
-      mesh.box(i-.39,1.63,-15.50,.78,.055,.021,i % 4 ? violet : mint,M.lamp);
+      if(Math.abs(i)>=4)mesh.box(i-.39,2.63,-15.50,.78,.055,.021,i % 4 ? violet : mint,M.lamp);
     }
     for (const side of [-1,1]) {
       const x = side * 9.70;
@@ -50,8 +50,9 @@
       mesh.floor(-7.65,.003,z,15.30,.055,color('#483f65'),-1);
     }
     for (const [x,z] of barriers) {
-      mesh.box(x-.85,0,z-.34,1.7,1.62,.68,violet);
-      mesh.box(x-.85,1.59,z-.36,1.7,.05,.72,mint,M.lamp);
+      const height=z<-8?2.05:1.62;
+      mesh.box(x-.85,0,z-.34,1.7,height,.68,violet);
+      mesh.box(x-.85,height-.03,z-.36,1.7,.05,.72,mint,M.lamp);
     }
     mesh.floor(-.92,.007,6.5,1.84,1.60,color('#54446b'),-1);
     for(let i=0;i<24;i++){
