@@ -576,6 +576,18 @@
         }
       });
     }
+    for(const side of [-1,1]){
+      if(!brick){
+        mesh.box(side*w/2-(side===1?.14:.015),.015,front-.047,.16,h-.015,.13,ivory,M.boards);
+        mesh.box(side*w/2-(side===1?.035:.016),.018,d/2-.14,.05,h-.018,.18,ivory,M.boards);
+      }else{
+        const cx=side*w*.27;
+        for(const height of [2.02,4.74])for(let i=0;i<11;i++)
+          mesh.box(cx-1.075+i*.196,height,front-.047,.183,.21,.071,c(i%4?'#a89283':'#c2ac91'),M.brick);
+        mesh.box(cx-1.13,.81,front-.17,2.26,.105,.24,c('#aea18c'),M.concrete);
+        mesh.box(cx-1.12,.795,front-.098,2.24,.018,.11,c('#695f54'));
+      }
+    }
     if (office) {
       roof(mesh, w, d, h, 2.0, [.74,.80,.82]);
       officePorch(mesh,front,lot.porch);

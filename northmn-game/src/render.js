@@ -290,6 +290,19 @@
           float phase=uv.y*92.+bend*7.0+sin(uv.x*3.3);
           float detail=1.-smoothstep(.35,2.5,fwidth(phase));
           paint *= 1.+.048*detail*sin(phase);
+        } else if(vMaterial==3 || vMaterial==11 || vMaterial==5) {
+          vec2 surface=abs(n.x)>.6?vPosition.zy:vPosition.xy;
+          if(vMaterial==5){
+            float row=floor(surface.y/.103);
+            vec2 cell=vec2(surface.x/.228+mod(row,2.)*.5,surface.y/.103);
+            vec2 seam=min(fract(cell),1.-fract(cell));
+            float mortar=1.-smoothstep(.014,.105,min(seam.x,seam.y));
+            float detail=1.-smoothstep(.05,.48,max(fwidth(cell.x),fwidth(cell.y)));
+            paint=mix(paint*(.97+.075*hash(floor(cell))),vec3(.52,.48,.405),mortar*detail*.38);
+          }else{
+            float course=surface.y/.17,visible=1.-smoothstep(.08,.5,fwidth(course));
+            paint*=1.+visible*(.035-.094*exp(-fract(course)*14.))+.025*noise(surface*vec2(.95,2.5));
+          }
         } else if (vMaterial == 4) {
           vec2 row=uv*vec2(3.,6.);
           row.x+=mod(floor(row.y),2.)*.5;
