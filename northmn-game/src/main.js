@@ -1359,7 +1359,10 @@
       const nav=byId('navigation');
       nav.hidden=!this.driving || !route;
       if (!nav.hidden) {
-        const next=ND.guidance(route.route,this.car,route.target);
+        let next=ND.guidance(route.route,this.car,route.target);
+        const held=this.lastManeuver;
+        if(next.branch)this.lastManeuver={id:route.id,at:this.seconds,value:next};
+        else if(held?.id===route.id && this.seconds-held.at<.60 && next.arrow!=='⌂')next=held.value;
         const icon=byId('nav-arrow');icon.textContent=next.arrow;icon.dataset.after=next.following||'';icon.style.setProperty('--fork-angle',next.branch?ND.clamp(next.branch,-2.3,2.3)+'rad':'0rad');icon.classList.toggle('branch',Number.isFinite(next.branch));
         const street=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment.name;
         byId('nav-step').textContent=next.instruction+(street?' · '+street:'');
@@ -1367,7 +1370,7 @@
       const warning=byId('road-warning');
       const alert=this.driving && (this.world.roadWarning(this.car) ||
         (this.arcade.snowAhead(this.car,c)?'Snowbank ahead':this.weather.snow?'Snow on the road':''));
-      warning.hidden=!alert;
+      warning.hidden=!alert;warning.classList.toggle('barricade',!!alert && /stopped|closed|snowbank/i.test(alert));
       if (alert && warning.textContent!==alert) warning.textContent=alert;
       byId('heading').textContent = heading+' '+String(deg).padStart(3,'0')+'°'+
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');

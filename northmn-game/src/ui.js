@@ -128,6 +128,7 @@
     notice(message, duration = 3900) {
       const toast = byId('toast');
       this.noticeText = message;
+      if(this.game.started && /lead|appointment|offer|showing/i.test(message))byId('open-phone').classList.add('unread-message');
       toast.textContent = message;
       if (this.trustBanner?.career===this.game.career && this.trustBanner.until>performance.now()) {
         for (const line of this.trustBanner.lines) {
@@ -275,6 +276,7 @@
     }
 
     phone(tab = 'inbox') {
+      byId('open-phone').classList.remove('unread-message');
       const g = this.game;
       if (g.driving && Math.abs(g.car.speed) > 1.9) {
         this.notice('Pull over to use your phone.');
