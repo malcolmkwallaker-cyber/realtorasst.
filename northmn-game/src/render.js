@@ -244,7 +244,7 @@
     uniform vec3 uHeadlight, uBeam;
     uniform vec3 uRoomCenter;
     uniform vec2 uRoomAxis, uRoomHalfSize;
-    uniform float uRoomCeiling, uExposure;
+    uniform float uRoomCeiling, uExposure, uWetness;
     uniform float uSnow, uMist;
     uniform mat3 uShadowBasis;
     uniform bool uShadows, uHeadlights, uRoom, uHillside;
@@ -405,20 +405,35 @@
         float detail = noise(vPosition.xz*1.5);
         lit *= mix(vec3(.66,.72,.60),vec3(1.23,1.16,.96),ground)*mix(.88,1.12,detail);
       }
-      if (!uLow && (vMaterial == 0 || vMaterial == 2)) {
+      if (!indoors && !uLow && n.y>.70 && (vMaterial == 0 || vMaterial == 2 || vMaterial==8)) {
         float grain = noise(vPosition.xz * .31);
-        float damp = uRain * smoothstep(.24,.72,grain);
+        float hollow=grain+.065*noise(vPosition.xz*.83);
+        float damp=uWetness*(.16+.84*smoothstep(.23,.70,hollow));
         float fresnel = pow(1.-max(0.,dot(n,-dir)),3.);
         lit *= .88 + grain*.19;
-        float pool=smoothstep(.57,.72,grain)*uRain;
+        float pool=smoothstep(.86-uWetness*.36,.96-uWetness*.32,hollow)*uWetness;
         float rippleCell=max(length(fract(vPosition.xz*.81)-.5),.001);
         float ring=cos(rippleCell*51.-uTime*6.)*exp(-rippleCell*5.)*uRain;
         vec3 reflected=skyColor(reflect(dir,n));
+        if(uRoom && dist<32.){
+          vec2 toward=uRoomCenter.xz-vPosition.xz;float len=max(.1,length(toward));
+          float wall=pow(max(0.,dot(normalize(reflect(dir,n).xz),toward/len)),6.)*(1.-smoothstep(4.,23.,len));
+          reflected=mix(reflected,vec3(.60,.57,.46)*(.46+.54*uDay),wall*.49);
+        }
+        reflected=mix(reflected,uHaze,abs(ring)*.21);
+        lit=mix(lit,vec3(.65,.72,.73),uSnow*damp*.31);
         lit=mix(lit,reflected*(1.+ring*.055),damp*(.07+.33*fresnel)+pool*.13);
         lit=mix(lit,vec3(.49,.45,.37),.055*damp*(1.-pool));
       }
       if(!indoors && (vMaterial==6 || vMaterial==11 || vMaterial==14)){
-        float wet=uRain*(.28+.72*smoothstep(.24,.86,n.y));
+        float shelter=0.;
+        if(uRoom){
+          vec3 offset=vPosition-uRoomCenter;
+          vec2 site=vec2(dot(offset.xz,uRoomAxis),dot(offset.xz,vec2(-uRoomAxis.y,uRoomAxis.x)));
+          vec2 beyond=abs(site)-uRoomHalfSize;
+          shelter=(1.-smoothstep(.06,.64,max(beyond.x,beyond.y)))*smoothstep(.50,1.70,offset.y);
+        }
+        float wet=uWetness*(.28+.72*smoothstep(.24,.86,n.y))*(1.-.87*shelter);
         lit*=1.-wet*.16;
       }
       if (vMaterial == 9) {
@@ -857,7 +872,11 @@
       const elapsed=Math.max(0,seconds-(this.lightTime??seconds));
       const delta=((goalHour-(this.lightHour??goalHour)+36)%24)-12;
       const hour=world && this.lightHour!==undefined?(this.lightHour+delta*(1-Math.exp(-elapsed*3.1))+24)%24:goalHour;
-      if(world){this.lightTime=seconds;this.lightHour=hour;this.snowCover=snow;this.rainAmount=rain;}
+      if(world){
+        const rainfall=ND.clamp(rain-mist*.21-snow*.45,0,1);
+        this.wetness=(this.wetness??rainfall)+(rainfall-(this.wetness??rainfall))*(1-Math.exp(-elapsed*(rainfall>(this.wetness||0)?.9:.074)));
+        this.lightTime=seconds;this.lightHour=hour;this.snowCover=snow;this.rainAmount=rainfall;
+      }
       const solar = Math.sin((hour - 5.9) / 14.8 * Math.PI);
       const day = ND.clamp(solar * 2.6 + .15, .18, 1);
       const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -892,6 +911,7 @@
       gl.uniform1f(u.uSnow,snow);
       gl.uniform1f(u.uMist,mist);
       gl.uniform1f(u.uExposure,exposure);
+      gl.uniform1f(u.uWetness,world?(this.wetness||0):0);
       gl.uniform1i(u.uRoom,Number(Boolean(room)));
       gl.uniform1i(u.uHillside,Number(room?.id==='duluth'));
       if (room) {
