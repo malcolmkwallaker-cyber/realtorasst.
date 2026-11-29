@@ -1646,8 +1646,9 @@
           const nextGap=Math.hypot(player.x-x,player.z-z);
           if(nextGap<2 && nextGap<gap)return;
           visitor.x=x;visitor.z=z;
-          visitor.yaw=Math.atan2(dx,-dz);
-          visitor.steps+=step*4.7;
+          const aim=Math.atan2(dx,-dz),turn=Math.atan2(Math.sin(aim-visitor.yaw),Math.cos(aim-visitor.yaw));
+          visitor.yaw+=turn*(1-Math.exp(-dt*(indoor?11:7)));
+          visitor.steps+=step*(indoor?5.65:4.7);
           visitor.y=this.height(visitor.x,visitor.z);
           visitor.walking=true;
         }
@@ -1676,7 +1677,7 @@
         const moved = Math.hypot(px-visitor.x,pz-visitor.z);
         if (moved<.001) continue;
         visitor.yaw = Math.atan2(px-visitor.x,visitor.z-pz);
-        Object.assign(visitor,{x:px,z:pz,y:lot.y,walking:true,steps:visitor.steps+moved*4.7});
+        Object.assign(visitor,{x:px,z:pz,y:lot.y,walking:true,steps:visitor.steps+moved*(visitor.indoor?5.65:4.7)});
         break;
       }
     }
@@ -2076,7 +2077,8 @@
           else if(person===this.visitor && !person.indoor && this.renderer.snowCover>.2 && cycle<0)gesture='cold';
           else if(d>2.6 && cycle>.64)gesture=cycle>.93?'call':'phone';
         }
-        const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
+        const fullStride=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
+        const pose=person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
         render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
