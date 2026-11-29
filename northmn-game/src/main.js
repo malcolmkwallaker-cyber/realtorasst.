@@ -1414,6 +1414,8 @@
       if(this.driving && this.gps && distance(this.player,this.gps.target)>40){el.hidden=true;return;}
       const target=goal.point;
       if (!target) { el.hidden = true; return; }
+      const inside=this.world.interiorAt(target.x,target.z),eyeRoom=this.world.interiorAt(camera.eye[0],camera.eye[2]);
+      if(inside && inside!==eyeRoom && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)){el.hidden=true;return;}
       el.classList.toggle('evidence-pin',!!target.evidence);
       if (target.evidence && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)) {el.hidden=true;return;}
       if (target.walkMarker && !target.evidence && !this.world.clearPath({x:camera.eye[0],z:camera.eye[2]},target,.09)) {
