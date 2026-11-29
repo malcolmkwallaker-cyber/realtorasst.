@@ -807,6 +807,7 @@
         return false;
       }
       r.ask = price;
+      delete r.counterCredit;
       r.attempt++;
       this.day.offers++;
       const competition=this.event.id==='bidding' ? 1250 : 0;
@@ -873,6 +874,7 @@
       const r = this.record;
       if (r.stage!=='offer' || f.side==='seller' || !Number.isInteger(price) || price < f.low - 40000 || price > f.limit ||
         ![0,1500,3000].includes(credit)) return { result:'invalid' };
+      delete r.counterCredit;
       r.attempt++;
       this.day.offers++;
       this.addTime(18);
@@ -887,7 +889,12 @@
       const round=Math.min(r.round,3);
       const ask=Number.isFinite(r.sellerAsk) ? r.sellerAsk : f.list+(this.event.id==='bidding'?1250:0);
       const margin=[3000,1500,0][round-1];
-      if (net>=reserve+margin || net>=ask) return { result:'accepted',...this.contract(price,credit) };
+      if (net>=reserve+margin || net>=ask) {
+        if (round>1) return {result:'accepted',...this.contract(price,credit)};
+        r.counter=price;r.counterCredit=credit;r.sellerAsk=net;r.stage='counter';
+        r.log.push({by:'seller',amount:price,credit,kind:'confirm'});
+        return {result:'counter',counter:price};
+      }
       const lowball=net<reserve-f.list*.08;
       if (lowball && r.lowball) return this.loseDeal('The seller ended negotiations after a second low offer.',-8);
       if (lowball) r.lowball=true;
@@ -919,7 +926,7 @@
       if (r.stage!=='counter') return null;
       if (this.file.side!=='seller') {
         r.log?.push({by:'you',amount:r.counter,kind:'accept'});
-        return this.contract(r.counter,0);
+        return this.contract(r.counter,r.counterCredit||0);
       }
       if (r.incoming-r.buyerCosts<this.file.reserve) {
         r.rejectedIncoming = true;
