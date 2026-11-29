@@ -941,6 +941,13 @@
           for(let i=2;i<ring.length;i+=2){
             const ax=ring[i-2],az=ring[i-1],dx=ring[i]-ax,dz=ring[i+1]-az,d=Math.hypot(dx,dz);
             if(!d || Math.max(ax,ring[i])<x0 || Math.min(ax,ring[i])>x0+size || Math.max(az,ring[i+1])<z0 || Math.min(az,ring[i+1])>z0+size)continue;
+            const midpoint=(ax+ring[i])*.5,midz=(az+ring[i+1])*.5;
+            if(inTile(midpoint,midz,x0,z0,size) && d<50 && d>1.4){
+              const y=this.geo.waterHeight(body,midpoint,midz);
+              const nx=-dz/d,nz=dx/d,side=this.geo.wet(midpoint+nx*1.6,midz+nz*1.6)===body?1:-1;
+              const endX=ring[i],endZ=ring[i+1];
+              mesh.quad([ax,y+.016,az],[endX,y+.016,endZ],[endX+nx*side*.62,y+.008,endZ+nz*side*.62],[ax+nx*side*.62,y+.008,az+nz*side*.62],color('#819080'),M.gravel);
+            }
             const interval=this.renderer.low?36:19;
             for(let t=interval*.5;t<d;t+=interval){
               const x=ax+dx*t/d,z=az+dz*t/d;if(!inTile(x,z,x0,z0,size))continue;
@@ -958,8 +965,8 @@
                   Models.beam(mesh,end,at(half,.51,.025),.022,color('#b4c1b6'));
                 }
                 for(let j=0;j<3;j++){
-                  const p=at((r()-.5)*4,j*.81,.06-j*.047),rad=.15+r()*.26;
-                  mesh.ellipsoid(...p,rad,.13,rad*.78,color(j?'#777e70':'#8d8877'),M.granite,6,3);
+                  const p=at((r()-.5)*4,j*.81,.06-j*.052),rad=.15+r()*.26;
+                  mesh.ellipsoid(...p,rad,.13,rad*.78,color(['#8d8877','#738779','#67857c'][j]),M.granite,6,3);
                 }
                 if(marsh){
                   const bend=r()*.26;
