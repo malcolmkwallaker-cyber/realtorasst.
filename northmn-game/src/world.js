@@ -2136,8 +2136,9 @@
         const speaker=this.dialogSpeaker && people.find(other=>other.id===this.dialogSpeaker && other!==person && !other.late);
         const listens=speaker && !person.walking && Math.hypot(person.x-speaker.x,person.z-speaker.z)<4;
         const waiting=person===this.visitor && !person.walking && !person.indoor && d>3.3 && Math.sin(seconds*.39+person.z*.13)>.76;
-        const door=this.doorGaze;
-        const gaze=cue || (person===this.visitor && door?.id===person.site && seconds<door.until?door.point:null) || (listens?speaker:waiting?this.features[person.site]?.parking:null);
+        const door=this.doorGaze,spoken=this.spoken,replyAge=spoken?.id===person.id?seconds-spoken.start:Infinity;
+        const departure=person===this.visitor && replyAge>1.4 && replyAge<3 && this.exitLook?this.features[person.site]?.entry:null;
+        const gaze=departure || cue || (person===this.visitor && door?.id===person.site && seconds<door.until?door.point:null) || (listens?speaker:waiting?this.features[person.site]?.parking:null);
         const facing = gaze ? Math.atan2(gaze.x-person.x,person.z-gaze.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
           Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking && !this.dialogSpeaker ? .14*Math.sin(seconds*(.46+.093*Math.abs(Math.sin(person.x)))+person.x)*Math.max(0,Math.sin(seconds*.22+person.z)):0);
         const cycle=Math.sin(seconds*.37+person.z);
@@ -2145,7 +2146,8 @@
         if(d>5)person.greeted=false;
         let gesture='';
         if(!person.walking && d<20 && person.id!=='brother-malcolm'){
-          if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
+          if(replyAge>.08 && replyAge<.48)gesture='nod';
+          else if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
           else if(this.dialogSpeaker)gesture='';
           else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
           else if(seconds<person.waveUntil)gesture='wave';

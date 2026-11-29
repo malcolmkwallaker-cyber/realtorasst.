@@ -1099,6 +1099,7 @@
     const short = agent.style === 'small';
     const longBeard = agent.style === 'bald-long-beard';
     const heavy = agent.style === 'heavy';
+    const nod=gesture==='nod';if(nod)gesture='';
     const seated=gesture==='seated';if(seated)gesture='file';
     const carryingTV = agent.id === 'brother-malcolm';
     mesh.ellipsoid(0,.014,0,.144,.006,.125,c('#655f54'),M.shade,8,3);
@@ -1267,6 +1268,7 @@
       mesh.ellipsoid(0,1.521*h,-.127,.067,.027,.034,hair,-1,10,5);
     }
     for(let i=0;i<mesh.data.length;i+=12)if(mesh.data[i+6]===skin[0] && mesh.data[i+7]===skin[1] && mesh.data[i+8]===skin[2])mesh.data[i+11]=M.skin;
+    if(nod)for(let i=0;i<mesh.data.length;i+=12){const amount=Math.max(0,(mesh.data[i+1]-1.38*h)/.30);mesh.data[i+1]-=.026*amount;mesh.data[i+2]-=.032*amount;}
     if(seated){
       // Fold at the hip and knee while keeping the shoe soles on the floor.
       for(let i=0;i<mesh.data.length;i+=12){

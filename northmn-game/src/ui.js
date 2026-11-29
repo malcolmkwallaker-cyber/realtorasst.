@@ -171,6 +171,7 @@
 
     visitorLine(person, line) {
       const caption = byId('visitor-caption');
+      this.game.world.spoken={id:person.id,start:this.game.seconds};
       caption.querySelector('strong').textContent = person.name;
       caption.querySelector('span').textContent = line;
       caption.hidden = false;
@@ -1262,6 +1263,7 @@
         const scoring = result.matched ? '' : result.important ?
           ' Missing it cost you trust.' : ' Over-flagging a routine item cost a little trust.';
         const bonus = result.bonus ? ' Includes an agent-perk bonus.' : '';
+        g.world.exitLook=g.career.record.notes.length===g.career.file.notes.length;
         g.changed(reason+scoring+bonus);
         this.visitorLine(visitor,visitor.reactions?.[note[0]] ??
           (result.important ? 'Thanks for pointing that out. I want the inspector to look at it.' :
