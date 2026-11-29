@@ -728,18 +728,9 @@
       if (this.driving) return;
       const walk = distance(this.player,this.car);
       if (walk < 3.3) return;
-      this.world.warm(this.car.x,this.car.z);
-      let outside = this.findExit(this.car);
-      if (!outside) {
-        const position = this.safeParking(this.car);
-        if (!position) { this.ui.notice('The SUV has no clear walking approach.'); return; }
-        Object.assign(this.car,position);
-        outside = this.findExit(this.car);
-      }
-      this.career.addTime(walk * .011);
-      Object.assign(this.player,{...outside,yaw:direction(outside,this.car),pitch:0});
-      this.cameraY = null;
-      this.changed('Back at your parked SUV.');
+      this.ui.close();
+      this.player.yaw=direction(this.player,this.car);
+      this.ui.notice('Parked SUV · '+Math.ceil(walk)+' m. Follow the vehicle icon on the map.');
     }
 
     get labelForRoad() {

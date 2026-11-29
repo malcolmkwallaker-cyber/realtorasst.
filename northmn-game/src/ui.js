@@ -863,7 +863,7 @@
         g.changed();
         this.dialog(delay.title,[delay.line,delay.minutes+' minutes lost on this showing.'],[
           button('Continue to the showing',() => this.lockbox(),true),
-          button('Return to parked SUV',() => { this.close(); g.returnToCar(); }),
+          button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         ]);
         return;
       }
@@ -1089,7 +1089,7 @@
         button('Change camera',() => { g.toggleView(); this.close(); }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
-        button('Return to parked SUV',() => { this.close(); g.returnToCar(); }),
+        button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         button('Tanya’s laser tag',() => this.tagInvite()),
         button('Graphics · '+g.renderer.qualityLabel,() => this.graphics()),
         button('Choose agent',() => this.choose()),
