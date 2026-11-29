@@ -1598,7 +1598,7 @@
           world:true,snow,mist,headlights:this.headlightBeam(minutes),room,exposure:this.eyeExposure,
         });
         const shown=showAvatar;
-        this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1);
+        this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         this.weatherOverlay();

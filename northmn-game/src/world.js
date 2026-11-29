@@ -445,8 +445,19 @@
       const shoulder = Math.max(0,road.segment.width/2-.8)/offset;
       const start = { x:road.x+(park.x-road.x)*shoulder,z:road.z+(park.z-road.z)*shoulder };
       this.pavedStrip(mesh,start,park,4.3,material,.09);
+      const along={x:(park.x-start.x),z:(park.z-start.z)},len=Math.hypot(along.x,along.z);
+      if(len>.3){
+        const nx=-along.z/len,nz=along.x/len,at=(p,w)=>{const x=p.x+nx*w,z=p.z+nz*w;return [x,this.grade(x,z)+.096,z];};
+        const neck={x:start.x+along.x*.58,z:start.z+along.z*.58};
+        mesh.quad(at(start,-2.98),at(neck,-2.13),at(neck,2.13),at(start,2.98),color(material===M.gravel?'#ac9e85':'#999a8f'),material);
+      }
       this.pavedStrip(mesh,toWorld(park,0,3.7),toWorld(park,0,-3.7),6.3,material,.115);
       if (lot.type === 'office') {
+        const mark=(x,z)=>{const p=toWorld(park,x,z);return [p.x,this.pavingHeight(p.x,p.z)+.013,p.z];};
+        for(const side of [-1,1])for(let j=0;j<5;j++){
+          const x=side*.81-.095,z=-1.72+j*.61;
+          mesh.quad(mark(x,z),mark(x+.18,z+.04),mark(x+.17,z+.41),mark(x-.026,z+.36),color('#666961'),M.asphalt);
+        }
         for (const s of [-.59,.59]) {
           const f = (x,z) => {
             const point = toWorld(park,x*2.7,z);
@@ -1703,7 +1714,7 @@
       return '';
     }
 
-    draw(camera, player, car, seconds, showPlayer, carView) {
+    draw(camera, player, car, seconds, showPlayer, carView, parkingGuide=null) {
       const render = this.renderer;
       const tileVisible = (tile,size) => visibleFrom(camera,(tile.ix+.5)*size,(tile.iz+.5)*size,size*.72);
       const backdrops = [...this.backdrops.values()].filter((tile) => tileVisible(tile,BACKDROP));
@@ -1715,6 +1726,8 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
+      if(parkingGuide)this.drawParkingGuide(parkingGuide,car,seconds);
+      else this.parkedSince=null;
       this.drawExchange(seconds);
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
@@ -1737,6 +1750,26 @@
       this.drawPeopleAndVehicles(player,car,seconds,showPlayer,carView,
         (x,z,radius) => visibleFrom(camera,x,z,radius));
       if(!render.low && !matchMedia('(prefers-reduced-motion: reduce)').matches)this.drawTireSpray(camera,car,seconds,carView);
+    }
+
+    drawParkingGuide(park,car,seconds){
+      const d=Math.hypot(park.x-car.x,park.z-car.z);
+      if(d>28){this.parkedSince=null;return;}
+      if(d<2.8 && Math.abs(car.speed)<.55)this.parkedSince??=seconds;
+      else this.parkedSince=null;
+      const step=this.parkedSince==null?0:Math.floor((seconds-this.parkedSince)*4);
+      if(step>=5)return;
+      this.bayMarks??=new Map();
+      if(!this.bayMarks.has(step)){
+        const m=new Mesh(),w=.042,arm=.46-.084*step,tint=color(['#b4b49c','#aaa998','#97988c','#81847d','#686e67'][step]);
+        for(const i of [-1,1])for(const j of [-1,1]){
+          const x=i*1.42,z=j*2.68;
+          m.floor(i>0?x-arm:x,.007,z,arm,w,tint);
+          m.floor(x,.009,j>0?z-arm:z,w,arm,tint);
+        }
+        this.bayMarks.set(step,this.renderer.upload(m));
+      }
+      this.renderer.draw(this.bayMarks.get(step),park.x,this.height(park.x,park.z)+.035,park.z,park.yaw);
     }
 
     drawWinterApproach(lot) {
