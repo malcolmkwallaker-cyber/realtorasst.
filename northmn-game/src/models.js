@@ -351,11 +351,16 @@
     mesh.box(x+.40,1.59,z+1.973,.25,.015,.004,c('#b7beb4'));
     for(const edge of [x+.268,x+.977])mesh.box(edge,1.114,z+1.975,.012,.755,.014,c('#aeb9b2'));
     for(const h of [1.114,1.858])mesh.box(x+.268,h,z+1.975,.721,.012,.014,c('#acb7af'));
-    for(let k=0;k<=4;k++){
-      const y=.82+k*.22;
-      mesh.box(x+.107,y,z+1.695,.48,.014,.015,c('#9fada4'));
-      mesh.box(x+.105,y,z+1.28,.015,.014,.424,c('#9fada4'));
+    const splash=c('#bdc9c0'),grout=c('#96a49c');
+    mesh.box(x+.111,.88,z+1.997,1.08,.88,.018,splash,M.concrete);
+    mesh.box(x+.101,.88,z+1.41,.014,.88,.601,splash,M.concrete);
+    for(let row=0;row<=4;row++){
+      const y=.88+row*.215;
+      mesh.box(x+.111,y,z+1.993,1.08,.010,.004,grout);
+      mesh.box(x+.115,y,z+1.41,.005,.010,.586,grout);
     }
+    for(let col=1;col<5;col++)mesh.box(x+.111+col*.215,.88,z+1.993,.009,.87,.004,grout);
+    for(let col=1;col<3;col++)mesh.box(x+.115,.88,z+2.0-col*.215,.005,.87,.009,grout);
     mesh.box(x+.34,2.02,z+1.93,.59,.09,.12,c('#ffebc4'),M.lamp);
     mesh.round(x+1.60,.045,z+1.48,.14,.23,.33,porcelain,-1,14);
     mesh.round(x+1.60,.35,z+1.45,.235,.257,.09,porcelain,-1,16);
