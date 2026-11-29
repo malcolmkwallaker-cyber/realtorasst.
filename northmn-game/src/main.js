@@ -343,6 +343,7 @@
       byId('tag-exit').lastChild.textContent=snow?' ↩ Return to work':' ↩ Leave match';
       byId('tag-fire').lastChild.textContent=snow?' Jump':' Fire';
       byId('tag-score').textContent=snow?'0 / 4 landings':'0 / 5 tagged';
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !this.comfort.steady)this.canvas.animate([{filter:'saturate(.75)'},{filter:'saturate(1.12)'},{filter:'none'}],{duration:440});
       this.tag = snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
       this.frameDirty = true;
       byId('toast').hidden = true;
@@ -358,6 +359,8 @@
       const { tagged, rivals, snow, hops } = this.tag;
       this.tag.dispose();
       this.tag = null;
+      const office=this.world.features.office;
+      if(!snow && !this.driving && this.world.interiorAt(this.player.x,this.player.z)===office)this.player.yaw=direction(this.player,office.desk);
       this.frameDirty = true;
       this.keys.clear();
       if (document.pointerLockElement === this.canvas) document.exitPointerLock();
@@ -824,10 +827,12 @@
       const inside = lot.lobby || ND.toWorld(lot,0,-lot.d/2+2.12);
       const focus = lot.type === 'office' ? lot.desk : this.walkPoints(lot).living;
       if(this.world.visitor?.site===lot.id){this.world.doorGaze={id:lot.id,point:lot.entry,until:this.seconds+1.6};}
-      this.transitionDoor(inside,direction(inside,focus));
+      const door=this.world.doors.find(item=>item.site===lot);
+      const swing=door && this.world.unlocked.has(lot.id) && (door.openSince===null || this.seconds-door.openSince<.40);
+      this.transitionDoor(inside,direction(inside,focus),swing);
     }
 
-    async transitionDoor(position,yaw) {
+    async transitionDoor(position,yaw,showSwing=false) {
       if (this.crossing) return;
       this.crossing = true;
       this.keys.clear();
@@ -835,6 +840,7 @@
       const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       try {
         if (motion) {
+          if(showSwing)await new Promise(resolve=>setTimeout(resolve,260));
           fade.hidden = false;
           await fade.animate({opacity:[0,1]},{duration:105,fill:'forwards'}).finished;
         }
