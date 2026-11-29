@@ -852,6 +852,9 @@
       if (c.state.minute<r.showAt) {
         const actions = [button('Back to work',() => this.close())];
         if (c.canWait(r.showAt)) actions.unshift(this.appointmentWait(r.showAt,() => this.lockbox()));
+        actions.push(button('Review the property with the buyer',()=>this.dialog(c.file.client,
+          [c.file.guidance,'On arrival, compare the property with the nearby sales before discussing an offer.'],[
+            button('Review comparable sales',()=>this.phone('deal'),true),button('Back to appointment',()=>this.lockbox())])));
         this.dialog(site.name,[c.file.client+' will meet you here '+time(r.showAt,true)+'.'],actions);
         return;
       }
