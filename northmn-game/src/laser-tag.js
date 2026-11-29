@@ -176,14 +176,13 @@
       if (this.timer.textContent !== remaining) this.timer.textContent=remaining;
       const score = this.tagged+' / '+this.rivals.length+' tagged';
       if (this.score.textContent !== score) this.score.textContent=score;
+      this.hud.classList.toggle('on-target',Boolean(this.aimedRival()));
+      this.hud.classList.toggle('time-low',Number(remaining)<=10);
       this.hud.classList.toggle('tag-hit',this.elapsed<(this.hitUntil||0));
       this.hud.classList.toggle('tag-pulse',this.elapsed<this.pulseUntil);
     }
 
-    fire() {
-      if (this.finished || this.elapsed < this.readyAt) return;
-      this.readyAt = this.elapsed+.25;
-      this.pulseUntil = this.elapsed+.11;
+    aimedRival() {
       const camera = this.camera();
       let nearest = null;
       let distance = Infinity;
@@ -199,6 +198,26 @@
         for (let i=.20;i<range;i+=.20) if (behindCover(this.view.x+(rival.x-this.view.x)*i/range,this.view.z+(rival.z-this.view.z)*i/range)) {blocked=true;break;}
         if (!blocked && range<distance) { nearest=rival; distance=range; }
       }
+      return nearest;
+    }
+
+    fire() {
+      if (this.finished || this.elapsed < this.readyAt) return;
+      this.readyAt = this.elapsed+.25;
+      this.pulseUntil = this.elapsed+.11;
+      const nearest=this.aimedRival(),camera=this.camera();
+      const muzzle=camera.eye.map((v,i)=>v+camera.forward[i]*.65+camera.right[i]*.20-camera.up[i]*.18);
+      let hit=nearest?[nearest.x,1.12,nearest.z]:null;
+      if(!hit){
+        for(let d=.2;d<33;d+=.18){
+          const p=camera.eye.map((v,i)=>v+camera.forward[i]*d);
+          if(behindCover(p[0],p[2]) && p[1]<1.65 || p[0]<-9.75 || p[0]>9.75 || p[2]<-15.75 || p[2]>8.74 || p[1]<.08 || p[1]>4.9){hit=p;break;}
+        }
+      }
+      if(this.beamMesh)this.renderer.release(this.beamMesh);
+      const m=new Mesh(),end=hit||camera.eye.map((v,i)=>v+camera.forward[i]*28);
+      Models.beam(m,muzzle,end,.018,nearest?color('#76e6cd'):color('#a39bbc'),M.lamp);
+      m.ellipsoid(...end,.12,.12,.09,nearest?color('#b3ffdf'):color('#c6bfc6'),M.lamp,9,4);this.beamMesh=this.renderer.upload(m);
       if (nearest) {
         this.hitUntil=this.elapsed+.33;
         nearest.tagged=true;
@@ -214,6 +233,7 @@
       const camera = this.camera();
       render.begin(camera,this.elapsed,20*60+29,0);
       render.draw(this.arena);
+      if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
         if (rival.tagged) continue;
         const facing = Math.atan2(this.view.x-rival.x,rival.z-this.view.z);
@@ -231,7 +251,8 @@
       for (const item of [this.arena,this.gun,this.emitter,...this.rivals.map((rival)=>rival.mesh)]) {
         this.renderer.release(item);
       }
-      this.hud.classList.remove('tag-pulse');
+      if(this.beamMesh)this.renderer.release(this.beamMesh);
+      this.hud.classList.remove('tag-pulse','on-target','tag-hit','time-low');
     }
   }
 
