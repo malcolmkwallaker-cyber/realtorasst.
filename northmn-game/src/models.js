@@ -216,6 +216,14 @@
         mesh.box(face+.477,2.049,z+.338,.036,.13,.032,steel);
       }
     }
+    mesh.box(x,.957,z+.006,2.59,.17,.032,c('#b6c1b4'),M.concrete);
+    for(let dx=.03;dx<2.59;dx+=.21)mesh.box(x+dx,.957,z+.04,.009,.168,.006,c('#8e9c8e'));
+    for(let i=0;i<4;i++){
+      if(i===2)continue;
+      const sx=x+.033+i*.646;
+      for(const edge of [sx+.014,sx+.54])mesh.box(edge,.20,z+.657,.027,.56,.014,oak);
+      for(const edge of [.21,.744])mesh.box(sx+.03,edge,z+.657,.53,.022,.014,oak);
+    }
     mesh.box(x-.95,.04,z+.03,.80,.89,.64,c('#e5e3da'),M.paint);
     mesh.box(x-.89,.20,z+.654,.67,.46,.04,charcoal,M.glass);
     mesh.box(x-.94,.923,z+.04,.78,.025,.58,charcoal);
@@ -285,7 +293,12 @@
     mesh.box(x+.10,2.15,z,1.09,.33,.10,wall,M.drywall);
     mesh.box(x+.23,.05,z+1.56,.83,.75,.46,c('#858f80'),M.oak);
     mesh.box(x+.19,.80,z+1.51,.91,.07,.51,porcelain);
+    mesh.floor(x+1.33,.024,z+1.22,.56,.53,c('#718076'),M.shade);
+    mesh.box(x+.13,1.08,z+.57,.04,.46,.31,c('#7a8478'));
+    mesh.box(x+.16,1.11,z+.53,.07,.42,.31,c('#b89779'),M.cloth);
+    mesh.box(x+.16,1.51,z+.50,.074,.035,.38,steel);
     mesh.round(x+.65,.865,z+1.76,.205,.165,.018,c('#b2c5bd'),-1,14);
+    mesh.round(x+.65,.885,z+1.76,.039,.039,.008,charcoal,-1,12);
     mesh.box(x+.62,.87,z+1.94,.045,.13,.05,steel);
     mesh.box(x+.62,.986,z+1.85,.045,.026,.14,steel);
     mesh.box(x+.25,1.09,z+2.00,.77,.81,.04,trim);
@@ -344,6 +357,7 @@
     mesh.box(-w / 2 + .25, .53, -d / 2 + .76, 2.63, .42, .27, [.78, .82, .76], M.cloth);
     mesh.box(-w / 2 + .25, .55, -d / 2 + 1.01, .23, .23, .55, [.80, .85, .81], M.cloth);
     mesh.box(-w / 2 + 2.65, .55, -d / 2 + 1.01, .23, .23, .55, [.80, .85, .81], M.cloth);
+    for(let i=0;i<3;i++)mesh.ellipsoid(-w/2+.84+i*.74,.615,-d/2+1.27,.37,.058,.25,c('#b0b9a8'),M.cloth,10,4);
     for (const [offset,tint] of [[.62,'#a77853'],[1.38,'#667d72'],[2.04,'#cab29b']]) {
       mesh.box(-w/2+offset,.61,-d/2+1.01,.36,.28,.17,c(tint),M.cloth);
     }
