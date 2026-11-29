@@ -486,14 +486,14 @@ ND.listingPhotos={
     },
     {
       "id": "roof-walk",
-      "name": "Roof line from the front walk",
+      "name": "Roof line from the side of the front walk",
       "eye": [
-        6.640000000000001,
-        -12.48
+        12.23,
+        -0.47
       ],
       "aim": [
-        2.3,
-        1.47
+        2.74,
+        1.6
       ],
       "src": "assets/photos/range-roof-walk.webp"
     },
