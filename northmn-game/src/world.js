@@ -1172,6 +1172,13 @@
       for (let i=1;i<=pieces;i++) {
         const next=row(start+(end-start)*i/pieces);
         mesh.quad(prev[0],prev[1],next[1],next[0],[.88,.87,.84],M.asphalt,1.5,(start-end)/pieces/1.8);
+        if(i===pieces){
+          const join=(p,q,t)=>p.map((n,k)=>n+(q[k]-n)*t+(k===1?.010:0));
+          for(const side of [0,1]){
+            const outside=side===0?.015:.985,inside=side===0?.16:.84;
+            mesh.triangle(join(prev[0],prev[1],outside),join(next[0],next[1],inside),join(next[0],next[1],outside),[.83,.79,.70],M.gravel);
+          }
+        }
         prev=next;
       }
       const mail=toWorld(house,side+1.63,end+2.95);
