@@ -1958,6 +1958,19 @@
       if(!render.low && !matchMedia('(prefers-reduced-motion: reduce)').matches)this.drawTireSpray(camera,car,seconds,carView);
     }
 
+    drawTurnGuide(guide,car){
+      if(!guide || Math.hypot(car.x-guide.x,car.z-guide.z)>116)return;
+      if(!this.turnMarker){
+        const m=new Mesh(),gold=color('#d5b775');
+        const p=(x,z)=>[x,0,z];
+        m.quad(p(-.59,.38),p(-.54,.54),p(.02,-.04),p(.02,-.25),gold,M.roadPaint);
+        m.quad(p(.02,-.25),p(.02,-.04),p(.58,.54),p(.63,.38),gold,M.roadPaint);
+        this.turnMarker=this.renderer.upload(m);
+      }
+      const y=Math.max(...[[-.66,-.57],[.66,-.57],[0,.65]].map(([x,z])=>{const p=toWorld(guide,x,z);return this.height(p.x,p.z);}));
+      this.renderer.draw(this.turnMarker,guide.x,y+.29,guide.z,guide.yaw);
+    }
+
     drawParkingGuide(park,car,seconds){
       const d=Math.hypot(park.x-car.x,park.z-car.z);
       if(d>28){this.parkedSince=null;return;}

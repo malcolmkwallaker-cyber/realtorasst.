@@ -1387,7 +1387,9 @@
         if(next.branch)this.lastManeuver={id:route.id,at:this.seconds,value:next};
         else if(held?.id===route.id && this.seconds-held.at<.60 && next.arrow!=='⌂')next=held.value;
         const icon=byId('nav-arrow');icon.textContent=next.arrow;icon.dataset.after=next.following||'';icon.style.setProperty('--fork-angle',next.branch?ND.clamp(next.branch,-2.3,2.3)+'rad':'0rad');icon.classList.toggle('branch',Number.isFinite(next.branch));
-        const street=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment.name;
+        const streetSegment=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment;
+        const street=streetSegment?.name;
+        this.turnGuide=next.nextRoad?{...next.nextRoad,yaw:direction(this.car,next.nextRoad)+(next.branch||0)}:null;
         byId('nav-step').textContent=next.instruction+(street?' · '+street:'');
       }
       const warning=byId('road-warning');
@@ -1658,6 +1660,7 @@
         });
         const shown=showAvatar;
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
+        if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         this.weatherOverlay();
