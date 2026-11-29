@@ -786,6 +786,10 @@
       if (!incident || !['wait','call'].includes(choice)) return false;
       this.record.rivalVisit=this.record.showAt;
       this.day.showingDelays++;
+      if (incident.title==='Two showings overlap') {
+        const scores=this.state.rivalScores??={office:0,pines:0};
+        if(choice==='wait') scores.pines++;else scores.office++;
+      }
       if (choice==='wait') this.trust(incident.trust,incident.title+' delayed the showing.');
       this.addTime(choice==='wait'?incident.minutes:3);
       return true;

@@ -273,6 +273,11 @@
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
             (record ? '<div class="rows">'+record+'</div>' : '<p class="detail">Earn your first fee by closing a transaction.</p>');
+          const rivals=state.rivalScores||{office:0,pines:0};
+          html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
+          if (rivals.pines>0) actions.push(button('Recover a rival appointment · 15 min',()=>{
+            if(!rivals.pines)return;rivals.pines--;rivals.office++;career.addTime(15);g.changed('You confirmed the client and recovered an appointment.');this.phone('ledger');
+          }));
           const trustLog=[...state.recaps,state.day].flatMap(day=>day.trustLog||[]).reverse();
           if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape(time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
           for (const item of career.shop) {
