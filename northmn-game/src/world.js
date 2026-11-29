@@ -1701,6 +1701,9 @@
         if (!point) return;
         const dx=point.x-visitor.x,dz=point.z-visitor.z;
         const distance=Math.hypot(dx,dz);
+        const aimYaw=Math.atan2(dx,-dz),diff=Math.atan2(Math.sin(aimYaw-visitor.yaw),Math.cos(aimYaw-visitor.yaw));
+        if(Math.abs(diff)>1.05){visitor.yaw+=diff*(1-Math.exp(-dt*10));visitor.turning=true;return;}
+        visitor.turning=false;
         const step=Math.min(dt*1.9,distance);
         if (distance>.001) {
           const x=visitor.x+dx*step/distance,z=visitor.z+dz*step/distance;
@@ -2153,8 +2156,9 @@
           else if(d>2.6 && cycle>.64)gesture=cycle>.93?'call':'phone';
         }
         const fullStride=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
-        const pose=person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
-        const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
+        const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
+        const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
+        const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
         render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
