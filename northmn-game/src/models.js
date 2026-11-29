@@ -301,6 +301,8 @@
     const x=w/2-2.38, z=d/2-2.32;
     const tile=c('#b7c5c0'), porcelain=c('#f5f2e4'), wall=c('#c8d3c9');
     mesh.floor(x,.019,z,2.15,2.06,tile,M.concrete);
+    for(let row=0;row<5;row++)for(let col=0;col<5;col++)if((row+col*2)%4===1)
+      mesh.floor(x+col*.38+.012,.021,z+row*.38+.012,.352,.352,c('#bbc7c1'),M.concrete);
     for (let i=1;i<=5;i++) mesh.floor(x+i*.38,.023,z,.014,2.06,c('#86938d'));
     for (let i=1;i<=5;i++) mesh.floor(x,.023,z+i*.38,2.15,.014,c('#86938d'));
     mesh.box(x,0,z,.10,2.48,2.07,wall,M.drywall);
@@ -315,12 +317,29 @@
     mesh.box(x+.13,1.08,z+.57,.04,.46,.31,c('#7a8478'));
     mesh.box(x+.16,1.11,z+.53,.07,.42,.31,c('#b89779'),M.cloth);
     mesh.box(x+.16,1.51,z+.50,.074,.035,.38,steel);
-    mesh.round(x+.65,.865,z+1.76,.205,.165,.018,c('#b2c5bd'),-1,14);
-    mesh.round(x+.65,.885,z+1.76,.039,.039,.008,charcoal,-1,12);
+    // Keep the central basin lower than the raised oval lip.
+    for(let i=0;i<20;i++){
+      const v=i*Math.PI/10,w=(i+1)*Math.PI/10;
+      const p=(angle,rx,rz,y)=>[x+.65+Math.cos(angle)*rx,y,z+1.76+Math.sin(angle)*rz];
+      mesh.quad(p(v,.226,.177,.889),p(w,.226,.177,.889),p(w,.185,.14,.888),p(v,.185,.14,.888),porcelain);
+      mesh.quad(p(v,.185,.14,.888),p(w,.185,.14,.888),p(w,.053,.04,.873),p(v,.053,.04,.873),c('#a9bbb4'));
+    }
+    mesh.round(x+.65,.873,z+1.76,.037,.031,.004,charcoal,-1,12);
     mesh.box(x+.62,.87,z+1.94,.045,.13,.05,steel);
     mesh.box(x+.62,.986,z+1.85,.045,.026,.14,steel);
     mesh.box(x+.25,1.09,z+2.00,.77,.81,.04,trim);
     mesh.box(x+.29,1.13,z+1.982,.69,.73,.025,c('#94a9ab'),M.glass);
+    // A quiet reflection of the opposite door reveal, kept inside the mirror.
+    mesh.box(x+.41,1.135,z+1.977,.22,.45,.005,c('#899793'));
+    mesh.box(x+.40,1.14,z+1.973,.019,.46,.004,c('#b6bdb2'));
+    mesh.box(x+.40,1.59,z+1.973,.25,.015,.004,c('#b7beb4'));
+    for(const edge of [x+.268,x+.977])mesh.box(edge,1.114,z+1.975,.012,.755,.014,c('#aeb9b2'));
+    for(const h of [1.114,1.858])mesh.box(x+.268,h,z+1.975,.721,.012,.014,c('#acb7af'));
+    for(let k=0;k<=4;k++){
+      const y=.82+k*.22;
+      mesh.box(x+.107,y,z+1.695,.48,.014,.015,c('#9fada4'));
+      mesh.box(x+.105,y,z+1.28,.015,.014,.424,c('#9fada4'));
+    }
     mesh.box(x+.34,2.02,z+1.93,.59,.09,.12,c('#ffebc4'),M.lamp);
     mesh.round(x+1.60,.045,z+1.48,.14,.23,.33,porcelain,-1,14);
     mesh.round(x+1.60,.35,z+1.45,.235,.257,.09,porcelain,-1,16);
