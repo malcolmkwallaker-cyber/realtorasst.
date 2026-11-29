@@ -883,6 +883,8 @@
 
   function mailbox(mesh) {
     mesh.box(-.069,-.064,-.056,.138,1.12,.112,wood,M.oak);
+    mesh.box(-.071,-.045,-.058,.142,.25,.118,c('#79705d'),M.bark);
+    mesh.ellipsoid(.224,1.016,-.020,.020,.023,.019,steel,-1,6,4);
     mesh.box(-.202,.89,-.171,.404,.203,.386,c('#586764'),M.paint);
     mesh.box(-.177,1.09,-.171,.354,.072,.386,c('#586764'),M.paint);
     mesh.box(-.181,.908,-.193,.362,.176,.027,c('#6f8074'),M.paint);
@@ -897,6 +899,7 @@
       const pitch=Math.min(.107,2.14/letters.length), width=letters.length*pitch+.12;
       mesh.at(0,y,0,rotation,()=>{
         mesh.box(-width/2,0,-.037,width,.225,.074,c('#32624e'));
+        mesh.box(-.062,.04,.042,.124,.115,.039,steel);
         for (const angle of [0,Math.PI]) mesh.at(0,0,0,angle,()=>{
           for (const [i,letter] of letters.entries()) {
             const n=Math.max(0,Math.min(94,letter.charCodeAt(0)-32));
@@ -1080,13 +1083,21 @@
       }
       for (const z of [-.69,1.8,4.7]) mesh.box(side*1.07-.061,1.1,z,.122,1.35,.12,steel);
     }
+    for(const z of [.20,3.64]){
+      beam(mesh,[-1.03,1.36,z],[-.50,2.18,z],.062,c('#a57a43'));
+      beam(mesh,[-.50,2.18,z],[.51,2.18,z],.062,c('#a57a43'));
+      beam(mesh,[.51,2.18,z],[1.03,1.36,z],.062,c('#a57a43'));
+      for(const s of [-1,1])mesh.box(s*1.16-.032,1.02,z,.064,.055,.15,c('#dd9a4a'),M.lamp);
+    }
     for (let row=0;row<3;row++) {
       for (let i=0;i<5-row;i++) {
         const x=(i-(4-row)/2)*.39;
         const y=1.35+row*.284;
         const rear=4.77+i*.071;
         beam(mesh,[x,y,-.74+row*.15],[x+.018,y,rear],.30,[.82,.75,.64],M.bark);
-        mesh.ellipsoid(x+.018,y,rear,.163,.163,.078,wood,M.oak,7,3);
+        const r=.14+((row+i*3)%5)*.011;
+        mesh.ellipsoid(x+.018,y,rear,r,r,.082,wood,M.oak,9,4);
+        for(const factor of [.68,.41])mesh.ellipsoid(x+.018,y,rear+.068+(1-factor)*.015,r*factor,r*factor,.017,c(factor>.5?'#8e704c':'#b5966f'),-1,8,3);
       }
     }
     return mesh;
