@@ -1210,7 +1210,8 @@
           state==='late' ? 'Showing late' : 'Showing in '+left+' min';
         appointment.dataset.state = state;
         if (byId('showing-when').textContent!==when) byId('showing-when').textContent = when;
-        if (byId('showing-who').textContent!==file.client) byId('showing-who').textContent = file.client;
+        const who=file.client+' · '+this.world.features[file.id].name;
+        if (byId('showing-who').textContent!==who) byId('showing-who').textContent=who;
       }
       const course=this.driving && this.arcade.road.find(item=>item.kind==='coin' && distance(p,item)<180);
       const counter=byId('coin-run');
