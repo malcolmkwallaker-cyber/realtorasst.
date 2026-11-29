@@ -150,6 +150,7 @@
       if (this.timer.textContent !== remaining) this.timer.textContent=remaining;
       const score = this.tagged+' / '+this.rivals.length+' tagged';
       if (this.score.textContent !== score) this.score.textContent=score;
+      this.hud.classList.toggle('tag-hit',this.elapsed<(this.hitUntil||0));
       this.hud.classList.toggle('tag-pulse',this.elapsed<this.pulseUntil);
     }
 
@@ -165,14 +166,15 @@
         const center = project(camera,[rival.x,1.12,rival.z]);
         const upper = project(camera,[rival.x+camera.right[0]*.43,1.83,rival.z+camera.right[2]*.43]);
         if (!center || !upper) continue;
-        if (Math.abs(center[0]-.5) > Math.abs(upper[0]-center[0])+.009 ||
-            Math.abs(center[1]-.5) > Math.abs(upper[1]-center[1])+.016) continue;
+        if (Math.abs(center[0]-.5) > Math.abs(upper[0]-center[0])+.026 ||
+            Math.abs(center[1]-.5) > Math.abs(upper[1]-center[1])+.027) continue;
         const range = Math.hypot(this.view.x-rival.x,this.view.z-rival.z);
         let blocked=false;
         for (let i=.20;i<range;i+=.20) if (behindCover(this.view.x+(rival.x-this.view.x)*i/range,this.view.z+(rival.z-this.view.z)*i/range)) {blocked=true;break;}
         if (!blocked && range<distance) { nearest=rival; distance=range; }
       }
       if (nearest) {
+        this.hitUntil=this.elapsed+.33;
         nearest.tagged=true;
         this.tagged++;
       }

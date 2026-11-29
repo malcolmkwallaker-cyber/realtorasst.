@@ -272,6 +272,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .touch-controls { display: none; }
 
 .tag-hud { position: absolute; inset: 0; pointer-events: none; }
+.tag-hit::after {content:'✕';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#9affdc;font:bold 2rem sans-serif;}
 .tag-hud button { pointer-events: auto; }
 .tag-heading, .tag-score {
   position: absolute;
