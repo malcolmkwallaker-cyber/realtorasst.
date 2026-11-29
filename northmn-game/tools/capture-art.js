@@ -47,6 +47,9 @@ ND.captureArt = function captureArt(g) {
       if(id==='cabin')pics.push(at('lane','Shared approach from the porch',[.08,1.56,z-.68],[-width/2-1.85,.75,z-6.42],{zoom:1.24}));
       if(id==='ramble'){
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
+        lot.cabinetAngle=1.44;lot.cabinetTime=100;
+        pics.push(at('trap','Sink, open cabinet and dry trap',[width/2-1.36,.70,z+2.24],[width/2-1.24,.64,z+.60],{interior:true,zoom:1.20}));
+        lot.cabinetAngle=0;
         pics.push(at('outside','Rear outlet and grade',[-width/2+2.25,.94,rear+3.2],[-width/2+.67,.32,rear+.39],{zoom:.84}));
       }else if(id==='hoyt'){
         pics.push(at('rear','Rear door and latch-side jamb',[0,1.10,rear-2.85],[0,1.10,rear-.33],{interior:true,zoom:.91}));

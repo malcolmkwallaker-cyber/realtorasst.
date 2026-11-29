@@ -1330,6 +1330,14 @@
       lot.cabinetTime=seconds;lot.cabinetAngle=(lot.cabinetAngle||0)+(target-(lot.cabinetAngle||0))*(1-Math.exp(-dt*7));
       const pt=toWorld(lot,lot.w/2-2.8+.033+2*.646,-lot.d/2+.813);
       this.renderer.draw(this.cabinetMeshes.get(lot.id),pt.x,lot.y,pt.z,lot.yaw+lot.cabinetAngle);
+      if(lot.cabinetAngle>.30){
+        if(!this.cabinetLight){
+          const light=new Mesh();
+          for(let k=0;k<5;k++)light.quad([.012,.170,-.02-k*.085],[.554,.170,-.02-k*.085],[.539-k*.045,.170,-.105-k*.085],[.026+k*.024,.170,-.105-k*.085],color(['#e2d5b6','#d9cdb0','#d5c9a9','#c8bc9e','#b9ac90'][k]),M.oak);
+          this.cabinetLight=this.renderer.upload(light);
+        }
+        this.renderer.draw(this.cabinetLight,pt.x,lot.y,pt.z,lot.yaw);
+      }
     }
 
     drawSash(lot,seconds) {
