@@ -465,6 +465,17 @@
         mesh.box(side*(1.17+i*.35)-.029,.10,z+.155,.058,.78,.06,painted,M.siding);
       }
     }
+    mesh.floor(-.53,.006,z+.12,1.06,1.87,c('#aa8e6e'),M.boards);
+    mesh.box(1.08,1.30,front-.09,.37,.27,.048,c('#594f40'));
+    mesh.at(1.27,0,front-.12,0,()=>{for(let i=0;i<3;i++)mesh.box(-.128,1.35+i*.052,-.011,.23-i*.035,.012,.01,ivory);});
+    mesh.box(-1.25,1.77,front-.19,.19,.31,.13,charcoal);
+    mesh.box(-1.232,1.82,front-.223,.15,.19,.039,c('#ffdc9c'),M.lamp);
+    for(const side of [-1,1]){
+      mesh.box(side*3.10-.12,0,z+.07,.24,.068,.24,steel);
+      for(const dz of [.093,.255])mesh.round(side*3.10+.093,.068,z+dz,.017,.017,.014,steel,-1,6);
+      mesh.box(side*3.1-.113,.88,z+.073,.226,.052,.232,wood,M.boards);
+    }
+    for(const [x,y,sz,w,h] of steps)mesh.box(x,y+h-.008,sz,w,.018,.052,c('#cfc5ab'));
     // A gabled shelter and a side ramp are characteristic of the Pokegama storefront.
     mesh.quad([-3.6,2.26,z-.15],[-3.6,2.26,front+.25],[0,3.55,front+.25],[0,3.55,z-.15],
       [.80,.84,.82],M.shingles,2.15,2.8);
