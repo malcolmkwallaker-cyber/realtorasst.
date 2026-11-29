@@ -25,7 +25,7 @@
   const SURFACE = Object.freeze({
     asphalt: 0, grass: 1, concrete: 2, siding: 3, shingles: 4, brick: 5,
     oak: 6, bark: 7, gravel: 8, water: 9, needles: 10, cedar: 11, drywall: 12,
-    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11,
+    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11, roadPaint:-12,
   });
 
   function color(hex) {
@@ -388,14 +388,17 @@
         float elevation=beamRay.y/max(1.,length(beamRay.xz));
         float cutoff=1.-smoothstep(.012,.075,elevation);
         float glow=cone*cutoff*(1.-smoothstep(4.,65.,travel))*(.55+.45*max(n.y,0.));
-        float reflective=(vMaterial==-8 || vMaterial==-7)?1.65:1.;
+        float reflective=(vMaterial==-8 || vMaterial==-7 || vMaterial==-12)?1.65:1.;
         lit+=paint*vec3(.92,.80,.61)*glow*reflective*(1.-.55*uDay);
         lit+=vec3(.26,.27,.25)*uSnow*glow*.17;
       }
       if(vMaterial==0){
         float longSeam=abs(fract(vUV.y*1.27+.027*noise(vUV*.95))-.16);
         float seam=(1.-smoothstep(.001,.011+fwidth(vUV.y),longSeam))*smoothstep(.46,.62,noise(vPosition.xz*.055));
-        lit*=(1.-uRain*.28)*(1.-seam*.28);
+        float local=1.-smoothstep(.10,.28,abs(fract(vUV.y*2.65)-.49));
+        vec2 cell=vPosition.xz*.64;float web=abs(fract(cell.x+sin(cell.y*3.0)*.15)-.5);
+        float crack=(1.-smoothstep(.006,.028+fwidth(cell.x),web))*local*smoothstep(.60,.79,noise(vPosition.xz*.083))*(1.-smoothstep(9.,44.,dist));
+        lit*=(1.-uRain*.28)*(1.-seam*.28-crack*.22);
       }else if(vMaterial==8){
         lit*=1.-uRain*.22;
         lit*=.94+.13*noise(vPosition.xz*.33);

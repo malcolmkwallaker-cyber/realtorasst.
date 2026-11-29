@@ -1066,7 +1066,7 @@
           }else this.roadStrip(mesh,s,p,q,-width,width,avenue ? [.85,.87,.86] : [.93,.93,.89],asphalt,y);
           if (avenue) {
             for (const side of [-1, 1]) {
-              this.roadStrip(mesh,s,p,q,side*(width-.41)-.045,side*(width-.41)+.045,white,-1,y+.032);
+              this.roadStrip(mesh,s,p,q,side*(width-.41)-.045,side*(width-.41)+.045,white,M.roadPaint,y+.032);
               this.roadStrip(mesh,s,p,q,side*(width+.73)-.71,side*(width+.73)+.71,shoulderTint,M.gravel,y-.039);
             }
           }
@@ -1085,7 +1085,12 @@
         if (avenue) {
           for (let p = Math.floor(start / 13) * 13; p < end; p += 13) {
             if (p+5 < start) continue;
-            this.roadStrip(mesh,s,Math.max(p,start),Math.min(p+4.5,end),-.067,.067,yellow,-1,.212);
+            const sample=Math.sin((s.a.x+s.a.z+p)*.13),from=Math.max(p,start),to=Math.min(p+4.42+sample*.20,end);
+            if(to>from){
+              const half=.067+sample*.006;
+              this.roadStrip(mesh,s,from,to,-half,half,yellow,M.roadPaint,.212);
+              if(sample>.25 && to-from>2.8)this.roadStrip(mesh,s,from+1.25,from+1.62,.025,half,color('#77776a'),M.asphalt,.216);
+            }
           }
         }
         if ((urban || avenue) && end-start > 11) {
