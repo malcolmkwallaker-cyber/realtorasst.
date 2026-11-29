@@ -27,6 +27,7 @@ ND.captureArt = function captureArt(g) {
   for(const [i,lot] of Object.values(w.features).entries()){
     const {id,w:width,d}=lot,z=-d/2,rear=d/2;
     w.warm(lot.x,lot.z);w.unlocked.add(id);
+    const door=w.doors.find(entry=>entry.site===lot);if(door)door.openSince=0;
     const at=(...args)=>shot(lot,...args);
     const off=[-8,-6,-10,-7,5,8][i];
     const exterior=['Office approach','Front walk','Cabin and shared approach','West Howard frontage','Kennedy Drive entry','Hillside approach'][i];

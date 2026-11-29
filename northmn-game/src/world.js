@@ -153,7 +153,7 @@
       this.features = Object.fromEntries(sites.map((site) => [site.id, this.makeSite(site)]));
       this.unlocked = new Set();
       this.doors = Object.values(this.features).filter((site) => site.type !== 'office').map((site) => ({
-        site, mesh:renderer.upload(Models.lockedDoor(site)),
+        site, pivot:toWorld(site,.52,-site.d/2+.035), openSince:null, mesh:renderer.upload(Models.lockedDoor(site)),
       }));
       this.sold = new Set();
       this.soldSigns = Object.values(this.features).filter((site) => site.type !== 'office').map((site) => {
@@ -1538,14 +1538,21 @@
       const desk=this.partnerDesk;
       if (this.hasReferralBoard && Math.hypot(player.x-desk.x,player.z-desk.z)<240) render.draw(this.partnerMesh,desk.x,desk.y,desk.z,desk.yaw);
       if (this.hasReferralBoard && Math.hypot(player.x-this.features.office.x,player.z-this.features.office.z)<25) render.draw(this.referralBoard);
-      for (const { site,mesh } of this.doors) {
-        if (!this.unlocked.has(site.id) && Math.hypot(site.x-player.x,site.z-player.z) < 240) render.draw(mesh);
-      }
+      for(const entry of this.doors)if(Math.hypot(entry.site.x-player.x,entry.site.z-player.z)<240)this.drawEntryDoor(entry,seconds);
       for (const { site,mesh } of this.soldSigns) {
         if (this.sold.has(site.id) && Math.hypot(site.x-player.x,site.z-player.z) < 320) render.draw(mesh);
       }
       this.drawPeopleAndVehicles(player,car,seconds,showPlayer,carView,
         (x,z,radius) => visibleFrom(camera,x,z,radius));
+    }
+
+    drawEntryDoor(entry,seconds) {
+      const {site,pivot}=entry;
+      if(!this.unlocked.has(site.id))entry.openSince=null;
+      else if(entry.openSince===null)entry.openSince=seconds;
+      const t=entry.openSince===null?0:Math.min(1,Math.max(0,(seconds-entry.openSince)/.42));
+      const yaw=site.yaw-Math.PI*.49*t*t*(3-2*t);
+      this.renderer.draw(entry.mesh,pivot.x,site.y+.002,pivot.z,yaw);
     }
 
     drawShadows(center, player, car, seconds, showPlayer) {
@@ -1555,9 +1562,7 @@
         if (near((tile.ix+.5)*CHUNK,(tile.iz+.5)*CHUNK,CHUNK*.71)) render.draw(tile.mesh);
       }
       for (const lot of this.fixedMeshes) if (near(lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
-      for (const { site,mesh } of this.doors) {
-        if (!this.unlocked.has(site.id) && near(site.x,site.z,9)) render.draw(mesh);
-      }
+      for(const entry of this.doors)if(near(entry.site.x,entry.site.z,9))this.drawEntryDoor(entry,seconds);
       for (const { site,mesh } of this.soldSigns) {
         if (this.sold.has(site.id) && near(site.x,site.z,12)) render.draw(mesh);
       }

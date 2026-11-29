@@ -65,8 +65,10 @@
   function door(mesh, x, z, w, tint, open = false, height = 2.14) {
     for (const side of [x - .06, x + w]) mesh.box(side, 0, z - .02, .06, height + .06, .10, ivory);
     mesh.box(x - .06, height, z - .02, w + .12, .075, .10, ivory);
-    mesh.box(x+w-.012,.90,z-.046,.034,.16,.06,steel);
-    for(const hinge of [.31,1.78])mesh.box(x-.022,hinge,z-.018,.045,.14,.041,steel);
+    const hingeX=open==='moving'?x+w:x, latchX=open==='moving'?x:x+w;
+    mesh.box(latchX-.012,.90,z-.046,.034,.16,.06,steel);
+    for(const hinge of [.31,1.78])mesh.box(hingeX-.022,hinge,z-.018,.045,.14,.041,steel);
+    if (open === 'moving') return;
     if (open === 'outside') {
       const edge = x+w+.045;
       mesh.box(edge,.015,z-.14,w*.92,height-.01,.065,tint,M.oak);
@@ -585,7 +587,7 @@
       facade(pane+windowW,0,right-pane-windowW,h);
     }
     mesh.box(-width / 2, 2.16, front, width, h - 2.16, wallDepth, wall, material, 1.25);
-    door(mesh, -width / 2, front + .038, width, cabin ? c('#715c46') : c('#556058'), office?'outside':true);
+    door(mesh, -width / 2, front + .038, width, cabin ? c('#715c46') : c('#556058'), office?'outside':'moving');
     if (!office) landing(mesh, width + .77, front, 0, 1.38);
     for (const s of [-1, 1]) {
       const windowWidth = office ? 3.88 : 2.02;
@@ -1081,13 +1083,16 @@
 
   function lockedDoor(lot) {
     const mesh = new Mesh();
-    mesh.at(lot.x,lot.y,lot.z,lot.yaw,() => {
-      const z = -lot.d / 2 + .035;
-      mesh.box(-.52, .012, z, 1.04, 2.15, .063, lot.type === 'cabin' ? c('#6e5136') : c('#58635b'), M.oak);
-      mesh.box(-.37, 1.23, z-.025, .74, .68, .027, glass, M.glass);
-      mesh.box(.34, .96, z-.035, .085, .068, .068, steel);
-      mesh.box(.37, .82, z-.053, .075, .083, .056, charcoal);
-    });
+    mesh.box(-1.04,.013,0,1.04,2.13,.061,lot.type==='cabin'?c('#6e5136'):c('#58635b'),M.oak);
+    for(const face of [-.012,.062]){
+      mesh.box(-.90,1.24,face,.76,.66,.015,glass,M.glass);
+      mesh.box(-1.008,.081,face,.973,.203,.014,c('#837f71'),M.paint);
+      const knob=face<0?-.061:.074;
+      mesh.box(-.96,.886,face,.066,.170,.015,steel);
+      mesh.box(-.944,.954,knob,.036,.037,.068,steel);
+      mesh.box(-.943,.964,face<0?-.079:.127,.141,.032,.023,steel);
+    }
+    mesh.box(-1.005,.015,-.003,.971,.042,.064,c('#574d3c'),M.oak);
     return mesh;
   }
 
