@@ -1386,6 +1386,10 @@
         const rate = this.renderer.low ? (this.started?30:16) :
           (this.started && !this.renderer.software ? 60 : 30);
         this.frameDirty = false;
+        if(this.started && !this.ui.panel && this.lastDraw && timestamp-this.lastDraw<500) {
+          const sample=1000/Math.max(1,timestamp-this.lastDraw);
+          this.sceneFps=this.sceneFps?mix(this.sceneFps,sample,.08):sample;
+        }
         this.lastDraw = timestamp;
         this.nextDraw = timestamp+(1000/rate-1.5);
       }
