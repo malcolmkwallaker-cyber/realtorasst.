@@ -362,8 +362,14 @@
         float reflectivity = .23;
         if (!uLow) {
           vec2 wave = vPosition.xz;
-          n = normalize(n+vec3(sin(dot(wave,vec2(.74,.43))+uTime*1.6),0.,
-            cos(dot(wave,vec2(.32,-.96))+uTime*1.27))*.055);
+          float shelter=.48+.52*noise(wave*.025);
+          float footprint=1.-smoothstep(36.,420.,dist);
+          float crest=sin(dot(wave,vec2(.54,.31))+uTime*1.17);
+          float crosswind=cos(dot(wave,vec2(.24,-.71))+uTime*.94);
+          n=normalize(n+vec3(crest,0.,crosswind)*(.020+.039*footprint)*shelter);
+          lit=mix(lit,uHaze,(.04+.025*crest)*shelter);
+          float shoreReflection=smoothstep(.50,.73,noise(vec2(wave.x*.031+crest*.008,wave.y*.009)));
+          lit*=1.-shoreReflection*.12*(1.-footprint*.56);
           reflectivity = .24+.55*pow(1.-max(0.,dot(n,-dir)),4.);
         }
         float glint = uLow ? 0. : pow(max(0., dot(reflect(dir,n),uSun)), 116.);
