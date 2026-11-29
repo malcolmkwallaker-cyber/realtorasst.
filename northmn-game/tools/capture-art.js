@@ -6,7 +6,7 @@ ND.captureArt = function captureArt(g) {
   const out={};const r=g.renderer,w=g.world;
   r.setQuality('high');r.resize();
   const aspect=g.canvas.width/g.canvas.height;
-  function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false,shack=false}={}){
+  function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false,shack=false,laneSurvey=false}={}){
     const p=ND.toWorld(lot,eye[0],eye[2]),t=ND.toWorld(lot,look[0],look[2]);
     const pitch=Math.atan2(look[1]-eye[1],Math.hypot(t.x-p.x,t.z-p.z));
     const cam=ND.frame([p.x,lot.y+eye[1],p.z],Math.atan2(t.x-p.x,p.z-t.z),interior?0:pitch,aspect,zoom);
@@ -25,6 +25,21 @@ ND.captureArt = function captureArt(g) {
     const evidence=w.evidence(lot,id);
     const projected=evidence?ND.project(cam,[evidence.x,lot.y+evidence.markerHeight,evidence.z]):null;
     const c=document.createElement('canvas');c.width=640;c.height=384;c.getContext('2d').drawImage(g.canvas,0,0,640,384);
+    if(laneSurvey){
+      const ctx=c.getContext('2d'),park=lot.parking,road=w.geo.nearest(park.x,park.z,90,s=>s.name===lot.road.segment.name)||lot.road;
+      const offset=Math.hypot(park.x-road.x,park.z-road.z)||1,f=(road.segment.width/2-.8)/offset;
+      const start={x:road.x+(park.x-road.x)*f,z:road.z+(park.z-road.z)*f};
+      const fork=ND.toWorld(lot,-lot.w/2-1.8,-lot.d/2-5.5),end=ND.toWorld(lot,-lot.w/2-7.8,lot.d/2+2.1);
+      const mark=(path,ink,dashes)=>{
+        const pixels=path.map(pt=>ND.project(cam,[pt.x,w.height(pt.x,pt.z)+.13,pt.z])).filter(Boolean);
+        if(pixels.length<2)return;
+        const trace=()=>{ctx.beginPath();pixels.forEach(([x,y],i)=>i?ctx.lineTo(x*640,y*384):ctx.moveTo(x*640,y*384));ctx.stroke();};
+        ctx.lineWidth=4.8;ctx.strokeStyle='#24332c';ctx.setLineDash([]);trace();
+        ctx.lineWidth=2.6;ctx.strokeStyle=ink;ctx.setLineDash(dashes);trace();
+      };
+      for(const side of [-1,1])mark([start,fork,end].map(pt=>({x:pt.x+Math.cos(lot.yaw)*side*.81,z:pt.z+Math.sin(lot.yaw)*side*.81})),'#f8da92',[6,4]);
+      mark([start,park],'#f7edcf',[3,4]);ctx.setLineDash([]);
+    }
     return {id,name,eye:[eye[0],eye[2]],aim:[look[0],look[2]],marker:projected?.map(n=>Math.round(n*1000)/1000),src:c.toDataURL('image/webp',.79)};
   }
   for(const [i,lot] of Object.values(w.features).entries()){
@@ -45,6 +60,11 @@ ND.captureArt = function captureArt(g) {
       pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[1.54,1.03,z+1.83]:id==='range'?[width/2-2.62,1.34,lot.partitionZ-1.83]:[.8,1.38,-.42],target,{interior:true}));
       if(id==='hoyt')pics.push(at('hall','Hall opening and second bedroom',[-.43,1.53,z+.69],[lot.hallX+.27,1.30,lot.partitionZ+1.1],{interior:true,zoom:1.17}));
       if(id==='cabin')pics.push(at('lane','Shared approach from the porch',[.08,1.56,z-.68],[-width/2-1.85,.75,z-6.42],{zoom:1.24}));
+      if(id==='cabin'){
+        const eye=[-width/2-2.25,26,z-1],look=[-width/2-2.25,0,z+1.1];
+        pics.push(at('aerial','Cabin and adjoining lot',eye,look,{zoom:1.08}));
+        pics.push(at('agreement','Shared lane on the tourable lots',eye,look,{zoom:1.08,laneSurvey:true}));
+      }
       if(id==='ramble'){
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
         lot.cabinetAngle=1.44;lot.cabinetTime=100;
