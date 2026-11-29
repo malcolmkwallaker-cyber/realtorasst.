@@ -1111,7 +1111,7 @@
     return mesh;
   }
 
-  function deer() {
+  function deer(phase=0) {
     const mesh=new Mesh();
     const coat=c('#9b7550');
     const hoof=c('#3d332b');
@@ -1121,10 +1121,12 @@
     mesh.ellipsoid(0,1.39,-.94,.104,.079,.092,hoof,-1,7,4);
     mesh.ellipsoid(0,1.04,.65,.094,.13,.145,ivory,-1,6,4);
     for (const side of [-1,1]) {
-      mesh.ellipsoid(side*.145,1.63,-.59,.079,.12,.066,coat,-1,7,4);
+      mesh.ellipsoid(side*(.145+.026*Math.sin(phase+side)),1.63+side*.019*Math.sin(phase),-.59,.079,.12,.066,coat,-1,7,4);
       for (const z of [-.32,.40]) {
-        beam(mesh,[side*.16,.87,z],[side*.19,.095,z+side*.062],.074,coat);
-        mesh.box(side*.19-.046,.074,z+side*.062-.039,.091,.089,.10,hoof);
+        const stride=Math.sin(phase)*side*Math.sign(z)*.19,lift=Math.max(0,stride)*.45;
+        beam(mesh,[side*.16,.87,z],[side*.18,.44,z+stride*.50],.09,coat);
+        beam(mesh,[side*.18,.44,z+stride*.50],[side*.19,.095+lift,z+stride],.063,coat);
+        mesh.box(side*.19-.046,.039+lift,z+stride-.039,.091,.089,.10,hoof);
       }
     }
     return mesh;

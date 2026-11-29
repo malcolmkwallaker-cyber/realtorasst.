@@ -1567,7 +1567,11 @@
       }
       if (this.deer && visible(this.deer.x,this.deer.z,1.2)) {
         const d=this.deer;
-        render.draw(this.deerMesh,d.x,this.height(d.x,d.z)+Math.sin(d.age*14)*.036,d.z,d.yaw);
+        const pose=d.age<1.05?0:Math.floor(d.age*9)%8;
+        this.deerPoses??=new Map([[0,this.deerMesh]]);
+        if(!this.deerPoses.has(pose))this.deerPoses.set(pose,render.upload(Models.deer(pose*Math.PI/4)));
+        const crouch=d.age>.78 && d.age<1.15?-.049:0;
+        render.draw(this.deerPoses.get(pose),d.x,this.height(d.x,d.z)+crouch+Math.sin(pose*Math.PI/2)*.021,d.z,d.yaw);
       }
       if (!carView && Math.hypot(car.x-player.x,car.z-player.z)<340 && visible(car.x,car.z,3)) {
         const base=this.height(car.x,car.z)+.055;
