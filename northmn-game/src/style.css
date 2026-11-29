@@ -481,7 +481,10 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .offer-form .actions, .offer-form p { grid-column: 1 / -1; margin-top: 3px; }
 .form-error { color: #fed2b3 !important; }
 .dialog-copy { display: grid; grid-template-columns: minmax(0,1fr); grid-auto-rows: max-content; gap: 9px; }
-.window:has(.dialog-copy) { max-height: min(100%,840px); }
+.window:has(.dialog-copy) { max-height:min(100%,840px); min-height:0; }
+.window:has(.dialog-copy) .window-content { min-height:0; overflow-y:auto; overflow-wrap:anywhere; scrollbar-gutter:stable; touch-action:pan-y; }
+.dialog-copy > p { max-height:none; white-space:normal; overflow:visible; }
+@media (max-height:480px) { .overlay:not(.phone) { padding:4px; } .window h2 { margin:.3em 0; } }
 .control-list { display: grid; gap: 10px; padding: 0; margin: 15px 0; list-style: none; }
 .control-list li { display: flex; align-items: center; gap: 10px; color: #dde6d9; font-size: .86rem; }
 .control-list kbd { min-width: 65px; padding: 4px; text-align: center; }
