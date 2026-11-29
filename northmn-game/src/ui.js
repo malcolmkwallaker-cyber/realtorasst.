@@ -1125,10 +1125,26 @@
       ]);
     }
 
+    saveSlots() {
+      const g=this.game,actions=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
+      for(let i=1;i<=3;i++) {
+        const key='north-desk-slot-'+i;
+        let slot;try {slot=JSON.parse(localStorage.getItem(key));} catch {}
+        const label='Slot '+i;
+        lines.push(label+' · '+(slot?.career?time(slot.career.minute,true)+' · '+money(slot.career.cash):'Empty'));
+        const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
+        actions.push(button('Save to '+label,()=>slot?this.dialog('Replace '+label+'?',['The existing snapshot will be replaced.'],[button('Replace snapshot',write),button('Cancel',()=>this.saveSlots())]):write()));
+        if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Continue from this snapshot.'],[
+          button('Load snapshot',()=>{g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
+      }
+      this.dialog('Career saves',lines,actions);
+    }
+
     pause() {
       const g = this.game;
       const actions = [
         button('Back to work',() => this.close(),true),
+        button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),

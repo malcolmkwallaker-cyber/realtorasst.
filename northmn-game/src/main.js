@@ -182,7 +182,10 @@
         driving:this.driving,
         destination:this.gps?.id || null,
       };
-      if (ND.persist(data)) this.saved = data;
+      if (ND.persist(data)) {
+        this.saved=data;
+        this.savedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+      }
     }
 
     syncDoors() {
