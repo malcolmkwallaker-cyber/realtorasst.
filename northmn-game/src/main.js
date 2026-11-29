@@ -263,7 +263,9 @@
     }
 
     graphicsLabel() {
-      byId('title-graphics').querySelector('strong').textContent = this.renderer.qualityLabel;
+      const label=this.renderer.qualityLabel;
+      byId('title-graphics').querySelector('strong').textContent=label;
+      byId('title-graphics').title='Current preset · '+label+(this.renderer.adaptiveGraphics?' · Automatic performance adjustment enabled':' · Saved for this browser');
     }
 
     setGraphics(mode,automatic=false) {

@@ -1207,7 +1207,7 @@
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         button('Tanya’s laser tag',() => this.tagInvite()),
-        button('Graphics · '+g.renderer.qualityLabel,() => this.graphics()),
+        button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
         button('First-day tutorial',() => this.tutorial()),
         button('End workday',() => this.endWorkday()),
