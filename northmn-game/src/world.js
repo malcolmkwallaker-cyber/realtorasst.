@@ -1075,6 +1075,15 @@
                   mesh.box(-.56+j*.09,j*.19,-2.55+j*.29,1.29-j*.16,.25,5.4-j*.56,tint,M.granite);
                 }
                 for(let k=0;k<6;k++)mesh.ellipsoid(-.69,.06,k*.68-2.13,.18,.11,.23,color('#8e8072'),M.granite,5,3);
+                mesh.box(-.27,.80,-1.68,.78,.082,3.41,color('#6c6b4f'),M.grass);
+                for(const [j,along] of [-1.82,-1.04,.43,1.48].entries()){
+                  const rise=.22+j%2*.18,face=-.56+(j%3)*.09;
+                  Models.beam(mesh,[face-.004,rise,along],[face-.01,rise+.20,along+.13],.019,color('#666457'));
+                  Models.beam(mesh,[face-.014,rise+.02,along+.03],[face-.017,rise+.20,along+.16],.012,color('#b2a193'));
+                  if(j%2===0)mesh.triangle([face-.021,rise,along-.03],[face-.023,rise,along+.031],[face-.025,.055,along+.025],color('#686d60'));
+                }
+                Models.shrub(mesh,.43,.84,.64,.32);
+                if((ix+iz)%4===0){const rr=rng(ix*59+iz);mesh.at(.39,.85,-1.17,0,()=>Models.pine(mesh,1.24,rr,true));}
               });
             }
           }
