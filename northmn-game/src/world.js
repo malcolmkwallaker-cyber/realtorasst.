@@ -930,6 +930,27 @@
       const segments = this.geo.roads.area(x0-11,z0-11,x0+CHUNK+11,z0+CHUNK+11);
       this.drawRoads(mesh,segments,x0,z0,urban,boxes);
       this.shoreline(mesh,x0,z0,CHUNK);
+      if(!urban && segments.length){
+        const road=segments.find(s=>s.length>25 && s.type<=2);
+        if(road){
+          const rx=(road.a.x+road.b.x)*.5,rz=(road.a.z+road.b.z)*.5;
+          const range=dist<17000 && ['Hibbing','Virginia','Hoyt Lakes'].includes(center.name);
+          for(const side of [-1,1]){
+            const x=rx-road.dz/road.length*side*(road.width/2+4),z=rz+road.dx/road.length*side*(road.width/2+4);
+            if(!inTile(x,z,x0,z0,CHUNK) || this.geo.wet(x,z))continue;
+            const grade=this.geo.height(x,z)-this.geo.height(rx,rz);
+            if(grade>.70 || range && ((ix+iz)%5===0)){
+              mesh.at(x,this.geo.height(x,z)-.32,z,road.heading,()=>{
+                for(let j=0;j<4;j++){
+                  const tint=color(range?['#92745e','#846853','#a0846e','#696e59'][j]:['#8c867b','#817b70','#a49c8a','#6b765a'][j]);
+                  mesh.box(-.56+j*.09,j*.19,-2.55+j*.29,1.29-j*.16,.25,5.4-j*.56,tint,M.granite);
+                }
+                for(let k=0;k<6;k++)mesh.ellipsoid(-.69,.06,k*.68-2.13,.18,.11,.23,color('#8e8072'),M.granite,5,3);
+              });
+            }
+          }
+        }
+      }
       if (urban) {
         for (let i = 9; i < CHUNK; i += 22) {
           for (let j = 9; j < CHUNK; j += 23) {
