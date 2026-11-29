@@ -959,6 +959,10 @@
                   mesh.ellipsoid(...p,rad,.13,rad*.78,color(j?'#777e70':'#8d8877'),M.granite,6,3);
                 }
                 if(marsh){
+                  const bend=r()*.26;
+                  mesh.quad(at(-half,-.80,.036),at(-.22,-.27,.037),at(-.32,-.06,.037),at(-half,-.44,.037),color('#736954'));
+                  mesh.quad(at(-.25,-.27,.037),at(half,.16+bend,.037),at(half,.41+bend,.037),at(-.31,-.06,.037),color('#6b6655'));
+                  for(let j=0;j<3;j++)mesh.quad(at(-half+j*.23,.70+j*.15,.027),at(-.38+j*.29,.79+j*.15,.027),at(-.36+j*.29,.831+j*.15,.027),at(-half+j*.23,.727+j*.15,.027),color('#667d71'));
                   const p=at(-1.82,-.54,.044);
                   mesh.ellipsoid(...p,.55,.018,.27,color('#60736a'),-1,7,3);
                   if(r()>.78){

@@ -444,7 +444,8 @@
           float calm=(1.-uRain)*smoothstep(.10,.63,abs(dir.y))*(1.-shelter);
           float morning=smoothstep(.03,.24,uSun.y)*(1.-smoothstep(.32,.65,uSun.y))*smoothstep(-.15,.35,uSun.x);
           float footprint=1.-smoothstep(36.,420.,dist);
-          float crest=sin(dot(wave,vec2(.54,.31))+uTime*1.17);
+          float offshore=mix(.67,1.,shelter);
+          float crest=sin(dot(wave,vec2(.54,.31))*offshore+uTime*1.17);
           float crosswind=cos(dot(wave,vec2(.24,-.71))+uTime*.94);
           n=normalize(n+vec3(crest,0.,crosswind)*(.020+.039*footprint)*shelter);
           lit=mix(lit,uHaze,(.04+.025*crest)*shelter*(1.-uMist*.35));
@@ -452,7 +453,7 @@
           lit*=1.-shoreReflection*.12*(1.-footprint*.56);
           reflectivity = (.24+.55*pow(1.-max(0.,dot(n,-dir)),4.)+calm*morning*.20)*(1.-uMist*.32);
         }
-        float glint = uLow ? 0. : pow(max(0., dot(reflect(dir,n),uSun)), 116.);
+        float glint = uLow ? 0. : pow(max(0., dot(reflect(dir,n),uSun)), mix(175.,104.,clamp(uSun.y,0.,1.)));
         vec3 reflection=reflect(dir,n);
         float moon=uLow?0.:pow(max(0.,dot(reflection,normalize(vec3(-uSun.x,.30,-uSun.z)))),174.);
         lit = mix(lit,skyColor(reflection),reflectivity)+glint*.78*uDay*sun+vec3(.34,.42,.52)*moon*(1.-uDay)*(1.-uRain);
