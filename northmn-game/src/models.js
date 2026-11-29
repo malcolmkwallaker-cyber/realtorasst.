@@ -691,7 +691,7 @@
         for(const edge of [x+.04,x+windowWidth-.07])mesh.box(edge,.85,front+.035,.027,1.36,.038,charcoal);
         for(let i=0;i<(s<0?4:2);i++)mesh.box(x+.05,2.17-i*.092,front+.12,windowWidth-.1,.052,.05,c('#b7b4a1'));
       }
-      if (type === 'brick') window(mesh, s * w * .27 - 1.0, 3.43, front, 2, 1.25);
+      if (type==='brick'){const upperFloor=2.55,upperSill=upperFloor+.92;window(mesh,s*w*.27-1,upperSill,front,2,1.25);}
       mesh.at(s * (w / 2 + .01), 0, .14, s * Math.PI / 2, () => {
         window(mesh, -1.32, 1.06, 0, 2.64, 1.1,false,lot.id==='duluth' && s===1);
         if(lot.id==='duluth' && s===1){
