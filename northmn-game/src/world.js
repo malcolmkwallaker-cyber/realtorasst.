@@ -1866,10 +1866,10 @@
       const deer=this.deer;
       if (deer) {
         deer.age+=dt;
-        const progress=clamp((deer.age-1.05)/4.8,0,1);
+        const progress=clamp((deer.age-1.05)/4.8,0,1.23);
         deer.x=deer.startX+deer.dx*progress;
         deer.z=deer.startZ+deer.dz*progress;
-        if (deer.age>6.2) this.deer=null;
+        if (deer.age>7.18) this.deer=null;
         return;
       }
       if (!driving || car.speed<4.8) return;
@@ -2207,7 +2207,7 @@
           if(!visible(x,z,1.23))continue;
           const far=Math.hypot(x-player.x,z-player.z)>75,pose=age<.98?0:Math.floor(age*9+i)%8,key=far?'far':pose;
           if(!this.deerPoses.has(key))this.deerPoses.set(key,render.upload(Models.deer(pose*Math.PI/4,far)));
-          const crouch=age>.78 && age<1.15?-.049:0;
+          const crouch=age<1.15?-.072*Math.sin(Math.min(1,Math.max(0,(age-.42)/.73))*Math.PI):-.72*clamp((age-5.65)/1.45,0,1);
           render.draw(this.deerPoses.get(key),x,this.height(x,z)+crouch+Math.sin(pose*Math.PI/2)*.021,z,d.yaw);
         }
       }
