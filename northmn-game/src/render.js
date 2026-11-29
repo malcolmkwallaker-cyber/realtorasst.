@@ -363,6 +363,13 @@
       float sun = sunlight(shadow);
       vec3 light = mix(vec3(.26,.31,.42), vec3(.42,.47,.54), uDay) + bounce;
       light += uSunTint * (shadow * sun * uDay * (1. - uRain * .68));
+      if(!indoors && (vMaterial==3 || vMaterial==11 || vMaterial==5)){
+        float shade=(1.-shadow*sun)*max(0.,-n.z);
+        light+=vec3(-.012,.011,.052)*shade*uDay;
+        float east=max(0.,n.x)*max(0.,uSun.x)*(1.-smoothstep(.20,.74,uSun.y));
+        light+=vec3(.13,.058,.014)*east*uDay;
+        if(uRoom){float upper=smoothstep(1.75,2.9,vPosition.y-uRoomCenter.y);light+=vec3(.055,.046,.031)*upper*uDay;}
+      }
       if (indoors) {
         vec2 delta=vPosition.xz-uRoomCenter.xz;
         vec2 axis=vec2(-uRoomAxis.y,uRoomAxis.x);
