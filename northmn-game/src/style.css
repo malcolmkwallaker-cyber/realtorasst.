@@ -139,7 +139,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-vi
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-button:disabled { opacity: .45; cursor: default; }
+button:disabled {opacity:1;color:#b2bdb5;background:#2d3831;border-color:#68786b;cursor:default}.active-save-slot{border:2px solid #e9ce98;border-radius:.4rem;padding:.35rem}
 button:not(:disabled) { cursor: pointer; }
 kbd {
   border: 1px solid #eee9d37c;

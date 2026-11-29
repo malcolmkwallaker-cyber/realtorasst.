@@ -1600,13 +1600,14 @@
         const label='Slot '+i;
         if(slot?.career)shots.push({slot:i,photo:this.locationPhoto(slot),hour:slot.career.minute%1440/60});
         lines.push(label+' · '+(slot?.career?time(slot.career.minute,true)+' · '+money(slot.career.cash):'Empty'));
-        const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
+        const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.activeSlot=i;this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
         actions.push(button('Save to '+label,()=>slot?this.dialog('Replace '+label+'?',['The existing snapshot will be replaced.'],[button('Replace snapshot',write),button('Cancel',()=>this.saveSlots())]):write()));
         if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Continue from this snapshot.'],[
-          button('Load snapshot',()=>{g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
+          button('Load snapshot',()=>{this.activeSlot=i;g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
       }
       this.dialog('Career saves',lines,actions);
       const linesEl=this.content.querySelectorAll('.dialog-copy p');
+      if(this.activeSlot && shots.some(item=>item.slot===this.activeSlot)){linesEl[this.activeSlot].classList.add('active-save-slot');linesEl[this.activeSlot].setAttribute('aria-current','true');}
       for(const {slot,photo,hour} of shots){const img=document.createElement('img');img.className='resume-preview';img.src=photo.src;img.alt=photo.name;
         linesEl[slot].prepend(img,document.createTextNode(hour<6||hour>19?' ☾ ':' ☀ '));}
     }
