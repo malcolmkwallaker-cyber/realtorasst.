@@ -1113,6 +1113,11 @@
         return r.stage==='booked' && !r.coveredBy && r.showAt+c.showingGrace<c.nextWorkday;
       });
       const copies = ['Wrap up at the office and resume '+time(c.nextWorkday,true)+'.'];
+      const tomorrow=ND.files.flatMap(file=>{
+        const r=c.state.files[file.id],at=({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];
+        return Number.isFinite(at) && Math.floor(at/1440)===c.day.index+1?[{at,name:file.client,stage:status[r.stage]}]:[];
+      }).sort((a,b)=>a.at-b.at);
+      copies.push(tomorrow.length?'Tomorrow · '+tomorrow.map(a=>time(a.at)+' · '+a.name+' · '+a.stage).join(' / '):'Tomorrow has no booked appointments.');
       if (pending.length) copies.push('Any uncovered showings that expire before then will be missed. '+pending.map((file)=>file.client).join(', ')+'.');
       this.dialog('End workday',copies,[
         button('Finish today',() => this.dailyReport(g.endWorkday(),true),true),
