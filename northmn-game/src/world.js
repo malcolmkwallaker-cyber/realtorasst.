@@ -1181,7 +1181,7 @@
       const front=-lot.d/2;
       const anchors={
         ramble:{living:[-lot.w*.27,front+.28,1.05],kitchen:[lot.w/2-1.4,front+.75,.99],rear:[-.48,lot.d/2-.31,.58]},
-        range:{kitchen:[lot.w/2-.34,front+3.95,1.15],roof:[2.84,1.6,2.74+1.68*(1-2.84/(lot.w/2+.32))+.18],rear:[-.29,lot.d/2-.79,.073]},
+        range:{kitchen:[lot.w/2-1.80,lot.partitionZ-.20,1.37],roof:[2.84,1.6,2.74+1.68*(1-2.84/(lot.w/2+.32))+.18],rear:[-.29,lot.d/2-.79,.073]},
         cabin:{kitchen:[.83,front+.79,.55],rear:[-.13,lot.d/2-.31,1.36]},
         hoyt:{rear:[.48,lot.d/2-.36,1.17],kitchen:[lot.w/2-.32,-1.82,1.41]}
       };

@@ -436,13 +436,14 @@
         mesh.ellipsoid(outlet+(scatter()-.50)*.55,.007+scatter()*.042,wall+.14+scatter()*.77,r,r*.50,r*1.3,c(i%2?'#7c7464':'#a79a80'),M.granite,5,2);
       }
     } else if (lot.id==='range') {
-      mesh.box(w/2-.309,1.06,-d/2+3.78,.093,.44,.39,c('#797d76'));
-      mesh.box(w/2-.318,1.14,-d/2+3.86,.035,.25,.19,c('#555956'));
-      mesh.box(w/2-.35,.97,-d/2+3.88,.03,.16,.11,ivory);
-      for(const dz of [3.90,3.95])mesh.box(w/2-.36,1.04,-d/2+dz,.018,.045,.012,charcoal);
-      const panelX=w/2-.355;
-      for(const dz of [3.87,3.99])for(const dx of [-.03,.03])
-        mesh.box(panelX,.983,-d/2+dz+dx,.012,.043,.012,charcoal);
+      const px=w/2-1.80,pz=lot.partitionZ-.15;
+      mesh.box(px-.27,1.06,pz,.54,.62,.10,c('#748277'),M.paint);
+      mesh.box(px-.22,1.11,pz-.018,.44,.51,.022,c('#505b55'));
+      for(let row=0;row<5;row++)for(let col=0;col<2;col++)
+        mesh.box(px-.15+col*.18,1.16+row*.079,pz-.037,.108,.047,.022,c('#333d37'));
+      mesh.box(px-.21,1.52,pz-.042,.37,.055,.016,c('#d5c6a3'));
+      mesh.box(px+.34,.72,pz,.19,.26,.036,ivory);
+      for(const dy of [.78,.89])for(const dx of [.39,.45])mesh.box(px+dx,dy,pz-.011,.019,.049,.014,charcoal);
       for(let j=0;j<5;j++){
         const x=-.94+j*.29,y=.034-Math.sin(j*Math.PI/4)*.024;
         mesh.box(x,y,rear-.70,.277,.027,.65,c(j%2?'#997a5c':'#aa8968'),M.boards);

@@ -36,8 +36,8 @@ ND.captureArt = function captureArt(g) {
       pics.push(at('night','Porch after dusk',[2.6,1.67,z-6.8],[0,1.19,z],{hour:20.4}));
     }else{
       pics.push(at('living','Living room and front sash',[.40,1.50,lot.partitionZ-.28],[-width*.27,1.4,z+.4],{interior:true}));
-      const target=id==='cabin'?[.83,.57,z+.56]:id==='range'?[width/2-.32,1.21,z+3.96]:[width/2-1.42,.90,z+.55];
-      pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[.06,.98,z+1.98]:id==='range'?[width/2-1.65,1.19,z+3.70]:[.8,1.38,-.42],target,{interior:true}));
+      const target=id==='cabin'?[.83,.57,z+.56]:id==='range'?[width/2-1.62,1.17,lot.partitionZ-.14]:[width/2-1.42,.90,z+.55];
+      pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[.06,.98,z+1.98]:id==='range'?[width/2-2.62,1.34,lot.partitionZ-1.83]:[.8,1.38,-.42],target,{interior:true}));
       if(id==='ramble'){
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
         pics.push(at('outside','Rear outlet and grade',[-width/2+2.25,.94,rear+3.2],[-width/2+.67,.32,rear+.39],{zoom:.84}));
