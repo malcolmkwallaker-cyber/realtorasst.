@@ -1086,7 +1086,8 @@
     const skin = c(agent.skin || '#c69173');
     const denim = c('#384653');
     const shoe = c('#3a3532');
-    const torso = heavy ? .363 : agent.style === 'long' || agent.style === 'bob' || short ? .195 : .215;
+    const signature=Array.from(agent.id||'').reduce((total,ch)=>(total*7+ch.charCodeAt(0))%113,0);
+    const torso = heavy ? .363 : (agent.style === 'long' || agent.style === 'bob' || short ? .195 : .215)+(signature%11-5)*.0035;
     if(gesture==='distance'){
       mesh.ellipsoid(0,1.059*h,0,torso,.323*h,heavy?.234:.14,jacket,M.cloth,7,4);
       mesh.ellipsoid(0,1.548*h,-.006,.106,.143*h,.111,skin,M.skin,7,4);
@@ -1146,6 +1147,10 @@
       }
     }
     mesh.ellipsoid(0,1.067*h,heavy?-.016:0,torso,.313*h,heavy?.246:.131,jacket,-1,12,7);
+    if(!seated && !carryingTV && ['mara','inspector','rowan','nora'].includes(agent.id)){
+      const hem=.11+(signature%7)*.015;
+      mesh.ellipsoid(0,.903*h,0,torso*.96,hem,.130,jacket,M.cloth,12,5);
+    }
     if (!carryingTV) {
       const collar = c(agent.id==='mara'?'#d0b8a1':'#b1ac97');
       mesh.triangle([-.067,1.32*h,-.070],[.068,1.32*h,-.070],[.009,1.194*h,-.129],collar,M.cloth);
@@ -1191,12 +1196,23 @@
       mesh.ellipsoid(side*.043,1.574*h,-.121,.010,.010,.007,c('#413f38'),-1,8,5);
       mesh.box(side*.041-.017,1.592*h,-.111,.036,.008,.012,hair);
     }
+    if(['inspector','gene','liz'].includes(agent.id)){
+      for(const s of [-1,1]){
+        const x=s*.047;
+        mesh.box(x-.037,1.588*h,-.129,.074,.006,.011,c('#c0bba3'));
+        mesh.box(x-.037,1.554*h,-.127,.074,.006,.010,charcoal);
+        for(const k of [-1,1])mesh.box(x+k*.035,1.554*h,-.127,.006,.036*h,.010,charcoal);
+        beam(mesh,[s*.082,1.583*h,-.122],[s*.106,1.576*h,.012],.006,charcoal);
+      }
+      mesh.box(-.014,1.58*h,-.131,.028,.005,.009,steel);
+    }
     mesh.ellipsoid(.003,1.504*h,-.113,.035,.009,.010,c('#895e52'),-1,8,4);
     if (agent.style === 'bald' || longBeard) {
       for (const side of [-1,1]) mesh.ellipsoid(side * .087, 1.583*h, .033, .027,.076,.079,hair,-1,8,5);
       if (longBeard) mesh.ellipsoid(0,1.534*h,.063,.096,.073*h,.063,hair,-1,12,5);
     } else {
-      mesh.ellipsoid(0, 1.648*h, .015, .107,.067,.110,hair,-1,12,6);
+      mesh.ellipsoid(0, 1.648*h, .015, .107,.067+(signature%5)*.004,.110,hair,-1,12,6);
+      mesh.ellipsoid((signature%5-2)*.006,1.579*h,.073,.082,.062+(signature%7)*.006,.054,hair,-1,10,5);
       mesh.ellipsoid(-.024,1.635*h,-.062,.080,.042,.060,hair,-1,10,5);
       if (['long','bob','small'].includes(agent.style)) {
         mesh.ellipsoid(0, 1.498*h, .066, .103, agent.style === 'long' ? .218 : .127, .067, hair,-1,12,6);
