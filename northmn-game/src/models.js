@@ -43,7 +43,7 @@
 
   function window(mesh, x, y, z, w, h, lit = false, through = false) {
     if (through) {
-      mesh.triangle([x+.08,y+.10,z-.03],[x+.16,y+.10,z-.03],[x+w*.45,y+h-.08,z-.03],c('#c6d8d8'),M.glass);
+      mesh.box(x+.06,y+.045,z-.036,w-.12,.020,.026,c('#aec6c9'),M.glass);
       for (const edge of [x-.045,x+w-.025]) mesh.box(edge,y,z-.023,.07,h,.09,ivory);
       for (const edge of [y-.06,y+h-.03]) mesh.box(x-.045,edge,z-.023,w+.09,.09,.09,ivory);
     } else {
@@ -157,10 +157,11 @@
     }
   }
 
-  function kitchen(mesh,w,d) {
+  function kitchen(mesh,lot) {
+    const {w,d}=lot;
     const x = w/2-2.8;
     const z = -d/2+.20;
-    const oak = c('#bdab91');
+    const oak=c(({cabin:'#895931',range:'#81988a',duluth:'#e8dcc6',hoyt:'#a5b3b1'})[lot.id]||'#bdab91');
     const counter = c('#b9b6a8');
     mesh.floor(.72,.014,z,w/2-.96,2.91,c('#a1a69e'),M.concrete,1.46);
     for (let dx=.87;dx<w/2-.3;dx+=.49) {
@@ -175,7 +176,10 @@
       const face = x+.033+i*.646;
       mesh.box(face,.18,z+.613,.581,.62,.040,oak,M.oak);
       mesh.box(face+.133,.716,z+.657,.28,.033,.035,steel);
-      if (i<3) {
+      if (lot.id==='cabin' && i<3) {
+        mesh.box(face,1.83,z+.015,.62,.045,.34,oak,M.oak);
+        mesh.round(face+.23,1.875,z+.20,.07,.068,.13,ivory,-1,9);
+      } else if (i<3) {
         mesh.box(face,1.995,z+.015,.61,.425,.32,oak,M.oak);
         mesh.box(face+.477,2.049,z+.338,.036,.13,.032,steel);
       }
@@ -324,7 +328,10 @@
     mesh.box(-w/2+2.05,.444,-1.04,.29,.039,.19,c('#6e7e75'),M.cloth);
     mesh.box(-w/2+2.055,.453,-1.03,.277,.021,.176,c('#e1d5ba'));
     mesh.floor(-w / 2 + .55, .021, -2.12, 3.12, 1.85, c('#b79574'), M.cloth);
-    kitchen(mesh,w,d);
+    kitchen(mesh,lot);
+    if(lot.id==='range') {
+      for(const x of [-w/2+.48,-w/2+.91]){mesh.round(x,.02,.18,.17,.17,.29,c('#899a92'),-1,12);mesh.round(x,.31,.18,.17,.17,.02,steel,-1,12);}
+    }
     table(mesh, w / 2 - 2.38, 0, -1.11, 1.37, .84);
     chair(mesh, w / 2 - 2.4, 0, -.39, 0, [.94, .86, .76]);
     papers(mesh, w / 2 - 2.69, .826, -1.13);
