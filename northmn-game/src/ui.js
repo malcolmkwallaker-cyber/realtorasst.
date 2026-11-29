@@ -1305,6 +1305,23 @@
       this.activityImage('shack');
     }
 
+    referralBoard() {
+      const g=this.game,files=ND.files.map(f=>({f,r:g.career.state.files[f.id]}));
+      const group=r=>r.stage==='lost'||r.stage==='closed'?2:r.stage==='lead'?0:1;
+      const kind=['New referrals','In progress','Archived'];
+      const columns=kind.map((name,i)=>{
+        const rows=files.filter(p=>group(p.r)===i).map(({f,r})=>{
+          const active=f.id===g.career.file.id,lot=g.world.features[f.id],picture=ND.listingPhotos[f.id][0];
+          return '<button class="referral-paper'+(active?' selected':'')+(i===2?' filed':'')+'" data-referral="'+f.id+'">'+
+            (i!==0?'<img alt="" src="'+picture.src+'">':'')+'<b>'+escape(f.client)+'</b><small>'+escape(lot.name)+'</small></button>';
+        });
+        return '<section><h3>'+name+'</h3>'+rows.join('')+(i===0?'<span aria-hidden="true" class="empty-pin"></span>':'')+'</section>';
+      });
+      this.show('Regional referral board','board','<div class="pinned-referrals">'+columns.join('')+'</div>'+this.actions([button('Ledger',()=>this.phone('ledger'))]));
+      this.listen([button('Ledger',()=>this.phone('ledger'))]);
+      for(const card of this.content.querySelectorAll('[data-referral]'))card.onclick=()=>this.album(card.dataset.referral,0,()=>this.referralBoard());
+    }
+
     activityImage(id) {
       const photo=ND.listingPhotos.office.find(p=>p.id===id);
       if(!photo)return;
