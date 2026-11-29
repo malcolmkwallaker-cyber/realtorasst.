@@ -1055,11 +1055,27 @@
               mesh.quad(onRoad(width-.72,stripe),onRoad(width+.73,stripe),onRoad(width+.73,stripe+.35),onRoad(width-.72,stripe+.35),white);
             if(s.type<2 && !this.renderer.low){
               const edge=width+1.12;
+              const grass=(u,v)=>{const p=onRoad(u,v);return [p[0],p[1]+.07,p[2]];};
+              mesh.triangle(grass(width+1.95,width+1.7),grass(width+4.13,width+1.49),grass(width+1.74,width+3.93),color('#969d74'),M.grass);
+              if(corner.edges.length>3 && Math.abs(Math.round(corner.x))%4===0){
+                const lip=[grass(width+1.26,width+1.47),grass(width+2.67,width+1.44),grass(width+1.48,width+2.43)];
+                const top=lip.map(p=>[p[0],p[1]+.09,p[2]]);
+                for(let k=0;k<3;k++)mesh.quad(lip[k],lip[(k+1)%3],top[(k+1)%3],top[k],color('#bcbbaf'),M.concrete);
+                mesh.triangle(...top,color('#9c9d83'),M.grass);
+              }
               mesh.quad(onRoad(width+.70,width-.02),onRoad(width+1.58,width-.02),onRoad(width+1.57,edge),onRoad(width+.70,edge),color('#bab4a5'),M.concrete);
               const g=onRoad(width+2.28,width-.23);
               mesh.at(g[0],g[1]+.006,g[2],s.heading,()=>{
                 mesh.floor(-.22,0,-.14,.44,.28,color('#49504c'));
                 for(let k=0;k<6;k++)mesh.floor(-.185+k*.066,.004,-.12,.023,.24,color('#83847c'));
+              });
+            }
+            if(s.type===2 && cross.type<2 && !this.renderer.low){
+              const sign=onRoad(width+2.20,width+1.26),yaw=Math.atan2(ux,-uz);
+              mesh.at(sign[0],sign[1],sign[2],yaw,()=>{
+                mesh.box(-.026,0,-.021,.052,2.00,.042,color('#93968c'));
+                const oct=(i,z)=>[.23*Math.cos((i+.5)*Math.PI/4),1.88+.23*Math.sin((i+.5)*Math.PI/4),z];
+                for(let i=0;i<8;i++){mesh.triangle([0,1.88,-.024],oct(i+1,-.024),oct(i,-.024),color('#ac493b'));mesh.triangle([0,1.88,.026],oct(i,.026),oct(i+1,.026),color('#92948b'));}
               });
             }
             const root=onRoad(width+.80,width-.32),a=onRoad(width+3.1,width-.04),b=onRoad(width+.18,width+1.6);
