@@ -127,6 +127,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 #showing-clock[data-state="late"], #showing-clock[data-state="missed"] { border-color: #f69c85; color: #ffc3ae; }
 #arcade-status { margin-top: 3px; color: #ffd57e; font-weight: 660; }
 .balance { right: max(24px, env(safe-area-inset-right)); justify-items: end; }
+#saved-career {color:#c3d4bf;font-size:.62rem;}
 #hud-cash { color: #edf4dc; font-weight: 690; font-size: 1.10rem; }
 #heading {
   position: absolute;
