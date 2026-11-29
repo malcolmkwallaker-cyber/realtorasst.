@@ -152,7 +152,8 @@
 
     talkToVisitor(person) {
       const c=this.game.career;
-      const line=c.record.stage==='offer'?'We have the walkthrough notes. Let’s compare the sales and talk price.':
+      const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));
+      const line=c.record.stage==='tour' && next?'We’ve logged '+c.record.notes.length+' of '+c.file.notes.length+'. Let’s check '+next[1].toLowerCase()+'.':c.record.stage==='offer'?'We have the walkthrough notes. Let’s compare the sales and talk price.':
         c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
       this.dialog(person.name,[line],[
         button('Back to the property',() => this.close(),true),
