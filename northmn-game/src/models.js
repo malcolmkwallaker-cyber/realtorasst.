@@ -795,6 +795,11 @@
       const end = [Math.cos(a) * h * .126, h * (.58 + r() * .32), Math.sin(a) * h * .126];
       if (low && i>=3) continue;
       beam(mesh, [0,h * (.34 + i * .07),0], end, .08, [.72,.70,.62]);
+      if(!low){
+        const fork=[end[0]*.66,end[1]-.24,end[2]*.66];
+        beam(mesh,fork,[end[0]*1.12,end[1]+.38,end[2]*.84],.036,c('#baa98a'));
+        mesh.ellipsoid(Math.cos(a)*.103,h*(.34+i*.07)-.055,Math.sin(a)*.103,.073,.046,.072,c('#676251'),-1,7,3);
+      }
       mesh.ellipsoid(...end, h*.17, h*.17, h*.16, [.98,1.30,.79], M.needles, 6, 3);
     }
   }

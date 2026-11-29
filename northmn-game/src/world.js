@@ -1104,19 +1104,28 @@
           const road = this.geo.nearest(x,z,12);
           if (road && road.distance < road.segment.width/2+(urban ? 3.2 : 5)) continue;
           if (boxes.some((box) => contains(box,x,z,.7))) continue;
-          const h = (urban ? 4.7 : 5.6) + random()*(urban ? 9 : 12);
+          const rise=this.geo.height(x,z)-(this.geo.height(x+13,z)+this.geo.height(x-13,z)+this.geo.height(x,z+13)+this.geo.height(x,z-13))*.25;
+          const h=((urban ? 4.7 : 5.6) + random()*(urban ? 9 : 12))*Math.max(.77,1-Math.max(0,rise)*.055);
           const y = this.geo.height(x,z);
           const birch = random() < (urban ? .36 : .17);
           mesh.at(x,y,z,random()*6.28,() => (birch ? Models.birch : Models.pine)(mesh,h,random,low));
           const sample=Math.abs(Math.floor(x*3+z*7))%9;
           if(!urban && sample<3){
-            mesh.at(x,y,z,(x+z)%6.28,()=>{
+            const slope=Math.atan2(this.geo.height(x+2,z)-this.geo.height(x-2,z),this.geo.height(x,z-2)-this.geo.height(x,z+2));
+            mesh.at(x,y,z,slope,()=>{
               mesh.floor(-.88,.025,-.58,1.76,1.16,birch?color('#ac9862'):color('#74694c'),M.grass);
               if(sample===0){
                 Models.beam(mesh,[-.22,.13,.63],[1.35,.105,1.02],.18,color('#837154'),M.bark);
-                mesh.round(.89,.025,-.32,.203,.18,.32,color('#8d795f'),M.bark,7);
-                mesh.round(.89,.346,-.32,.144,.144,.009,color('#a99875'),-1,9);
-              }else if(!low) for(let j=0;j<4;j++){
+                const height=.23+Math.abs(Math.sin(x+z))*.22;
+                mesh.round(.89,.025,-.32,.203,.18,height,color('#8d795f'),M.bark,7);
+                for(const [k,r] of [.161,.127,.095,.067].entries())mesh.round(.89,.026+height+k*.003,-.32,r,r,.003,color(k%2?'#a59172':'#bca789'),-1,9);
+                for(let i=0;i<3;i++){
+                  const a=i*2.1;Models.beam(mesh,[.89,.12,-.32],[.89+Math.sin(a)*.42,.026,-.32+Math.cos(a)*.40],.078,color('#797057'),M.bark);
+                }
+                mesh.ellipsoid(.49,.047,.77,.56,.019,.22,color('#5e624f'),-1,8,3);
+                mesh.ellipsoid(-.39,.06,-.38,.29,.13,.21,color('#858576'),M.granite,7,4);
+                mesh.ellipsoid(-.47,.10,-.38,.20,.065,.16,color('#697451'),M.grass,8,3);
+              }else if(!low) for(let j=0;j<(rise<0?8:4);j++){
                 const t=j*1.43;mesh.triangle([.21,.035,.28],[.21+Math.cos(t)*.34,.42,.28+Math.sin(t)*.34],[.28,.09,.37],color('#657650'));
               }
             });
