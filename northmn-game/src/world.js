@@ -207,6 +207,9 @@
         lot,yaw:lot.yaw,walking:true,steps:0
       }));
       this.truckMesh=renderer.upload(Models.loggingTruck());
+      this.truckCab=renderer.upload(Models.loggingTruck('cab'));
+      this.logTrailer=renderer.upload(Models.loggingTruck('trailer'));
+      this.trailerWheels=Array.from({length:8},(_,i)=>renderer.upload(Models.trailerWheelMarks(i*Math.PI/12)));
       this.deerMesh=renderer.upload(Models.deer());
       this.deer=null;
       this.wildlifeTimer=6.5;
@@ -1532,6 +1535,11 @@
         car.x = car.from.x + hx*along - hz*offset;
         car.z = car.from.z + hz*along + hx*offset;
         car.yaw = Math.atan2(hx,-hz);
+        if(car.truck){
+          const yaw=car.trailerYaw??car.yaw,diff=Math.atan2(Math.sin(car.yaw-yaw),Math.cos(car.yaw-yaw));
+          car.trailerYaw=yaw+diff*(1-Math.exp(-car.speed*dt/4.4));
+          car.wheelPhase=((car.wheelPhase||0)+car.speed*dt/.51)%(2*Math.PI);
+        }
         if (car.t >= length) {
           const edges = car.to.edges.filter((edge) => edge.type < 3 && edge.node !== car.from);
           const next = edges.sort((a,b) => {
@@ -1729,8 +1737,14 @@
       }
       for (const other of this.traffic) {
         if (!visible(other.x,other.z,other.truck?7:3)) continue;
-        render.draw(other.truck?this.truckMesh:this.trafficModels[other.model],
-          other.x,this.height(other.x,other.z)+.13,other.z,other.yaw);
+        const base=this.height(other.x,other.z)+.065;
+        if(other.truck){
+          const yaw=other.trailerYaw??other.yaw,pivot=toWorld(other,0,-.96);
+          const rear=toWorld({...pivot,yaw},0,.96);
+          render.draw(this.truckCab,other.x,base,other.z,other.yaw);
+          render.draw(this.logTrailer,rear.x,base,rear.z,yaw);
+          if(Math.hypot(player.x-other.x,player.z-other.z)<55)render.draw(this.trailerWheels[Math.floor((other.wheelPhase||0)*12/Math.PI)%8],rear.x,base,rear.z,yaw);
+        }else render.draw(this.trafficModels[other.model],other.x,base+.065,other.z,other.yaw);
       }
       if (this.deer && visible(this.deer.x,this.deer.z,1.2)) {
         const d=this.deer;

@@ -1131,41 +1131,59 @@
     return mesh;
   }
 
-  function loggingTruck() {
+  function loggingTruck(part='both') {
+    const mesh=new Mesh(),paint=c('#84917e');
+    function tire(side,z){
+      mesh.ellipsoid(side*1.05,.52,z,.205,.51,.51,charcoal,-1,10,5);
+      mesh.ellipsoid(side*1.244,.52,z,.045,.26,.26,steel,-1,9,4);
+    }
+    if(part!=='trailer'){
+      mesh.box(-1.17,.55,-5.4,2.34,.44,3.50,charcoal);
+      mesh.box(-.64,.60,-2.1,1.28,.23,1.34,charcoal);
+      mesh.box(-1.17,.93,-5.35,2.34,1.12,2.96,paint);
+      mesh.box(-1.12,1.98,-3.86,2.24,1.24,1.70,paint);
+      mesh.box(-.99,2.13,-3.878,1.98,.79,.026,glass,M.glass);
+      mesh.box(-1.23,.70,-5.54,2.46,.25,.21,steel);
+      mesh.box(-.73,1.18,-5.37,1.46,.69,.043,charcoal);
+      for(const side of [-1,1]){
+        mesh.box(side*.94-.12,1.38,-5.406,.24,.19,.056,c('#fff3cf'),M.lamp);
+        for(const z of [-4.43,-2.18])tire(side,z);
+      }
+    }
+    if(part!=='cab'){
+      for(const side of [-1,1]){
+        mesh.box(side*.66-.082,.58,-.98,.164,.36,6.31,charcoal);
+        mesh.box(side*.94-.13,.79,5.40,.26,.17,.053,c('#a22822'),M.lamp);
+        for(const z of [3.2,4.45])tire(side,z);
+        for(const z of [-.69,1.8,4.7])mesh.box(side*1.07-.061,1.10,z,.122,1.35,.12,steel);
+      }
+      for(const z of [-.76,1.82,4.67])mesh.box(-1.14,.93,z,2.28,.22,.25,steel);
+      for(const z of [.20,3.64]){
+        beam(mesh,[-1.03,1.36,z],[-.50,2.18,z],.062,c('#a57a43'));
+        beam(mesh,[-.50,2.18,z],[.51,2.18,z],.062,c('#a57a43'));
+        beam(mesh,[.51,2.18,z],[1.03,1.36,z],.062,c('#a57a43'));
+        for(const s of [-1,1])mesh.box(s*1.16-.032,1.02,z,.064,.055,.15,c('#dd9a4a'),M.lamp);
+      }
+      for (let row=0;row<3;row++) {
+        for (let i=0;i<5-row;i++) {
+          const x=(i-(4-row)/2)*.39;
+          const y=1.35+row*.284;
+          const rear=4.77+i*.071;
+          beam(mesh,[x,y,-.74+row*.15],[x+.018,y,rear],.30,[.82,.75,.64],M.bark);
+          const r=.14+((row+i*3)%5)*.011;
+          mesh.ellipsoid(x+.018,y,rear,r,r,.082,wood,M.oak,9,4);
+          for(const factor of [.68,.41])mesh.ellipsoid(x+.018,y,rear+.068+(1-factor)*.015,r*factor,r*factor,.017,c(factor>.5?'#8e704c':'#b5966f'),-1,8,3);
+        }
+      }
+    }
+    return mesh;
+  }
+
+  function trailerWheelMarks(phase) {
     const mesh=new Mesh();
-    const paint=c('#84917e');
-    mesh.box(-1.17,.55,-5.4,2.34,.45,10.8,charcoal);
-    mesh.box(-1.17,.93,-5.35,2.34,1.12,2.96,paint);
-    mesh.box(-1.12,1.98,-3.86,2.24,1.24,1.70,paint);
-    mesh.box(-.99,2.13,-3.878,1.98,.79,.026,glass,M.glass);
-    mesh.box(-1.23,.70,-5.54,2.46,.25,.21,steel);
-    mesh.box(-.73,1.18,-5.37,1.46,.69,.043,charcoal);
-    mesh.box(-1.14,.95,-.91,2.28,.21,6.18,steel);
-    for (const side of [-1,1]) {
-      mesh.box(side*.94-.12,1.38,-5.406,.24,.19,.056,c('#fff3cf'),M.lamp);
-      mesh.box(side*.94-.13,.79,5.40,.26,.17,.053,c('#a22822'),M.lamp);
-      for (const z of [-4.43,-2.18,3.2,4.45]) {
-        mesh.ellipsoid(side*1.05,.52,z,.205,.51,.51,charcoal,-1,8,4);
-        mesh.ellipsoid(side*1.244,.52,z,.048,.26,.26,steel,-1,8,4);
-      }
-      for (const z of [-.69,1.8,4.7]) mesh.box(side*1.07-.061,1.1,z,.122,1.35,.12,steel);
-    }
-    for(const z of [.20,3.64]){
-      beam(mesh,[-1.03,1.36,z],[-.50,2.18,z],.062,c('#a57a43'));
-      beam(mesh,[-.50,2.18,z],[.51,2.18,z],.062,c('#a57a43'));
-      beam(mesh,[.51,2.18,z],[1.03,1.36,z],.062,c('#a57a43'));
-      for(const s of [-1,1])mesh.box(s*1.16-.032,1.02,z,.064,.055,.15,c('#dd9a4a'),M.lamp);
-    }
-    for (let row=0;row<3;row++) {
-      for (let i=0;i<5-row;i++) {
-        const x=(i-(4-row)/2)*.39;
-        const y=1.35+row*.284;
-        const rear=4.77+i*.071;
-        beam(mesh,[x,y,-.74+row*.15],[x+.018,y,rear],.30,[.82,.75,.64],M.bark);
-        const r=.14+((row+i*3)%5)*.011;
-        mesh.ellipsoid(x+.018,y,rear,r,r,.082,wood,M.oak,9,4);
-        for(const factor of [.68,.41])mesh.ellipsoid(x+.018,y,rear+.068+(1-factor)*.015,r*factor,r*factor,.017,c(factor>.5?'#8e704c':'#b5966f'),-1,8,3);
-      }
+    for(const z of [3.2,4.45])for(const side of [-1,1])for(let spoke=0;spoke<3;spoke++){
+      const theta=phase+spoke*2*Math.PI/3;
+      mesh.ellipsoid(side*1.29,.52+.17*Math.sin(theta),z+.17*Math.cos(theta),.012,.043,.039,c('#455052'),-1,6,3);
     }
     return mesh;
   }
@@ -1191,6 +1209,6 @@
     return mesh;
   }
 
-  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, lockedDoor, yardSign, loggingTruck, deer,
+  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
     officePorchLayout,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
 })();
