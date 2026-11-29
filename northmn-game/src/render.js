@@ -25,7 +25,7 @@
   const SURFACE = Object.freeze({
     asphalt: 0, grass: 1, concrete: 2, siding: 3, shingles: 4, brick: 5,
     oak: 6, bark: 7, gravel: 8, water: 9, needles: 10, cedar: 11, drywall: 12,
-    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11, roadPaint:-12, halo:-13, reflector:-14, shrubNear:-15, shrubFar:-16,
+    granite: 13, boards: 14, cloth: 15, glass: -2, lamp: -3, sign: -4, shade: -5, paint: -6, plate: -7, streetLetter: -8, windshield: -9, skin:-10, paper:-11, roadPaint:-12, halo:-13, reflector:-14, shrubNear:-15, shrubFar:-16, garment:-17,
   });
 
   function color(hex) {
@@ -292,6 +292,10 @@
         float swap=smoothstep(24.,37.,dist),sampleAt=hash(floor(gl_FragCoord.xy));
         if((vMaterial==-15 && sampleAt<swap) || (vMaterial==-16 && sampleAt>=swap))discard;
         paint*=texture(uMaterials,vec3(vUV,10.)).rgb;
+      }
+      if(vMaterial==-17 && !uLow){
+        float weave=texture(uMaterials,vec3(vUV,15.)).g;
+        paint*=.94+.21*weave;
       }
       if (vMaterial >= 0) {
         vec2 uv = vUV;

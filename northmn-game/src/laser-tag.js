@@ -5,11 +5,11 @@
   const { Mesh, Models, color, SURFACE: M, angle, clamp, frame, project } = ND;
   const secondsPerRound = 45;
   const rivals = [
-    { name:'Quinn', x:0, z:-2.5, pace:.74, phase:0, shirt:'#6641a6', hair:'#372d49', trim:'#d4a9ff', style:'short' },
-    { name:'Rory', x:-3.45, z:-5.9, pace:1.24, phase:1.2, shirt:'#245f82', hair:'#544132', trim:'#7bdfff', style:'bob' },
-    { name:'June', x:4, z:-5.4, pace:1.05, phase:2.3, shirt:'#9e4b74', hair:'#433d62', trim:'#ffb8df', style:'long' },
-    { name:'Milo', x:-5.42, z:-10.8, pace:.87, phase:3.7, shirt:'#6a5399', hair:'#795043', trim:'#ffd08a', style:'short' },
-    { name:'Frankie', x:5.6, z:-10.6, pace:1.13, phase:5.3, shirt:'#35647a', hair:'#664a61', trim:'#9bf5e4', style:'bob' },
+    { name:'Quinn', outfit:'workshirt', x:0, z:-2.5, pace:.74, phase:0, shirt:'#6641a6', hair:'#372d49', trim:'#d4a9ff', style:'short' },
+    { name:'Rory', outfit:'vest', x:-3.45, z:-5.9, pace:1.24, phase:1.2, shirt:'#245f82', hair:'#544132', trim:'#7bdfff', style:'bob' },
+    { name:'June', outfit:'trench', x:4, z:-5.4, pace:1.05, phase:2.3, shirt:'#9e4b74', hair:'#433d62', trim:'#ffb8df', style:'long' },
+    { name:'Milo', outfit:'workshirt', x:-5.42, z:-10.8, pace:.87, phase:3.7, shirt:'#6a5399', hair:'#795043', trim:'#ffd08a', style:'short' },
+    { name:'Frankie', outfit:'cardigan', x:5.6, z:-10.6, pace:1.13, phase:5.3, shirt:'#35647a', hair:'#664a61', trim:'#9bf5e4', style:'bob' },
   ];
 
   const barriers=[[-3,-4],[3,-7],[-1,-10]];

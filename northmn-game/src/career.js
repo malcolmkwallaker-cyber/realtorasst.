@@ -129,20 +129,20 @@
   ];
 
   const visitors = {
-    ramble: { id:'mara',name:'Mara Chen',title:'Buyer',hair:'#24262b',shirt:'#46676d',skin:'#cc9a77',style:'bob',
+    ramble: { id:'mara',outfit:'trench',name:'Mara Chen',title:'Buyer',hair:'#24262b',shirt:'#46676d',skin:'#cc9a77',style:'bob',
       greeting:'Hi, I’m Mara. Can we take a look at the basement before we talk numbers?',
       reactions:{ living:'I can see the condensation on the sash. Let’s ask how often that happens.',
         kitchen:'That cabinet looks dry. I’d still like to see the water heater’s service date.',
         rear:'Good catch on that water mark. Let’s have the inspector trace where the water is coming from.' } },
-    cabin: { id:'nora',name:'Nora Ortiz',title:'Buyer',hair:'#3e2c26',shirt:'#77634b',skin:'#b97d5c',style:'long',
+    cabin: { id:'nora',outfit:'cardigan',name:'Nora Ortiz',title:'Buyer',hair:'#3e2c26',shirt:'#77634b',skin:'#b97d5c',style:'long',
       greeting:'Ben asked me to check the well and septic before we make a decision.' },
-    range: { id:'rowan',name:'Rowan Fields',title:'Buyer',hair:'#6d493d',shirt:'#406064',skin:'#d3a783',style:'short',
+    range: { id:'rowan',outfit:'workshirt',name:'Rowan Fields',title:'Buyer',hair:'#6d493d',shirt:'#406064',skin:'#d3a783',style:'short',
       greeting:'I can handle paint and flooring. Tell me if you see anything that needs a specialist.' },
-    hoyt: { id:'avery',name:'Avery Lund',title:'Seller',hair:'#806b55',shirt:'#827568',skin:'#ca9476',style:'short',
+    hoyt: { id:'avery',outfit:'vest',name:'Avery Lund',title:'Seller',hair:'#806b55',shirt:'#827568',skin:'#ca9476',style:'short',
       greeting:'I pulled the furnace records. Let’s make sure we have the right details for the listing.' },
-    duluth: { id:'lena',name:'Lena Patel',title:'Buyer',hair:'#29292e',shirt:'#8e654d',skin:'#a66c50',style:'long',
+    duluth: { id:'lena',outfit:'skirt-suit',name:'Lena Patel',title:'Buyer',hair:'#29292e',shirt:'#8e654d',skin:'#a66c50',style:'long',
       greeting:'Sam and I are both curious about the retaining wall and who gets to use the driveway.' },
-    inspector: { id:'inspector',name:'Riley Morgan',title:'Inspector',hair:'#685644',shirt:'#827444',style:'shortbeard',
+    inspector: { id:'inspector',outfit:'workshirt',name:'Riley Morgan',title:'Inspector',hair:'#685644',shirt:'#827444',style:'shortbeard',
       greeting:'Come take a look. I’ll point out what I found, then we can review the estimate.' },
   };
 
@@ -332,6 +332,12 @@
     const visitor = visitors[id];
     const person = structuredClone(deal?.visitor || baseVisitors[id]);
     for (const key of Object.keys(visitor)) delete visitor[key];
+    if(!person.outfit){
+      // Recreate the wardrobe of generated clients when reopening an existing file.
+      const index=DEAL_PEOPLE.first.indexOf(person.name.split(' ')[0]);
+      const looks=['cardigan','workshirt','trench','vest','skirt-suit','suit'];
+      person.outfit=looks[Math.max(0,index)%looks.length];
+    }
     Object.assign(visitor,person);
   }
 

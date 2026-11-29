@@ -1093,6 +1093,65 @@
     }
   }
 
+  // Ring measurements are height, half-width and depth. The same cut is used at both distances.
+  function garment(mesh, rings, tint, segments) {
+    const point=(ring,i)=>[ring[1]*Math.sin(i*2*Math.PI/segments),ring[0],-ring[2]*Math.cos(i*2*Math.PI/segments)];
+    for(let j=1;j<rings.length;j++){
+      const low=rings[j-1],high=rings[j];
+      for(let i=0;i<segments;i++){
+        mesh.quad(point(low,i+1),point(low,i),point(high,i),point(high,i+1),tint,M.garment);
+      }
+    }
+  }
+
+  function outfitMesh(mesh,agent,h,width,depth,cloth,trousers,distant) {
+    const cut=agent.outfit || 'workshirt';
+    const skirt=cut==='skirt-suit',coat=cut==='trench',cardigan=cut==='cardigan',vest=cut==='vest',plaid=cut==='workshirt';
+    const hem=coat?.64:cardigan?.71:.79,flare=coat?1.21:cardigan?1.11:skirt?1.01:.96;
+    const waist=coat || skirt?.83:cardigan?.91:1,segments=distant?8:12;
+    const shade=cloth.map(v=>v*.64),trim=cloth.map(v=>Math.min(1,v*1.33+.035));
+    if(skirt){
+      garment(mesh,[[.50*h,width*1.19,.158],[.77*h,width*1.05,.142],[.94*h,width*.86,.128]],trousers,segments);
+    }
+    garment(mesh,[[hem*h,width*flare,depth],[.98*h,width*waist,depth],[1.24*h,width,depth],
+      [1.30*h,width*.91,depth*.86],[1.36*h,.071,.066]],cloth,segments);
+    if(coat){
+      garment(mesh,[[.950*h,width*.87,depth*1.03],[.989*h,width*.86,depth*1.03]],shade,segments);
+      if(!distant)mesh.box(-.026,.953*h,-depth-.010,.052,.031*h,.012,c('#b39a65'),M.paint);
+    }
+    if(vest || plaid){
+      const bands=plaid?[1.01,1.09,1.17,1.25]:[1.00,1.10,1.20];
+      for(const y of bands){
+        if(distant && y<1.15)continue;
+        const w=y>1.24?width*.99:width;
+        garment(mesh,[[y*h,w*1.011,depth*1.012],[(y+(plaid?.020:.011))*h,w*1.011,depth*1.012]],shade,segments);
+      }
+      if(plaid && !distant)for(const a of [-1.05,-.46,.46,1.05,2.1,2.7,3.6,4.2]){
+        const pt=(angle,y)=>[Math.sin(angle)*width*1.015,y*h,-Math.cos(angle)*depth*1.025];
+        mesh.quad(pt(a+.055,.98),pt(a,.98),pt(a,1.24),pt(a+.055,1.24),trim,M.garment);
+      }
+    }
+    const open=cardigan?.35:skirt || cut==='suit'?.22:.13;
+    const base=cardigan?.81:vest?1.22:1.08;
+    const inner=c(cardigan || skirt?'#e8dac0':vest?'#c0b59f':'#b6c5c6');
+    const neck=[0,1.35*h,-.076],front=-(depth+.008);
+    for(const side of [-1,1]){
+      const lapel=[side*width*open,1.245*h,front];
+      const bottom=[side*(cardigan?width*.30:.005),base*h,front];
+      mesh.quad(neck,[side*.069,1.334*h,-.081],lapel,[0,1.245*h,front],inner,M.garment);
+      mesh.quad([0,1.245*h,front],lapel,bottom,[0,base*h,front],inner,M.garment);
+      if(!distant && !plaid)mesh.triangle([side*.073,1.323*h,-.091],[side*width*.56,1.257*h,-depth*.88],bottom,trim,M.garment);
+    }
+    if(distant)return;
+    if(cut==='suit'){
+      mesh.quad([-.024,1.287*h,front-.004],[.020,1.287*h,front-.004],[.030,1.115*h,front-.004],[0,1.088*h,front-.004],c('#81505b'),M.garment);
+    }else if(cardigan || coat){
+      for(const y of [1.085,1.16])mesh.ellipsoid(coat?.066:width*.39,y*h,front,.011,.010,.006,c('#bda47b'),M.paint,6,3);
+    }else if(vest){
+      mesh.box(-.005,.80*h,front,.010,.43*h,.009,c('#b7a787'),M.paint);
+    }
+  }
+
   function person(agent,step = 0,gesture = '') {
     const mesh = new Mesh();
     const short = agent.style === 'small';
@@ -1106,12 +1165,16 @@
     const jacket = c(agent.shirt);
     const hair = c(agent.hair);
     const skin = c(agent.skin || '#c69173');
-    const denim = c('#384653');
+    const skirt=agent.outfit==='skirt-suit',vest=agent.outfit==='vest';
+    const denim=c(skirt?'#453d48':agent.outfit==='suit'?'#393f4c':vest?'#746454':'#394955');
+    const legCloth=skirt?c('#514853'):denim;
+    const sleeve=vest?c('#ada996'):jacket;
     const shoe = c('#3a3532');
     const signature=Array.from(agent.id||'').reduce((total,ch)=>(total*7+ch.charCodeAt(0))%113,0);
     const torso = heavy ? .363 : (agent.style === 'long' || agent.style === 'bob' || short ? .195 : .215)+(signature%11-5)*.0035;
-    if(gesture==='distance'){
-      mesh.ellipsoid(0,1.059*h,0,torso,.323*h,heavy?.234:.14,jacket,M.cloth,7,4);
+    const distant=gesture==='distance';
+    outfitMesh(mesh,agent,h,torso,heavy?.246:.141,jacket,denim,distant);
+    if(distant){
       mesh.ellipsoid(0,1.548*h,-.006,.106,.143*h,.111,skin,M.skin,7,4);
       if(!longBeard && agent.style!=='bald')mesh.ellipsoid(0,1.643*h,.014,.110,.066,.111,hair,-1,7,3);
       if(['long','bob','small'].includes(agent.style))mesh.ellipsoid(0,1.51*h,.062,.106,.137,.083,hair,-1,6,3);
@@ -1119,9 +1182,9 @@
       if(carryingTV)mesh.box(-.30,1.02,-.325,.60,.35,.088,charcoal);
       for(const side of [-1,1]){
         const stride=step*side*.13;
-        beam(mesh,[side*.10,.78*h,0],[side*.10,.105,stride],.143,denim);
+        beam(mesh,[side*.10,.78*h,0],[side*.10,.105,stride],skirt?.101:.143,legCloth);
         mesh.box(side*.10-.072,.021,stride-.13,.144,.095,.23,shoe);
-        beam(mesh,[side*torso*.86,1.25*h,0],[side*(torso+.041),.84*h,-stride*.54],.105,jacket);
+        beam(mesh,[side*torso*.86,1.25*h,0],[side*(torso+.041),.84*h,-stride*.54],.105,sleeve);
       }
       return mesh;
     }
@@ -1129,11 +1192,11 @@
       const x = side * (heavy ? .137 : .10);
       const stride = step*side*.15;
       mesh.ellipsoid(x,.076+Math.max(0,stride)*.28,-.044+stride,heavy?.113:.087,.071,.153,shoe,-1,8,4);
-      const leg = heavy ? .133 : .091;
+      const leg = heavy ? .133 : skirt ? .071 : .091;
       const knee=[x,.40*h+Math.max(0,stride)*.13,stride*.58-.021];
-      beam(mesh,[x,.76*h,0],knee,leg*1.47,denim);
-      beam(mesh,knee,[x,.126*h,-.022+stride],leg*1.32,denim);
-      mesh.ellipsoid(...knee,leg*.86,.105*h,leg*.82,denim,M.cloth,8,4);
+      beam(mesh,[x,.76*h,0],knee,leg*1.47,legCloth);
+      beam(mesh,knee,[x,.126*h,-.022+stride],leg*1.32,legCloth);
+      mesh.ellipsoid(...knee,leg*.86,.105*h,leg*.82,legCloth,M.garment,8,4);
       if (carryingTV) {
         mesh.ellipsoid(side*.239,1.12,-.018,.070,.178,.077,jacket,-1,10,6);
         beam(mesh,[side*.253,1.002,-.026],[side*.302,1.133,-.269],.095,jacket);
@@ -1153,7 +1216,7 @@
           cold:[[side*(torso+.068),.991,-.023],[side*torso*.71,.919,-.094]]
         };
         const [e,p]=poses[gesture],elbow=[e[0],e[1]*h,e[2]],hand=[p[0],p[1]*h,p[2]];
-        beam(mesh,shoulder,elbow,.109,jacket);beam(mesh,elbow,hand,.085,jacket);
+        beam(mesh,shoulder,elbow,.109,sleeve);beam(mesh,elbow,hand,.085,sleeve);
         mesh.ellipsoid(...hand,.046,.049*h,.038,skin,-1,7,4);
         if(side===1 && gesture==='phone'){mesh.box(p[0]-.043,p[1]*h-.025,p[2]-.06,.086,.134,.016,charcoal);mesh.box(p[0]-.036,p[1]*h-.016,p[2]-.064,.072,.113,.006,c('#73938c'),M.glass);}
         if(side===1 && gesture==='call'){
@@ -1168,34 +1231,15 @@
         if(side===1 && gesture==='sketch'){mesh.box(-.13,1.075*h,-.297,.244,.013,.169,c('#e5dec8'),M.paper);mesh.box(-.061,1.090*h,-.28,.103,.003,.011,c('#846e51'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
-        mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);
-        mesh.ellipsoid(side*(torso+.034),1.04*h,-.015-stride*.40,heavy?.105:.064,.27*h,heavy?.11:.068,jacket,-1,8,5);
-        mesh.round(side*(torso+.034),.831*h,-.024-stride*.59,.055,.061,.035*h,jacket.map(v=>v*.74),M.cloth,8);
+        mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,sleeve,M.garment,9,5);
+        mesh.ellipsoid(side*(torso+.034),1.04*h,-.015-stride*.40,heavy?.105:.064,.27*h,heavy?.11:.068,sleeve,M.garment,8,5);
+        mesh.round(side*(torso+.034),.831*h,-.024-stride*.59,.055,.061,.035*h,sleeve.map(v=>v*.74),M.garment,8);
         mesh.ellipsoid(side*(torso+.038),.795*h,-.026-stride*.67,heavy?.060:.048,.078*h,.041,skin,-1,8,5);
       }
     }
-    mesh.ellipsoid(0,1.067*h,heavy?-.016:0,torso,.313*h,heavy?.246:.131,jacket,-1,12,7);
-    if(!seated && !carryingTV && ['mara','inspector','rowan','nora'].includes(agent.id)){
-      const hem=.11+(signature%7)*.015;
-      mesh.ellipsoid(0,.903*h,0,torso*.96,hem,.130,jacket,M.cloth,12,5);
-    }
-    if (!carryingTV) {
-      const collar = c(agent.id==='mara'?'#d0b8a1':'#b1ac97');
-      mesh.triangle([-.067,1.32*h,-.070],[.068,1.32*h,-.070],[.009,1.194*h,-.129],collar,M.cloth);
-      const depth=heavy?.246:.131;
-      const seam=jacket.map(v=>v*.68);
-      const flap=jacket.map(v=>Math.min(1,v*1.14));
-      for (const side of [-1,1]) {
-        mesh.triangle([side*.054,1.313*h,-depth*.58],[side*.121,1.258*h,-depth*.70],
-          [side*.028,1.13*h,-depth*1.02],flap,M.cloth);
-      }
-      mesh.box(-.005,.915*h,-depth-.006,.011,.256*h,.012,seam);
-      mesh.box(torso*.32,1.057*h,-depth*.92,torso*.38,.056*h,.013,seam,M.cloth);
-      mesh.box(torso*.31,1.103*h,-depth*.94,torso*.40,.019*h,.017,flap,M.cloth);
-      if (agent.id==='mara') {
-        mesh.ellipsoid(0,1.294*h,-.043,.092,.063,.089,c('#c98654'),M.cloth,10,5);
-        beam(mesh,[.032,1.284*h,-.116],[.063,1.151*h,-.139],.053,c('#c98654'),M.cloth);
-      }
+    if (agent.id==='mara') {
+      mesh.ellipsoid(0,1.294*h,-.043,.092,.063,.089,c('#c98654'),M.garment,10,5);
+      beam(mesh,[.032,1.284*h,-.116],[.063,1.151*h,-.151],.053,c('#c98654'),M.garment);
     }
     if (carryingTV) {
       mesh.box(-.305,1.029,-.325,.610,.346,.088,charcoal);
@@ -1205,7 +1249,7 @@
     }
     if (agent.id==='inspector') {
       mesh.box(-.19,1.03*h,-.140,.38,.038,.019,c('#ecc35a'));
-      mesh.box(-.16,.85*h,-.135,.32,.105,.06,c('#735037'),M.cloth);
+      mesh.box(-.16,.85*h,-.135,.32,.105,.06,c('#735037'),M.garment);
     } else if (agent.id==='parker') {
       mesh.box(-.025,1.10*h,-.145,.050,.19,.020,c('#853a43'));
       mesh.box(.067,1.18*h,-.127,.065,.027,.015,ivory);

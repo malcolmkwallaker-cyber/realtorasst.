@@ -2209,7 +2209,7 @@
         const v=this.visitor,site=this.features.cabin,guess=toWorld({...v,yaw:v.yaw},1.48,.54);
         if(Math.hypot(player.x-site.x,player.z-site.z)<36 && this.allowed(guess.x,guess.z,.29,false) &&
           Math.hypot(player.x-guess.x,player.z-guess.z)>1.15 && visible(guess.x,guess.z,1.6)){
-          const spouse={id:'cabin-partner',name:'Ben Ortiz',title:'Buyer',style:'short',skin:'#ac805e',hair:'#493d31',shirt:'#795d50',...guess,y:this.height(guess.x,guess.z)};
+          const spouse={id:'cabin-partner',outfit:'vest',name:'Ben Ortiz',title:'Buyer',style:'short',skin:'#ac805e',hair:'#493d31',shirt:'#795d50',...guess,y:this.height(guess.x,guess.z)};
           this.partnerActor=spouse;
           render.draw(this.actor(spouse.id,0,spouse),guess.x,this.height(guess.x,guess.z),guess.z,v.yaw-.3);
         }
