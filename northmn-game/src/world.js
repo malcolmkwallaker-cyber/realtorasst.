@@ -1742,6 +1742,26 @@
     drawWinterApproach(lot) {
       if(!lot.winterMesh){
         const m=new Mesh(),ice=color('#a8bdc5'),fresh=color('#e0e8e6'),slush=color('#857f72');
+        m.at(lot.x,lot.y,lot.z,lot.yaw,()=>{
+          const cabin=lot.type==='cabin',eave=lot.type==='brick'?5.60:2.74,half=lot.w*.5+.32,z=lot.d*.5+.42,rise=cabin?2.5:1.68;
+          if(lot.type!=='office'){
+            const roofY=x=>eave+rise*(1-Math.abs(x)/half)+.039;
+            for(const side of [-1,1])for(let k=0;k<12;k++){
+              const a=-z+2*z*k/12,b=-z+2*z*(k+1)/12,tip=side*(half+.047+.046*Math.sin(k*2.2));
+              m.quad([side*(half-.22),roofY(half-.22),a],[tip,eave+.019,a],[tip,eave+.017,b],[side*(half-.22),roofY(half-.22),b],k%3?fresh:ice);
+            }
+            const cx=2.465,cz=2.16;
+            for(let k=0;k<16;k++){
+              const a=k*Math.PI/8,b=(k+1)*Math.PI/8,point=(angle,r)=>{const x=cx+Math.cos(angle)*r;return [x,roofY(x)+.008,cz+Math.sin(angle)*r*.80];};
+              m.quad(point(a,.36),point(a,.50),point(b,.50),point(b,.36),color('#b2b9b4'),M.granite);
+            }
+          }else for(const side of [-1,1])m.box(side*2.1-1.04,.953,lot.porch.z+.127,2.08,.041,.104,fresh);
+          const mx=lot.type==='office'?-3.75:-2.22,mz=-lot.d/2-lot.setback+1.86;
+          if(lot.type!=='office' && lot.type!=='brick'){
+            const curb=toWorld(lot,mx,mz),base=this.grade(curb.x,curb.z)-lot.y;
+            m.ellipsoid(mx,base+1.166,mz,.185,.044,.209,fresh,-1,8,4);
+          }
+        });
         const park=lot.parking,step=toWorld(lot,0,-lot.d/2-(lot.type==='office'?3.18:1.66));
         const len=Math.max(.1,Math.hypot(step.x-park.x,step.z-park.z));
         const yaw=Math.atan2(step.x-park.x,park.z-step.z);
