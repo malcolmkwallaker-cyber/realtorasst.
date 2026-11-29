@@ -191,6 +191,13 @@
         snow:renderer.upload(snowbank()),
         shack:renderer.upload(fishingShack()),
       };
+      const corners=new Mesh();
+      for(const side of [-1,1])for(const end of [-1,1]){
+        const x=side*.182,z=end*.124;
+        ND.Models.beam(corners,[x,.047,z],[x-side*.095,.047,z],.011,cream,M.lamp);
+        ND.Models.beam(corners,[x,.047,z],[x,.047,z-end*.055],.011,cream,M.lamp);
+      }
+      this.folderOutline=renderer.upload(corners);
       this.lights = renderer.upload(starLights());
       const shade=new Mesh();shade.ellipsoid(0,0,0,.36,.007,.26,color('#4f5551'),ND.SURFACE.shade,12,3);
       this.pickupShade=renderer.upload(shade);
@@ -263,7 +270,8 @@
       const renderer = this.world.renderer;
       const desk=this.world.features.office;
       if(career.record.stage==='lead' && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<16){
-        const file=toWorld(desk,3.53,-2.12);renderer.draw(this.meshes.folder,file.x,desk.y+.848,file.z,desk.yaw+.18);
+        const file=toWorld(desk,3.53,-2.12);renderer.draw(this.meshes.folder,file.x,desk.y+.994,file.z,desk.yaw+.18);
+        if(Math.hypot(camera.eye[0]-file.x,camera.eye[2]-file.z)<6.1)renderer.draw(this.folderOutline,file.x,desk.y+.994,file.z,desk.yaw+.18);
       }
       for (const item of this.items) {
         const fixed = item.site || item.kind==='shack' || item.kind==='snow';
