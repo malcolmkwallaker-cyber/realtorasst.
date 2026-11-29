@@ -175,7 +175,13 @@
       const remaining = String(Math.max(0,Math.ceil(secondsPerRound-this.elapsed)));
       if (this.timer.textContent !== remaining) this.timer.textContent=remaining;
       const score = this.tagged+' / '+this.rivals.length+' tagged';
-      if (this.score.textContent !== score) this.score.textContent=score;
+      if(this.score.textContent!==score)this.score.textContent=score;
+      const slots=document.getElementById('tag-vests'),state=this.rivals.map(r=>r.tagged?'1':'0').join('');
+      if(slots.dataset.state!==state){
+        slots.dataset.state=state;slots.replaceChildren();
+        for(const r of this.rivals){const tag=document.createElement('span');tag.className='vest-token'+(r.tagged?' tagged':'');
+          tag.textContent=r.tagged?'✓':r.name.slice(0,1);tag.setAttribute('aria-label',r.name+(r.tagged?' tagged':' active'));slots.append(tag);}
+      }
       this.hud.classList.toggle('on-target',Boolean(this.aimedRival()));
       this.hud.classList.toggle('time-low',Number(remaining)<=10);
       this.hud.classList.toggle('tag-hit',this.elapsed<(this.hitUntil||0));

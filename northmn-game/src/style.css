@@ -47,6 +47,8 @@
 .recap-stops small {display:block}.recap-stops time {font-variant-numeric:tabular-nums;color:#d9c599}
 .tag-hud.on-target .tag-reticle {border:2px solid #a1f7dc;border-radius:15%;box-shadow:0 0 0 2px #192b36}
 .tag-hud.time-low #tag-timer {font-size:1.4em;font-variant-numeric:tabular-nums;color:#ffd195}
+.vest-strip {display:flex;gap:.32rem;margin:.32rem 0}.vest-token {border:1px solid #8fa3c9;color:#d5cbef;background:#342f4b;border-radius:.32rem .32rem .55rem .55rem;width:1.3rem;text-align:center;font-weight:700}
+.vest-token.tagged {color:#163c35;background:#9de8ce;border-color:#9de8ce}.result-vests .vest-token {width:2rem;padding:.25rem}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}

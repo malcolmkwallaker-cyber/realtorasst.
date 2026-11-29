@@ -1280,6 +1280,9 @@
           button('Play again',() => this.game.startTag(),true),
           button('Back to work',() => this.close()),
         ],'tanya');
+      const result=document.createElement('div');result.className='vest-strip result-vests';result.setAttribute('aria-label',count+' tags out of '+total);
+      for(let i=0;i<total;i++){const vest=document.createElement('span');vest.className='vest-token'+(i<count?' tagged':'');vest.textContent=i<count?'✓':'○';result.append(vest);}
+      this.content.querySelector('.dialog-copy').prepend(result);
     }
 
     graphics() {
