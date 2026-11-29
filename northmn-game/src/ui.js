@@ -1496,12 +1496,24 @@
         'Terrain from <a href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" target="_blank" rel="noopener">USGS 3DEP</a>.</div>');
       const canvas = byId('regional-map');
       if (!this.mapPose) this.regionMap(canvas);
+      let flight=0;
+      const localButton=byId('local-map');
+      localButton.title='Center on '+(g.geo.townFor(g.player.x,g.player.z)?.name||'your position');
+      const constrain=()=>{
+        const [x0,z0,x1,z1]=g.geo.bounds,p=this.mapPose;
+        const x=ND.clamp(p.x,x0,x1),z=ND.clamp(p.z,z0,z1);
+        canvas.classList.toggle('map-limit',Math.abs(x-p.x)+Math.abs(z-p.z)>.01);
+        p.x=x;p.z=z;
+        const free=Math.hypot(p.x-g.player.x,p.z-g.player.z)>p.zoom*3;
+        localButton.dataset.free=free?'yes':'no';
+      };
       const zoom = (factor,px=canvas.clientWidth/2,pz=canvas.clientHeight/2) => {
+        flight++;
         const pose = this.mapPose;
         const next = ND.clamp(pose.zoom*factor,.35,3500);
         pose.x += (px-canvas.clientWidth/2)*(pose.zoom-next);
         pose.z += (pz-canvas.clientHeight/2)*(pose.zoom-next);
-        pose.zoom = next;
+        pose.zoom = next;constrain();
         byId('all-map').textContent='Region · '+Math.round(next*100)/100+' m/px';
         this.drawMap();
       };
@@ -1522,10 +1534,16 @@
         };this.content.querySelector('.map-buttons').append(fit);
       }
       byId('local-map').onclick = () => {
-        this.mapPose = { x:g.player.x,z:g.player.z,zoom:6 };
-        this.drawMap();
+        const initial={...this.mapPose},start=performance.now(),token=++flight;
+        const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:240;
+        const animate=now=>{
+          if(token!==flight || !canvas.isConnected)return;
+          const t=duration?Math.min(1,(now-start)/duration):1,k=t*t*(3-2*t);
+          this.mapPose={x:initial.x+(g.player.x-initial.x)*k,z:initial.z+(g.player.z-initial.z)*k,zoom:Math.exp(Math.log(initial.zoom)*(1-k)+Math.log(6)*k)};
+          constrain();this.drawMap();if(t<1)requestAnimationFrame(animate);
+        };animate(start);
       };
-      byId('all-map').onclick = () => { this.regionMap(canvas); this.drawMap(); };
+      byId('all-map').onclick = () => { flight++;this.regionMap(canvas);constrain();this.drawMap(); };
       byId('map-search').oninput = () => this.mapPlaces();
       canvas.addEventListener('wheel',(e) => {
         e.preventDefault();
@@ -1539,7 +1557,7 @@
       };
       canvas.style.touchAction='none';
       canvas.onpointerdown = (e) => {
-        contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
+        flight++;contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
         drag = { x:e.clientX,z:e.clientY,d:contacts.size>1?10:0 };
         canvas.setPointerCapture(e.pointerId);
       };
@@ -1560,7 +1578,7 @@
         drag = { x:e.clientX,z:e.clientY,d:drag.d+Math.abs(dx)+Math.abs(dz) };
         this.mapPose.x -= dx*this.mapPose.zoom;
         this.mapPose.z -= dz*this.mapPose.zoom;
-        this.drawMap();
+        constrain();this.drawMap();
       };
       canvas.onpointerup = (e) => {
         if (drag?.d < 5) {
