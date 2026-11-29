@@ -796,7 +796,8 @@
       this.driving = false;
       this.car.speed = 0;
       this.snowContact = false;
-      Object.assign(this.player,{...outside,yaw:this.car.yaw,pitch:0});
+      this.exitedAt=this.seconds;
+      Object.assign(this.player,{...outside,yaw:toward?direction(outside,toward):this.car.yaw,pitch:0});
       this.cameraY = null;
       if (update) this.changed(recovered ? 'SUV moved to a clear spot.' : '');
     }
@@ -1280,7 +1281,8 @@
         const t=this.chaseReach/Math.max(.001,eye.reach);
         eye.x=p.x+(eye.x-p.x)*t;eye.z=p.z+(eye.z-p.z)*t;
         const room=this.world.interiorAt(eye.x,eye.z);
-        const height=room?room.y+1.86:Math.max(ground+2.65,this.world.height(eye.x,eye.z)+1.7);
+        const settle=this.reducedMotion?0:Math.exp(-Math.max(0,this.seconds-(this.exitedAt??-Infinity))*6);
+        const height=room?room.y+1.86:Math.max(ground+2.65+settle*.28,this.world.height(eye.x,eye.z)+1.7);
         const aim=Math.atan2(p.x+fx*1.15-eye.x,eye.z-p.z-fz*1.15);
         return ND.frame([eye.x,height,eye.z],aim,pitch*.66-(room?.10:.21),aspect,room?Math.PI/2.35:Math.PI/3.31);
       }
