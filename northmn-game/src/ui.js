@@ -330,7 +330,7 @@
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
           const opening = state.ledger.find((line)=>line.kind==='opening');
-          const record = state.ledger.slice().reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
+          const record = state.ledger.filter(line=>line.kind!=='travel-time').reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
             escape(line.label)+'</strong><small>'+time(line.day,true)+'</small></span><span>'+
             (line.amount < 0 ? '−'+money(-line.amount) : '+'+money(line.amount))+'</span></div>').join('');
           const tier=career.rankIndex, rank=ND.careerRanks[tier], next=ND.careerRanks[tier+1];
@@ -1584,11 +1584,14 @@
       }
       const stats = report.worked===false ? '<p>No fieldwork was logged for this day.</p>' :
         '<dl class="details">'+marks.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';
+      const travel=c.state.ledger.find(line=>line.kind==='travel-time' && Math.floor(line.day/1440)===report.index);
+      const minutes=travel?Math.round(travel.amount):null;
+      const driveBar=minutes===null?'':'<label class="recap-drive">Travel <meter min="0" max="720" value="'+Math.min(720,minutes)+'"></meter> '+minutes+' min</label>';
       const bars=[['Showings',report.showings],['Inspections',report.inspections],['Closings',report.closings]];
       const maxCount=Math.max(4,...[...c.state.recaps,c.day].flatMap(d=>[d.showings||0,d.inspections||0,d.closings||0]));
       const comparison='<div class="day-bars">'+bars.map(([key,n])=>'<label>'+key+' <meter min="0" max="'+maxCount+'" value="'+(n||0)+'"></meter> '+(n||0)+'</label>').join('')+'</div>';
       this.show('Day '+(report.index+1)+' recap','recap','<p>'+escape(weather.title)+' · '+escape(weather.detail)+'</p>'+
-        stats+comparison+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
+        stats+comparison+driveBar+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
           (i===stops.length-1 && item.photo?'<img class="route-preview" src="'+item.photo.src+'" alt="'+escape(item.photo.name)+'">':'')+
           '<time>'+escape(time(item.minute))+'</time> '+(/^[−-]/.test(item.line)?'<b aria-label="Trust loss">▼</b> ':'')+'<strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">↗ Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
         this.actions(actions));

@@ -1598,7 +1598,7 @@
           else this.moveFoot(dt/steps);
         }
         const attended=this.atShowing();
-        if (!attended && this.clockWasActive) this.career.addTime(elapsed*2/60);
+        if(!attended && this.clockWasActive){const minutes=elapsed*2/60;if(this.driving && Math.abs(this.car.speed)>.15)this.career.logTravelTime(minutes);this.career.addTime(minutes);}
         this.clockWasActive=true;
         this.world.updateTraffic(this.player,dt);
         const wallBump = this.world.updatePeople(this.player,dt);

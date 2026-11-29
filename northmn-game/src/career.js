@@ -1082,6 +1082,18 @@
         volume:this.state.volume,nextAt:r.nextAt,promotions:careerRanks.slice(beforeRank+1,this.rankIndex+1) };
     }
 
+    logTravelTime(minutes){
+      if(!(minutes>0))return;
+      const day=this.day.index,book=this.state.ledger;
+      let entry=this.travelEntry;
+      if(!entry || Math.floor(entry.day/DAY)!==day || !book.includes(entry)){
+        entry=book.find(line=>line.kind==='travel-time' && Math.floor(line.day/DAY)===day);
+        if(!entry){entry={kind:'travel-time',label:'Driving minutes',amount:0,day:this.state.minute};book.push(entry);}
+        this.travelEntry=entry;
+      }
+      entry.amount+=minutes;
+    }
+
     tripFuel(miles) { return miles*.36*(this.owns('tires')?.85:1); }
 
     drive(meters, assisted = false) {
@@ -1089,7 +1101,7 @@
       this.state.mileage += miles;
       this.day.miles += miles;
       this.state.tank = Math.max(0,this.state.tank - this.tripFuel(miles));
-      if (assisted) this.addTime(this.driveMinutes(miles));
+      if(assisted){const minutes=this.driveMinutes(miles);this.logTravelTime(minutes);this.addTime(minutes);}
     }
 
     driveMinutes(miles) {
