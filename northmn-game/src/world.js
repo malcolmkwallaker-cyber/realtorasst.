@@ -1695,6 +1695,7 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
+      this.drawExchange(seconds);
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
@@ -1747,6 +1748,21 @@
         lot.winterMesh=this.renderer.upload(m);
       }
       this.renderer.draw(lot.winterMesh);
+    }
+
+    drawExchange(seconds) {
+      const motion=this.fileMotion;if(!motion)return;
+      const t=(seconds-motion.start)/1.1;if(t>1 || t<0){this.fileMotion=null;return;}
+      if(!this.exchangeProps){
+        const folder=new Mesh(),keys=new Mesh();
+        folder.box(-.15,0,-.102,.30,.019,.204,color('#b99b65'));folder.box(-.13,.019,-.10,.25,.007,.182,color('#eee8d5'));
+        folder.box(.04,.028,-.12,.09,.008,.031,color('#dbbb81'));
+        keys.ellipsoid(0,0,0,.038,.013,.039,color('#c4b487'),M.paint,9,4);keys.box(0,-.005,-.008,.12,.012,.019,color('#acb3a4'));keys.box(.090,-.004,.004,.014,.011,.019,color('#acb3a4'));
+        this.exchangeProps={keys:this.renderer.upload(keys),folder:this.renderer.upload(folder)};
+      }
+      const k=t*t*(3-2*t),x=motion.from.x+(motion.to.x-motion.from.x)*k,z=motion.from.z+(motion.to.z-motion.from.z)*k;
+      const y=this.height(x,z)+1.02+Math.sin(t*Math.PI)*.12;
+      this.renderer.draw(motion.keys?this.exchangeProps.keys:this.exchangeProps.folder,x,y,z,(motion.to.yaw||0)+t*.25);
     }
 
     drawRearview(car,base,seconds) {
@@ -1810,13 +1826,14 @@
         const d = Math.hypot(person.x-player.x,person.z-player.z);
         const cue=this.fixtureLook && person===this.visitor && seconds<this.fixtureLook.until?this.fixtureLook.point:null;
         const facing = cue ? Math.atan2(cue.x-person.x,person.z-cue.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
-          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking?.16*Math.sin(seconds*.64+person.x):0);
+          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking && !this.dialogSpeaker ? .16*Math.sin(seconds*.64+person.x):0);
         const cycle=Math.sin(seconds*.37+person.z);
         if(!person.greeted && d<2.8){person.greeted=true;person.waveUntil=seconds+.87;}
         if(d>5)person.greeted=false;
         let gesture='';
         if(!person.walking && d<20 && person.id!=='brother-malcolm'){
-          if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
+          if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
+          else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
           else if(seconds<person.waveUntil)gesture='wave';
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
           else if(person.id==='bridger' && cycle<-.46)gesture='watch';

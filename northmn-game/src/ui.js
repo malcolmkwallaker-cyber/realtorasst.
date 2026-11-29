@@ -65,6 +65,7 @@
 
     show(title, kind, html) {
       this.game.keys.clear();
+      this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();
       byId('visitor-caption').hidden = true;
       if (document.pointerLockElement) document.exitPointerLock();
@@ -90,6 +91,7 @@
     close(focus = true) {
       if (!this.panel) return;
       this.game.sound.stopVoice();
+      this.game.world.dialogSpeaker=null;
       this.panel = '';
       this.overlay.hidden = true;
       byId('game').classList.remove('has-panel');
@@ -199,6 +201,7 @@
       }
       this.show(title,'dialog','<div class="dialog-copy">' + copies.map((copy) => '<p>'+escape(copy)+'</p>').join('') +
         '</div>'+(speaker?'<details class="voice-transcript"><summary>Voice caption and transcript</summary><p>'+escape(ND.voiceCaption(speaker))+'</p><p>'+copies.map(escape).join(' ')+'</p></details>':'')+this.actions(actions));
+      this.game.world.dialogSpeaker=speaker||null;
       if(speaker && ND.portraits[speaker]){
         const img=document.createElement('img');img.className='speaker-portrait';img.alt='';img.src=ND.portraits[speaker];
         this.content.querySelector('.dialog-copy').prepend(img);
@@ -892,6 +895,8 @@
     acceptFile() {
       const g = this.game;
       g.career.accept();
+      const desk=g.world.features.office.desk;
+      if(Math.hypot(g.player.x-desk.x,g.player.z-desk.z)<4)g.world.fileMotion={start:g.seconds,from:desk,to:{...g.player},keys:false};
       g.changed('File accepted · Schedule the showing on your phone.','accept');
       this.phone('deal');
     }

@@ -880,6 +880,7 @@
       if(!handoff || handoff.site!==c.file.id || distance(this.player,handoff.client)>3.5)return;
       const receipt=c.close();
       if(!receipt)return;
+      this.world.fileMotion={start:this.seconds,from:{...this.player},to:{...handoff.client},keys:true};
       this.world.handoff=null;this.clearRoute();this.changed();
       this.ui.celebrate(receipt);
     }
