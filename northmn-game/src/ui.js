@@ -183,6 +183,10 @@
       }
       this.show(title,'dialog','<div class="dialog-copy">' + copies.map((copy) => '<p>'+escape(copy)+'</p>').join('') +
         '</div>'+(speaker?'<details class="voice-transcript"><summary>Voice caption and transcript</summary><p>'+escape(ND.voiceCaption(speaker))+'</p><p>'+copies.map(escape).join(' ')+'</p></details>':'')+this.actions(actions));
+      if(speaker && ND.portraits[speaker]){
+        const img=document.createElement('img');img.className='speaker-portrait';img.alt='';img.src=ND.portraits[speaker];
+        this.content.querySelector('.dialog-copy').prepend(img);
+      }
       this.listen(actions);
       if (speaker) this.game.sound.speak(speaker);
     }
@@ -205,6 +209,15 @@
         '<div class="rows">'+ND.roster.map((person) => this.row(person.id,person.name,
           person.title+' · '+person.perk.name+'. '+person.perk.description,
           person.id===(game.career?.state.agent||game.choice)?'Selected':'')).join('')+'</div>');
+      const current=game.career?.state.agent||game.choice;
+      const preview=document.createElement('img');preview.className='cast-preview';preview.alt=ND.agents[current]?.name||'Selected agent';preview.src=ND.portraits[current]||'';
+      this.content.prepend(preview);
+      for(const row of this.content.querySelectorAll('[data-row]')){
+        const id=row.dataset.row,portrait=document.createElement('img');portrait.src=ND.portraits[id];portrait.alt='';portrait.className='headshot';row.prepend(portrait);
+        row.setAttribute('aria-pressed',String(id===current));
+        const inspect=()=>{preview.src=portrait.src;preview.alt=ND.agents[id].name;};
+        row.addEventListener('focus',inspect);row.addEventListener('pointerenter',inspect);
+      }
       this.rows((id) => {
         game.chooseAgent(id);
         this.close();
