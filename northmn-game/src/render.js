@@ -491,6 +491,7 @@
         float dusty=vMaterial==-2?noise(vPosition.xz*.77+vPosition.y*.33):0.;
         vec3 sheen=mix(skyColor(reflected),uHaze,.33*dusty+.22*smoothstep(8.,75.,dist));
         lit=mix(lit,sheen,min(.61,reflectivity)*(1.-dusty*.17));
+        if(!indoors)lit*=.70+.30*uDay;
       }
       if (!uLow && vMaterial == -6) {
         float angle = max(0.,dot(n,-dir));
@@ -519,6 +520,7 @@
       if (!indoors) {
         float groundHaze=exp(-max(0.,vPosition.y-uEye.y+1.1)*.12);
         if(vMaterial==9)groundHaze*=1.29;
+        if(vMaterial==1 || vMaterial==13)groundHaze*=1.-.22*(1.-smoothstep(8.,65.,dist));
         groundHaze*=1.-.22*max(0.,dot(dir,uSun))*uDay;
         float dust = (uLow ? 0. : .00014*groundHaze)+uMist*groundHaze*.00146;
         float fogWeight = 1. - exp(-dist * (.00037 + uRain * .0017 + dust));
