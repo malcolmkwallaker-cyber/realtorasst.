@@ -1331,7 +1331,11 @@
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
-      byId('hud-town').textContent = town.name;
+      const townLabel=byId('hud-town');
+      if(townLabel.textContent!==town.name){
+        townLabel.textContent=town.name;
+        if(this.driving && !this.reducedMotion)townLabel.animate([{opacity:.55},{opacity:1}],{duration:620,easing:'ease-out'});
+      }
       byId('hud').dataset.touring=c.record.stage==='tour'?'yes':'no';
       byId('hud-street').textContent = this.labelForRoad;
       byId('hud-clock').textContent = time(c.state.minute,true)+' · '+
@@ -1401,7 +1405,8 @@
       const el = byId('world-pin');
       if (!this.started || this.ui.panel || this.transit) { el.hidden = true; return; }
       const goal = this.goal();
-      const target = this.driving && this.gps && distance(this.player,this.gps.target)>40 ? this.gps.target : goal.point;
+      if(this.driving && this.gps && distance(this.player,this.gps.target)>40){el.hidden=true;return;}
+      const target=goal.point;
       if (!target) { el.hidden = true; return; }
       el.classList.toggle('evidence-pin',!!target.evidence);
       if (target.evidence && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)) {el.hidden=true;return;}

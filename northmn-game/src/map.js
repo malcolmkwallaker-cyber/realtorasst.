@@ -211,7 +211,7 @@
             }
             if(path.length<2 || span<60)continue;
             ctx.font=(road.type<2?'600 ':'500 ')+'10px system-ui';
-            const letters=Array.from(road.name),widths=letters.map(c=>ctx.measureText(c).width),width=widths.reduce((a,b)=>a+b,0);
+            const letters=Array.from(road.name),widths=letters.map(c=>ctx.measureText(c).width+(road.type===0?.23:0)),width=widths.reduce((a,b)=>a+b,0);
             if(span<width+(road.type<2?45:32))continue;
             let seg=1;
             const sample=d=>{
