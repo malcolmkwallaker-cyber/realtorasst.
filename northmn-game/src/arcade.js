@@ -183,6 +183,7 @@
       const folder=new Mesh();
       folder.box(-.18,0,-.12,.36,.025,.24,gold);
       folder.box(-.16,.026,-.11,.30,.008,.20,cream);
+      folder.box(-.18,.033,-.12,.36,.011,.24,color('#ba9159'));folder.box(.036,.034,-.158,.094,.013,.043,gold);
       this.meshes = { folder:renderer.upload(folder),
         coffee:renderer.upload(coffeeCup()), approval, septic,
         coin:renderer.upload(coin()),
@@ -247,6 +248,10 @@
 
     draw(camera, career, car, seconds, carView) {
       const renderer = this.world.renderer;
+      const desk=this.world.features.office;
+      if(career.record.stage==='lead' && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<16){
+        const file=toWorld(desk,3.53,-2.12);renderer.draw(this.meshes.folder,file.x,desk.y+.848,file.z,desk.yaw+.18);
+      }
       for (const item of this.items) {
         const fixed = item.site || item.kind==='shack' || item.kind==='snow';
         if (Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2]) > 95 ||

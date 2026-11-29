@@ -133,6 +133,22 @@
       this.toastTimer = setTimeout(() => { toast.hidden = true; },duration);
     }
 
+    pickupReceipt(prize) {
+      const [glyph,label]=ND.pickupArt[prize.kind]||['◇','Pickup'];
+      const items=this.game.arcade.items.filter(i=>i.kind===prize.kind && i.id);
+      const found=items.filter(i=>this.game.career.hasPrize(i.id)).length;
+      let card=byId('pickup-receipt');
+      if(!card){card=document.createElement('aside');card.id='pickup-receipt';card.setAttribute('aria-label','Latest pickup');byId('game').append(card);}
+      card.replaceChildren();card.hidden=false;
+      const art=document.createElement('b');art.textContent=glyph;art.className='pickup-symbol '+prize.kind;
+      const body=document.createElement('span');body.textContent=label;
+      const tally=document.createElement('small');tally.textContent=found+' / '+items.length;
+      const meter=document.createElement('progress');meter.max=items.length;meter.value=found;meter.setAttribute('aria-label',label+' collection');
+      body.append(tally,meter);card.append(art,body);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{transform:'translate(-16px,10px) scale(1.06)'},{transform:'translate(0,0) scale(1)'}],{duration:320,easing:'ease-out'});
+      clearTimeout(this.receiptTimer);this.receiptTimer=setTimeout(()=>{card.hidden=true;},4100);
+    }
+
     trustFeedback() {
       const c = this.game.career;
       if (!c.trustUpdates.length) return;

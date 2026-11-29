@@ -670,6 +670,7 @@
       this.sound.arcade(prize.kind!=='septic');
       const icon=ND.pickupArt[prize.kind]?.[0]||'';
       this.ui.notice(icon+' '+message);
+      this.ui.pickupReceipt(prize);
       this.save();
     }
 
