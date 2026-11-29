@@ -91,6 +91,8 @@
       this.sound = sound;
       this.arena = renderer.upload(arenaMesh());
       this.gun = renderer.upload(arcadeGun());
+      const flash=new Mesh();flash.ellipsoid(0,0,0,.071,.074,.15,color('#fff2af'),M.lamp,8,5);
+      this.emitter=renderer.upload(flash);
       this.rivals = rivals.map((rival) => ({
         ...rival, startX:rival.x,startZ:rival.z,tagged:false,mesh:renderer.upload(rivalMesh(rival)),
       }));
@@ -178,7 +180,7 @@
         nearest.tagged=true;
         this.tagged++;
       }
-      this.feedback.textContent = nearest ? nearest.name+' tagged' : 'Miss';
+      this.feedback.textContent = nearest ? nearest.name+' tagged · out of the round' : 'Miss';
       this.sound.arcade(!!nearest);
       this.updateHud();
     }
@@ -198,10 +200,11 @@
       const aim = camera.eye.map((coord,i) =>
         coord+front[i]*.81+camera.right[i]*rightOffset-camera.up[i]*.255);
       render.draw(this.gun,...aim,this.view.yaw);
+      if(this.elapsed<this.pulseUntil)render.draw(this.emitter,...aim.map((a,i)=>a+front[i]*.33),this.view.yaw);
     }
 
     dispose() {
-      for (const item of [this.arena,this.gun,...this.rivals.map((rival)=>rival.mesh)]) {
+      for (const item of [this.arena,this.gun,this.emitter,...this.rivals.map((rival)=>rival.mesh)]) {
         this.renderer.release(item);
       }
       this.hud.classList.remove('tag-pulse');
