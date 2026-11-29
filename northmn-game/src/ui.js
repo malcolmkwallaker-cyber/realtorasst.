@@ -631,7 +631,7 @@
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
         (s.promotions||[]).map(rank=>'<section class="day-brief"><strong>Promoted to '+escape(rank.title)+'</strong><p>Unlocked · '+escape(rank.unlock)+'</p></section>').join('')+
         '<h3>'+escape(site.name)+'</h3><p class="detail">'+escape(site.town)+' · '+(s.side==='seller' ? 'Listing sold' : 'Purchase closed')+'</p>'+
-        '<div class="keys-handoff">'+keys+'<p>'+escape(s.client)+(s.side==='seller' ? ' hands over the keys.' : ' gets the keys.')+'</p></div>'+
+        '<div class="keys-handoff">'+keys+'<p>'+escape(s.client)+(s.side==='seller' ? (/ and | & /i.test(s.client)?' hand over the keys.':' hands over the keys.') : (/ and | & /i.test(s.client)?' get the keys.':' gets the keys.'))+'</p></div>'+
         '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(s.cashAfter)+'</strong>'+
         '<span>+'+money(s.earned)+(s.bonus ? ' with trust bonus' : '')+'</span></div>'+
         '<dl class="details">'+stats.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+'</dl>'+
