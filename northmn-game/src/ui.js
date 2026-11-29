@@ -77,6 +77,11 @@
       this.content.innerHTML = html;
       this.content.scrollTop = 0;
       this.overlay.hidden = false;
+      byId('game').classList.add('has-panel');
+      this.window.querySelector('.panel-notice')?.remove();
+      const inline=document.createElement('div');
+      inline.className='panel-notice';inline.setAttribute('role','status');
+      this.window.append(inline);
       byId('hud').inert = true;
       byId('title-screen').inert = true;
       byId('close-window').focus({ preventScroll:true });
@@ -87,6 +92,7 @@
       this.game.sound.stopVoice();
       this.panel = '';
       this.overlay.hidden = true;
+      byId('game').classList.remove('has-panel');
       byId('hud').inert = false;
       byId('title-screen').inert = false;
       if (!focus) return;
@@ -121,6 +127,8 @@
         }
       }
       toast.hidden = false;
+      const inline=this.window.querySelector('.panel-notice');
+      if(this.panel && inline)inline.textContent=toast.textContent;
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => { toast.hidden = true; },duration);
     }

@@ -457,6 +457,9 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .tabs button { flex: 1; min-width: 0; text-align: center; padding-inline: 4px; font-size: .81rem; }
 .tabs button[aria-current="true"] { background: #43574a; color: #f8dfb6; border-color: #d4c19d94; }
 .window:has(.tabs) { width: min(470px,100%); }
+.has-panel #objective, .has-panel .objective, .has-panel #toast { visibility:hidden; }
+.panel-notice { flex:0 0 auto; max-height:5em; overflow:auto; color:#f5d39d; padding:.4em 1em; }
+.panel-notice:empty { display:none; }
 .overlay.phone { place-items: center end; padding-right: max(3vw,env(safe-area-inset-right)); }
 .contact { color: #e1ccaa; font-size: .74rem; font-weight: 680; }
 .details {
