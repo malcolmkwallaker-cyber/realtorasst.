@@ -572,6 +572,13 @@
         const mailbox=toWorld(lot,-3.17,-lot.d/2-lot.setback+1.86);
         mesh.at(mailbox.x,this.grade(mailbox.x,mailbox.z),mailbox.z,lot.yaw,()=>Models.mailbox(mesh));
       }
+      if(lot.id==='office'){
+        const stop=toWorld(park,0,-2.91);
+        if(!this.geo.wet(stop.x,stop.z))mesh.at(stop.x,this.grade(stop.x,stop.z)+.16,stop.z,park.yaw,()=>{
+          mesh.box(-.69,0,-.09,1.38,.11,.18,color('#aaa89c'),M.concrete);
+          for(const side of [-1,1])mesh.box(side*.53-.04,.11,-.075,.08,.008,.15,color('#d5be80'));
+        });
+      }
       const front = toWorld(lot,0,-lot.d/2-2.25);
       const door = { ...toWorld(lot,0,-lot.d/2-.035),height:lot.y };
       const street = toWorld(lot,0,-lot.d/2-lot.setback+1.5);
@@ -2031,6 +2038,8 @@
             m.at(at.x,this.height(at.x,at.z)+.024,at.z,park.yaw-.39*(1-t),()=>m.ellipsoid(0,.002,0,.107,.005,.30,i<4?fresh:ice,-1,8,3));
           }
         }
+        const sheltered=toWorld(park,0,.1);
+        m.at(sheltered.x,this.height(sheltered.x,sheltered.z)+.013,sheltered.z,park.yaw,()=>m.ellipsoid(0,.01,0,.58,.011,1.66,color('#9da8a6'),M.shade,10,3));
         for(const x of [-.75,.75])for(let i=0;i<6;i++){
           const p=toWorld(park,x,-3+i);
           m.at(p.x,this.height(p.x,p.z)+.017,p.z,park.yaw,()=>m.floor(-.15,0,-.49,.3,.98,color(i%3?'#b5c3c4':'#c3cbca')));
