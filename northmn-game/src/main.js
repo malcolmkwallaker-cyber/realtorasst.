@@ -1279,7 +1279,11 @@
       byId('objective-detail').textContent = goal.detail;
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
-      byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
+      const gauge=byId('speedometer').querySelector('.tank-gauge');
+      gauge.style.setProperty('--tank',Math.max(0,Math.min(100,c.state.tank))+'%');
+      gauge.classList.toggle('reserve',c.state.tank<=20);
+      gauge.setAttribute('aria-label','Fuel '+Math.round(c.state.tank)+' percent. Reserve at 20 percent.');
+      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);

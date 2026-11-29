@@ -13,6 +13,10 @@
 .world-pin.nearby-cue {font-size:.72rem;opacity:.85}
 .resume-preview {width:3.6rem;height:2.1rem;object-fit:cover;border-radius:.26rem;vertical-align:middle;margin-left:.5rem}
 @media(max-width:600px){.title-content h1 {letter-spacing:-.055em}.start-options {padding-bottom:max(.5rem,env(safe-area-inset-bottom))}}
+.tank-gauge {display:block;width:6.4rem;height:.42rem;position:relative;border:1px solid #a6ad99;border-radius:.12rem;background:#1c3029;margin:.2rem 0 .3rem auto}
+.tank-gauge i {display:block;width:var(--tank);height:100%;background:repeating-linear-gradient(90deg,#c6c99e 0 8px,#36463a 8px 10px)}
+.tank-gauge::after {position:absolute;content:"";top:-2px;bottom:-2px;left:20%;border-left:2px solid #f7bc87}
+.tank-gauge.reserve i {background:#ecac76}#hud-clock::before {content:"◷ ";color:#e7d2a6}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
