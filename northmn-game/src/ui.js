@@ -44,6 +44,12 @@
         if (event.target === this.overlay) this.close();
       });
       window.addEventListener('resize', () => this.drawMap());
+      const viewport=window.visualViewport;
+      if(viewport)viewport.addEventListener('resize',()=>{
+        this.overlay.style.setProperty('--keyboard-height',Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop)+'px');
+        const field=document.activeElement;
+        if(this.panel && field?.matches('input[type=number]') && this.content.contains(field))field.scrollIntoView({block:'nearest'});
+      });
     }
 
     resetIntroductions() {
@@ -1417,6 +1423,15 @@
       this.listen(actions);
     }
 
+    touchPreview() {
+      const left=document.body.classList.contains('left-handed');
+      const actions=[button(left?'Use right-handed layout':'Use left-handed layout',()=>{
+        const on=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',on?'1':'0');}catch{}this.touchPreview();
+      }),button('Back to graphics',()=>this.graphics())];
+      this.show('Touch controls','touch-preview','<div class="thumb-preview '+(left?'mirrored':'')+'"><div class="thumb-movement"><b>▲</b><b>◀ ▼ ▶</b><small>Move</small></div><div class="thumb-action"><b>E</b><small>Interact</small></div></div>'+this.actions(actions));
+      this.listen(actions);
+    }
+
     routeColors() {
       const g=this.game,lot=g.world.features[g.career.file.id],origin=g.world.features.office.parking;
       const route=g.gps?.route||g.geo.route(origin,lot.parking);
@@ -1450,6 +1465,7 @@
           })),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
+        button('Preview touch controls',()=>this.touchPreview()),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
           const left=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',left?'1':'0');}catch{}
           this.graphics();
