@@ -53,7 +53,7 @@
     ['liz', 'Liz Rein', 'Chief operating officer', '#584134', '#536b77', 'bob', 'rapids',
       'Good morning. Check the file with your name on it. For every contingency I want a date and someone responsible for it.'],
     ['matt', 'Matt Huebscher', 'Fixers and home services', '#33323a', '#495361', 'bald-long-beard', 'range',
-      'Arrgh! Those fancy listing photos won’t keep this deal afloat. Get me prices for the work we can see before we start guessing what’s behind the walls.'],
+      'Start with the work we can actually price. I’ll ask for a written estimate before we guess what’s behind the walls.'],
     ['parker', 'Parker Pemberton', 'CEO', '#bc8159', '#324358', 'short', 'rapids',
       'Call the office if a file stalls. We’ve got people who can help with title, lending, and marketing.'],
     ['bekkah', 'Rebekkah Anderson', 'Commercial property and grant research', '#ccac6c', '#906850', 'long', 'tower',
