@@ -456,7 +456,20 @@
         return [{id:file.id,at,client:file.client,label:labels[r.stage],covered:r.coveredBy,travel}];
       }).sort((a,b)=>a.at-b.at);
       if (!visits.length) return '';
-      return '<section class="agenda" aria-label="Appointments"><h3>Appointments · '+escape(time(c.state.minute,true))+'</h3><ol class="agenda-rail">'+
+      const first=visits[0],day=Math.floor(first.at/1440),sameDay=visits.filter(v=>Math.floor(v.at/1440)===day);
+      const now=c.state.minute,start=Math.min(day*1440+480,...sameDay.map(v=>v.at-(v.travel||0))),end=Math.max(day*1440+1080,...sameDay.map(v=>v.at+30));
+      const percent=n=>Math.max(0,Math.min(100,(n-start)/(end-start)*100));
+      const lanes=[];
+      const bands=sameDay.map(v=>{
+        const from=v.at-(v.travel||0);let lane=lanes.findIndex(until=>until<=from);
+        if(lane<0)lane=lanes.length;lanes[lane]=v.at+30;
+        const top=percent(v.at),dep=percent(from),base='left:calc('+lane+' * var(--lane));width:var(--lane);';
+        return '<i class="agenda-drive" style="'+base+'top:'+dep+'%;height:'+(top-dep)+'%"></i>'+
+          '<i class="agenda-block" title="'+escape(v.label+' · '+v.client)+'" style="'+base+'top:'+top+'%;height:'+(percent(v.at+30)-top)+'%"></i>';
+      }).join('');
+      const gauge='<div class="agenda-scale" aria-hidden="true" style="--lane:'+100/lanes.length+'%">'+bands+
+        (now>=start && now<=end?'<b class="agenda-now" style="top:'+percent(now)+'%"></b>':'')+'</div>';
+      return '<section class="agenda" aria-label="Appointments"><h3>Appointments · '+escape(time(c.state.minute,true))+'</h3>'+gauge+'<ol class="agenda-rail">'+
         visits.map(({id,at,client,label,covered,travel},i)=>{
           const overlap=i>0 && at-(travel||0)<visits[i-1].at;
           const pic=ND.listingPhotos[id][0];
