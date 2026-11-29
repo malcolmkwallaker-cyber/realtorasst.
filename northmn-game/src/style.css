@@ -1,3 +1,9 @@
+.survey-image { margin: .75rem 0; }
+.survey-image img,.survey-image canvas,.listing-cover img {display:block;width:100%;height:auto;border-radius:.3rem}
+.survey-image figcaption,.listing-cover span {display:block;padding:.45rem 0;font-size:.84rem}
+.camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
+.listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
+.listing-cover img {max-height:12rem;object-fit:cover}
 :root {
   color-scheme: dark;
   --night: #161f1c;

@@ -327,6 +327,7 @@
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
         item.onclick = () => this.phone(item.dataset.tab);
       });
+      this.content.querySelector('[data-gallery]')?.addEventListener('click',()=>this.album(career.file.id));
       if(tab==='inbox') {
         byId('inbox-filter').onchange=e=>{this.inboxFilter=e.target.value;this.phone('inbox');};
         byId('inbox-sort').onchange=e=>{this.inboxSort=e.target.value;this.phone('inbox');};
@@ -402,8 +403,8 @@
       const site = g.world.features[f.id];
       const actions = [];
       const navigate = (id,label) => button(label,() => g.setGPS(id,true));
-      const photo = Number.isInteger(f.photo) ?
-        '<div class="case-photo" data-photo="'+f.photo+'" aria-hidden="true"></div>' : '';
+      const cover=ND.listingPhotos[f.id]?.[0];
+      const photo=cover?'<button class="listing-cover" type="button" data-gallery><img src="'+cover.src+'" alt="'+escape(cover.name)+'"><span>View property photos ↗</span></button>':'';
       const seller = f.side === 'seller';
       let extra = '';
       if (r.stage === 'lead') {
@@ -955,6 +956,25 @@
       ]);
     }
 
+    album(id,index=0,back=()=>this.phone('deal')) {
+      const photos=ND.listingPhotos[id],lot=this.game.world.features[id],pic=photos[index];
+      const actions=[button('Back',back),button('Previous photo',()=>this.album(id,(index+photos.length-1)%photos.length,back)),
+        button('Next photo',()=>this.album(id,(index+1)%photos.length,back),true)];
+      this.show(lot.name,'album','<figure class="survey-image"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"><figcaption>'+
+        escape(pic.name)+' · '+(index+1)+' / '+photos.length+'</figcaption></figure><canvas class="camera-plan" width="240" height="144" aria-label="Floor plan showing photographer position and direction"></canvas>'+this.actions(actions));
+      const ctx=this.content.querySelector('canvas').getContext('2d');
+      const range=Math.max(lot.w/2+2,Math.abs(pic.eye[0])+2,Math.abs(pic.eye[1])+2),s=65/range;
+      ctx.translate(120,72);ctx.scale(s,s);ctx.strokeStyle='#c9d4c1';ctx.fillStyle='#34473e';ctx.lineWidth=1.3/s;
+      ctx.fillRect(-lot.w/2,-lot.d/2,lot.w,lot.d);ctx.strokeRect(-lot.w/2,-lot.d/2,lot.w,lot.d);
+      const hall=lot.hallX||0,part=lot.partitionZ??1.26;
+      ctx.beginPath();ctx.moveTo(-lot.w/2,part);ctx.lineTo(hall-.85,part);ctx.moveTo(hall+.85,part);ctx.lineTo(lot.w/2,part);ctx.stroke();
+      ctx.translate(...pic.eye);const dx=pic.aim[0]-pic.eye[0],dz=pic.aim[1]-pic.eye[1];ctx.rotate(Math.atan2(dz,dx));
+      ctx.fillStyle='#d8ad6266';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,Math.min(Math.hypot(dx,dz),4),-.40,.40);ctx.fill();
+      ctx.beginPath();ctx.arc(0,0,3/s,0,Math.PI*2);ctx.fillStyle='#ffd990';ctx.fill();
+      if(id==='hoyt' && pic.id==='rear') this.content.querySelector('figure').after(this.thermalEvidence());
+      this.listen(actions);
+    }
+
     thermalEvidence() {
       const fig=document.createElement('figure'),canvas=document.createElement('canvas');
       canvas.width=480;canvas.height=320;
@@ -998,6 +1018,10 @@
       this.dialog(note[1],[note[2],'Flag a significant defect for +14 base trust, or routine wear for −2. Logging routine wear earns +9, but overlooking a defect costs 5. Agent perks and the 100-point cap apply.'],[
         button('Flag for follow-up',() => log(true)),
         button('Log as routine',() => log(false)),
+        button('View evidence photo',()=>{
+          const id=g.career.file.id,photos=ND.listingPhotos[id];
+          this.album(id,Math.max(0,photos.findIndex(pic=>pic.id===note[0])),()=>this.observation(note));
+        }),
         button('Keep looking',() => this.close()),
       ]);
       if(g.career.file.id==='hoyt' && note[0]==='rear')
