@@ -843,6 +843,7 @@
       gl.uniform2f(u.uLens, camera.zoom / camera.aspect, camera.zoom);
       gl.uniform1f(u.uShiftY,camera.shiftY||0);
       gl.uniform3fv(u.uSun, atmosphere.sun);
+      this.sunDirection=atmosphere.sun;
       gl.uniform3fv(u.uSunTint, atmosphere.sunTint);
       gl.uniform3fv(u.uHaze, atmosphere.haze);
       gl.uniform3fv(u.uZenith, atmosphere.zenith);

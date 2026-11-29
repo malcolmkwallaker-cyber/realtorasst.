@@ -64,7 +64,8 @@
         for (let i=0;i<w;i+=18) {
           for (let j=0;j<h;j+=18) {
             const height = this.geo.height(worldX(i+9),worldZ(j+9));
-            const slope=this.geo.height(worldX(i+12),worldZ(j+12))-height;
+            const sun=view.sun||[.65,.7,-.32];
+            const slope=this.geo.height(worldX(i+9+sun[0]*4),worldZ(j+9+sun[2]*4))-height;
             const alpha=Math.max(.025,Math.min(.49,(height-170)/980+slope*.0013));
             ctx.fillStyle = 'rgba(133,146,105,'+alpha+')';
             ctx.fillRect(i,j,18,18);

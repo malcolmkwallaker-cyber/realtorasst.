@@ -763,6 +763,9 @@
       byId('toast').hidden = true;
       this.show('Closed!','celebrate',html);
       const page=document.createElement('section');page.className='signed-page';
+      const light=g.renderer.sunDirection||[1,1,0],office=g.world.features.office;
+      const localSun=light[0]*Math.cos(office.yaw)+light[2]*Math.sin(office.yaw);
+      page.style.backgroundImage='linear-gradient('+(localSun<0?100:260)+'deg,#fff9e599,transparent 65%)';
       const feeShare=s.earned?Math.round(100*s.commission/s.earned):0;
       page.innerHTML='<small>COMPLETED TRANSACTION</small><h3>'+escape(site.name)+'</h3><p>'+escape(site.road.segment.name+' · '+site.town)+'</p>'+
         '<div class="fee-strip" style="--commission:'+feeShare+'%"></div><dl><dt>Commission</dt><dd>'+money(s.commission)+'</dd><dt>Trust bonus</dt><dd>'+money(s.bonus||0)+'</dd><dt>Payout</dt><dd>'+money(s.earned)+'</dd></dl>'+
