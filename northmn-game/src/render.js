@@ -543,6 +543,7 @@
       if (vMaterial == -3) lit = paint * (1.04-.045*uDay)*(1.-uMist*smoothstep(20.,140.,dist)*.20);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
+        if(vMaterial==3 || vMaterial==6){float lobe=pow(max(0.,dot(reflect(dir,n),uSun)),vMaterial==3?13.:28.);lit+=vec3(.06,.055,.046)*lobe*uDay*sun*(vMaterial==3?.36:1.);}
         if(vMaterial==10)lit+=paint*vec3(.055,.045,.024)*smoothstep(.32,.87,n.y)*uDay*(1.-uRain);
         if(vMaterial==3 || vMaterial==11){float recess=(1.-sun)*smoothstep(.1,.9,uRain);lit*=1.-.075*recess;}
         float groundHaze=exp(-max(0.,vPosition.y-uEye.y+1.1)*.12);
@@ -555,6 +556,11 @@
         vec3 fogColor=skyColor(dir)+vec3(.037,.014,0.)*uMist*max(0.,dot(dir,uSun))*uDay;
         lit = mix(lit, fogColor, fogWeight);
       }
+      if(vMaterial==10 && !indoors){
+        float silhouette=1.-smoothstep(.012,.16,abs(dot(n,dir)));
+        lit=mix(lit,uHaze,silhouette*.095*smoothstep(12.,65.,dist));
+      }
+      if(uLow)lit=lit/(1.+max(lit-vec3(.83),vec3(0.))*.23);
       lit *= 1. + uExposure * (indoors ? .10 : .035);
       oColor = vec4(lit, vMaterial == -5 ? mix(.235,.105,(!indoors?uSnow:0.)) : vMaterial == -9 ? .36 : vMaterial==-13 ? (1.-uDay*.9)*.12 : 1.);
     }
