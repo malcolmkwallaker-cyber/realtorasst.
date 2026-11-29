@@ -296,8 +296,10 @@
         }
         if (lot) {
           const place = toWorld(lot, agent.id === 'matt' ? 4.2 : -2.65, -lot.d / 2 - 3.2);
-          const end=toWorld(lot,agent.id==='matt'?2.1:-4.25,-lot.d/2-3.44);
-          return { ...agent, ...place, y:this.geo.height(place.x,place.z), yaw:lot.yaw, town:lot.town,
+          const frontAgent=['kaila','tania'].includes(agent.id);
+          if(frontAgent)Object.assign(place,toWorld(lot,2.15,-lot.d/2-2.35));
+          const end=toWorld(lot,frontAgent?3.05:agent.id==='matt'?2.1:-4.25,-lot.d/2-2.42);
+          return { ...agent, ...place, y:this.height(place.x,place.z), yaw:lot.yaw, town:lot.town,
             path:[end,place],leg:0,steps:0,dwell:6 };
         }
         const townName = { nashwauk:'Nashwauk', tower:'Tower' }[agent.base];
