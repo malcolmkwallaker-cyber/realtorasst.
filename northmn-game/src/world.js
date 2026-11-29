@@ -707,6 +707,31 @@
       }
     }
 
+    shoreline(mesh,x0,z0,size) {
+      const records=this.geo.water.area(x0,z0,x0+size,z0+size);
+      for(const body of records){
+        for(const ring of body.rings){
+          for(let i=2;i<ring.length;i+=2){
+            const ax=ring[i-2],az=ring[i-1],dx=ring[i]-ax,dz=ring[i+1]-az,d=Math.hypot(dx,dz);
+            if(!d || Math.max(ax,ring[i])<x0 || Math.min(ax,ring[i])>x0+size || Math.max(az,ring[i+1])<z0 || Math.min(az,ring[i+1])>z0+size)continue;
+            const interval=this.renderer.low?36:19;
+            for(let t=interval*.5;t<d;t+=interval){
+              const x=ax+dx*t/d,z=az+dz*t/d;if(!inTile(x,z,x0,z0,size))continue;
+              const y=this.geo.waterHeight(body,x,z),seed=Math.floor(x*.8+z*2.4),r=rng(seed);
+              mesh.at(x,y,z,Math.atan2(dx,-dz),()=>{
+                mesh.ellipsoid(0,-.06,0,.53+r()*.8,.19+r()*.22,.46,color('#786e60'),M.granite,6,3);
+                if(r()<.57)for(let j=0;j<(this.renderer.low?4:9);j++){
+                  const sx=(r()-.5)*1.56,sz=(r()-.5)*.91,h=.47+r()*.68;
+                  mesh.triangle([sx-.033,-.11,sz],[sx+.033,-.11,sz],[sx+.12,h,sz+.07],color(j%3?'#79805b':'#ad995f'));
+                  if(j%3===0)mesh.box(sx+.07,h-.23,sz+.03,.041,.14,.04,color('#69583c'));
+                }
+              });
+            }
+          }
+        }
+      }
+    }
+
     wetland(mesh, x0, z0, size) {
       for (const { vertices:v, body } of this.geo.waterTriangles.area(x0,z0,x0+size,z0+size)) {
         const outline = clipWater([[v[0],v[1]],[v[2],v[3]],[v[4],v[5]]],x0,z0,size);
@@ -860,6 +885,7 @@
       this.terrain(mesh,x0,z0,CHUNK,low?12:16,false);
       const segments = this.geo.roads.area(x0-11,z0-11,x0+CHUNK+11,z0+CHUNK+11);
       this.drawRoads(mesh,segments,x0,z0,urban,boxes);
+      this.shoreline(mesh,x0,z0,CHUNK);
       if (urban) {
         for (let i = 9; i < CHUNK; i += 22) {
           for (let j = 9; j < CHUNK; j += 23) {
