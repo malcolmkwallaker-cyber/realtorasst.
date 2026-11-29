@@ -28,6 +28,7 @@
       this.ui = new ND.Interface(this);
       this.saved = ND.restore();
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
+      try{this.comfort=JSON.parse(localStorage.getItem('north-desk-view-options')||'{}')||{};}catch{this.comfort={};}
       this.choice = this.saved?.career.agent || 'malcolm';
       this.started = false;
       this.driving = false;
@@ -1203,12 +1204,12 @@
         ...site.threshold,id:site.id,label:site.name,done:this.career.state.files[site.id]?.stage==='closed',active:site.id===(this.gps?.id||this.career.file.id),
       }));
       if (this.gps && !this.world.features[this.gps.id]) stops.push({ ...this.gps.target,active:true });
-      return { ...pose, player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
+      return { ...pose, highContrast:this.comfort.contrast,player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
     }
 
     camera(dt) {
       const aspect = this.renderer.resize();
-      this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.reducedMotion=this.comfort.steady || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const p = this.player;
       if (!this.started) {
         const lot = this.world.features.office;
@@ -1440,7 +1441,7 @@
       if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0,0,w,h);
-      const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?.24:1;
+      const motion=(this.comfort.calmRain || matchMedia('(prefers-reduced-motion: reduce)').matches)?.24:1;
       const fall=this.seconds*motion;
       const density=ND.clamp(canvas.clientWidth*canvas.clientHeight/(1000*650),.30,1.6)*this.rain;
       if (snow) {

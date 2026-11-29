@@ -1306,6 +1306,11 @@
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
         }),
+        ...[['steady','Steady camera'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
+          button(label+' · '+(g.comfort[key]?'On':'Off'),()=>{
+            g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
+            g.frameDirty=true;this.graphics();
+          })),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
           const left=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',left?'1':'0');}catch{}
           this.graphics();

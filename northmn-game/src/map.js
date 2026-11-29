@@ -117,8 +117,9 @@
         ctx.strokeStyle='#283029';
         ctx.lineWidth=mini?5:6;
         ctx.stroke();
-        ctx.strokeStyle=palette.route;
-        ctx.lineWidth=mini?2.7:3.1;ctx.stroke();
+        ctx.strokeStyle=view.highContrast?'#fff4c9':palette.route;
+        if(view.highContrast)ctx.setLineDash([8,3]);
+        ctx.lineWidth=mini?2.7:3.1;ctx.stroke();ctx.setLineDash([]);
         if(!mini){
           let last=null;
           for(let i=1;i<view.route.path.length;i++){
