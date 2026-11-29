@@ -1356,7 +1356,11 @@
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');
       if (quick || this.seconds>=(this.minimapAt||0)) {
         this.minimapAt = this.seconds+(this.renderer.low?.40:.24);
-        this.maps.draw(byId('minimap'),this.mapView({ x:p.x,z:p.z,zoom:this.driving?4.2:2.45,mini:true,room:this.world.interiorAt(p.x,p.z) }));
+        const targetZoom=this.driving?4.2:2.45;
+        const elapsed=Math.max(0,this.seconds-(this.lastMiniZoomAt??this.seconds));
+        this.miniZoom=targetZoom+((this.miniZoom??targetZoom)-targetZoom)*Math.exp(-elapsed*3.6);
+        this.lastMiniZoomAt=this.seconds;
+        this.maps.draw(byId('minimap'),this.mapView({x:p.x,z:p.z,zoom:this.miniZoom,mini:true,room:this.world.interiorAt(p.x,p.z)}));
       }
     }
 

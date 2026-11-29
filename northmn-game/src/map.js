@@ -107,25 +107,38 @@
         if (view.zoom > (type === 3 ? 12 : type === 2 ? 95 : type === 1 ? 700 : Infinity)) continue;
         ctx.beginPath();
         for (const road of this.roads) if (road.type === type && visible(road.bounds)) trace(road.points);
-        ctx.lineWidth=[2.55,1.35,.85,.55][type];
+        ctx.lineWidth=[2.55,1.35,.85,.55][type]*(mini?Math.min(1.32,Math.max(.85,4.2/view.zoom)):1);
         ctx.strokeStyle=[palette.highway,palette.secondary,palette.local,palette.local][type];
         ctx.stroke();
       }
       if (view.route?.path.length) {
-        ctx.beginPath();
-        for (const [i,p] of view.route.path.entries()) {
-          if (i) ctx.lineTo(x(p.x),z(p.z));
-          else ctx.moveTo(x(p.x),z(p.z));
+        const path=view.route.path,actor=view.driving?view.car:view.player;
+        let closest=1,t=0,distance=Infinity;
+        if(actor)for(let i=1;i<path.length;i++){
+          const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
+          const s=Math.min(1,Math.max(0,((actor.x-a.x)*dx+(actor.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+          const d=(actor.x-a.x-dx*s)**2+(actor.z-a.z-dz*s)**2;
+          if(d<distance){closest=i;t=s;distance=d;}
         }
-        ctx.strokeStyle='#283029';
-        ctx.lineWidth=mini?5:6;
-        ctx.stroke();
-        ctx.strokeStyle=view.highContrast?'#fff4c9':palette.route;
-        if(view.highContrast)ctx.setLineDash([8,3]);
-        ctx.lineWidth=mini?2.7:3.1;ctx.stroke();ctx.setLineDash([]);
+        if(path.length>1){
+          const a=path[closest-1],b=path[closest],turn={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
+          const draw=(points,ink,thick,dashes=[])=>{
+            if(points.length<2)return;
+            ctx.beginPath();ctx.moveTo(x(points[0].x),z(points[0].z));
+            for(let i=1;i<points.length;i++)ctx.lineTo(x(points[i].x),z(points[i].z));
+            ctx.strokeStyle=ink;ctx.lineWidth=thick;ctx.setLineDash(dashes);ctx.stroke();ctx.setLineDash([]);
+          };
+          const future=[turn,...path.slice(closest)];
+          draw(mini?[...path.slice(Math.max(0,closest-2),closest),turn]:[...path.slice(0,closest),turn],'#94876c',mini?1.9:2.2);
+          draw(future,'#283029',mini?5:6);
+          const ink=view.highContrast?'#fff4c9':palette.route;
+          if(closest===1 && future.length>2)draw(future.splice(0,1).concat(future[0]),ink,2.2,[3,3]);
+          draw(future.slice(0,-1),ink,mini?2.7:3.1,view.highContrast?[8,3]:[]);
+          draw(future.slice(-2),ink,mini?2.1:2.4,[3,3]);
+        }
         if(!mini){
           let last=null;
-          for(let i=1;i<view.route.path.length;i++){
+          for(let i=Math.max(1,closest);i<view.route.path.length;i++){
             const a=view.route.path[i-1],b=view.route.path[i],ax=x(a.x),az=z(a.z),bx=x(b.x),bz=z(b.z);
             const len=Math.hypot(bx-ax,bz-az);
             if(len<5 || !onScreen(b) || last && Math.hypot(last[0]-bx,last[1]-bz)<58) continue;
