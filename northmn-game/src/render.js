@@ -61,7 +61,7 @@
     const depth = dot(d, camera.forward);
     if (depth < 0.09) return null;
     return [0.5 + dot(d, camera.right) * camera.zoom / (depth * camera.aspect * 2),
-      0.5 - dot(d, camera.up) * camera.zoom / (depth * 2)];
+      0.5 - (dot(d, camera.up) * camera.zoom / depth+(camera.shiftY||0))*.5];
   }
 
   function rng(seed) {
@@ -182,6 +182,7 @@
     layout(location=4) in float aMaterial;
     uniform vec3 uEye, uRight, uUp, uForward, uOffset;
     uniform vec2 uLens, uYaw;
+    uniform float uShiftY;
     out vec3 vPosition, vNormal, vColor;
     out vec2 vUV;
     flat out int vMaterial;
@@ -194,7 +195,7 @@
       n.xz = r * n.xz;
       vec3 d = p - uEye;
       float depth = dot(d, uForward);
-      gl_Position = vec4(dot(d, uRight) * uLens.x, dot(d, uUp) * uLens.y,
+      gl_Position = vec4(dot(d, uRight) * uLens.x, dot(d, uUp) * uLens.y + uShiftY * depth,
         depth * 1.000045 - 0.18, depth);
       vPosition = p;
       vNormal = n;
@@ -490,10 +491,11 @@
     in vec2 vScreen;
     uniform vec3 uRight, uUp, uForward;
     uniform vec2 uLens;
+    uniform float uShiftY;
     ${atmosphere}
     out vec4 oColor;
     void main() {
-      vec3 ray = normalize(uForward + uRight * vScreen.x / uLens.x + uUp * vScreen.y / uLens.y);
+      vec3 ray = normalize(uForward + uRight * vScreen.x / uLens.x + uUp * (vScreen.y-uShiftY) / uLens.y);
       vec3 sky = skyColor(ray);
       float h = max(.028, ray.y);
       float warmBand=exp(-abs(ray.y-.035)*12.)*(1.-smoothstep(.24,.91,uDay));
@@ -747,6 +749,7 @@
       gl.uniform3fv(u.uUp, camera.up);
       gl.uniform3fv(u.uForward, camera.forward);
       gl.uniform2f(u.uLens, camera.zoom / camera.aspect, camera.zoom);
+      gl.uniform1f(u.uShiftY,camera.shiftY||0);
       gl.uniform3fv(u.uSun, atmosphere.sun);
       gl.uniform3fv(u.uSunTint, atmosphere.sunTint);
       gl.uniform3fv(u.uHaze, atmosphere.haze);

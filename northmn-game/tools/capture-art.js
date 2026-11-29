@@ -8,7 +8,9 @@ ND.captureArt = function captureArt(g) {
   const aspect=g.canvas.width/g.canvas.height;
   function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false,shack=false}={}){
     const p=ND.toWorld(lot,eye[0],eye[2]),t=ND.toWorld(lot,look[0],look[2]);
-    const cam=ND.frame([p.x,lot.y+eye[1],p.z],Math.atan2(t.x-p.x,p.z-t.z),Math.atan2(look[1]-eye[1],Math.hypot(t.x-p.x,t.z-p.z)),aspect,zoom);
+    const pitch=Math.atan2(look[1]-eye[1],Math.hypot(t.x-p.x,t.z-p.z));
+    const cam=ND.frame([p.x,lot.y+eye[1],p.z],Math.atan2(t.x-p.x,p.z-t.z),interior?0:pitch,aspect,zoom);
+    if(interior)cam.shiftY=-Math.tan(pitch)*cam.zoom;
     const dummy={...p,agent:'malcolm',yaw:lot.yaw}, car=vehicle||{x:p.x+1000,z:p.z+1000,yaw:lot.yaw,speed:0};
     if(r.shadowMap)r.shadowMap.at=-Infinity;r.lightHour=undefined;
     r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
@@ -40,6 +42,8 @@ ND.captureArt = function captureArt(g) {
       pics.push(at('living','Living room and front sash',[.40,1.50,lot.partitionZ-.28],[-width*.27,1.4,z+.4],{interior:true}));
       const target=id==='cabin'?[.83,.57,z+.56]:id==='range'?[width/2-1.62,1.17,lot.partitionZ-.14]:[width/2-1.42,.90,z+.55];
       pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[1.54,1.03,z+1.83]:id==='range'?[width/2-2.62,1.34,lot.partitionZ-1.83]:[.8,1.38,-.42],target,{interior:true}));
+      if(id==='hoyt')pics.push(at('hall','Hall opening and second bedroom',[-.43,1.53,z+.69],[lot.hallX+.27,1.30,lot.partitionZ+1.1],{interior:true,zoom:1.17}));
+      if(id==='cabin')pics.push(at('lane','Shared approach from the porch',[.08,1.56,z-.68],[-width/2-1.85,.75,z-6.42],{zoom:1.24}));
       if(id==='ramble'){
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
         pics.push(at('outside','Rear outlet and grade',[-width/2+2.25,.94,rear+3.2],[-width/2+.67,.32,rear+.39],{zoom:.84}));
