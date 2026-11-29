@@ -1191,7 +1191,7 @@
     mapView(pose) {
       const p = this.player;
       const stops = Object.values(this.world.features).map((site) => ({
-        ...site.threshold,id:site.id,label:site.name,active:site.id===this.career.file.id,
+        ...site.threshold,id:site.id,label:site.name,done:this.career.state.files[site.id]?.stage==='closed',active:site.id===(this.gps?.id||this.career.file.id),
       }));
       if (this.gps && !this.world.features[this.gps.id]) stops.push({ ...this.gps.target,active:true });
       return { ...pose, player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
