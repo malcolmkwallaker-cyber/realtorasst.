@@ -70,13 +70,14 @@
 
     setupScene(agent) {
       const lot = this.world.features.office;
-      const spawn = ND.toWorld(lot,0,-lot.d/2-4.55);
+      const spawn = ND.toWorld(lot,-.32,-lot.d/2-4.55);
       this.player = { ...spawn,yaw:direction(spawn,lot.lobby),pitch:.006,agent,bob:0,stride:0 };
       this.car = { ...lot.parking,speed:0 };
       this.cameraY = null;
       this.turnVelocity=0;
       this.routeAt = { x:this.player.x,z:this.player.z };
       this.world.warm(spawn.x,spawn.z);
+      this.world.stream(lot.entry.x,lot.entry.z);
     }
 
     startScreen() {
@@ -1242,7 +1243,7 @@
       const p = this.player;
       if (!this.started) {
         const lot = this.world.features.office;
-        const origin = ND.toWorld(lot,-12.8,-lot.d/2-9.25);
+        const origin = ND.toWorld(lot,-11.65,-lot.d/2-9.92);
         const y = this.world.height(origin.x,origin.z) + 1.71;
         const sway = this.reducedMotion ? 0 : Math.sin(this.seconds*.084)*.043;
         const yaw = direction(origin,lot) - .235 + sway;
