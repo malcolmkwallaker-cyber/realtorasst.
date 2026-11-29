@@ -84,7 +84,7 @@
   }
 
   function rivalMesh(rival) {
-    const mesh = Models.person(rival);
+    const mesh = Models.person(rival,Math.sin(rival.phase)*.29,rival.slot%2?'watch':'');
     const accent = color(rival.trim);
     mesh.box(-.17,.91,-.15,.34,.29,.055,color('#343047'));
     mesh.box(-.030,.94,-.187,.060,.25,.035,accent,M.lamp);
@@ -109,7 +109,7 @@
       const flash=new Mesh();flash.ellipsoid(0,0,0,.071,.074,.15,color('#fff2af'),M.lamp,8,5);
       this.emitter=renderer.upload(flash);
       this.rivals = rivals.map((rival,slot) => ({
-        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh(rival)),
+        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),
       }));
       this.view = { x:0,z:7.2,yaw:0,pitch:-.024 };
       this.elapsed = 0;
@@ -121,6 +121,8 @@
       this.timer = ND.byId('tag-timer');
       this.feedback = ND.byId('tag-feedback');
       this.hud.classList.remove('tag-pulse');
+      this.labels=document.createElement('div');this.labels.className='arena-names';this.hud.prepend(this.labels);
+      this.rivals.forEach(r=>{const label=document.createElement('span');label.textContent=r.name;label.hidden=true;this.labels.append(label);r.label=label;});
       this.feedback.textContent = 'Tag all five opponents.';
       this.updateHud();
     }
@@ -188,6 +190,12 @@
       this.hud.classList.toggle('tag-pulse',this.elapsed<this.pulseUntil);
     }
 
+    visibleRival(rival){
+      const dx=rival.x-this.view.x,dz=rival.z-this.view.z,len=Math.hypot(dx,dz);
+      for(let d=.2;d<len;d+=.2)if(behindCover(this.view.x+dx*d/len,this.view.z+dz*d/len))return false;
+      return true;
+    }
+
     aimedRival() {
       const camera = this.camera();
       let nearest = null;
@@ -200,9 +208,7 @@
         if (Math.abs(center[0]-.5) > Math.abs(upper[0]-center[0])+.026 ||
             Math.abs(center[1]-.5) > Math.abs(upper[1]-center[1])+.027) continue;
         const range = Math.hypot(this.view.x-rival.x,this.view.z-rival.z);
-        let blocked=false;
-        for (let i=.20;i<range;i+=.20) if (behindCover(this.view.x+(rival.x-this.view.x)*i/range,this.view.z+(rival.z-this.view.z)*i/range)) {blocked=true;break;}
-        if (!blocked && range<distance) { nearest=rival; distance=range; }
+        if (range<distance && this.visibleRival(rival)) { nearest=rival; distance=range; }
       }
       return nearest;
     }
@@ -241,6 +247,10 @@
       render.draw(this.arena);
       if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
+        const tag=rival.label,point=!rival.tagged && project(camera,[rival.x,2.08,rival.z]);
+        const seen=point && point[0]>.04 && point[0]<.96 && point[1]>.09 && point[1]<.87 && this.visibleRival(rival);
+        tag.hidden=!seen;
+        if(seen){tag.style.left=(point[0]*100)+'%';tag.style.top=(point[1]*100)+'%';tag.classList.toggle('last-rival',this.tagged===4);}
         if (rival.tagged) continue;
         const facing = Math.atan2(this.view.x-rival.x,rival.z-this.view.z);
         render.draw(rival.mesh,rival.x,Math.sin(this.elapsed*4+rival.phase)*.009,rival.z,facing);
@@ -258,6 +268,7 @@
         this.renderer.release(item);
       }
       if(this.beamMesh)this.renderer.release(this.beamMesh);
+      this.labels.remove();
       this.hud.classList.remove('tag-pulse','on-target','tag-hit','time-low');
     }
   }
