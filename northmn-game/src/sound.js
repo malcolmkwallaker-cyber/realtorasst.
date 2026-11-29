@@ -27,6 +27,8 @@
   class Soundscape {
     constructor() {
       this.enabled = true;
+      this.volume=.7;
+      try {const v=localStorage.getItem('north-desk-volume');if(v!==null && Number.isFinite(+v))this.volume=ND.clamp(+v,0,1);} catch {}
       try { this.musicEnabled = localStorage.getItem('north-desk-music')!=='off'; }
       catch { this.musicEnabled = true; }
       this.lastStep = 0;
@@ -46,7 +48,7 @@
         node.connect(target);
         return node;
       };
-      this.master = makeGain(.34);
+      this.master = makeGain(this.volume*.49);
       this.music = makeGain(this.musicEnabled?.16:0,this.master);
       const score = ctx.createBufferSource();
       score.buffer = fieldMusic(ctx);
@@ -83,6 +85,12 @@
         this.stopVoice();
         this.context?.suspend().catch(() => {});
       }
+    }
+
+    setVolume(value) {
+      this.volume=ND.clamp(value,0,1);this.open();
+      if(this.master)this.master.gain.setTargetAtTime(this.volume*.49,this.context.currentTime,.03);
+      try {localStorage.setItem('north-desk-volume',String(this.volume));} catch {}
     }
 
     toggleMusic() {

@@ -1147,6 +1147,9 @@
         button('Back to work',() => this.close(),true),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),
+        button('Sound volume · '+Math.round(g.sound.volume*100)+'%',()=>{
+          this.dialog('Sound volume',['Choose a level to hear the confirmation chime.'],[0,.25,.5,.75,1].map(v=>button(Math.round(v*100)+'%',()=>{g.sound.setVolume(v);g.sound.progress('booking');this.pause();})));
+        }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
@@ -1157,7 +1160,7 @@
         button('End workday',() => this.endWorkday()),
         button('New career',() => this.newCareer()),
       ];
-      if (g.driving) actions.splice(3,1);
+
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
           ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Run on foot or brake in the SUV'],
