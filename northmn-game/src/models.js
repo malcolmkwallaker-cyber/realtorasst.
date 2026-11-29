@@ -840,7 +840,7 @@
   }
 
   function birch(mesh, h, r, low = false) {
-    mesh.round(0,-.15,0,.17,.07,h*.87,c('#e4dfcb'),-1,low?5:8);
+    mesh.round(0,-.15,0,low?.215:.17,low?.103:.07,h*.87,c('#e4dfcb'),-1,low?5:8);
     if(!low){
       for(let i=0;i<9;i++){
         const a=i*2.397,at=h*(.07+i*.075),rad=.168-i*.008;
@@ -854,14 +854,14 @@
     for (let i = 0; i < 5; i++) {
       const a = i * 2.399;
       const end = [Math.cos(a) * h * .126, h * (.58 + r() * .32), Math.sin(a) * h * .126];
-      if (low && i>=3) continue;
+      if (low && (i===1 || i===3)) continue;
       beam(mesh, [0,h * (.34 + i * .07),0], end, .08, [.72,.70,.62]);
       if(!low){
         const fork=[end[0]*.66,end[1]-.24,end[2]*.66];
         beam(mesh,fork,[end[0]*1.12,end[1]+.38,end[2]*.84],.036,c('#baa98a'));
         mesh.ellipsoid(Math.cos(a)*.103,h*(.34+i*.07)-.055,Math.sin(a)*.103,.073,.046,.072,c('#676251'),-1,7,3);
       }
-      mesh.ellipsoid(...end, h*.17, h*.17, h*.16, [.98,1.30,.79], M.needles, 6, 3);
+      mesh.ellipsoid(...end, h*(low?.171:.157), h*.149, h*.148, [.98,1.30,.79], M.needles, low?5:8, 3);
     }
   }
 
