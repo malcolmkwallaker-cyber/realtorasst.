@@ -1090,6 +1090,15 @@
       this.fixtureTests.set(k,!this.fixtureTests.get(k));
     }
 
+    drawThermostat(lot){
+      if(lot.id!=='hoyt')return;
+      const adjusted=Boolean(this.fixtureTests?.get('hoyt:kitchen'));
+      for(const [i,n] of (adjusted?[6,9]:[6,7]).entries()){
+        const p=toWorld(lot,lot.w/2-.34,-1.81+i*.057);
+        this.renderer.draw(this.dashDigits[n],p.x,lot.y+1.37,p.z,lot.yaw+Math.PI/2);
+      }
+    }
+
     drawCabinet(lot,seconds) {
       if(lot.id==='office')return;
       this.cabinetMeshes??=new Map();
@@ -1492,7 +1501,7 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
-      for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);}
+      for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
         this.boardChips??=new Map();
         this.boardStages.forEach((stage,i)=>{
