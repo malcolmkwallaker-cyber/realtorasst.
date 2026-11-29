@@ -379,6 +379,13 @@
           const r=career.state.files[file.id],profile=ND.portraits[file.staff];
           if(profile){const img=document.createElement('img');img.src=profile;img.alt='';img.className='headshot';row.prepend(img);}
           row.classList.toggle('new-file',r.stage==='lead');
+          if(file.id===career.file.id){
+            const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent=file.intake;
+            row.querySelector('.row-text').append(preview);
+          }
+          if(r.stage==='counter' || r.stage==='market'){
+            const reply=row.querySelector('.tag');reply?.classList.add('awaiting-reply');
+          }
           if(Number.isFinite(r.showAt)){const due=document.createElement('small');due.className='message-time';due.textContent=time(r.showAt,true);row.querySelector('.row-text').append(due);}
         }
         byId('inbox-filter').onchange=e=>{this.inboxFilter=e.target.value;this.phone('inbox');};
@@ -1361,10 +1368,13 @@
       const g=this.game,files=ND.files.map(f=>({f,r:g.career.state.files[f.id]}));
       const group=r=>r.stage==='lost'||r.stage==='closed'?2:r.stage==='lead'?0:1;
       const kind=['New referrals','In progress','Archived'];
+      this.seenBoardFiles??=new Set();
       const columns=kind.map((name,i)=>{
         const rows=files.filter(p=>group(p.r)===i).map(({f,r})=>{
           const active=f.id===g.career.file.id,lot=g.world.features[f.id],picture=ND.listingPhotos[f.id][0];
-          return '<button class="referral-paper'+(active?' selected':'')+(i===2?' filed':'')+'" data-referral="'+f.id+'">'+
+          const key=f.id+'-'+(g.career.state.deals[f.id]?.gen||0),incoming=i===0 && !this.seenBoardFiles.has(key);
+          this.seenBoardFiles.add(key);
+          return '<button class="referral-paper'+(incoming?' arriving':'')+(active?' selected':'')+(i===2?' filed':'')+'" data-referral="'+f.id+'">'+
             (i!==0?'<img alt="" src="'+picture.src+'">':'')+'<b>'+escape(f.client)+'</b><small>'+escape(lot.name)+'</small></button>';
         });
         return '<section><h3>'+name+'</h3>'+rows.join('')+(i===0?'<span aria-hidden="true" class="empty-pin"></span>':'')+'</section>';
