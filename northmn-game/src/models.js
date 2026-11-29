@@ -267,11 +267,12 @@
     // Survey the wall in strips so the dried edge and mineral band follow the same contour.
     const sections = 36, random = ND.rng(6193);
     const rows = [0,.46,.83,.92,.96,1];
-    const colors = ['#867866','#948571','#a0927e','#c5bba1','#b4a993'];
+    const colors = ['#a19682','#a99c86','#b7aa94','#d6c9ae','#bdb09a'];
     let previous;
     for (let i=0;i<=sections;i++) {
       const t=i/sections, x=-1.14+t*1.78;
-      const crest=.15+Math.sin(t*Math.PI)*(.62+.08*Math.sin(t*17)+.035*Math.sin(t*79))+.025*random();
+      const shoulder=Math.min(1,t*10,(1-t)*13);
+      const crest=.16+shoulder*(.44+.035*Math.sin(t*17)+.021*Math.sin(t*79))+.018*random();
       const column=rows.map(f=>[x,.12+(crest-.12)*f,z]);
       if (previous) for (let j=0;j<colors.length;j++)
         mesh.quad(previous[j],previous[j+1],column[j+1],column[j],c(colors[j]),M.drywall);
