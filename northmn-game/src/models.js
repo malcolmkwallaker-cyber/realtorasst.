@@ -607,8 +607,8 @@
     mesh.box(-.152, .44, -long - .052, .304, .10, .016, ivory);
     mesh.box(-.152, .49, long + .012, .304, .10, .016, ivory);
     if (!compact) {
-      mesh.quad([-.148,.448,-long-.071],[.148,.448,-long-.071],[.148,.55,-long-.071],[-.148,.55,-long-.071],ivory,M.plate);
-      mesh.quad([.148,.497,long+.031],[-.148,.497,long+.031],[-.148,.604,long+.031],[.148,.604,long+.031],ivory,M.plate);
+      mesh.quad([-.265,.418,-long-.079],[.265,.418,-long-.079],[.265,.618,-long-.079],[-.265,.618,-long-.079],ivory,M.plate);
+      mesh.quad([.265,.468,long+.041],[-.265,.468,long+.041],[-.265,.668,long+.041],[.265,.668,long+.041],ivory,M.plate);
     }
     mesh.quad([-width*.93,base,-hood], [width*.93,base,-hood], [width*.73,top,-hood+.57],
       [-width*.73,top,-hood+.57], glass, M.glass);
@@ -631,7 +631,9 @@
       mesh.box(x - .065, .35, -long+.3, .13, .14, long * 2 - .6, darkTrim);
       mesh.box(side * (width - .19) - .13, base-.075, -long-.06, .26, .11, .045, c('#f2efdd'), M.lamp);
       mesh.box(side * (width - .135) - .10, base-.05, long-.03, .20, .145, .085, c('#902e23'), M.lamp);
-      mesh.box(x * 1.05 - .08, base+.20, -hood+.44, .16, .10, .20, tint);
+      beam(mesh,[x*.89,base+.18,-hood+.43],[x*1.19,base+.27,-hood+.49],.06,darkTrim);
+      mesh.box(x*1.19-.14,base+.24,-hood+.40,.28,.16,.17,tint);
+      mesh.box(x*1.19-.12,base+.26,-hood+.57,.24,.12,.015,c('#bbd1d8'),M.glass);
       for (const t of [-1,1]) {
         const z = t * long * .632;
         mesh.ellipsoid(x * .91, .365, z, .169,.368,.368, c('#242726'), M.cloth, 12, 6);
