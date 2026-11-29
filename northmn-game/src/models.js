@@ -260,10 +260,10 @@
         mesh.box(w*.27-.48,.932,-.074,.18,.025,.012,c('#7f8e80'));
       }
     });
-    mesh.box(-w / 2 + .24, 0, .6, w / 2 - .98, 2.47, .12, paint, mat);
-    mesh.box(.84, 0, .6, w / 2 - 1.08, 2.47, .12, paint, mat);
+    mesh.box(-w/2+.24,0,lot.partitionZ-.06,w/2-.98+lot.hallX,2.47,.12,paint,mat);
+    mesh.box(lot.hallX+.84,0,lot.partitionZ-.06,w/2-1.08-lot.hallX,2.47,.12,paint,mat);
     // A framed Northland lake print faces the sofa.
-    mesh.at(-w*.28,1.22,.55,0,()=>{
+    mesh.at(-w*.28,1.22,lot.partitionZ-.10,0,()=>{
       mesh.box(-.77,-.045,0,1.54,.88,.046,wood,M.oak);
       mesh.box(-.70,.025,-.012,1.4,.74,.018,c(cabin?'#ddb98d':'#a8c7c9'));
       mesh.box(-.70,.025,-.020,1.4,.25,.010,c('#769697'));

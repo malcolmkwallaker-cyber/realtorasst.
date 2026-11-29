@@ -811,7 +811,7 @@
       const markers=[];
       if (['lead','title','sign'].includes(c.record.stage) && distance(this.player,office)<14) markers.push(office.deskApproach);
       if (distance(this.player,site)<site.d+10) {
-        markers.push(site.threshold,ND.toWorld(site,0,.63));
+        markers.push(site.threshold,ND.toWorld(site,site.hallX,site.partitionZ));
         if (c.record.stage==='tour') {
           const points=this.walkPoints(site);
           for (const note of c.file.notes) if (!c.record.notes.includes(note[0])) markers.push(points[note[0]]);
