@@ -420,13 +420,14 @@
         try { canvas.setPointerCapture(event.pointerId); } catch {}
         drag = {cx:event.clientX,cy:event.clientY,x:event.clientX,y:event.clientY,id:event.pointerId};
       };
-      canvas.onpointermove = (event) => {
+      window.addEventListener('pointermove',(event) => {
         if (document.pointerLockElement===canvas || !drag || event.pointerId!==drag.id || !this.canLook()) return;
         const dx=event.clientX-drag.cx,dy=event.clientY-drag.cy;
         this.look(dx,dy,Math.PI/Math.max(1,canvas.clientWidth));
         drag.cx=event.clientX;
         drag.cy=event.clientY;
-      };
+      });
+      window.addEventListener('pointerup',()=>{drag=null;});
       canvas.onpointercancel = canvas.onpointerup = canvas.onlostpointercapture = () => { drag = null; };
 
       document.addEventListener('pointerlockchange',() => {
@@ -479,7 +480,7 @@
       hint.hidden = !this.started || this.ui.panel || this.transit || this.tag ||
         document.pointerLockElement===this.canvas || !matchMedia('(pointer: fine)').matches;
       if (!hint.hidden) {
-        const text = this.lockUnavailable ? 'Drag the scene to look' : 'Click to use mouse look';
+        const text = this.lockUnavailable ? 'Drag to look · full width turns 180°' : 'Click to use mouse look';
         if (hint.textContent!==text) hint.textContent = text;
       }
     }
