@@ -751,8 +751,9 @@
         for(const x of [2.14,2.47,2.80])mesh.quad([x,pitch(x),front+.22],[x+.31,pitch(x+.31),front+.22],[x+.31,pitch(x+.31),front+.71],[x,pitch(x),front+.71],c('#a27a50'),M.boards);
         mesh.quad([2.29,pitch(2.29),.94],[2.86,pitch(2.86),.94],[2.86,pitch(2.86),1.61],
           [2.29,pitch(2.29),1.61],c('#675b50'),M.granite);
-        for(const [x,z,t] of [[2.06,1.04,'#787063'],[2.38,1.37,'#746b61'],[2.70,1.37,'#918579']])
-          mesh.quad([x,pitch(x)+.012,z],[x+.31,pitch(x+.31)+.012,z],[x+.31,pitch(x+.31)+.012,z+.24],[x,pitch(x)+.012,z+.24],c(t),M.shingles);
+        const course=.235,firstCourse=.925;
+        for(const [x,j,t] of [[2.06,0,'#787063'],[2.38,1,'#746b61'],[2.70,1,'#918579']]){const z=firstCourse+j*course;
+          mesh.quad([x,pitch(x)+.012,z],[x+.31,pitch(x+.31)+.012,z],[x+.31,pitch(x+.31)+.012,z+.24],[x,pitch(x)+.012,z+.24],c(t),M.shingles);}
         const heel=[2.39,pitch(2.39),1.67], lip=[2.97,pitch(2.97)+.22,1.54];
         mesh.quad([2.4,pitch(2.4)+.004,1.62],[2.99,pitch(2.99)+.004,1.54],
           [2.99,pitch(2.99)+.004,2.04],[2.4,pitch(2.4)+.004,2.04],c('#4b4540'));
