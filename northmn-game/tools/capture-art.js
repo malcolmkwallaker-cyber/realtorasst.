@@ -38,7 +38,7 @@ ND.captureArt = function captureArt(g) {
     }else{
       pics.push(at('living','Living room and front sash',[.40,1.50,lot.partitionZ-.28],[-width*.27,1.4,z+.4],{interior:true}));
       const target=id==='cabin'?[.83,.57,z+.56]:id==='range'?[width/2-1.62,1.17,lot.partitionZ-.14]:[width/2-1.42,.90,z+.55];
-      pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[.06,.98,z+1.98]:id==='range'?[width/2-2.62,1.34,lot.partitionZ-1.83]:[.8,1.38,-.42],target,{interior:true}));
+      pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[1.54,1.03,z+1.83]:id==='range'?[width/2-2.62,1.34,lot.partitionZ-1.83]:[.8,1.38,-.42],target,{interior:true}));
       if(id==='ramble'){
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
         pics.push(at('outside','Rear outlet and grade',[-width/2+2.25,.94,rear+3.2],[-width/2+.67,.32,rear+.39],{zoom:.84}));
@@ -74,19 +74,23 @@ ND.captureArt = function captureArt(g) {
       }
     }
     if(id==='duluth'){
-      const town=w.townStops['Canal Park']||lot;
-      const body={rings:w.geo.bodies.filter(b=>b.name==='Lk Superior' || b.name==='Superior Bay').flatMap(b=>b.rings)};
+      const town=w.features.office;
+      const body={rings:w.geo.bodies.filter(b=>b.name==='Pokegama Lk').flatMap(b=>b.rings)};
       if(body){
         let best=null,score=Infinity;
         for(const ring of body.rings)for(let j=0;j<ring.length;j+=2){
           const x=ring[j],z=ring[j+1],dist=Math.hypot(x-town.x,z-town.z);
-          if(dist>2400 || dist>=score)continue;
-          const road=w.geo.nearest(x,z,120);
-          if(road && road.distance>8){score=dist;best={x,z,road};}
+          if(dist>17500)continue;
+          const road=w.geo.nearest(x,z,70);
+          if(!road || road.distance<13 || w.geo.wet(road.x,road.z))continue;
+          const dx=x-road.x,dz=z-road.z;
+          if(!w.geo.wet(x+dx*1.8,z+dz*1.8) || !w.geo.wet(x+dx*4,z+dz*4))continue;
+          const value=Math.abs(road.distance-27)+Math.abs(w.height(road.x,road.z)-w.height(x,z)-2)*6+dist*.00015;
+          if(value<score){score=value;best={x,z,road};}
         }
         if(best){const road=best.road;w.warm(road.x,road.z);
           const station={id:'vista',x:road.x,z:road.z,y:w.height(road.x,road.z),yaw:0};
-          pics.push(shot(station,'lake','Lake Superior from the road',[0,1.67,0],[best.x-road.x,1.42,best.z-road.z],{hour:9,zoom:1.03}));
+          pics.push(shot(station,'lake','Pokegama Lake from the road',[0,1.67,0],[best.x-road.x,1.42,best.z-road.z],{hour:9,zoom:1.03}));
         }
       }
     }
