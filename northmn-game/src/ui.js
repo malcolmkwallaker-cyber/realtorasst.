@@ -717,6 +717,13 @@
       const relevant = advise || id === f.advisor;
       const actions = [];
       if(onPhone)actions.push(button('Text appointment update',textContact));
+      if(onPhone && real==='jordan') {
+        for(const [question,reply] of [
+          ['Which repairs matter?',f.notes.find(n=>n[3])?.[2]||f.report],
+          ['What do the comps support?','Comparable sales run from '+money(f.low)+' to '+money(f.high)+'. Check how condition compares.'],
+          ['What is the client’s limit?',f.side==='seller'?f.guidance:'The buyer is approved to '+money(f.limit)+'. Leave room for repairs.']
+        ]) actions.push(button(question,()=>{log(question);this.dialog(person.name,[reply],[button('Back to file',()=>this.phone('deal'))],real);}));
+      }
       if (real === 'tanya' && !relevant) actions.push(button('Join Tanya’s laser tag',() => this.tagInvite(),true));
       if (relevant && !career.record.reviewed) {
         actions.push(button('Log file review',() => {
