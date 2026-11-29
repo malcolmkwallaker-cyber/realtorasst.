@@ -476,12 +476,14 @@
           lit=mix(lit,uHaze,(.04+.025*crest)*shelter*(1.-uMist*.35));
           float shoreReflection=smoothstep(.50,.73,noise(vec2(wave.x*.031+crest*.008,wave.y*.009)));
           lit*=1.-shoreReflection*.12*(1.-footprint*.56);
+          lit=mix(lit,vec3(.28,.35,.28)*(.42+.58*uDay),.12*shelter*footprint*max(0.,-dir.y));
           reflectivity = (.24+.55*pow(1.-max(0.,dot(n,-dir)),4.)+calm*morning*.20)*(1.-uMist*.32);
         }
         float glint = uLow ? 0. : pow(max(0., dot(reflect(dir,n),uSun)), mix(175.,104.,clamp(uSun.y,0.,1.)));
         vec3 reflection=reflect(dir,n);
         float moon=uLow?0.:pow(max(0.,dot(reflection,normalize(vec3(-uSun.x,.30,-uSun.z)))),174.);
-        lit = mix(lit,skyColor(reflection),reflectivity)+glint*.78*uDay*sun+vec3(.34,.42,.52)*moon*(1.-uDay)*(1.-uRain);
+        vec3 reflectedWater=uLow?mix(uHaze,uZenith,smoothstep(.02,.85,reflection.y)):skyColor(reflection);
+        lit = mix(lit,reflectedWater,reflectivity)+glint*.78*uDay*sun+vec3(.34,.42,.52)*moon*(1.-uDay)*(1.-uRain);
       }
       if (vMaterial == -2 || vMaterial == -9) {
         float reflectivity = .26 + .46 * pow(1. - max(0.,dot(n,-dir)),3.);
