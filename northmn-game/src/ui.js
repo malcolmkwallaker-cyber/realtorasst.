@@ -1248,7 +1248,7 @@
       const miles = selected.route.meters * ND.MILES;
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       el.innerHTML = '<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road</p>'+
-        '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel arrives parked and uses about '+
+        '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
         Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
         '<button type="button" class="small" id="assist-gps">Fast Travel</button></div>'+

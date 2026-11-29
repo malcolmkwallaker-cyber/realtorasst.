@@ -1036,6 +1036,7 @@
       const route = this.geo.route(this.car,target);
       if (!route) { this.ui.notice('The GPS could not find a route from your SUV.'); return; }
       const miles = route.meters * ND.MILES;
+      if (this.career.state.cash<6) {this.ui.notice('Fast Travel costs $6. Drive manually to use fuel only.');return;}
       if (miles*.36 >= this.career.state.tank) {
         this.ui.notice('There isn’t enough fuel for this drive. Arrange fuel from your phone ledger.');
         return;
@@ -1045,6 +1046,8 @@
       this.travelTo(target,route.end,{
         mode:'FAST TRAVEL',detail:miles.toFixed(1)+' mi · '+Math.round(this.career.driveMinutes(miles))+' in-game min',
         duration:1750,advance:() => {
+          const state=this.career.state;
+          state.cash-=6;state.ledger.push({label:'Fast Travel · '+target.label,amount:-6,day:state.minute});
           this.career.addTime(walkMinutes);
           this.career.drive(route.meters,true);
           if (arriveForAppointment && Number.isFinite(appointment)) this.career.advanceTo(appointment);
