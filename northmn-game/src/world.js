@@ -967,6 +967,24 @@
       return this.actorMeshes.get(key);
     }
 
+    drawEvidence(target,camera) {
+      if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4)) return;
+      const size=target.key==='roof'?'roof':target.key==='rear'?'wall':'fixture';
+      this.evidenceMeshes??=new Map();
+      if(!this.evidenceMeshes.has(size)){
+        const mesh=new Mesh(),tint=color('#e8b757');
+        const width=size==='roof'?.45:size==='wall'?.55:.22,height=size==='wall'?.33:.18;
+        for(const sx of [-1,1])for(const sy of [-1,1]){
+          const x=sx*width,y=sy*height;
+          Models.beam(mesh,[x,y,0],[x-sx*width*.36,y,0],.02,tint);
+          Models.beam(mesh,[x,y,0],[x,y-sy*height*.45,0],.02,tint);
+        }
+        this.evidenceMeshes.set(size,this.renderer.upload(mesh));
+      }
+      const facing=Math.atan2(camera.eye[0]-target.x,target.z-camera.eye[2]);
+      this.renderer.draw(this.evidenceMeshes.get(size),target.x,target.y+target.markerHeight,target.z,facing);
+    }
+
     evidence(lot,key) {
       const front=-lot.d/2;
       const anchors={

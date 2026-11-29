@@ -1029,7 +1029,7 @@
           const mark=this.walkMarker(site,points[note[0]],note[1]);
           const evidence=this.world.evidence(site,note[0]);
           if(mark && evidence && distance(p,points[note[0]])<=4 && this.world.clearPath(p,points[note[0]]))
-            return {...goal,point:{...evidence,label:note[1],evidence:true,walkMarker:true}};
+            return {...goal,point:{...evidence,key:note[0],label:note[1],evidence:true,walkMarker:true}};
           return {...goal,point:mark};
         }
         if (indoors && remaining.some((n)=>n[0]==='roof')) {
@@ -1533,6 +1533,7 @@
         const shown = onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
+        if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         this.weatherOverlay();
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);
