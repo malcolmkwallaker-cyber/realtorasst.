@@ -4,7 +4,7 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyT','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyT','KeyR','KeyE','KeyC','KeyM','KeyP','Escape']);
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -393,6 +393,7 @@
         }
         switch (event.code) {
           case 'KeyE': this.interact(); break;
+          case 'KeyR': if (this.driving) this.car.cruise=this.car.cruise?0:Math.max(10,this.car.speed); break;
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM': this.ui.map(); break;
@@ -563,9 +564,11 @@
       const grip = 1-(this.weather.snow?.48:this.weather.label==='Rain'?.25:0)*this.rain;
       const previousSpeed = car.speed;
       const thrust = 8.4*(1-.42*Math.max(0,previousSpeed)/topSpeed);
-      const acceleration = push*(previousSpeed*push<-.4?12:thrust)*grip*(push>0?coffee:1);
+      if (brake || push<0) car.cruise=0;
+      const throttle=push || (car.cruise && car.speed<Math.min(limit,car.cruise)?1:0);
+      const acceleration = throttle*(previousSpeed*push<-.4?12:thrust)*grip*(push>0?coffee:1);
       car.speed += brake ? -Math.sign(car.speed)*Math.min(Math.abs(car.speed),dt*17*grip) :
-        push ? acceleration*dt : -car.speed*Math.min(1,dt*.9);
+        throttle ? acceleration*dt : car.cruise?0:-car.speed*Math.min(1,dt*.18);
       car.speed = clamp(car.speed,-7.4,Math.min(topSpeed,Math.max(limit*coffee,previousSpeed-dt*6)));
       car.yaw += steering * Math.sign(car.speed) * Math.min(1,Math.abs(car.speed)/2) * dt *
         (1.60-Math.min(.93,Math.abs(car.speed)*.027))*grip;
@@ -584,7 +587,7 @@
           this.career.drive(move);
           this.checkCurb(road,x,z);
         } else {
-          car.speed = 0;
+          car.speed = 0;car.cruise=0;
           const obstacle=this.world.roadBlocker(x+hx*nose,z+hz*nose) || this.world.roadBlocker(x,z);
           if (obstacle && !obstacle.stopped) {
             obstacle.stopped=true;
@@ -1169,7 +1172,7 @@
       byId('objective-detail').textContent = goal.detail;
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
-      byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'%';
+      byId('fuel').textContent = 'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise');
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
       byId('hud-town').textContent = town.name;
