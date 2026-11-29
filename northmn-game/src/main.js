@@ -405,6 +405,7 @@
       window.addEventListener('blur',() => { this.keys.clear(); this.save(); });
       window.addEventListener('pagehide',() => this.save());
       document.addEventListener('visibilitychange',() => {
+        this.clockWasActive=false;
         if (!document.hidden) return;
         this.keys.clear();
         this.save();
@@ -1340,7 +1341,8 @@
     }
 
     loop(timestamp) {
-      const dt = Math.min(.15,Math.max(.001,(timestamp-(this.last || timestamp))/1000));
+      const elapsed=Math.max(0,(timestamp-(this.last||timestamp))/1000);
+      const dt=Math.min(.15,elapsed);
       this.last=timestamp;
       if (document.hidden) { this.graphicsSample=null; requestAnimationFrame((t) => this.loop(t)); return; }
       this.seconds+=dt;
@@ -1354,6 +1356,7 @@
         this.nextDraw = timestamp+(1000/rate-1.5);
       }
       const active=this.playing();
+      if (!active) this.clockWasActive=false;
       this.measureGraphics(timestamp,draw,active && !this.world.pending.length);
       if (this.tag) {
         if (!this.ui.panel) this.tag.tick(dt,this.keys);
@@ -1369,7 +1372,9 @@
           if (this.driving) this.moveCar(dt/steps);
           else this.moveFoot(dt/steps);
         }
-        this.career.addTime(dt*(this.driving ? .21 : .37)*(this.atShowing() ? .25 : 1));
+        const attended=this.atShowing();
+        if (!attended && this.clockWasActive) this.career.addTime(elapsed*2/60);
+        this.clockWasActive=true;
         this.world.updateTraffic(this.player,dt);
         const wallBump = this.world.updatePeople(this.player,dt);
         if (wallBump && this.seconds>=this.geneTalkAt) {

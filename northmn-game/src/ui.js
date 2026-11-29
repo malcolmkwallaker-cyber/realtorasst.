@@ -22,7 +22,7 @@
       'Open the lockbox at the property. Walk with the buyer and flag conditions worth checking. Your notes carry through to the offer and inspection.',
     ]],
     ['Take a break',[
-      'Phone and menus pause the field clock. End workday returns you to the office in the morning and shows your daily recap.',
+      'The field clock runs at 2× real time. Checking in pauses it at the property. Phone and menus also pause it. End workday returns you to the office in the morning and shows your daily recap.',
       'The Inbox lists your upcoming appointments. If showings overlap, ask the office to cover one. You can wait at an appointment on its scheduled day.',
       'Tanya’s Laser Tag is an optional 45-second arcade match. Find it in Pause or talk to Tanya at North Desk.',
     ]],
