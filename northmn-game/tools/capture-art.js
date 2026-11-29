@@ -13,8 +13,16 @@ ND.captureArt = function captureArt(g) {
     if(interior)cam.shiftY=-Math.tan(pitch)*cam.zoom;
     const dummy={...p,agent:'malcolm',yaw:lot.yaw}, car=vehicle||{x:p.x+1000,z:p.z+1000,yaw:lot.yaw,speed:0};
     if(r.shadowMap)r.shadowMap.at=-Infinity;r.lightHour=undefined;
-    r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
-    w.draw(cam,dummy,car,100,false,cockpit);
+    const occupants={people:w.people,visitor:w.visitor,rival:w.rival};
+    if(actors.length)Object.assign(w,{people:[],visitor:null,rival:null});
+    try{
+      r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
+      w.draw(cam,dummy,car,100,false,cockpit);
+    }finally{if(actors.length)Object.assign(w,occupants);}
+    if(cockpit && car.turn){
+      const turn=car.turn;
+      w.drawTurnGuide({...turn.nextRoad,yaw:Math.atan2(turn.nextRoad.x-car.x,car.z-turn.nextRoad.z)+turn.branch},car);
+    }
     if(shack){const s=g.arcade.shack;r.draw(g.arcade.meshes.shack,s.x,s.y,s.z,s.yaw);}
     for(const [profile,x,z,yaw,gesture=''] of actors){
       const pt=ND.toWorld(lot,x,z);r.draw(w.actor(profile.id,0,profile,gesture),pt.x,lot.y,pt.z,lot.yaw+yaw);
@@ -25,6 +33,11 @@ ND.captureArt = function captureArt(g) {
     const evidence=w.evidence(lot,id);
     const projected=evidence?ND.project(cam,[evidence.x,lot.y+evidence.markerHeight,evidence.z]):null;
     const c=document.createElement('canvas');c.width=640;c.height=384;c.getContext('2d').drawImage(g.canvas,0,0,640,384);
+    if(cockpit && car.turn){
+      const ctx=c.getContext('2d'),message=car.turn.arrow+'  '+car.turn.instruction;
+      ctx.font='bold 15px system-ui';ctx.fillStyle='#16302ddd';ctx.fillRect(18,17,Math.ceil(ctx.measureText(message).width)+24,34);
+      ctx.fillStyle='#f5deb2';ctx.fillText(message,30,39);
+    }
     if(laneSurvey){
       const ctx=c.getContext('2d'),park=lot.parking,road=w.geo.nearest(park.x,park.z,90,s=>s.name===lot.road.segment.name)||lot.road;
       const offset=Math.hypot(park.x-road.x,park.z-road.z)||1,f=(road.segment.width/2-.8)/offset;
@@ -118,8 +131,20 @@ ND.captureArt = function captureArt(g) {
       const outside=ND.toWorld(lot,0,z-10.8);const ry=w.height(outside.x,outside.z)-lot.y;
       const parked={...outside,yaw:lot.yaw+Math.PI/2,speed:0};
       const seat=ND.toWorld(parked,-.427,-.19),seatLocal=ND.local(lot,seat.x,seat.z);
-      pics.push(at('cockpit','Snowy Pokegama approach',[seatLocal[0],ry+1.66,seatLocal[1]],
-        [seatLocal[0]+14,ry+.90,seatLocal[1]],{vehicle:parked,cockpit:true,snow:1,zoom:1.04}));
+      const target=w.features.ramble.parking,route=g.geo.route(parked,target);
+      let approach=parked;
+      for(let n=1;route && n<route.path.length;n++){
+        const a=route.path[n-1],b=route.path[n],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+        if(len<30)continue;
+        const along=Math.max(0,len-50)/len,car={x:a.x+dx*along,z:a.z+dz*along,yaw:Math.atan2(dx,-dz),speed:0};
+        car.turn=ND.guidance(route,car,target);
+        if(car.turn.nextRoad){approach=car;break;}
+      }
+      const camera=ND.toWorld(approach,-.427,-.19),ahead=ND.toWorld(approach,-.427,-14.19);
+      const [cx,cz]=ND.local(lot,camera.x,camera.z),[ax,az]=ND.local(lot,ahead.x,ahead.z);
+      const elevation=w.height(approach.x,approach.z)-lot.y;w.warm(approach.x,approach.z);
+      pics.push(at('cockpit','Snowy approach to the rambler',[cx,elevation+1.66,cz],[ax,elevation+.90,az],{vehicle:approach,cockpit:true,snow:1,zoom:1.04}));
+      w.warm(lot.x,lot.z);
       pics.push(at('follow-drive','Following the SUV on Pokegama',[seatLocal[0]-7.60,ry+3.53,seatLocal[1]+.31],[seatLocal[0]+9,ry+1.05,seatLocal[1]],{vehicle:parked,snow:1,zoom:1.11}));
       pics.push(at('truck','Logging truck on the office approach',[-10,1.3,z-4],[0,2,z-10.5],{truck:[0,z-10.5,Math.PI/2],zoom:.98}));
     }else if(id==='range'){
