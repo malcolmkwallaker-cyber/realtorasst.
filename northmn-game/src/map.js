@@ -201,9 +201,9 @@
         ctx.translate(0,-size);
         ctx.beginPath();ctx.moveTo(0,size);ctx.lineTo(-size,0);ctx.lineTo(-size,-size*.53);
         ctx.lineTo(0,-size*1.19);ctx.lineTo(size,-size*.53);ctx.lineTo(size,0);ctx.closePath();
-        ctx.fillStyle=p.active?palette.route:p.id==='office'?'#a1bfb2':'#8fa89e';ctx.fill();ctx.strokeStyle='#17271f';ctx.lineWidth=p.active?2:1.45;ctx.stroke();
+        ctx.fillStyle=p.active?palette.route:p.access?'#8cbebf':p.id==='office'?'#a1bfb2':'#8fa89e';ctx.fill();ctx.strokeStyle='#17271f';ctx.lineWidth=p.active?2:1.45;ctx.stroke();
         ctx.font='bold '+(size+2)+'px system-ui';ctx.fillStyle='#1e352a';ctx.textAlign='center';
-        ctx.fillText(p.done?'✓':({office:'▤',cabin:'Λ',duluth:'≋',hoyt:'S'})[p.id]||'·',0,1);
+        ctx.fillText(p.access?'≈':p.done?'✓':({office:'▤',cabin:'Λ',duluth:'≋',hoyt:'S'})[p.id]||'·',0,1);
         ctx.restore();
         if (!mini && p.active) label(p.label,x(p.x)+8,z(p.z)-2,palette.route,'700',11);
       }

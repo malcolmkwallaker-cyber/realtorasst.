@@ -1509,7 +1509,7 @@
         '</div><aside class="map-side"><input id="map-search" class="map-search" type="search" aria-label="Find a town, property, or coin run" placeholder="Find a place or coin run">'+
         '<div id="map-route" class="map-route"></div><div id="map-places" class="rows"></div></aside></div>'+
         '<div class="map-source">Street and water data from <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">U.S. Census TIGER/Line</a>. '+
-        'Terrain from <a href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" target="_blank" rel="noopener">USGS 3DEP</a>.</div>');
+        'Water access sites from <a href="https://www.dnr.state.mn.us/water_access/index.html" target="_blank" rel="noopener">Minnesota DNR</a>. Terrain from <a href="https://www.usgs.gov/3d-elevation-program/about-3dep-products-services" target="_blank" rel="noopener">USGS 3DEP</a>.</div>');
       const canvas = byId('regional-map');
       if (!this.mapPose) this.regionMap(canvas);
       let flight=0;

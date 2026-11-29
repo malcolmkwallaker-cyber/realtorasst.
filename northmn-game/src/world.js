@@ -917,6 +917,7 @@
 
     exclusion(x,z,pad) {
       if(this.partnerDesk && contains(this.partnerDesk,x,z,pad+2.4))return true;
+      if(this.landings && Object.values(this.landings).some(p=>Math.hypot(x-p.x,z-p.z)<pad+17))return true;
       return Object.values(this.features).some((lot) =>
         contains(lot,x,z,pad) || Math.hypot(x-lot.parking.x,z-lot.parking.z) < pad + 3.4);
     }
