@@ -1531,7 +1531,8 @@
         if (person.late || person.id === player.agent || Math.hypot(person.x-player.x,person.z-player.z) > 105 ||
             !visible(person.x,person.z,1.6)) continue;
         const d = Math.hypot(person.x-player.x,person.z-player.z);
-        const facing = !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
+        const cue=this.fixtureLook && person===this.visitor && seconds<this.fixtureLook.until?this.fixtureLook.point:null;
+        const facing = cue ? Math.atan2(cue.x-person.x,person.z-cue.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
           Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking?.16*Math.sin(seconds*.64+person.x):0);
         const checkingPhone=!person.walking && d>2.6 && Math.sin(seconds*.37+person.z)>.64;
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
@@ -1540,6 +1541,14 @@
         if(checkingPhone){
           if(!this.phoneMesh){const m=new Mesh();m.box(-.055,0,-.016,.11,.18,.027,color('#405867'),M.glass);this.phoneMesh=render.upload(m);}
           const at=toWorld({...person,yaw:facing},.23,-.10);render.draw(this.phoneMesh,at.x,person.y+.84,at.z,facing);
+        }
+      }
+      if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
+        const v=this.visitor,site=this.features.cabin,guess=toWorld({...v,yaw:v.yaw},1.48,.54);
+        if(Math.hypot(player.x-site.x,player.z-site.z)<36 && this.allowed(guess.x,guess.z,.29,false) &&
+          Math.hypot(player.x-guess.x,player.z-guess.z)>1.15 && visible(guess.x,guess.z,1.6)){
+          const spouse={id:'cabin-partner',style:'short',skin:'#ac805e',hair:'#493d31',shirt:'#795d50'};
+          render.draw(this.actor(spouse.id,0,spouse),guess.x,this.height(guess.x,guess.z),guess.z,v.yaw-.3);
         }
       }
       for(const other of this.residentialParking) if(visible(other.x,other.z,3) && Math.hypot(other.x-player.x,other.z-player.z)<170)
