@@ -955,6 +955,29 @@
       ]);
     }
 
+    thermalEvidence() {
+      const fig=document.createElement('figure'),canvas=document.createElement('canvas');
+      canvas.width=480;canvas.height=320;
+      const ctx=canvas.getContext('2d'), field=ctx.createImageData(480,320);
+      const stops=[[27,23,60],[56,50,117],[124,55,111],[200,91,74],[246,167,81],[254,231,149]];
+      for(let y=0;y<320;y++) for(let x=0;x<480;x++) {
+        const inDoor=x>=153 && x<310 && y>11 && y<306;
+        const inGlass=x>171 && x<290 && y>37 && y<135;
+        const jamb=Math.exp(-Math.pow((x-309)/12,2))*Math.exp(-Math.pow((y-177)/116,4));
+        const temp=(inGlass?.50:inDoor?.72:.88)-.58*jamb+.015*Math.sin(x*.071+y*.028);
+        const pos=Math.min(4.999,Math.max(0,temp*5)),i=Math.floor(pos),a=stops[i],b=stops[i+1],k=(y*480+x)*4;
+        for(let j=0;j<3;j++)field.data[k+j]=a[j]+(b[j]-a[j])*(pos-i);
+        field.data[k+3]=255;
+      }
+      ctx.putImageData(field,0,0);
+      ctx.fillStyle='#22232d';ctx.fillRect(395,16,78,151);
+      for(let i=0;i<6;i++){ctx.fillStyle='rgb('+stops[5-i].join(',')+')';ctx.fillRect(403,23+i*22,15,22);}
+      ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText('70°F',425,38);ctx.fillText('58°F',425,94);ctx.fillText('46°F',425,150);
+      const label=document.createElement('figcaption');label.textContent='Rear hall · simulated infrared survey. The cool band follows the latch-side seal.';
+      canvas.setAttribute('role','img');canvas.setAttribute('aria-label',label.textContent+' Scale 46 to 70 degrees Fahrenheit.');
+      fig.className='survey-image';fig.append(canvas,label);return fig;
+    }
+
     observation(note) {
       const g = this.game;
       const visitor = ND.visitors[g.career.file.id];
@@ -977,6 +1000,8 @@
         button('Log as routine',() => log(false)),
         button('Keep looking',() => this.close()),
       ]);
+      if(g.career.file.id==='hoyt' && note[0]==='rear')
+        this.content.querySelector('.dialog-copy').append(this.thermalEvidence());
     }
 
     briefInspector(fromProperty = false) {
