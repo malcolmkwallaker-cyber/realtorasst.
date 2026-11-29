@@ -299,6 +299,16 @@
     mesh.round(lampX,.041,lampZ,.024,.024,1.42,steel,-1,8);
     mesh.round(lampX,1.43,lampZ,.195,.122,.25,c('#ecd7b2'),M.cloth,12);
     mesh.round(lampX,1.447,lampZ,.155,.155,.025,c('#ffecd0'),M.lamp,12);
+    const shelfZ=lot.partitionZ-.42,shelfX=-w/2+.32;
+    mesh.box(shelfX,.09,shelfZ,1.63,.44,.29,wood,M.oak);
+    if (cabin) {
+      for(let i=0;i<5;i++)mesh.box(shelfX+.15+i*.17,.54,shelfZ,.13,.28+(i%3)*.05,.19,c(i%2?'#7f5345':'#596e78'),M.cloth);
+      mesh.round(shelfX+1.19,.54,shelfZ+.1,.14,.10,.28,c('#a36947'),-1,8);
+    } else {
+      mesh.box(shelfX+.16,.61,shelfZ+.16,1.20,.68,.07,charcoal);
+      mesh.box(shelfX+.20,.66,shelfZ+.14,1.12,.58,.014,c('#526d79'),M.glass);
+      mesh.box(shelfX+.67,.53,shelfZ+.17,.12,.14,.09,steel);
+    }
     table(mesh, -w / 2 + 2.3, 0, -.88, 1.28, .62, .44);
     mesh.box(-w/2+2.05,.444,-1.04,.29,.039,.19,c('#6e7e75'),M.cloth);
     mesh.box(-w/2+2.055,.453,-1.03,.277,.021,.176,c('#e1d5ba'));
