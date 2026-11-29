@@ -489,6 +489,9 @@
         }));
         actions.push(navigate(f.id,'Set showing route'));
       }
+      if(['tour','offer','counter','inspection','title','sign','closed'].includes(r.stage)){
+        actions.push(button('Open inspection notebook',()=>this.notebook(f.id)));
+      }
       if (r.stage === 'tour') {
         extra = '<p>'+r.notes.length+' of '+f.notes.length+' observations logged. Walk the property to finish your notes.</p>';
         actions.push(navigate(f.id,'Route to property'));
@@ -996,6 +999,19 @@
           this.visitorLine(visitor,visitor.greeting);
         },true),
       ]);
+    }
+
+    notebook(id) {
+      const file=this.game.career.file,record=this.game.career.record,photos=ND.listingPhotos[id];
+      const actions=[button('Back to deal',()=>this.phone('deal'))];
+      const html=file.notes.map(note=>{
+        const [key,title]=note,logged=record.notes.includes(key);
+        const pic=photos.find(p=>p.id===key)||photos[0],marked=this.noteBookmark===id+':'+key;
+        actions.push(button('View '+title,()=>{this.noteBookmark=id+':'+key;this.album(id,photos.indexOf(pic),()=>this.notebook(id));}));
+        return '<button type="button" class="note-entry" data-dialog="'+(actions.length-1)+'"><img src="'+pic.src+'" alt=""><span><strong>'+escape(title)+
+          '</strong><small>'+(logged?'☑ Logged':'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
+      }).join('');
+      this.show('Inspection notebook','notebook',html+'<div class="actions"><button data-dialog="0">Back to deal</button></div>');this.listen(actions);
     }
 
     fieldSheet(id,key) {

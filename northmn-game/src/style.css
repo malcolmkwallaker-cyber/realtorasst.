@@ -35,6 +35,8 @@
 .nego-log li {display:grid;grid-template-columns:1fr auto;gap:.12rem .6rem;border-inline-start:3px solid #91b5a1}
 .nego-log li.seller,.nego-log li.buyer {border-inline-start-style:double;border-inline-start-color:#d5b985}
 .nego-log small {grid-column:1/-1;opacity:.85}.nego-log .signed {background:#52664f}
+.note-entry {display:flex;align-items:center;gap:.7rem;text-align:left;width:100%;padding:.45rem;margin:.2rem 0}
+.note-entry img {width:4.5rem;height:3rem;object-fit:cover}.note-entry small {display:block;margin-top:.12rem}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
