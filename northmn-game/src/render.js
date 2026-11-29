@@ -319,7 +319,14 @@
             float end=(1.-smoothstep(.0007,.0029+fwidth(board),joint))*visible*(1.-smoothstep(10.,38.,dist));
             float knots=noise(vec2(surface.x*2.,course*.17+hash(vec2(floor(course),4.87))*3.));
             paint*=1.+visible*(.035-.094*exp(-fract(course)*14.)-.096*end)+.025*(knots-.5);
+            float ledge=exp(-fract(course)*14.)*visible;
+            n=normalize(n+vec3(0.,ledge*.13,0.));
             paint*=1.+.022*max(0.,n.x)*uDay;
+            if(uRoom){
+              float grade=vPosition.y-uRoomCenter.y;
+              float splash=(1.-smoothstep(.02,.48,grade))*(.45+.55*noise(surface*vec2(3.1,1.47)));
+              paint=mix(paint,paint*vec3(.77,.74,.67),splash*.57);
+            }
           }
         } else if (vMaterial == 4) {
           vec2 row=uv*vec2(3.,6.);
