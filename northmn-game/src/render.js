@@ -248,7 +248,7 @@
     uniform float uRoomCeiling, uExposure, uWetness;
     uniform float uSnow, uMist;
     uniform mat3 uShadowBasis;
-    uniform bool uShadows, uHeadlights, uRoom, uHillside,uSpeaking;
+    uniform bool uShadows, uHeadlights, uRoom, uHillside,uSpeaking,uArcade;
     ${atmosphere}
     out vec4 oColor;
     float sunlight(float facing) {
@@ -564,6 +564,7 @@
         float silhouette=1.-smoothstep(.012,.16,abs(dot(n,dir)));
         lit=mix(lit,uHaze,silhouette*.095*smoothstep(12.,65.,dist));
       }
+      if(uArcade)lit=mix(vec3(dot(lit,vec3(.23,.64,.13))),lit,1.16);
       if(uLow)lit=lit/(1.+max(lit-vec3(.83),vec3(0.))*.23);
       lit *= 1. + uExposure * (indoors ? .10 : .035);
       oColor = vec4(lit, vMaterial == -5 ? mix(.235,.105,(!indoors?uSnow:0.)) : vMaterial == -9 ? .36 : vMaterial==-13 ? (1.-uDay*.9)*.12 : 1.);
@@ -945,7 +946,7 @@
       return map;
     }
 
-    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0 } = {}) {
+    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0,arcade=false } = {}) {
       const gl = this.gl;
       const naturally = minutes % 1440 / 60;
       const goalHour=world && this.lighting==='golden'?18.95:naturally;
@@ -1000,6 +1001,7 @@
         gl.uniform2f(u.uRoomHalfSize,room.w/2-.12,room.d/2-.12);
         gl.uniform1f(u.uRoomCeiling,room.id==='office'?2.91:2.53);
       }
+      gl.uniform1i(u.uArcade,Number(arcade));
       gl.uniform1i(u.uSpeaking,Number(Boolean(this.speaking)));
       gl.uniform1i(u.uHeadlights,Number(Boolean(headlights)));
       if (headlights) {

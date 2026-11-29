@@ -253,7 +253,7 @@
     draw() {
       const render = this.renderer;
       const camera = this.camera();
-      render.begin(camera,this.elapsed,20*60+29,0);
+      render.begin(camera,this.elapsed,20*60+29,0,null,{arcade:true});
       render.draw(this.arena);
       if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
