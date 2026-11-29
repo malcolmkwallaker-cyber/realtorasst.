@@ -1152,6 +1152,13 @@
         button('Next photo',()=>this.album(id,(index+1)%photos.length,back),true)];
       this.show(lot.name,'album','<figure class="survey-image"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"><figcaption>'+
         escape(pic.name)+' · '+(index+1)+' / '+photos.length+'</figcaption></figure><canvas class="camera-plan" width="240" height="144" aria-label="Floor plan showing photographer position and direction"></canvas>'+this.actions(actions));
+      const image=this.content.querySelector('.survey-image img');
+      const expand=document.createElement('button');expand.type='button';expand.className='expand-attachment';expand.title='Enlarge photo';expand.setAttribute('aria-label','Enlarge '+pic.name);
+      image.replaceWith(expand);expand.append(image);
+      expand.onclick=()=>{
+        this.show(pic.name,'photo-full','<figure class="full-attachment"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"></figure>'+this.actions([button('Back to album',()=>this.album(id,index,back),true)]));
+        this.listen([button('Back to album',()=>this.album(id,index,back))]);
+      };
       const plan=this.content.querySelector('.camera-plan');
       if(pic.activity){plan.remove();this.listen(actions);return;}
       const ctx=plan.getContext('2d');
