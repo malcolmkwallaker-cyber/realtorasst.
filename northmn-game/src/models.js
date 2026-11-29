@@ -65,9 +65,12 @@
   function door(mesh, x, z, w, tint, open = false, height = 2.14) {
     for (const side of [x - .06, x + w]) mesh.box(side, 0, z - .02, .06, height + .06, .10, ivory);
     mesh.box(x - .06, height, z - .02, w + .12, .075, .10, ivory);
+    mesh.box(x+w-.012,.90,z-.046,.034,.16,.06,steel);
+    for(const hinge of [.31,1.78])mesh.box(x-.022,hinge,z-.018,.045,.14,.041,steel);
     if (open === 'outside') {
       const edge = x+w+.045;
       mesh.box(edge,.015,z-.14,w*.92,height-.01,.065,tint,M.oak);
+      mesh.box(edge+.035,.08,z-.16,w*.92-.07,.21,.025,c('#847e69'),M.paint);
       mesh.box(edge+.15,1.22,z-.156,w*.92-.30,.64,.020,glass,M.glass);
       mesh.box(edge+w*.81,.97,z-.18,.085,.062,.052,steel);
     } else if (open) {
@@ -553,6 +556,11 @@
     for (const s of [-1, 1]) {
       const windowWidth = office ? 3.88 : 2.02;
       window(mesh, s * w * .27 - windowWidth / 2, office ? .83 : .92, front, windowWidth, office ? 1.39 : 1.02,false,true);
+      if(office){
+        const x=s*w*.27-windowWidth/2;
+        for(const edge of [x+.04,x+windowWidth-.07])mesh.box(edge,.85,front+.035,.027,1.36,.038,charcoal);
+        for(let i=0;i<(s<0?4:2);i++)mesh.box(x+.05,2.17-i*.092,front+.12,windowWidth-.1,.052,.05,c('#b7b4a1'));
+      }
       if (type === 'brick') window(mesh, s * w * .27 - 1.0, 3.43, front, 2, 1.25);
       mesh.at(s * (w / 2 + .01), 0, .14, -s * Math.PI / 2, () => {
         window(mesh, -1.32, 1.06, 0, 2.64, 1.1);
