@@ -673,7 +673,7 @@
       const g = this.game;
       const site = g.world.features[s.id];
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const photo = Number.isInteger(s.photo) ? '<div class="case-photo" data-photo="'+s.photo+'"></div>' : '<div class="case-photo"></div>';
+      const front=ND.listingPhotos[s.id][0],photo='<img class="closed-photo" src="'+front.src+'" alt="'+escape(front.name)+'">';
       const keys = '<svg class="keys-svg" viewBox="0 0 240 100" aria-hidden="true">'+
         '<rect x="0" y="52" width="44" height="24" rx="7" fill="#43574a"/><ellipse cx="56" cy="62" rx="17" ry="12" fill="#cc9a77"/>'+
         '<rect x="196" y="48" width="44" height="24" rx="7" fill="#6c5a7a"/><ellipse cx="184" cy="58" rx="17" ry="12" fill="#b97d5c"/>'+
@@ -697,6 +697,12 @@
       clearTimeout(this.toastTimer);
       byId('toast').hidden = true;
       this.show('Closed!','celebrate',html);
+      const page=document.createElement('section');page.className='signed-page';
+      const feeShare=s.earned?Math.round(100*s.commission/s.earned):0;
+      page.innerHTML='<small>COMPLETED TRANSACTION</small><h3>'+escape(site.name)+'</h3><p>'+escape(site.road.segment.name+' · '+site.town)+'</p>'+
+        '<div class="fee-strip" style="--commission:'+feeShare+'%"></div><dl><dt>Commission</dt><dd>'+money(s.commission)+'</dd><dt>Trust bonus</dt><dd>'+money(s.bonus||0)+'</dd><dt>Payout</dt><dd>'+money(s.earned)+'</dd></dl>'+
+        '<p class="signature">'+escape(s.client)+'</p><p class="signature">'+escape(ND.agents[g.player.agent].name)+'</p>';
+      this.content.querySelector('.cash-tick').after(page);
       this.listen(actions);
       g.sound.celebrate?.();
       if (reduce) return;

@@ -37,6 +37,12 @@
 .nego-log small {grid-column:1/-1;opacity:.85}.nego-log .signed {background:#52664f}
 .note-entry {display:flex;align-items:center;gap:.7rem;text-align:left;width:100%;padding:.45rem;margin:.2rem 0}
 .note-entry img {width:4.5rem;height:3rem;object-fit:cover}.note-entry small {display:block;margin-top:.12rem}
+.closed-photo {display:block;width:100%;height:100%;object-fit:cover}
+.signed-page {padding:1rem;margin:.6rem 0;background:linear-gradient(115deg,#fffbeb,#e3dfce);color:#293a30;border-radius:.25rem;border-top:3px solid #bd9b5e}
+.signed-page dl {display:grid;grid-template-columns:1fr auto}.signed-page dd {text-align:right;margin:0;font-variant-numeric:tabular-nums}
+.signed-page dd:last-of-type,.signed-page dt:last-of-type {border-top:1px solid #978c76}
+.signature {font:italic 1.06rem Georgia,serif;border-bottom:1px solid #99947f;max-width:13rem}
+.fee-strip {height:.5rem;background:linear-gradient(90deg,#5b7769 var(--commission),#b79b5e var(--commission));margin:.65rem 0}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
