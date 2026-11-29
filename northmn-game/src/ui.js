@@ -1062,6 +1062,14 @@
           for(let i=0;i<3;i++)line([[385,113+i*9],[496,117+i*9]],'#6f8669',[5,3]);
           note('Uphill field',409,104);line([[501,150],[536,183]],'#698893');note('Shore ↓',481,210);
         } else note(hillside?'Hatched easement':'Second lot',385,196);
+      }else if(id==='cabin' && key==='kitchen' || id==='ramble' && key==='kitchen'){
+        const well=id==='cabin';
+        ctx.fillStyle='#b7beb0';ctx.fillRect(30,68,158,144);ctx.fillStyle='#faf6df';ctx.fillRect(38,76,142,126);
+        note(well?'WATER TEST':'HEATER',55,105,18);note(well?'Prior sample':'Service label',53,138,16);
+        note(well?'2 years ago':'See disclosure',52,171,16);
+        note(well?'Pressure tank sample record':'Seller mechanical disclosure',216,91,20);
+        note(well?'Compare the sample date to today.':'Dry cabinet base and trap.',216,127);
+        note(well?'The new sample belongs in the inspection file.':'Inspect the age label beside the tank.',216,165,15);
       }else{
         const entries={
           'ramble-living':['Lower sash','Opens freely','Condensation at sill corners'],
@@ -1097,6 +1105,10 @@
       ctx.translate(...pic.eye);const dx=pic.aim[0]-pic.eye[0],dz=pic.aim[1]-pic.eye[1];ctx.rotate(Math.atan2(dz,dx));
       ctx.fillStyle='#d8ad6266';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,Math.min(Math.hypot(dx,dz),4),-.40,.40);ctx.fill();
       ctx.beginPath();ctx.arc(0,0,3/s,0,Math.PI*2);ctx.fillStyle='#ffd990';ctx.fill();
+      const pair=({ramble:{rear:'outside',outside:'rear'},range:{roof:'front'},duluth:{rear:'front',pane:'living'},cabin:{winter:'front',front:'winter'}})[id]?.[pic.id];
+      const paired=pair && photos.findIndex(p=>p.id===pair);
+      if(pair && paired>=0){const other=photos[paired],b=document.createElement('button');b.className='paired-evidence';b.type='button';
+        const img=document.createElement('img');img.src=other.src;img.alt='';b.append(img,document.createTextNode(other.name));b.onclick=()=>this.album(id,paired,back);this.content.querySelector('figure').after(b);}
       const sheet=this.fieldSheet(id,pic.id);
       if(sheet){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='View annotated field sheet';details.append(summary,sheet);this.content.querySelector('figure').after(details);}
       if(id==='hoyt' && pic.id==='rear') this.content.querySelector('figure').after(this.thermalEvidence());
