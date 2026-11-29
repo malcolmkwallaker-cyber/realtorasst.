@@ -1826,7 +1826,8 @@
 
     drawTireSpray(camera,car,seconds,cockpit) {
       const rain=this.renderer.rainAmount||0;
-      if(!this.sprayFrames){
+      const needFrames=()=>{
+        if(this.sprayFrames)return;
         this.sprayFrames={dust:[],mud:[]};
         for(const kind of ['dust','mud'])for(let k=0;k<5;k++){
           const m=new Mesh(),random=rng(871+k),dust=kind==='dust';
@@ -1836,9 +1837,10 @@
           }
           this.sprayFrames[kind].push(this.renderer.upload(m));
         }
-      }
+      };
       const trail=(v,offset,half,kind)=>{
         const trigger=kind==='dust'?rain>.52:rain<.22;if(trigger)return;
+        needFrames();
         const phase=Math.floor(seconds*(kind==='dust'?7:11))%5;
         for(const side of [-1,1]){
           const p=toWorld(v,side*half,offset);this.renderer.draw(this.sprayFrames[kind][(phase+(side>0?2:0))%5],p.x,this.height(p.x,p.z),p.z,v.yaw);
