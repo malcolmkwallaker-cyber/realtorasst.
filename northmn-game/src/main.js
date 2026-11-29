@@ -27,6 +27,7 @@
       this.keys = new Set();
       this.ui = new ND.Interface(this);
       this.saved = ND.restore();
+      try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
       this.choice = this.saved?.career.agent || 'malcolm';
       this.started = false;
       this.driving = false;
