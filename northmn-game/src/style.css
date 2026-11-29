@@ -24,6 +24,7 @@
 .referral-paper.filed {background:#d3c7ad;color:#575a4f}.empty-pin {display:block;position:relative;height:1.8rem;border:1px dashed #e1cbb166}
 @media(prefers-reduced-motion:no-preference){.referral-paper.selected {animation:pin-paper .24s ease-out}@keyframes pin-paper{from{transform:translateY(-3px) rotate(-1deg)}to{transform:none}}}
 @media(max-width:520px){.pinned-referrals{grid-template-columns:1fr}.referral-paper img{float:right;width:62px;height:38px;margin:0 .18rem}}
+.detail-loupe {margin:.6rem 0}.detail-loupe summary {cursor:pointer;padding:.5rem 0;color:#f0d19a}.detail-loupe canvas {display:block;width:min(100%,520px);height:auto;border:1px solid #a29173}
 .activity-entry {display:block;width:100%;max-height:190px;height:auto;object-fit:cover;object-position:center 55%;border-radius:4px;margin-bottom:.7rem}
 .course-plan {display:flex;align-items:center;justify-content:space-around;gap:5px;background:#354e59;padding:1.6rem .7rem;border-radius:.5rem}
 .course-plan span {display:grid;place-items:center;width:16%;height:1.5rem;border-radius:50%;background:#e2ebe6;color:#244451;border-bottom:4px solid #a0bac4}

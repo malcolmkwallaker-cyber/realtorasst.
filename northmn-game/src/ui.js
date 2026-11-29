@@ -1132,6 +1132,31 @@
         toggle.onclick=()=>{mark.hidden=!mark.hidden;toggle.textContent=mark.hidden?'Show annotation':'Hide annotation';toggle.setAttribute('aria-pressed',String(!mark.hidden));};
         fig.append(toggle);
       }
+      const details=({
+        'range:roof':[.548,.547,.25,'Lifted edge and exposed felt'],
+        'ramble:kitchen':[.676,.585,.20,'Heater label and supply lines'],
+        'cabin:kitchen':[.47,.60,.27,'Pressure tank label'],
+        'duluth:rear':[.36,.528,.51,'Mason’s proposed repair area']
+      })[id+':'+pic.id];
+      if(details){
+        const [u,v,span,name]=details,fig=this.content.querySelector('figure');
+        const disclosure=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent='Magnify · '+name;disclosure.append(summary);
+        const canvas=document.createElement('canvas');canvas.width=520;canvas.height=264;canvas.setAttribute('aria-label',name);canvas.setAttribute('role','img');
+        disclosure.append(canvas);disclosure.className='detail-loupe';fig.after(disclosure);
+        const photo=fig.querySelector('img'),paint=()=>{
+          if(!photo.naturalWidth || !disclosure.open)return;
+          const sw=photo.naturalWidth*span,sh=sw*canvas.height/canvas.width;
+          const sx=Math.max(0,Math.min(photo.naturalWidth-sw,photo.naturalWidth*u-sw/2)),sy=Math.max(0,Math.min(photo.naturalHeight-sh,photo.naturalHeight*v-sh/2));
+          const pen=canvas.getContext('2d');pen.drawImage(photo,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+          if(id==='duluth'){
+            pen.save();pen.setLineDash([6,4]);pen.lineWidth=2;pen.strokeStyle='#ffdf82';pen.beginPath();
+            const path=[[.176,.507],[.494,.451],[.510,.572],[.205,.688],[.176,.507]];
+            for(const [i,[x,y]] of path.entries())pen[i?'lineTo':'moveTo']((photo.naturalWidth*x-sx)/sw*canvas.width,(photo.naturalHeight*y-sy)/sh*canvas.height);
+            pen.stroke();pen.restore();
+          }
+        };disclosure.ontoggle=paint;photo.addEventListener('load',paint,{once:true});
+      }
       const pair=({ramble:{rear:'outside',outside:'rear'},range:{roof:'front'},duluth:{rear:'front',pane:'living'},cabin:{winter:'front',front:'winter'}})[id]?.[pic.id];
       const paired=pair && photos.findIndex(p=>p.id===pair);
       if(pair && paired>=0){const other=photos[paired],b=document.createElement('button');b.className='paired-evidence';b.type='button';
