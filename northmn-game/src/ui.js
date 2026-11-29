@@ -77,6 +77,8 @@
       if (document.pointerLockElement) document.exitPointerLock();
       if (!this.panel) this.prevFocus = document.activeElement;
       this.panel = kind;
+      this.window.dataset.panel=kind;
+      this.window.dataset.listing=this.game.career?.file?.id||'';
       this.overlay.classList.toggle('phone',kind === 'phone');
       this.window.classList.toggle('map-window',kind === 'map');
       this.window.classList.toggle('celebrate-window',kind === 'celebrate');
