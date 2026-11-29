@@ -757,7 +757,7 @@
           }
         }
         for(const s of [-1,1]){
-          mesh.box(s*6.79-.042,.91,-50,.084,.075,100,metal);
+          mesh.box(s*6.79-.062,.90,-50,.124,.11,100,metal);
           for(const z of [-50,49.8])mesh.box(s*6.79-.105,.76,z,.21,.13,.12,color('#e4bb73'),M.lamp);
         }
         for (let z=-49; z<49; z+=11) mesh.floor(-.05,.025,z,.10,4.2,yellow,-1);

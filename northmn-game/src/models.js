@@ -35,7 +35,7 @@
     mesh.quad([0, h + rise, z], [0, h + rise, -z], [x, h, -z], [x, h, z],
       tint, M.shingles, d / 1.35, w / 3);
     for (const s of [-1, 1]) {
-      mesh.box(s * x - .07, h - .105, -z, .14, .13, z * 2, ivory);
+      mesh.box(s*x-.081,h-.115,-z,.162,.147,z*2,ivory);
       mesh.triangle([-x, h, z * s], [x, h, z * s], [0, h + rise, z * s], tint, M.siding,
         [[0, 0], [w / 1.8, 0], [w / 3.6, rise / .9]]);
     }
