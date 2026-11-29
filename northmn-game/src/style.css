@@ -60,6 +60,15 @@
   .has-panel .touch-controls {visibility:hidden}
   #touch-view {margin-bottom:env(safe-area-inset-bottom)}
 }
+@media(max-width:640px){
+ .dialog-copy,.day-brief,.note-entry,.offer-paper,.map-route {line-height:1.5}
+ .row-text,.map-side,.window-header h2 {min-width:0;overflow-wrap:break-word}
+ .details dd,.nego-log strong,.signed-page dd {white-space:nowrap;font-variant-numeric:tabular-nums}
+ .offer-form {scroll-margin-bottom:4rem}.offer-form input {font-size:16px;scroll-margin-block:4rem}
+ .offer-form .actions {position:sticky;bottom:0;background:#23382f;padding:.35rem}
+ .map-buttons {gap:.2rem;flex-wrap:wrap}.map-buttons button {font-size:.8rem}
+ .window-content {overscroll-behavior:contain}.note-entry img {width:3.5rem}
+}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
