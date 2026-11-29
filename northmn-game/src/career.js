@@ -436,7 +436,7 @@
     }
 
     get canRequestPremium() {
-      return this.rankIndex>=2 && ['cabin','duluth'].includes(this.file.id) &&
+      return (this.rankIndex>=2 || this.owns('marketing')) && ['cabin','duluth'].includes(this.file.id) &&
         this.record.stage==='lead' && !this.file.contact.endsWith(' · premium referral');
     }
 
@@ -487,6 +487,20 @@
 
     get event() {
       return events[this.day.event] || events[0];
+    }
+
+    get shop() {
+      return [{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+        {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
+        {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals earlier.'}];
+    }
+    owns(id) { return this.state.ledger.some(line=>line.kind==='upgrade' && line.item===id); }
+    purchase(id) {
+      const item=this.shop.find(option=>option.id===id);
+      if (!item || this.owns(id) || this.state.cash<item.price) return false;
+      this.state.cash-=item.price;
+      this.state.ledger.push({label:item.name,kind:'upgrade',item:id,amount:-item.price,day:this.state.minute});
+      return true;
     }
 
     get fuelCost() {
@@ -991,7 +1005,7 @@
         return { counter:r.inspectionOffer };
       }
       const agreed = decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
-      this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.event.id==='contractor'?9:0)));
+      this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
       r.credit += agreed;
       r.inspection = agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
       this.trust(agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
@@ -1064,7 +1078,7 @@
       const miles = meters * ND.MILES;
       this.state.mileage += miles;
       this.day.miles += miles;
-      this.state.tank = Math.max(0,this.state.tank - miles * .36);
+      this.state.tank = Math.max(0,this.state.tank - miles * .36*(this.owns('tires')?.85:1));
       if (assisted) this.addTime(this.driveMinutes(miles));
     }
 
