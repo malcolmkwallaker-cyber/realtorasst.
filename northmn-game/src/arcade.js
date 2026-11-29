@@ -51,6 +51,16 @@
     return mesh;
   }
 
+  function coffeeCup() {
+    const m=new Mesh();
+    m.round(0,-.40,0,.18,.265,.73,cream,-1,16);
+    m.round(0,-.20,0,.208,.246,.35,teal,-1,16);
+    m.round(0,.33,0,.286,.286,.055,color('#44372f'),-1,16);
+    m.round(0,.385,0,.27,.22,.075,cream,-1,16);
+    m.box(-.048,.457,-.165,.096,.009,.032,teal);
+    return m;
+  }
+
   function coin() {
     const mesh = new Mesh();
     const bronze = color('#a96e2c');
@@ -117,7 +127,7 @@
       folder.box(-.18,0,-.12,.36,.025,.24,gold);
       folder.box(-.16,.026,-.11,.30,.008,.20,cream);
       this.meshes = { folder:renderer.upload(folder),
-        coffee:question, approval:question, septic:question,
+        coffee:renderer.upload(coffeeCup()), approval:question, septic:question,
         coin:renderer.upload(coin()),
         star:renderer.upload(token(new Mesh(),outline(10,.75,.36),.13,gold,color('#b67328'),M.lamp)),
         snow:renderer.upload(snowbank()),
