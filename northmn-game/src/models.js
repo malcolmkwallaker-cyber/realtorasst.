@@ -86,6 +86,7 @@
   }
 
   function table(mesh, x, y, z, w, d, tall = .75, tint = wood) {
+    mesh.ellipsoid(x,y+.026,z,w*.44,.008,d*.43,c('#958d7d'),M.shade,12,3);
     mesh.box(x - w / 2, y + tall, z - d / 2, w, .07, d, tint, M.oak);
     for (const a of [-1, 1]) {
       for (const b of [-1, 1]) {
@@ -98,7 +99,10 @@
   function chair(mesh, x, y, z, yaw, tint) {
     mesh.at(x, y, z, yaw, () => {
       for (const a of [-1, 1]) {
-        for (const b of [-1, 1]) mesh.box(a * .20 - .024, 0, b * .18 - .024, .048, .48, .048, steel);
+        for (const b of [-1, 1]){
+          mesh.ellipsoid(a*.20,.020,b*.18,.047,.005,.041,c('#827e6b'),M.shade,7,3);
+          mesh.box(a*.20-.024,0,b*.18-.024,.048,.48,.048,steel);
+        }
       }
       mesh.box(-.25, .46, -.24, .50, .085, .48, tint, M.cloth);
       mesh.box(-.25, .54, .17, .50, .43, .081, tint, M.cloth);
