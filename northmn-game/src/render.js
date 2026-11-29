@@ -247,7 +247,7 @@
     uniform float uRoomCeiling, uExposure;
     uniform float uSnow, uMist;
     uniform mat3 uShadowBasis;
-    uniform bool uShadows, uHeadlights, uRoom;
+    uniform bool uShadows, uHeadlights, uRoom, uHillside;
     ${atmosphere}
     out vec4 oColor;
     float sunlight(float facing) {
@@ -374,7 +374,11 @@
         vec3 fill=mix(vec3(.57,.58,.59),vec3(.94,.925,.90),uDay)*(1.-recess*.13-roomDepth*.045);
         light=mix(light,fill,.88)+vec3(.58,.65,.70)*windowGlow+uSunTint*floorBeam*.44;
         light+=vec3(.85,.55,.29)*(lamp+.28*overhead)*(1.10-.45*uDay);
-        light+=vec3(.052,.032,.014)*(1.-smoothstep(0.,1.1,localPoint.y));
+        float utility=smoothstep(.08,.72,across/uRoomHalfSize.x)*smoothstep(.22,.76,roomDepth);
+        light+=vec3(-.035,.013,.056)*utility*uDay;
+        if(uHillside)light+=vec3(-.025,.005,.037)*(1.-windowGlow);
+        float threshold=smoothstep(0.,.85,fromFront);
+        light+=vec3(.052,.032,.014)*(1.-smoothstep(0.,1.1,localPoint.y))*threshold;
       }
       vec3 lit = paint * light;
       if (!indoors && uHeadlights && dist<73.) {
@@ -889,6 +893,7 @@
       gl.uniform1f(u.uMist,mist);
       gl.uniform1f(u.uExposure,exposure);
       gl.uniform1i(u.uRoom,Number(Boolean(room)));
+      gl.uniform1i(u.uHillside,Number(room?.id==='duluth'));
       if (room) {
         gl.uniform3f(u.uRoomCenter,room.x,room.y,room.z);
         gl.uniform2f(u.uRoomAxis,Math.cos(room.yaw),Math.sin(room.yaw));
