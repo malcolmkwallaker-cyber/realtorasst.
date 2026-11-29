@@ -1085,12 +1085,10 @@
   }
 
   function shrub(mesh,low=false) {
-    if (low) {
-      mesh.ellipsoid(0,.27,0,.43,.28,.34,c('#758767'),M.needles,6,3);
-      return;
-    }
+    mesh.ellipsoid(0,.27,0,.43,.28,.34,c('#758767'),low?M.needles:M.shrubFar,6,3);
+    if(low)return;
     for (const [x,y,z,w] of [[0,.21,0,.27],[-.21,.26,.08,.21],[.23,.28,-.06,.24],[.03,.41,.07,.23]]) {
-      mesh.ellipsoid(x,y,z,w,w*.77,w*.90,c('#758767'),M.needles,7,4);
+      mesh.ellipsoid(x,y,z,w,w*.77,w*.90,c('#758767'),M.shrubNear,7,4);
     }
   }
 
