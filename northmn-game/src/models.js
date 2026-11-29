@@ -516,6 +516,17 @@
           [w / 2, 2.59, front + .03], [-w / 2, 2.59, front + .03], [.87,.88,.83], M.shingles, w, 2);
       }
     }
+    if (lot.id==='duluth') {
+      const end=w/2+.68;
+      for(let row=0;row<4;row++)for(let i=0;i<7;i++){
+        const tilt=Math.max(0,i-3)*.042;
+        const x=end+tilt*(row+1), z=-2.8+i*.88+row%2*.13;
+        mesh.box(x,-.23+row*.275-tilt*.46,z,.44,.263,.85,c(['#817c70','#968f80','#77776e'][(row+i)%3]),M.granite);
+        if(row===3)mesh.box(x-.025,.85-tilt*.46,z-.04,.55,.10,.85,c('#b7ae99'),M.concrete);
+      }
+      for(const z of [-2.95,3.73])mesh.box(end+.73,-.2,z,.037,1.36,.037,wood);
+      beam(mesh,[end+.73,1.02,-2.95],[end+.73,1.02,3.73],.016,c('#dec877'));
+    }
     if (!office) {
       mesh.box(-1.25,-.18,front-3.76,2.5,.15,2.45,[.88,.88,.83],M.concrete);
       for(const side of [-1,1]) {
