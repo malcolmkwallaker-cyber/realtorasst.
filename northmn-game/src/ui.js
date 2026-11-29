@@ -1137,7 +1137,7 @@
       const stats = report.worked===false ? '<p>No fieldwork was logged for this day.</p>' :
         '<dl class="details">'+marks.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';
       this.show('Day '+(report.index+1)+' recap','recap','<p>'+escape(weather.title)+' · '+escape(weather.detail)+'</p>'+
-        stats+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
+        stats+(report.trustLog||[]).map(item=>'<p>'+escape(time(item.minute)+' · '+item.client+' · '+item.line)+'</p>').join('')+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
         this.actions(actions));
       this.listen(actions);
     }
