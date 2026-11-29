@@ -464,7 +464,10 @@
       }
       if (vMaterial == -2 || vMaterial == -9) {
         float reflectivity = .26 + .46 * pow(1. - max(0.,dot(n,-dir)),3.);
-        lit = mix(lit, skyColor(reflect(dir,n)), reflectivity);
+        vec3 reflected=reflect(dir,n);
+        float dusty=vMaterial==-2?noise(vPosition.xz*.77+vPosition.y*.33):0.;
+        vec3 sheen=mix(skyColor(reflected),uHaze,.33*dusty+.22*smoothstep(8.,75.,dist));
+        lit=mix(lit,sheen,min(.61,reflectivity)*(1.-dusty*.17));
       }
       if (!uLow && vMaterial == -6) {
         float angle = max(0.,dot(n,-dir));

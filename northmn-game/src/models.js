@@ -803,6 +803,7 @@
     window(mesh, w * .23, 1.03, z - .025, rightWindow, .93);
     if (h > 4) {
       window(mesh, -w * .34, 3.35, z - .03, 1.21, .96);
+      if(!brick){mesh.box(-w*.34+.055,3.405,z-.070,1.10,.32,.016,c('#c0c9c6'),M.cloth);}
       window(mesh, w * .23, 3.35, z - .03, 1.23, .96);
     }
     if (chimney) {
