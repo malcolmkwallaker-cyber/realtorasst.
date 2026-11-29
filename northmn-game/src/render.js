@@ -293,6 +293,13 @@
         vec3 tex = texture(uMaterials, vec3(uv, float(vMaterial))).rgb;
         paint *= tex;
         if (vMaterial == 6 || vMaterial == 14 || vMaterial == 11) {
+          if(vMaterial==6 || vMaterial==11){
+            vec2 across=vPosition.xz*.91;
+            if(abs(n.y)>.92 && vMaterial==11){
+              float rings=sin(length((fract(across)-.5)*vec2(1.,1.24))*65.);
+              paint*=1.+.051*rings*(1.-smoothstep(5.,19.,dist));
+            }else if(abs(n.y)<.24)uv=vec2(vPosition.y,abs(n.x)>.7?vPosition.z:vPosition.x);
+          }
           float bend=noise(vec2(uv.x*.9,uv.y*2.7));
           float phase=uv.y*92.+bend*7.0+sin(uv.x*3.3);
           float detail=(1.-smoothstep(.35,2.5,fwidth(phase)))*(1.-smoothstep(18.,75.,dist));

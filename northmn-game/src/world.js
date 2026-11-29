@@ -1190,7 +1190,7 @@
       const wood=color('#aa9477');
       const posts=[-.9,.8,2.5].map(depth=>{
         const p=toWorld(house,-house.w/2-.83,depth),y=this.geo.height(p.x,p.z);
-        mesh.at(p.x,y,p.z,house.yaw,()=>mesh.box(-.055,0,-.055,.11,.88,.11,wood,M.oak));
+        mesh.at(p.x,y,p.z,house.yaw,()=>mesh.box(-.055,0,-.055,.11,.88,.11,wood,M.cedar));
         return [p.x,y,p.z];
       });
       for (let i=1;i<posts.length;i++) for (const h of [.35,.69]) {
