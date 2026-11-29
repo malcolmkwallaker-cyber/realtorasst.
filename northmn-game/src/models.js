@@ -1056,6 +1056,21 @@
     const denim = c('#384653');
     const shoe = c('#3a3532');
     const torso = heavy ? .363 : agent.style === 'long' || agent.style === 'bob' || short ? .195 : .215;
+    if(gesture==='distance'){
+      mesh.ellipsoid(0,1.059*h,0,torso,.323*h,heavy?.234:.14,jacket,M.cloth,7,4);
+      mesh.ellipsoid(0,1.548*h,-.006,.106,.143*h,.111,skin,M.skin,7,4);
+      if(!longBeard && agent.style!=='bald')mesh.ellipsoid(0,1.643*h,.014,.110,.066,.111,hair,-1,7,3);
+      if(['long','bob','small'].includes(agent.style))mesh.ellipsoid(0,1.51*h,.062,.106,.137,.083,hair,-1,6,3);
+      if(longBeard)mesh.ellipsoid(0,1.37*h,-.094,.139,.208,.109,hair,-1,6,4);
+      if(carryingTV)mesh.box(-.30,1.02,-.325,.60,.35,.088,charcoal);
+      for(const side of [-1,1]){
+        const stride=step*side*.13;
+        beam(mesh,[side*.10,.78*h,0],[side*.10,.105,stride],.143,denim);
+        mesh.box(side*.10-.072,.021,stride-.13,.144,.095,.23,shoe);
+        beam(mesh,[side*torso*.86,1.25*h,0],[side*(torso+.041),.84*h,-stride*.54],.105,jacket);
+      }
+      return mesh;
+    }
     for (const side of [-1, 1]) {
       const x = side * (heavy ? .137 : .10);
       const stride = step*side*.15;

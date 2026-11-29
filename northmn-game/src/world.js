@@ -1293,7 +1293,8 @@
     }
 
     actor(id,pose = 0,profile = ND.agents[id],gesture='') {
-      if(gesture)pose=0;
+      if(gesture==='distance')pose=Math.round(pose);
+      else if(gesture)pose=0;
       const key=id+':'+pose+':'+gesture;
       if (!this.actorMeshes.has(key)) this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose,gesture)));
       return this.actorMeshes.get(key);
@@ -1947,7 +1948,7 @@
         }
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.seated?'seated':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
