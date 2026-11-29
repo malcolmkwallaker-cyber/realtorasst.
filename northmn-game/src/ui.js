@@ -247,7 +247,7 @@
       let actions = [];
       switch (tab) {
         case 'inbox':
-          html = '<div class="day-brief"><strong>'+escape(career.event.title)+'</strong><p>'+escape(career.event.detail)+'</p></div>'+
+          html = '<div class="day-brief"><strong>Now · '+escape(career.weather(g.nearLake(g.player)).label)+'</strong><p>Today’s forecast and office bulletin</p><strong>'+escape(career.event.title)+'</strong><p>'+escape(career.event.detail)+'</p></div>'+
             this.agenda()+
             '<label>Status <select id="inbox-filter">'+['All','Open','Booked','Closed'].map(v=>'<option '+(v===this.inboxFilter?'selected':'')+'>'+v+'</option>').join('')+'</select></label> '+
             '<label>Sort <select id="inbox-sort">'+['Office order','Next appointment','Client name'].map(v=>'<option '+(v===this.inboxSort?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
