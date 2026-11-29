@@ -54,6 +54,18 @@
       mesh.box(x-.85,1.59,z-.36,1.7,.05,.72,mint,M.lamp);
     }
     mesh.floor(-.92,.007,6.5,1.84,1.60,color('#54446b'),-1);
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12,b=(i+.84)*Math.PI/12;
+      const point=(t,r)=>[Math.cos(t)*r,.015,7.15+Math.sin(t)*r];
+      mesh.quad(point(a,.88),point(b,.88),point(b,.79),point(a,.79),mint,M.lamp);
+    }
+    for(const [i,[x,z]] of [[-7,-11],[7,-11],[-7,2],[7,2]].entries()){
+      const accent=[mint,violet,color('#f1c07c'),color('#8bb7df')][i];
+      for(let j=0;j<=i;j++)mesh.floor(x-.58+j*.25,.013,z,.13,2.1,accent);
+      mesh.box(x-.43,4.68,z,.86,.055,.35,accent,M.lamp);
+    }
+    for(const x of [-.91,.83])mesh.box(x,0,8.63,.08,2.51,.08,mint,M.lamp);
+    mesh.box(-.91,2.45,8.63,1.82,.09,.08,mint,M.lamp);
     return mesh;
   }
 
@@ -74,6 +86,9 @@
   function rivalMesh(rival) {
     const mesh = Models.person(rival);
     const accent = color(rival.trim);
+    mesh.box(-.17,.91,-.15,.34,.29,.055,color('#343047'));
+    mesh.box(-.030,.94,-.187,.060,.25,.035,accent,M.lamp);
+    for(let i=0;i<(rival.name.length%3)+1;i++)mesh.box(-.14+i*.11,.968,.14,.055,.16,.027,accent,M.lamp);
     // Glowing team bands and a floor ring mark every arcade opponent.
     for (const side of [-1,1]) mesh.box(side*.24-.042,1.123,-.093,.084,.076,.173,accent,M.lamp);
     for (let i=0;i<16;i++) {
