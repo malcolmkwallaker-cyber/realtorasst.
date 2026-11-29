@@ -1672,6 +1672,32 @@
       this.renderer.draw(lot.winterMesh);
     }
 
+    drawRearview(car,base,seconds) {
+      const r=this.renderer;
+      if(!this.mirrorView || seconds-(this.mirrorAt??-Infinity)>.17 || seconds<this.mirrorAt){
+        this.mirrorAt=seconds;
+        const m=new Mesh(),z=-1.108,ground=this.height(car.x,car.z),dark=(r.lightHour||12)<6 || r.lightHour>20;
+        const rect=(x,y,w,h,ink)=>m.quad([x,y,z], [x+w,y,z],[x+w,y+h,z],[x,y+h,z],color(ink),M.lamp);
+        rect(-.152,1.645,.304,.077,dark?'#354552':'#a0b7bc');rect(-.152,1.645,.304,.037,dark?'#24342e':'#697d60');
+        const screen=(x,d,h)=>[Math.max(-.151,Math.min(.151,-x/d*.17)),Math.max(1.646,Math.min(1.717,1.682+h/d*.11)),z+.001];
+        for(const s of this.geo.roads.area(car.x-70,car.z-70,car.x+70,car.z+70)){
+          let [ax,az]=local(car,s.a.x,s.a.z),[bx,bz]=local(car,s.b.x,s.b.z);
+          if(Math.max(az,bz)<1.4 || Math.min(az,bz)>70 || Math.max(ax,bx)<-70 || Math.min(ax,bx)>70)continue;
+          if(az<1.4){const t=(1.4-az)/(bz-az);ax+=(bx-ax)*t;az=1.4;}
+          if(bz<1.4){const t=(1.4-bz)/(az-bz);bx+=(ax-bx)*t;bz=1.4;}
+          const width=s.width*.5,ay=this.geo.height(s.a.x,s.a.z)-ground-1.5,by=this.geo.height(s.b.x,s.b.z)-ground-1.5;
+          m.quad(screen(ax-width,az,ay),screen(bx-width,bz,by),screen(bx+width,bz,by),screen(ax+width,az,ay),color(dark?'#394247':'#626967'),M.lamp);
+        }
+        for(const v of this.traffic){
+          const [x,d]=local(car,v.x,v.z);if(d<2 || d>66 || Math.abs(x/d)>.84)continue;
+          const [cx,y]=screen(x,d,-1.25),half=Math.min(.026,.15/d);
+          m.quad([cx-half,y,z+.003],[cx+half,y,z+.003],[cx+half,y+half,z+.003],[cx-half,y+half,z+.003],color(v.truck?'#6b7871':'#895f51'),M.lamp);
+        }
+        if(this.mirrorView)r.release(this.mirrorView);this.mirrorView=r.upload(m);
+      }
+      r.draw(this.mirrorView,car.x,base,car.z,car.yaw);
+    }
+
     drawEntryDoor(entry,seconds) {
       const {site,pivot}=entry;
       if(!this.unlocked.has(site.id))entry.openSince=null;
@@ -1782,6 +1808,7 @@
         const index=Math.round((car.steer||0)*3);
         if(!this.cockpitWheelViews.has(index))this.cockpitWheelViews.set(index,render.upload(Models.cockpit(index/3)));
         render.draw(this.cockpitWheelViews.get(index),car.x,base,car.z,car.yaw);
+        this.drawRearview(car,base,seconds);
         const speed=String(Math.round(Math.abs(car.speed)*2.23694)).padStart(3,' ');
         for (let i=0;i<speed.length;i++) {
           if (speed[i]===' ') continue;

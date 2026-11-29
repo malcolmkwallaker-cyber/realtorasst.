@@ -917,7 +917,7 @@
     mesh.ellipsoid(-.426,1.24,-.763,.073,.062,.035,dash,-1,10,6);
     mesh.box(-.167,1.629,-1.165,.334,.112,.039,charcoal);
     mesh.box(-.155,1.644,-1.123,.31,.084,.008,c('#768d96'),M.glass);
-    mesh.triangle([-.10,1.646,-1.111],[.08,1.646,-1.111],[.018,1.681,-1.111],c('#576059'));
+    // The moving road reflection is painted onto this face by the world.
     return mesh;
   }
 
