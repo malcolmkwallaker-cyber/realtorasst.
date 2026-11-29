@@ -1199,6 +1199,14 @@
         if (byId('showing-when').textContent!==when) byId('showing-when').textContent = when;
         if (byId('showing-who').textContent!==file.client) byId('showing-who').textContent = file.client;
       }
+      const course=this.driving && this.arcade.road.find(item=>item.kind==='coin' && distance(p,item)<180);
+      const counter=byId('coin-run');
+      counter.hidden=!course;
+      if (course) {
+        const id=course.id.split('-coin-')[0],coins=this.arcade.road.filter(item=>item.kind==='coin' && item.id.startsWith(id+'-'));
+        const count=coins.filter(item=>c.hasPrize(item.id)).length;
+        counter.textContent='US '+id.split('-').at(-1)+' · Coins '+count+'/'+coins.length+' · '+money(count*ND.coinValue);
+      }
       const boost = byId('arcade-status');
       const { star,coffee } = c.state.arcade;
       boost.hidden = !star && !coffee;

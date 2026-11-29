@@ -1160,5 +1160,5 @@
     }
   }
 
-  Object.assign(ND, { careerRanks,files, visitors, Career, status, restore, persist, money, time });
+  Object.assign(ND, { coinValue:COIN_VALUE,careerRanks,files, visitors, Career, status, restore, persist, money, time });
 })();
