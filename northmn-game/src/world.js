@@ -1542,7 +1542,17 @@
         render.draw(this.deerMesh,d.x,this.height(d.x,d.z)+Math.sin(d.age*14)*.036,d.z,d.yaw);
       }
       if (!carView && Math.hypot(car.x-player.x,car.z-player.z)<340 && visible(car.x,car.z,3)) {
-        render.draw(this.suv,car.x,this.height(car.x,car.z)+.13,car.z,car.yaw);
+        const base=this.height(car.x,car.z)+.055;
+        render.draw(this.suv,car.x,base,car.z,car.yaw);
+        if(!this.frontWheel){
+          const m=new Mesh();m.ellipsoid(0,.33,0,.17,.337,.367,color('#272a28'),M.cloth,14,6);
+          for(const s of [-1,1])m.ellipsoid(s*.157,.33,0,.029,.198,.20,color('#838c86'),-1,12,5);
+          this.frontWheel=render.upload(m);
+          const lamps=new Mesh();for(const s of [-1,1])lamps.box(s*.845-.094,.87,2.32,.19,.122,.026,color('#ff5c42'),M.lamp);
+          this.brakeLamps=render.upload(lamps);
+        }
+        for(const s of [-1,1]){const wheel=toWorld(car,s*.931,-2.26*.632);render.draw(this.frontWheel,wheel.x,base,wheel.z,car.yaw+(car.steer||0)*.50);}
+        if(car.braking)render.draw(this.brakeLamps,car.x,base,car.z,car.yaw);
       }
       if (carView) {
         const base=this.height(car.x,car.z)+.13;

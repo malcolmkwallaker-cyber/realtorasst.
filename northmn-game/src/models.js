@@ -786,6 +786,15 @@
       mesh.ellipsoid(-.34,base+.14,-.18,.24,.19,.17,c('#7c6e64'),M.cloth,8,4);
       mesh.ellipsoid(-.34,base+.45,-.19,.14,.065,.12,charcoal,-1,8,4);
     }
+    if(!compact){
+      for(const s of [-1,1]){
+        for(const z of [-.51,1.15])mesh.box(s*.69-.035,top+.03,z,.07,.082,.11,darkTrim);
+        mesh.box(s*.69-.036,top+.105,-.59,.072,.045,1.89,steel);
+        beam(mesh,[s*.42,base+.027,-hood-.012],[s*.21,base+.115,-hood+.095],.025,darkTrim);
+        for(const z of [.21,1.47])mesh.box(s*width-.007,.39,z,.015,.48,.018,darkTrim);
+        mesh.box(s*width-.008,.78,.30,.018,.032,.17,steel);
+      }
+    }
     mesh.quad([-width*.93,base,-hood], [width*.93,base,-hood], [width*.73,top,-hood+.57],
       [-width*.73,top,-hood+.57], glass, compact?M.windshield:M.glass);
     mesh.quad([width*.93,base,long-.15], [-width*.93,base,long-.15], [-width*.73,top,long-.49],
@@ -807,6 +816,7 @@
       mesh.box(x*1.19-.12,base+.26,-hood+.57,.24,.12,.015,c('#bbd1d8'),M.glass);
       for (const t of [-1,1]) {
         const z = t * long * .632;
+        if(!compact && t<0)continue;
         mesh.ellipsoid(x * .91, .365, z, .169,.368,.368, c('#242726'), M.cloth, 12, 6);
         mesh.ellipsoid(x * 1.047, .365, z, .035,.207,.207, steel, -1, 12, 6);
         mesh.ellipsoid(x * 1.074, .365, z, .017,.077,.077, darkTrim, -1, 8, 4);
