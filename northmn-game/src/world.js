@@ -428,7 +428,28 @@
         const plant = toWorld(lot,side*(lot.w/2+.46),lot.d/2-.47);
         mesh.at(plant.x,this.grade(plant.x,plant.z),plant.z,lot.yaw,()=>Models.shrub(mesh));
       }
-      if (lot.type==='cabin') return;
+      for(const sign of [-1,1]){
+        const p=toWorld(lot,sign*(lot.w/2-.96),-lot.d/2-.53);
+        mesh.at(p.x,this.grade(p.x,p.z)+.022,p.z,lot.yaw,()=>{
+          mesh.floor(-.87,.008,-.43,1.74,.76,color('#71604b'),M.bark);
+          mesh.box(-.9,.01,-.46,1.8,.064,.066,color('#8c7b62'),M.boards);
+        });
+      }
+      if(lot.type==='cabin'){
+        const stack=toWorld(lot,-lot.w/2-.69,2.6);
+        mesh.at(stack.x,this.grade(stack.x,stack.z),stack.z,lot.yaw,()=>{
+          for(let i=0;i<9;i++){
+            const x=(i%5)*.23,y=.14+Math.floor(i/5)*.20;
+            Models.beam(mesh,[x,y,0],[x+.015,y,.66],.18,color('#8d7154'),M.bark);
+            mesh.box(x-.086,y-.078,-.006,.172,.154,.013,color('#bb9a6c'),M.boards);
+          }
+        });
+        for(const sign of [-1,1]){
+          const p=toWorld(lot,sign*2.8,-lot.d/2-lot.setback+2.9);
+          mesh.box(p.x,this.grade(p.x,p.z),p.z,.037,.81,.037,color('#bc7553'));
+        }
+        return;
+      }
       const side = -lot.w/2-.82;
       const ends = [-.52,1.13,2.78].map((z)=>{
         const point = toWorld(lot,side,z);
