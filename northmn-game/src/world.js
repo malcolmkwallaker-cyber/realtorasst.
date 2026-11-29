@@ -1736,6 +1736,7 @@
       }
       this.drawPeopleAndVehicles(player,car,seconds,showPlayer,carView,
         (x,z,radius) => visibleFrom(camera,x,z,radius));
+      if(!render.low && !matchMedia('(prefers-reduced-motion: reduce)').matches)this.drawTireSpray(camera,car,seconds,carView);
     }
 
     drawWinterApproach(lot) {
@@ -1768,6 +1769,34 @@
         lot.winterMesh=this.renderer.upload(m);
       }
       this.renderer.draw(lot.winterMesh);
+    }
+
+    drawTireSpray(camera,car,seconds,cockpit) {
+      const rain=this.renderer.rainAmount||0;
+      if(!this.sprayFrames){
+        this.sprayFrames={dust:[],mud:[]};
+        for(const kind of ['dust','mud'])for(let k=0;k<5;k++){
+          const m=new Mesh(),random=rng(871+k),dust=kind==='dust';
+          for(let i=0;i<(dust?6:5);i++){
+            const t=(i+(k%3)*.17)/6,r=dust?.065+t*.13:.023+random()*.04;
+            m.ellipsoid((random()-.5)*(.12+t*.37),.12+Math.sin(t*Math.PI)*(.23+(dust?.28:.11)),t*(dust?1.55:.92),r,r*.68,r*1.23,color(dust?'#a9a28c':'#8f8775'),dust?M.shade:-1,6,3);
+          }
+          this.sprayFrames[kind].push(this.renderer.upload(m));
+        }
+      }
+      const trail=(v,offset,half,kind)=>{
+        const trigger=kind==='dust'?rain>.52:rain<.22;if(trigger)return;
+        const phase=Math.floor(seconds*(kind==='dust'?7:11))%5;
+        for(const side of [-1,1]){
+          const p=toWorld(v,side*half,offset);this.renderer.draw(this.sprayFrames[kind][(phase+(side>0?2:0))%5],p.x,this.height(p.x,p.z),p.z,v.yaw);
+        }
+      };
+      if(!cockpit && Math.abs(car.speed)>3.4){
+        const road=this.geo.nearest(car.x,car.z,12);
+        if(road && (road.segment.type===3 || road.distance>road.segment.width/2))trail(car,1.51,.89,rain>.55?'mud':'dust');
+      }
+      if(rain>.22)for(const v of this.traffic)if(v.truck && v.speed>4 && Math.hypot(v.x-camera.eye[0],v.z-camera.eye[2])<70 && visibleFrom(camera,v.x,v.z,8))
+        trail({...v,yaw:v.trailerYaw??v.yaw},4.84,1.03,'mud');
     }
 
     drawExchange(seconds) {
