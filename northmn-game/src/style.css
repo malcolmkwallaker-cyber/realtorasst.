@@ -43,6 +43,8 @@
 .signed-page dd:last-of-type,.signed-page dt:last-of-type {border-top:1px solid #978c76}
 .signature {font:italic 1.06rem Georgia,serif;border-bottom:1px solid #99947f;max-width:13rem}
 .fee-strip {height:.5rem;background:linear-gradient(90deg,#5b7769 var(--commission),#b79b5e var(--commission));margin:.65rem 0}
+.recap-stops {padding-left:1rem;list-style-type:circle;border-inline-start:1px solid #7c9081}.recap-stops li {margin:.55rem 0}
+.recap-stops small {display:block}.recap-stops time {font-variant-numeric:tabular-nums;color:#d9c599}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}

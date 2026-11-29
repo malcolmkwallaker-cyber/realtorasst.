@@ -1305,6 +1305,10 @@
       const g = this.game;
       const c = g.career;
       const weather = g.career.recapEvent(report);
+      const stops=(report.trustLog||[]).map(entry=>{
+        const file=ND.files.find(f=>f.client===entry.client);
+        return {...entry,photo:ND.listingPhotos[file?.id]?.[0]};
+      });
       const marks = [['Files accepted',report.files],['Showings',report.showings],['Offers',report.offers],
         ['Inspections',report.inspections||0],['Title files cleared',report.titles||0],['Closings',report.closings],
         ['Miles driven',report.miles.toFixed(1)],['Net cash change',money(report.net)],
@@ -1325,7 +1329,9 @@
       const stats = report.worked===false ? '<p>No fieldwork was logged for this day.</p>' :
         '<dl class="details">'+marks.map(([label,value])=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>').join('')+'</dl>';
       this.show('Day '+(report.index+1)+' recap','recap','<p>'+escape(weather.title)+' · '+escape(weather.detail)+'</p>'+
-        stats+(report.trustLog||[]).map(item=>'<p>'+escape(time(item.minute)+' · '+item.client+' · '+item.line)+'</p>').join('')+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
+        stats+'<ol class="recap-stops">'+stops.map((item,i)=>'<li>'+
+          (i===stops.length-1 && item.photo?'<img class="route-preview" src="'+item.photo.src+'" alt="'+escape(item.photo.name)+'">':'')+
+          '<time>'+escape(time(item.minute))+'</time> <strong>'+escape(item.client)+'</strong><small>'+escape(item.line)+'</small></li>').join('')+'</ol>'+(next ? '<p class="detail">Next workday · '+time(c.state.minute,true)+' · '+escape(c.event.title)+'</p>'+this.agenda() : '')+
         this.actions(actions));
       this.listen(actions);
     }
