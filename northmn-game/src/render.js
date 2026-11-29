@@ -424,6 +424,11 @@
         lit = mix(lit,skyColor(reflect(dir,n)),.08+.24*pow(1.-angle,3.)) +
           vec3(.95,.78,.56)*(shine * sun * uDay * (1.-uRain*.58)*.55);
       }
+      if(vMaterial==9)lit=mix(lit,vec3(dot(lit,vec3(.24,.63,.13))),uRain*.14);
+      if(uSnow>.05 && !indoors && vMaterial==4){
+        vec3 winter=lit/(1.+max(lit-vec3(.82),vec3(0.))*.40);
+        lit=mix(lit,winter,uSnow);
+      }
       if (vMaterial == -3) lit = paint * (1.16-.07*uDay);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
       if (!indoors) {
