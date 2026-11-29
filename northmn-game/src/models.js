@@ -504,6 +504,7 @@
       for(let j=0;j<5;j++){
         const x=-.94+j*.29,y=.034-Math.sin(j*Math.PI/4)*.024;
         mesh.box(x,y,rear-.70,.277,.027,.65,c(j%2?'#997a5c':'#aa8968'),M.boards);
+        mesh.quad([x,y+.027,rear-.702],[x+.277,y+.027,rear-.702],[x+.277,y+.019,rear-.708],[x,y+.017,rear-.708],c(j===2?'#c0a284':'#b89e81'),M.oak);
       }
       for(const side of [-1,1]){
         let x=-w*.27+side*.88, y=1.98;

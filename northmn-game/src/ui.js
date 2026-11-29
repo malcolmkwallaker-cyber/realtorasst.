@@ -1183,7 +1183,7 @@
           }
         };disclosure.ontoggle=paint;photo.addEventListener('load',paint,{once:true});
       }
-      const pair=({ramble:{rear:'outside',outside:'rear',trap:'kitchen',kitchen:'trap'},range:{roof:'front'},duluth:{rear:'front',pane:'living'},cabin:{winter:'front',front:'winter',aerial:'agreement',agreement:'aerial',lane:'agreement',living:'agreement'}})[id]?.[pic.id];
+      const pair=({ramble:{rear:'outside',outside:'rear',trap:'kitchen',kitchen:'trap'},range:{roof:'roof-walk','roof-walk':'roof'},duluth:{rear:'front',pane:'living'},cabin:{winter:'front',front:'winter',aerial:'agreement',agreement:'aerial',lane:'agreement',living:'agreement'}})[id]?.[pic.id];
       const paired=pair && photos.findIndex(p=>p.id===pair);
       if(pair && paired>=0){const other=photos[paired],b=document.createElement('button');b.className='paired-evidence';b.type='button';
         const img=document.createElement('img');img.src=other.src;img.alt='';b.append(img,document.createTextNode(other.name));b.onclick=()=>this.album(id,paired,back);this.content.querySelector('figure').after(b);}
