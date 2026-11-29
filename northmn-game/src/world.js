@@ -1944,7 +1944,7 @@
           else if(person.id==='bridger' && cycle<-.46)gesture='watch';
           else if(person.id==='liz' || person.id==='inspector')gesture='file';
           else if(person===this.visitor && !person.indoor && this.renderer.snowCover>.2 && cycle<0)gesture='cold';
-          else if(d>2.6 && cycle>.64)gesture='phone';
+          else if(d>2.6 && cycle>.64)gesture=cycle>.93?'call':'phone';
         }
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;

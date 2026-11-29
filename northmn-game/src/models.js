@@ -1088,6 +1088,7 @@
         const shoulder=[side*torso,1.25*h,-.012];
         const poses={
           phone:[[torso+.046,1.015,-.058],[.16,1.19,-.22]],
+          call:[[torso+.105,1.204,-.042],[.133,1.527,-.037]],
           watch:[[torso+.050,1.045,-.054],[-.016,1.118,-.20]],
           point:[[torso+.09,1.15,-.15],[torso+.145,1.17,-.42]],
           low:[[torso+.04,.94,-.085],[.15,.84,-.30]],
@@ -1099,6 +1100,11 @@
         beam(mesh,shoulder,elbow,.109,jacket);beam(mesh,elbow,hand,.085,jacket);
         mesh.ellipsoid(...hand,.046,.049*h,.038,skin,-1,7,4);
         if(side===1 && gesture==='phone'){mesh.box(p[0]-.043,p[1]*h-.025,p[2]-.06,.086,.134,.016,charcoal);mesh.box(p[0]-.036,p[1]*h-.016,p[2]-.064,.072,.113,.006,c('#73938c'),M.glass);}
+        if(side===1 && gesture==='call'){
+          mesh.box(p[0]-.013,p[1]*h-.046,p[2]-.039,.017,.139,.072,charcoal);
+          mesh.box(p[0]-.015,p[1]*h-.035,p[2]-.035,.004,.115,.063,c('#718783'),M.glass);
+        }
+        if(side===1 && gesture==='phone')mesh.ellipsoid(p[0]-.035,p[1]*h+.025,p[2]-.030,.016,.023,.018,c('#c2a994'),M.skin,6,3);
         if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paint);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
