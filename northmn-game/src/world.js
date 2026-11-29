@@ -1102,9 +1102,10 @@
       return actor.poseValue;
     }
 
-    actor(id,pose = 0,profile = ND.agents[id]) {
-      const key=id+':'+pose;
-      if (!this.actorMeshes.has(key)) this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose)));
+    actor(id,pose = 0,profile = ND.agents[id],gesture='') {
+      if(gesture)pose=0;
+      const key=id+':'+pose+':'+gesture;
+      if (!this.actorMeshes.has(key)) this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose,gesture)));
       return this.actorMeshes.get(key);
     }
 
@@ -1268,6 +1269,7 @@
       const file = career.file;
       const lot = this.features[file.id];
       const { stage } = career.record;
+      this.appointmentSoon=Math.abs(career.state.minute-(stage==='inspection'?career.record.inspectAt:career.record.showAt))<=20;
       this.rival=null;
       if(!driving && career.record.contestedAt===career.record.showAt && Number.isFinite(career.record.contestedAt) &&
         ['booked','tour'].includes(stage) && Math.hypot(player.x-lot.x,player.z-lot.z)<50) {
@@ -1581,14 +1583,22 @@
         const cue=this.fixtureLook && person===this.visitor && seconds<this.fixtureLook.until?this.fixtureLook.point:null;
         const facing = cue ? Math.atan2(cue.x-person.x,person.z-cue.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
           Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking?.16*Math.sin(seconds*.64+person.x):0);
-        const checkingPhone=!person.walking && d>2.6 && Math.sin(seconds*.37+person.z)>.64;
+        const cycle=Math.sin(seconds*.37+person.z);
+        if(!person.greeted && d<2.8){person.greeted=true;person.waveUntil=seconds+.87;}
+        if(d>5)person.greeted=false;
+        let gesture='';
+        if(!person.walking && d<20 && person.id!=='brother-malcolm'){
+          if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
+          else if(seconds<person.waveUntil)gesture='wave';
+          else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
+          else if(person.id==='bridger' && cycle<-.46)gesture='watch';
+          else if(person.id==='liz' || person.id==='inspector')gesture='file';
+          else if(person===this.visitor && !person.indoor && this.renderer.weather?.snow && cycle<0)gesture='cold';
+          else if(d>2.6 && cycle>.64)gesture='phone';
+        }
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person),person.x,person.y+lift,person.z,facing);
-        if(checkingPhone){
-          if(!this.phoneMesh){const m=new Mesh();m.box(-.055,0,-.016,.11,.18,.027,color('#405867'),M.glass);this.phoneMesh=render.upload(m);}
-          const at=toWorld({...person,yaw:facing},.23,-.10);render.draw(this.phoneMesh,at.x,person.y+.84,at.z,facing);
-        }
+        render.draw(this.actor(person.id,pose,person,gesture),person.x,person.y+lift,person.z,facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){

@@ -1150,7 +1150,7 @@
       const g = this.game;
       const visitor = ND.visitors[g.career.file.id];
       const lot=g.world.features[g.career.file.id],look=g.world.evidence(lot,note[0])||g.world.walkPoints(lot)[note[0]];
-      if(look)g.world.fixtureLook={point:look,until:g.seconds+9};
+      if(look)g.world.fixtureLook={point:look,key:note[0],until:g.seconds+9};
       const log = (flag) => {
         const result = g.career.observe(note[0],flag);
         if (!result) return;

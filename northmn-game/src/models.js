@@ -952,7 +952,7 @@
     }
   }
 
-  function person(agent,step = 0) {
+  function person(agent,step = 0,gesture = '') {
     const mesh = new Mesh();
     const short = agent.style === 'small';
     const longBeard = agent.style === 'bald-long-beard';
@@ -978,6 +978,23 @@
         mesh.ellipsoid(side*.239,1.12,-.018,.070,.178,.077,jacket,-1,10,6);
         beam(mesh,[side*.253,1.002,-.026],[side*.302,1.133,-.269],.095,jacket);
         mesh.ellipsoid(side*.302,1.147,-.290,.043,.050,.055,skin,-1,8,5);
+      } else if(gesture && (side===1 || gesture==='cold' || gesture==='file')){
+        const shoulder=[side*torso,1.25*h,-.012];
+        const poses={
+          phone:[[torso+.046,1.015,-.058],[.16,1.19,-.22]],
+          watch:[[torso+.050,1.045,-.054],[-.016,1.118,-.20]],
+          point:[[torso+.09,1.15,-.15],[torso+.145,1.17,-.42]],
+          low:[[torso+.04,.94,-.085],[.15,.84,-.30]],
+          wave:[[torso+.11,1.17,-.06],[torso+.18,1.44,-.10]],
+          file:[[side*(torso+.035),1.03,-.04],[side*.12,1.095,-.218]],
+          cold:[[side*(torso+.068),.991,-.023],[side*torso*.71,.919,-.094]]
+        };
+        const [e,p]=poses[gesture],elbow=[e[0],e[1]*h,e[2]],hand=[p[0],p[1]*h,p[2]];
+        beam(mesh,shoulder,elbow,.109,jacket);beam(mesh,elbow,hand,.085,jacket);
+        mesh.ellipsoid(...hand,.046,.049*h,.038,skin,-1,7,4);
+        if(side===1 && gesture==='phone'){mesh.box(p[0]-.043,p[1]*h-.025,p[2]-.06,.086,.134,.016,charcoal);mesh.box(p[0]-.036,p[1]*h-.016,p[2]-.064,.072,.113,.006,c('#73938c'),M.glass);}
+        if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paper);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
+        if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
         mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);
         mesh.ellipsoid(side*(torso+.034),1.04*h,-.015-stride*.40,heavy?.105:.064,.27*h,heavy?.11:.068,jacket,-1,8,5);
