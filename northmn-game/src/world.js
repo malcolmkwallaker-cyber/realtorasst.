@@ -2061,14 +2061,19 @@
             !visible(person.x,person.z,1.6)) continue;
         const d = Math.hypot(person.x-player.x,person.z-player.z);
         const cue=this.fixtureLook && person===this.visitor && seconds<this.fixtureLook.until?this.fixtureLook.point:null;
-        const facing = cue ? Math.atan2(cue.x-person.x,person.z-cue.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
-          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking && !this.dialogSpeaker ? .16*Math.sin(seconds*.64+person.x):0);
+        const speaker=this.dialogSpeaker && people.find(other=>other.id===this.dialogSpeaker && other!==person && !other.late);
+        const listens=speaker && !person.walking && Math.hypot(person.x-speaker.x,person.z-speaker.z)<4;
+        const waiting=person===this.visitor && !person.walking && !person.indoor && d>3.3 && Math.sin(seconds*.39+person.z*.13)>.76;
+        const gaze=cue || (listens?speaker:waiting?this.features[person.site]?.parking:null);
+        const facing = gaze ? Math.atan2(gaze.x-person.x,person.z-gaze.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
+          Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking && !this.dialogSpeaker ? .14*Math.sin(seconds*(.46+.093*Math.abs(Math.sin(person.x)))+person.x)*Math.max(0,Math.sin(seconds*.22+person.z)):0);
         const cycle=Math.sin(seconds*.37+person.z);
         if(!person.greeted && d<2.8){person.greeted=true;person.waveUntil=seconds+.87;}
         if(d>5)person.greeted=false;
         let gesture='';
         if(!person.walking && d<20 && person.id!=='brother-malcolm'){
           if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
+          else if(this.dialogSpeaker)gesture='';
           else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
           else if(seconds<person.waveUntil)gesture='wave';
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
