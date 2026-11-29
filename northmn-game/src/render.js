@@ -349,6 +349,8 @@
       if(vMaterial==13 || vMaterial==2){
         vec2 surface=abs(n.y)>.55?vPosition.xz:abs(n.x)>.60?vPosition.zy:vPosition.xy;
         float grain=noise(surface*4.6);
+        if(vMaterial==13 && !indoors){float moss=smoothstep(.48,.89,abs(n.y))*noise(surface*.23);paint=mix(paint,paint*vec3(.77,.86,.64),moss*.37);
+          float frost=uSnow*smoothstep(.20,.52,abs(n.y))*(1.-smoothstep(.58,.90,abs(n.y)));paint=mix(paint,vec3(.72,.78,.76),frost*(.35+.37*grain));}
         paint*=.96+.075*grain;
         if(!uLow && dist<42.){
           float a=noise(surface*12.0),b=noise(surface*12.0+vec2(.27,0.));
