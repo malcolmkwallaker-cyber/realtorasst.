@@ -234,7 +234,15 @@
         case 'inbox':
           html = '<div class="day-brief"><strong>'+escape(career.event.title)+'</strong><p>'+escape(career.event.detail)+'</p></div>'+
             this.agenda()+
-            '<div class="rows">'+ND.files.map((f) => {
+            '<label>Status <select id="inbox-filter">'+['All','Open','Booked','Closed'].map(v=>'<option '+(v===this.inboxFilter?'selected':'')+'>'+v+'</option>').join('')+'</select></label> '+
+            '<label>Sort <select id="inbox-sort">'+['Office order','Next appointment','Client name'].map(v=>'<option '+(v===this.inboxSort?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+            '<div class="rows">'+ND.files.filter(f=>{
+              const s=career.state.files[f.id].stage;
+              return !this.inboxFilter || this.inboxFilter==='All' || (this.inboxFilter==='Closed'?s==='closed':this.inboxFilter==='Booked'?s==='booked':!['closed','lost'].includes(s));
+            }).sort((a,b)=>{
+              const ap=f=>{const r=career.state.files[f.id];return ({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage]??Infinity;};
+              return this.inboxSort==='Client name'?a.client.localeCompare(b.client):this.inboxSort==='Next appointment'?ap(a)-ap(b):0;
+            }).map((f) => {
             const site = g.world.features[f.id];
             const r = career.state.files[f.id];
             const showing = career.showing(f);
@@ -297,6 +305,10 @@
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
         item.onclick = () => this.phone(item.dataset.tab);
       });
+      if(tab==='inbox') {
+        byId('inbox-filter').onchange=e=>{this.inboxFilter=e.target.value;this.phone('inbox');};
+        byId('inbox-sort').onchange=e=>{this.inboxSort=e.target.value;this.phone('inbox');};
+      }
       if (tab === 'inbox') this.rows((id) => {
         career.select(id);
         g.clearRoute();
