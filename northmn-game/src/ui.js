@@ -1219,12 +1219,12 @@
         return;
       }
       const miles = selected.route.meters * ND.MILES;
-      const near = g.driving || g.nearCar(12);
+      const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       el.innerHTML = '<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road</p>'+
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel arrives parked and uses about '+
-        Math.round(g.career.driveMinutes(miles))+' in-game minutes and fuel.</p>'+
+        Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
-        '<button type="button" class="small" id="assist-gps">'+(near?'Fast Travel':'Return to SUV')+'</button></div>'+
+        '<button type="button" class="small" id="assist-gps">Fast Travel</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
       const record=g.career.state.files[selected.id];
@@ -1236,10 +1236,7 @@
         byId('assist-gps').after(timed);
       }
       byId('follow-gps').onclick = () => this.close();
-      byId('assist-gps').onclick = () => {
-        if (near) g.assistedDrive();
-        else { g.returnToCar(); this.mapRoute(); this.drawMap(); }
-      };
+      byId('assist-gps').onclick=()=>g.assistedDrive();
       byId('zoom-stop').onclick = () => { this.mapPose = { x:selected.target.x,z:selected.target.z,zoom:8 }; this.drawMap(); };
       byId('clear-route').onclick = () => { g.clearRoute(); this.mapPlaces(); this.mapRoute(); this.drawMap(); };
     }

@@ -1034,7 +1034,7 @@
 
     assistedDrive(arriveForAppointment=false) {
       if (!this.gps || this.transit) return;
-      if (!this.driving && !this.nearCar(12)) return;
+      const walkMinutes=this.driving?0:Math.ceil(distance(this.player,this.car)/84);
       const { target } = this.gps;
       const route = this.geo.route(this.car,target);
       if (!route) { this.ui.notice('The GPS could not find a route from your SUV.'); return; }
@@ -1048,6 +1048,7 @@
       this.travelTo(target,route.end,{
         mode:'FAST TRAVEL',detail:miles.toFixed(1)+' mi · '+Math.round(this.career.driveMinutes(miles))+' in-game min',
         duration:1750,advance:() => {
+          this.career.addTime(walkMinutes);
           this.career.drive(route.meters,true);
           if (arriveForAppointment && Number.isFinite(appointment)) this.career.advanceTo(appointment);
         },
