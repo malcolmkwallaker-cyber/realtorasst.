@@ -1216,6 +1216,15 @@
       }
       const d = distance(this.player,target);
       const xy = ND.project(camera,[target.x,(target.y??this.world.height(target.x,target.z))+(target.markerHeight??2.35),target.z]);
+      if (target.walkMarker && (!xy || xy[0]<.06 || xy[0]>.94 || xy[1]<.1 || xy[1]>.8)) {
+        const bearing=direction(this.player,target)-this.player.yaw;
+        const right=Math.sin(bearing)>=0;
+        el.hidden=false;
+        el.classList.remove('desk-pin');
+        el.style.left=right?'79%':'21%';el.style.top='48%';
+        el.textContent=(right?'→ ':'← ')+target.label+' · '+Math.ceil(d)+' m';
+        return;
+      }
       if (!xy || d > 900 || xy[0] < .05 || xy[0] > .95 || xy[1] < .09 || xy[1] > .81) {
         el.hidden = true;
         return;
@@ -1224,7 +1233,7 @@
       el.classList.toggle('desk-pin',target===this.world.features.office.desk);
       el.style.left = 100*xy[0]+'%';
       el.style.top = 100*xy[1]+'%';
-      el.textContent = (target.label || goal.title)+(d>8?' · '+(d<1609?Math.round(d)+' m':(d*ND.MILES).toFixed(1)+' mi'):'');
+      el.textContent = (target.label || goal.title)+(d>8 || target.walkMarker?' · '+(d<1609?Math.round(d)+' m':(d*ND.MILES).toFixed(1)+' mi'):'');
     }
 
     visitorTag(camera) {
