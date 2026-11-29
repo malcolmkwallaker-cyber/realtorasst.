@@ -592,7 +592,7 @@
         (s.promotions||[]).map(rank=>'<section class="day-brief"><strong>Promoted to '+escape(rank.title)+'</strong><p>Unlocked · '+escape(rank.unlock)+'</p></section>').join('')+
         '<h3>'+escape(site.name)+'</h3><p class="detail">'+escape(site.town)+' · '+(s.side==='seller' ? 'Listing sold' : 'Purchase closed')+'</p>'+
         '<div class="keys-handoff">'+keys+'<p>'+escape(s.client)+(s.side==='seller' ? ' hands over the keys.' : ' gets the keys.')+'</p></div>'+
-        '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(reduce ? s.cashAfter : s.cashBefore)+'</strong>'+
+        '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(s.cashAfter)+'</strong>'+
         '<span>+'+money(s.earned)+(s.bonus ? ' with trust bonus' : '')+'</span></div>'+
         '<dl class="details">'+stats.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+'</dl>'+
         '<p class="detail">The SOLD sign goes up out front. A new lead comes in here '+time(s.nextAt,true)+'.</p>'+
@@ -603,16 +603,7 @@
       this.listen(actions);
       g.sound.celebrate?.();
       if (reduce) return;
-      const cash = this.content.querySelector('[data-cash]');
       const begin = performance.now();
-      const tick = (now) => {
-        if (!cash.isConnected) return;
-        const t = Math.min(1,(now-begin-500)/1500);
-        const eased = t<=0 ? 0 : 1-Math.pow(1-t,3);
-        cash.textContent = money(Math.round(s.cashBefore+(s.cashAfter-s.cashBefore)*eased));
-        if (t<1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
       const canvas = this.content.querySelector('.confetti');
       const box = canvas.getBoundingClientRect();
       const ratio = Math.min(2,devicePixelRatio||1);
