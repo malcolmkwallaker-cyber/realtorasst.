@@ -218,14 +218,14 @@ ND.listingPhotos={
     },
     {
       "id": "cockpit",
-      "name": "Snowy Pokegama approach",
+      "name": "Snowy approach to the rambler",
       "eye": [
-        0.19,
-        -16.277000000000005
+        476.7030789861714,
+        -14.157017970587853
       ],
       "aim": [
-        14.19,
-        -16.277000000000005
+        490.7020282806702,
+        -13.985499312565166
       ],
       "src": "assets/photos/office-cockpit.webp"
     },
