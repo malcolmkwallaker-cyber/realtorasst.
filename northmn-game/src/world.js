@@ -1632,8 +1632,8 @@
         if (visitor.station!==next[0]) {
           visitor.station=next[0];
           const marker=points[next[0]];
-          const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],1,
-            p=>this.clearPath(marker,p,.16) && Math.hypot(p.x-player.x,p.z-player.z)>=2);
+          const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],next[0]==='roof'?1.62:1,
+            p=>{const [lx,lz]=local(lot,p.x,p.z);return this.clearPath(marker,p,.16) && Math.hypot(p.x-player.x,p.z-player.z)>=2 && (Math.abs(lx)>1.32 || Math.abs(lz+lot.d/2)>1.50);});
           visitor.route=side ? this.walkingRoute(lot,visitor,side,.30) : [];
         }
         const point = visitor.route[0];
