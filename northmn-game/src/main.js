@@ -355,7 +355,9 @@
       window.addEventListener('resize',() => { this.frameDirty = true; });
       byId('wait-appointment').onclick=()=>{
         const at=this.propertyAppointment();
-        if (!at || !this.career.waitFor(at)) return;
+        if (!at) return;
+        if(this.driving){this.exitCar(false);if(this.driving)return;}
+        if(!this.career.waitFor(at))return;
         this.career.record.promptedAppointment=at;
         this.changed();
         if (this.career.record.stage==='booked') this.ui.lockbox(); else this.ui.beginInspection();
@@ -820,7 +822,7 @@
 
     propertyAppointment() {
       const c=this.career,r=c.record,site=this.world.features[c.file.id];
-      if (this.driving || Math.min(distance(this.player,site.entry),distance(this.player,site.parking))>14) return null;
+      if ((this.driving && Math.abs(this.car.speed)>1.9) || Math.min(distance(this.player,site.entry),distance(this.player,site.parking))>14) return null;
       return (r.stage==='booked' && !r.coveredBy?r.showAt:r.stage==='inspection' && !r.inspectionWalk?r.inspectAt:null);
     }
 
@@ -1511,8 +1513,11 @@
         this.showingReminders();
         const due=this.propertyAppointment(),r=this.career.record;
         if (due && this.career.state.minute>=due && r.promptedAppointment!==due && !this.ui.panel) {
-          r.promptedAppointment=due;
-          if (r.stage==='inspection') this.ui.beginInspection();else this.ui.lockbox();
+          if(this.driving)this.exitCar(false);
+          if(!this.driving){
+            r.promptedAppointment=due;
+            if(r.stage==='inspection')this.ui.beginInspection();else this.ui.lockbox();
+          }
         }
         if (this.gps && distance(this.player,this.routeAt)>130) {
           const route = this.geo.route(this.player,this.gps.target);
