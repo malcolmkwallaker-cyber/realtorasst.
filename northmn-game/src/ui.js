@@ -1002,6 +1002,11 @@
       const actions = [button('Proceed at contract terms',() => resolve('as-is'),!credit)];
       if (r.inspectionOffer) actions.unshift(button('Accept '+money(r.inspectionOffer)+' credit',() => resolve('counter'),true));
       else if (credit) actions.unshift(button((f.side==='seller'?'Authorize ':'Request ')+money(credit)+' credit',() => resolve('full'),true));
+      if (credit>1) actions.push(button('Propose a partial credit',()=>{
+        const max=r.inspectionOffer||credit;
+        this.show('Negotiate repair credit','dialog','<form id="partial-credit" class="offer-form"><label>Proposed credit ($1–'+money(max)+')<input type="number" min="1" max="'+max+'" required name="amount"></label><button>Send proposal</button></form>');
+        byId('partial-credit').onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
+      }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
       const copies=[f.report,'Inspection appointment '+time(r.inspectAt,true)+'.'];
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {

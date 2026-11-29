@@ -998,17 +998,18 @@
 
     inspection(decision) {
       const r = this.record;
+      const partial=Number.isInteger(decision) && decision>0 && decision<=Math.min(this.repairCredit,r.inspectionOffer||this.repairCredit);
       if (r.stage!=='inspection' || !r.inspectionWalk || this.state.minute<r.inspectAt ||
-          !['as-is','full','counter'].includes(decision) || (decision==='counter' && !r.inspectionOffer) ||
+          (!partial && !['as-is','full','counter'].includes(decision)) || (decision==='counter' && !r.inspectionOffer) ||
           (decision==='full' && r.inspectionOffer)) return null;
       const credit = this.repairCredit;
-      if (decision==='full' && credit && !this.creditSupported) {
+      if ((decision==='full' || (partial && decision>credit/2 && !r.inspectionOffer)) && credit && !this.creditSupported) {
         r.inspectionOffer = Math.max(1,Math.round(credit*.5));
         this.addTime(12);
         this.trust(-3,'The request lacked evidence for the full credit.');
         return { counter:r.inspectionOffer };
       }
-      const agreed = decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
+      const agreed = partial?decision:decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
       this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
       r.credit += agreed;
       r.inspection = agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
