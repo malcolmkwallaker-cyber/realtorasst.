@@ -41,6 +41,26 @@ ND.listingPhotos={
       "src": "assets/photos/office-night.webp"
     },
     {
+      "id": "shack",
+      "name": "Ice shack entrance",
+      "eye": [
+        -2.16,
+        -9.450000000000001
+      ],
+      "aim": [
+        -6.4,
+        -8.9
+      ],
+      "src": "assets/photos/office-shack.webp",
+      "activity": true
+    },
+    {
+      "id": "arena",
+      "name": "Tanya’s laser arena",
+      "src": "assets/photos/office-arena.webp",
+      "activity": true
+    },
+    {
       "id": "closing",
       "name": "Signing table · completed file",
       "eye": [
