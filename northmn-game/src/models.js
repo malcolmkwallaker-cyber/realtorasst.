@@ -300,9 +300,10 @@
     table(mesh, w / 2 - 2.38, 0, -1.11, 1.37, .84);
     chair(mesh, w / 2 - 2.4, 0, -.39, 0, [.94, .86, .76]);
     papers(mesh, w / 2 - 2.69, .826, -1.13);
-    mesh.round(w/2-2.38,2.26,-1.11,.021,.024,.231,steel,-1,8);
-    mesh.round(w/2-2.38,2.099,-1.11,.28,.09,.182,c('#c5ac8d'),M.oak,12);
-    mesh.round(w/2-2.38,2.105,-1.11,.238,.239,.015,c('#f9e9c7'),M.lamp,12);
+    const stoveX=w/2-3.75, stoveZ=-d/2+.23;
+    mesh.box(stoveX,1.85,stoveZ,.80,.15,.59,steel);
+    mesh.box(stoveX+.25,2.00,stoveZ+.04,.30,.49,.24,steel);
+    mesh.box(stoveX+.08,1.84,stoveZ+.14,.64,.017,.35,c('#ffe6ae'),M.lamp);
     bathroom(mesh,w,d,trim);
     mesh.box(-w / 2 + .41, .05, d / 2 - 2.20, 1.62, .37, 1.87, wood, M.oak);
     mesh.box(-w / 2 + .42, .41, d / 2 - 2.19, 1.60, .20, 1.84, c('#b3b7a8'), M.cloth);
