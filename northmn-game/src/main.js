@@ -1104,7 +1104,7 @@
 
     setGPS(id, openMap = false) {
       const site = this.world.features[id];
-      const target = site ? site.parking : this.arcade.stops[id] || this.world.townStops[id];
+      const target = site ? site.parking : this.arcade.stops[id] || this.world.landings[id] || this.world.townStops[id];
       if (!target) { if (openMap) this.ui.notice('No paved approach is available for this destination.'); return; }
       const route = this.geo.route(this.driving ? this.car : this.player,target);
       if (!route) { this.ui.notice('This destination is outside the road network.'); return; }

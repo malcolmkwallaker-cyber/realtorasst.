@@ -165,6 +165,7 @@
         return { site, mesh:renderer.upload(mesh) };
       });
       this.fixedMeshes = this.makeFeatures();
+      this.landings=this.makeLandings();
       this.people = this.makePeople();
       const placed=[];
       for (const person of this.people) {
@@ -212,6 +213,48 @@
       this.traffic = [];
       this.trafficSeed = rng(591);
       this.recent = null;
+    }
+
+    makeLandings() {
+      // Minnesota DNR Public Water Access Sites, coordinates in WGS84.
+      // https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_dnr/struc_water_access_sites/MapServer/0
+      const stops={};
+      for(const [id,label,lon,lat,gravel] of [
+        ['tioga-lake','Tioga · Pokegama Lake',-93.61035475,47.22366948,false],
+        ['tioga-pit','Tioga Mine Pit',-93.61236479,47.22348739,true]
+      ]){
+        const x=(lon+93.528636528576)*75600,z=(47.22611037831-lat)*111200;
+        let shore=null,dist=Infinity;
+        for(const body of this.geo.water.area(x-160,z-160,x+160,z+160)){
+          if(!gravel && body.name!=='Pokegama Lk' || gravel && body.name==='Pokegama Lk')continue;
+          for(const ring of body.rings)for(let j=0,k=ring.length-2;j<ring.length;k=j,j+=2){
+            const ex=ring[j]-ring[k],ez=ring[j+1]-ring[k+1],len=Math.hypot(ex,ez);
+            if(len<.01)continue;
+            const t=Math.max(0,Math.min(1,((x-ring[k])*ex+(z-ring[k+1])*ez)/(len*len)));
+            const bx=ring[k]+t*ex,bz=ring[k+1]+t*ez,d=Math.hypot(bx-x,bz-z);
+            if(d>=dist || d>160)continue;
+            const sign=this.geo.wet(bx-ez/len*2,bz+ex/len*2)===body?1:-1;
+            dist=d;shore={x:bx,z:bz,dx:-ez/len*sign,dz:ex/len*sign,body};
+          }
+        }
+        if(!shore)continue;
+        const {dx,dz,body}=shore,mesh=new Mesh(),edge=(t,side)=>[shore.x+dx*t+dz*side,shore.z+dz*t-dx*side];
+        const waterY=this.geo.waterHeight(body,shore.x,shore.z);
+        for(let t=-12;t<5;t++){
+          const at=(v,s)=>{const [px,pz]=edge(v,s);return [px,v<0?Math.max(this.geo.height(px,pz)+.065,waterY+.08-v*.095):waterY+.08-v*.18,pz];};
+          mesh.quad(at(t,-2),at(t+1,-2),at(t+1,2),at(t,2),color(gravel?'#a79980':t%3?'#bcb7a4':'#a6a291'),gravel?M.gravel:M.concrete);
+        }
+        const [sx,sz]=edge(-9,3.3),sy=this.geo.height(sx,sz),yaw=Math.atan2(dx,-dz);
+        mesh.at(sx,sy,sz,yaw,()=>{
+          for(const post of [-.54,.54])mesh.box(post-.055,0,0,.11,1.8,.12,color('#766453'),M.cedar);
+          mesh.box(-.71,.83,-.025,1.42,.85,.12,color('#615848'),M.cedar);
+          mesh.box(-.59,.93,-.049,1.18,.63,.03,color('#a6b5a3'));
+          for(let i=0;i<4;i++)Models.beam(mesh,[-.45+i*.22,1.07+(i%2)*.22,-.055],[-.23+i*.22,1.07+((i+1)%2)*.22,-.055],.022,color('#487a83'));
+        });
+        this.fixedMeshes.push({x:shore.x,z:shore.z,radius:26,mesh:this.renderer.upload(mesh)});
+        const [px,pz]=edge(-12,0);stops[id]={id,label,town:'Cohasset',x:px,z:pz,yaw};
+      }
+      return stops;
     }
 
     makeSite(site) {

@@ -1604,7 +1604,7 @@
           const pz = z+(e.clientY-rect.top-rect.height/2)*zoom;
           const items = [
             ...Object.values(g.world.features).map((s)=>({...s.threshold,id:s.id,label:s.name})),
-            ...Object.values(g.arcade.stops),
+            ...Object.values(g.arcade.stops),...Object.values(g.world.landings),
             ...g.geo.towns.map((t)=>({x:t.x,z:t.z,id:t.name})),
           ];
           const hits=items.map(p=>({...p,d:Math.hypot(p.x-px,p.z-pz)})).filter(p=>p.d<zoom*17).sort((a,b)=>a.d-b.d);
@@ -1646,7 +1646,7 @@
       const g = this.game;
       const q = byId('map-search').value.trim().toLowerCase();
       const presets = Object.values(g.world.features).map((site) => [site.id,site.name,site.town]);
-      const coinRuns = Object.values(g.arcade.stops).map((stop) => [stop.id,stop.label,stop.town]);
+      const coinRuns = [...Object.values(g.arcade.stops),...Object.values(g.world.landings)].map((stop) => [stop.id,stop.label,stop.town]);
       const towns = g.geo.towns.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((town)=>[town.name,town.name,'']);
       const matches = [...presets,...coinRuns,...towns].filter((p)=>p.slice(1).join(' ').toLowerCase().includes(q));
       byId('map-places').innerHTML = matches.map(([id,label,town]) => '<button type="button" class="row" data-place="'+escape(id)+
