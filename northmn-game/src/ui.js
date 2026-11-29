@@ -1766,7 +1766,7 @@
       };
       canvas.style.touchAction='none';
       canvas.onpointerdown = (e) => {
-        this.content.querySelector('.pin-choices')?.remove();
+        this.content.querySelector('.pin-cluster')?.remove();
         flight++;contacts.set(e.pointerId,{x:e.clientX,z:e.clientY});
         drag = { x:e.clientX,z:e.clientY,d:contacts.size>1?10:0 };
         canvas.setPointerCapture(e.pointerId);
@@ -1802,16 +1802,29 @@
             ...g.geo.towns.map((t)=>({x:t.x,z:t.z,id:t.name})),
           ];
           const hits=items.map(p=>({...p,d:Math.hypot(p.x-px,p.z-pz)})).filter(p=>p.d<zoom*17).sort((a,b)=>a.d-b.d);
-          this.content.querySelector('.pin-choices')?.remove();
+          this.content.querySelector('.pin-cluster')?.remove();
           if(hits.length===1)g.setGPS(hits[0].id);
           else if(hits.length){
+            const cluster=document.createElement('div');cluster.className='pin-cluster';
             const options=document.createElement('div');options.className='pin-choices';options.setAttribute('aria-label','Places at this location');
-            for(const item of hits.slice(0,8)){const b=document.createElement('button');b.type='button';b.textContent=item.label||item.id;
-              b.onclick=()=>{options.remove();g.setGPS(item.id);};options.append(b);}
-            canvas.parentElement.append(options);
-            const left=ND.clamp(e.clientX-rect.left+9,4,Math.max(4,canvas.clientWidth-options.offsetWidth-4));
-            const top=ND.clamp(e.clientY-rect.top+6,4,Math.max(4,canvas.clientHeight-options.offsetHeight-4));
-            options.style.left=left+'px';options.style.top=top+'px';
+            const x=e.clientX-rect.left,y=e.clientY-rect.top,places=hits.slice(0,8),radius=places.length>4?79:51;
+            const down=y<radius+18;
+            const outward=x<radius+18?.6:x>rect.width-radius-18?-.6:0;
+            places.forEach((item,i)=>{
+              const label=item.label||item.id,angle=(down?Math.PI/2:-Math.PI/2)+(down?-outward:outward)+(i/(places.length-1)-.5)*2.5;
+              const tx=ND.clamp(x+Math.cos(angle)*radius,12,rect.width-12),ty=ND.clamp(y+Math.sin(angle)*radius,12,rect.height-12);
+              const select=()=>{cluster.remove();g.setGPS(item.id);};
+              const spoke=document.createElement('i');spoke.className='pin-spoke';
+              Object.assign(spoke.style,{left:x+'px',top:y+'px',width:Math.hypot(tx-x,ty-y)+'px',transform:'rotate('+Math.atan2(ty-y,tx-x)+'rad)'});
+              const pin=document.createElement('button');pin.type='button';pin.className='spread-pin';pin.tabIndex=-1;
+              pin.textContent=String(i+1);pin.title=label;pin.setAttribute('aria-label',label);pin.style.left=tx+'px';pin.style.top=ty+'px';pin.onclick=select;
+              const option=document.createElement('button');option.type='button';option.textContent=(i+1)+' · '+label;option.onclick=select;
+              cluster.append(spoke,pin);options.append(option);
+            });
+            cluster.append(options);canvas.parentElement.append(cluster);
+            options.style.left=ND.clamp(x+9,4,Math.max(4,rect.width-options.offsetWidth-4))+'px';
+            const nextY=down?y+radius+16:y+8;
+            options.style.top=ND.clamp(nextY,4,Math.max(4,rect.height-options.offsetHeight-4))+'px';
           }
         }
         contacts.delete(e.pointerId);
