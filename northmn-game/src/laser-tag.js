@@ -93,8 +93,8 @@
       this.gun = renderer.upload(arcadeGun());
       const flash=new Mesh();flash.ellipsoid(0,0,0,.071,.074,.15,color('#fff2af'),M.lamp,8,5);
       this.emitter=renderer.upload(flash);
-      this.rivals = rivals.map((rival) => ({
-        ...rival, startX:rival.x,startZ:rival.z,tagged:false,mesh:renderer.upload(rivalMesh(rival)),
+      this.rivals = rivals.map((rival,slot) => ({
+        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh(rival)),
       }));
       this.view = { x:0,z:7.2,yaw:0,pitch:-.024 };
       this.elapsed = 0;
@@ -141,8 +141,17 @@
       if (behindCover(view.x,view.z,.24)) {view.x=lastX;view.z=lastZ;}
       for (const rival of this.rivals) {
         if (rival.tagged) continue;
-        rival.x = rival.startX + Math.sin(this.elapsed*rival.pace+rival.phase)*2.05;
-        rival.z = rival.startZ + (Math.cos(this.elapsed*.74+rival.phase)-.5)*.73;
+        const [cx,cz]=barriers[rival.slot%barriers.length],side=rival.slot%2?1:-1;
+        const cycle=(Math.sin(this.elapsed*rival.pace+rival.phase)+1)/2;
+        const targetX=cx+side*(.35+2.25*cycle),targetZ=cz-.90-(rival.slot>=3?.86:0);
+        const step=1-Math.exp(-dt*2.8);
+        const x=rival.x+(targetX-rival.x)*step,z=rival.z+(targetZ-rival.z)*step;
+        if(!behindCover(x,z,.22)){rival.x=x;rival.z=z;}
+        else {
+          const edge=cx+side*1.33;
+          rival.x+=(edge-rival.x)*step;
+          if(Math.abs(rival.x-cx)>1.08)rival.z=z;
+        }
       }
       this.updateHud();
     }
