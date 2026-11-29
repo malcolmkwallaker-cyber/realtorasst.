@@ -867,7 +867,22 @@
     const top = compact ? 1.39 : 1.74;
     const hood = long * .59;
     const darkTrim = c('#303432');
-    mesh.box(-width, .34, -long, width * 2, base - .34, long * 2, tint,M.paint);
+    // The body narrows at each wheel well. The painted fenders follow the tires.
+    const waist=width*.73, wheelZ=long*.632, arch=.421, axle=.352;
+    mesh.box(-waist,.34,-long,waist*2,base-.34,long*2,tint,M.paint);
+    const panels=[[-long,-wheelZ-arch],[-wheelZ+arch,wheelZ-arch],[wheelZ+arch,long]];
+    for(const side of [-1,1]){
+      const x=side*width,inside=side*waist;
+      for(const [start,end] of panels)mesh.box(Math.min(x,inside),.34,start,width-waist,base-.34,end-start,tint,M.paint);
+      for(const mid of [-wheelZ,wheelZ])for(let i=0;i<12;i++){
+        const a=Math.PI*i/12,b=Math.PI*(i+1)/12,z1=mid+Math.cos(a)*arch,z2=mid+Math.cos(b)*arch;
+        const y1=Math.min(base-.006,axle+Math.sin(a)*arch),y2=Math.min(base-.006,axle+Math.sin(b)*arch);
+        mesh.quad([x,y1,z1],[x,y2,z2],[x,base,z2],[x,base,z1],tint,M.paint);
+        mesh.quad([inside,y1,z1],[inside,y2,z2],[x,y2,z2],[x,y1,z1],darkTrim);
+        mesh.quad([inside,base,z1],[x,base,z1],[x,base,z2],[inside,base,z2],tint,M.paint);
+        if(i>0 && i<11)beam(mesh,[x,y1,z1],[x,y2,z2],.023,darkTrim);
+      }
+    }
     mesh.box(-width * .97, .30, -long - .079, width * 1.94, .16, .17, darkTrim);
     mesh.box(-width * .96, .29, long - .068, width * 1.92, .16, .17, darkTrim);
     mesh.box(-width * .94, base - .12, -long - .014, width * 1.88, .12, .068, darkTrim);
@@ -905,16 +920,19 @@
       beam(mesh,[x*.73,top,long-.49],[x*.93,base,long-.15],.074,darkTrim);
       beam(mesh,[x*.94,base,-hood],[x*.94,base,long-.15],.046,steel);
       beam(mesh, [x*.94,base,.19],[x*.735,top,.25],.079,tint);
-      mesh.box(x - .065, .35, -long+.3, .13, .14, long * 2 - .6, darkTrim);
+      mesh.box(x-.049,.34,-wheelZ+arch,.098,.102,2*(wheelZ-arch),darkTrim);
       mesh.box(side * (width - .19) - .13, base-.075, -long-.06, .26, .11, .045, c('#f2efdd'), M.lamp);
       mesh.box(side * (width - .135) - .10, base-.05, long-.03, .20, .145, .085, c('#902e23'), M.lamp);
       beam(mesh,[x*.89,base+.18,-hood+.43],[x*1.19,base+.27,-hood+.49],.06,darkTrim);
-      mesh.box(x*1.19-.14,base+.24,-hood+.40,.28,.16,.17,tint);
+      mesh.box(x*1.19-.14,base+.24,-hood+.40,.28,.16,.17,tint,M.paint);
+      mesh.box(x*1.19-.139,base+.235,-hood+.407,.278,.041,.163,darkTrim);
       mesh.box(x*1.19-.12,base+.26,-hood+.57,.24,.12,.015,c('#bbd1d8'),M.glass);
       for (const t of [-1,1]) {
         const z = t * long * .632;
         if(!compact && t<0)continue;
-        mesh.ellipsoid(x * .91, .365, z, .169,.368,.368, c('#242726'), M.cloth, 12, 6);
+        mesh.ellipsoid(x*.91,.353,z,.169,.344,.368,c('#242726'),M.cloth,14,7);
+        mesh.box(x*.91-.115,.004,z-.11,.23,.043,.22,c('#272a28'),M.cloth);
+        mesh.ellipsoid(x*1.028,.353,z,.039,.283,.299,c('#353735'),-1,14,6);
         mesh.ellipsoid(x * 1.047, .365, z, .035,.207,.207, steel, -1, 12, 6);
         mesh.ellipsoid(x * 1.074, .365, z, .017,.077,.077, darkTrim, -1, 8, 4);
       }
