@@ -308,6 +308,10 @@
     mesh.box(-w / 2 + .41, .05, d / 2 - 2.20, 1.62, .37, 1.87, wood, M.oak);
     mesh.box(-w / 2 + .42, .41, d / 2 - 2.19, 1.60, .20, 1.84, c('#b3b7a8'), M.cloth);
     mesh.box(-w / 2 + .51, .61, d / 2 - 2.03, .62, .12, .37, ivory, M.drywall);
+    mesh.box(-w/2+.39,.05,d/2-.38,1.67,1.02,.10,wood,M.oak);
+    for(const x of [-w/2+.83,-w/2+1.61]) mesh.ellipsoid(x,.67,d/2-.66,.34,.11,.22,ivory,M.cloth,10,5);
+    const quilt=c(cabin?'#b65f48':lot.id==='range'?'#65778a':'#81967c');
+    mesh.box(-w/2+.40,.612,d/2-2.20,1.64,.055,.76,quilt,M.cloth);
     waterHeater(mesh,w/2-.63,-d/2+1.58);
     if (lot.id === 'ramble') {
       window(mesh,-.64,1.06,rear-.045,1.28,.64);
