@@ -241,6 +241,9 @@
     makeReferralBoard() {
       const board=new Mesh(),office=this.features.office;
       board.at(office.x,office.y,office.z,office.yaw,()=>{
+        board.box(2.66,.91,-2.18,.46,.30,.09,color('#a5894d'),M.oak);
+        board.box(2.70,.96,-2.20,.38,.18,.025,color('#e6c961'),M.lamp);
+        for (let i=0;i<3;i++) board.box(3.38+i*.035,.91+i*.028,-2.12,.31,.027,.24,color('#739b9a'));
         board.at(-office.w/2+.30,1.08,-.35,Math.PI/2,()=>{
           board.box(-.94,-.05,0,1.88,1.09,.049,color('#887358'),M.oak);
           board.box(-.87,.02,-.018,1.74,.95,.025,color('#b7c9af'));
