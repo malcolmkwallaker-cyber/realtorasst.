@@ -1161,6 +1161,10 @@
       this.keys.clear();
       const curtain = byId('transit');
       curtain.style.setProperty('--trip-duration',duration+'ms');
+      const lot=this.world.features[destination];
+      const photo=lot && ND.listingPhotos[lot.id]?.[0];
+      curtain.style.backgroundImage=photo?'linear-gradient(90deg,rgba(12,25,23,.88),rgba(17,28,25,.38)),url("'+photo.src+'")':'';
+      curtain.style.backgroundSize='cover';curtain.style.backgroundPosition='center';
       byId('transit-mode').textContent = mode;
       byId('transit-destination').textContent = target.label;
       byId('transit-miles').textContent = detail;
@@ -1183,7 +1187,7 @@
         if (site && !this.driving) this.player.yaw = direction(this.player,site.entry);
         this.atShowing();
         if (keepRoute && destination && destination!==target.name) this.setGPS(destination);
-        this.changed('Arrived · '+target.label+'.');
+        this.changed('Arrived · '+target.label+(lot?' · '+Math.ceil(distance(position,lot.threshold))+' m on foot to the entrance.':'.'));
         this.canvas.focus({preventScroll:true});
       },duration);
     }
@@ -1363,6 +1367,7 @@
       }
       el.hidden = false;
       el.classList.toggle('desk-pin',target===this.world.features.office.desk);
+      el.classList.toggle('nearby-cue',!target.evidence && d<2.5);
       el.style.left = 100*xy[0]+'%';
       el.style.top = 100*xy[1]+'%';
       el.textContent = (target.label || goal.title)+(d>8 || target.walkMarker?' · '+(d<1609?Math.round(d)+' m':(d*ND.MILES).toFixed(1)+' mi'):'');

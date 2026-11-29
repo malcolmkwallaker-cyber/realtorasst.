@@ -10,6 +10,7 @@
 .route-preview {display:block;width:100%;max-height:8rem;object-fit:cover;border-radius:.35rem}
 #nav-step,.speedometer,#hud-clock {font-variant-numeric:tabular-nums}
 .map-buttons button:active {transform:translateY(1px);background:#53685b}
+.world-pin.nearby-cue {font-size:.72rem;opacity:.85}
 .camera-plan {display:block;max-width:100%;margin:.5rem auto;background:#182922;border-radius:.4rem}
 .listing-cover {display:block;width:100%;padding:.25rem;text-align:left}
 .listing-cover img {max-height:12rem;object-fit:cover}
