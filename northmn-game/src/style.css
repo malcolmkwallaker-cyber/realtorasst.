@@ -84,9 +84,10 @@
 .arena-names{position:absolute;inset:0;pointer-events:none}.arena-names span{position:absolute;transform:translate(-50%,-100%);padding:.11rem .34rem;border-radius:.2rem;color:#eee6f7;background:#262039d9;font:600 .72rem system-ui}.arena-names .last-rival::before{content:'◇ '}
 .vest-strip {display:flex;gap:.32rem;margin:.32rem 0}.vest-token {border:1px solid #8fa3c9;color:#d5cbef;background:#342f4b;border-radius:.32rem .32rem .55rem .55rem;width:1.3rem;text-align:center;font-weight:700}
 @media(prefers-reduced-motion:no-preference){.tag-hud.time-low .tag-score{animation:time-edge .6s ease-out 1}@keyframes time-edge{50%{outline:2px solid #eab678}}}
-.vest-token.tagged {color:#163c35;background:#9de8ce;border-color:#9de8ce}.result-vests .vest-token {width:2rem;padding:.25rem}
+.vest-token.tagged {color:#163c35;background:#9de8ce;border-color:#9de8ce}.personal-best-ribbon{padding:.22rem .8rem;color:#272039;background:#bbebdd;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,5% 50%)}.return-office{width:2.8rem;height:1.7rem;object-fit:cover;vertical-align:middle;margin-right:.35rem}.tag-score>span::before{content:'◷ ';color:#bfe9db}
+.result-vests .vest-token {width:2rem;padding:.25rem}
 .reward-tabs {display:flex;gap:.4rem;flex-wrap:wrap;padding:.5rem}.reward-tabs span {border:1px solid #8a9b89;border-radius:.35rem .35rem 0 0;padding:.35rem;line-height:1.3}
-.reward-tabs b {display:block;font-size:1.35rem}.reward-tabs .found {background:#596749}.reward-tabs .undiscovered {border-style:dashed}
+.reward-tabs b {display:block;font-size:1.35rem}.reward-tabs .found {background:#596749}.reward-tabs .undiscovered {border-style:dashed}.reward-tabs .undiscovered b{color:transparent;-webkit-text-stroke:1px #c3caba}.reward-drawer{border-bottom:4px solid #756954;box-shadow:inset 0 -1px #bcad8b}.reward-drawer.complete-set{border:2px double #e4cf8e;padding:.45rem}.reward-drawer.complete-set summary::after{content:' ✓'}
 @media(prefers-reduced-motion:reduce){.sold-stamp {animation:none!important}.signed-page {border-top-color:#ae914c}.confetti {display:none!important}.signature {animation:none!important}}
 @media(pointer:coarse){
   #hud .touch-pad,.tag-touch .touch-pad {padding:4px;border-radius:.8rem;background:rgba(19,36,31,.39);box-shadow:inset 0 1px 4px #11271e99}

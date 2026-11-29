@@ -347,7 +347,7 @@
             if(!prize.id || !ND.pickupArt[prize.kind])continue;
             const group=groups.get(prize.kind)||[0,0];group[1]++;if(collected.includes(prize.id))group[0]++;groups.set(prize.kind,group);
           }
-          html+='<details class="reward-drawer"><summary>Road collection · '+collected.length+' collected</summary><div class="reward-tabs">'+
+          html+='<details class="reward-drawer'+(groups.size>0 && Array.from(groups.values()).every(([n,t])=>n===t)?' complete-set':'')+'"><summary>Road collection · '+collected.length+' collected</summary><div class="reward-tabs">'+
             Array.from(groups,([kind,[count,total]])=>'<span class="'+(count?'found':'undiscovered')+'"><b>'+ND.pickupArt[kind][0]+'</b>'+ND.pickupArt[kind][1]+' '+count+' / '+total+'</span>').join('')+'</div></details>';
           for (const item of career.shop) {
             html+='<p><strong>'+escape(item.name)+'</strong> · '+escape(item.detail)+(career.owns(item.id)?' Owned.':'')+'</p>';
@@ -1422,7 +1422,13 @@
         ],'tanya');
       const result=document.createElement('div');result.className='vest-strip result-vests';result.setAttribute('aria-label',count+' tags out of '+total);
       for(let i=0;i<total;i++){const vest=document.createElement('span');vest.className='vest-token'+(i<count?' tagged':'');vest.textContent=i<count?'✓':'○';result.append(vest);}
-      this.content.querySelector('.dialog-copy').prepend(result);
+      const copy=this.content.querySelector('.dialog-copy');
+      if(reward){
+        const badge=document.createElement('strong');badge.className='personal-best-ribbon';badge.textContent='Personal best · '+count+' / '+total;result.prepend(badge);
+      }
+      copy.prepend(result);
+      const office=ND.listingPhotos.office[0],returnButton=this.content.querySelector('.actions button:last-child');
+      if(returnButton){const img=document.createElement('img');img.className='return-office';img.src=office.src;img.alt='';returnButton.prepend(img);}
     }
 
     sceneBook(index=0) {
