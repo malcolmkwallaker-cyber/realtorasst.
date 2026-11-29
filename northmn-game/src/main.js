@@ -1313,6 +1313,7 @@
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
       byId('hud-town').textContent = town.name;
+      byId('hud').dataset.touring=c.record.stage==='tour'?'yes':'no';
       byId('hud-street').textContent = this.labelForRoad;
       byId('hud-clock').textContent = time(c.state.minute,true)+' · '+
         (!this.driving && this.world.inside(p.x,p.z) ? 'Indoors' : this.weather.label);
