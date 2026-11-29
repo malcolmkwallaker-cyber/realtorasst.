@@ -1349,7 +1349,7 @@
         }
         return;
       }
-      ctx.strokeStyle='rgba(220,234,237,'+(this.rain*.19)+')';
+      ctx.strokeStyle='rgba(220,234,237,'+(this.rain*.43)+')';
       ctx.lineWidth=.8*ratio;
       ctx.beginPath();
       for (let i=0;i<(this.renderer.low?56:112);i++) {

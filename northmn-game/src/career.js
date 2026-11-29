@@ -643,7 +643,7 @@
       const event = this.event.id;
       if (event==='snow' && hour<12) return { label:'Snow flurries', intensity:hour<10.5?.67:.39, snow:true };
       if (event==='rain' && hour>=12) return { label:'Rain',intensity:.71 };
-      if (nearLake && hour<(event==='fog'?13:10)) return { label:'Lake mist',intensity:event==='fog'?.58:.31 };
+      if ((nearLake || event==='fog') && hour<(event==='fog'?13:10)) return { label:'Lake mist',intensity:event==='fog'?(nearLake?.77:.43):.38 };
       return { label:'Clear',intensity:0 };
     }
 
