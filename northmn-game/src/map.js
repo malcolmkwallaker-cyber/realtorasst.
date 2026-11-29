@@ -163,9 +163,11 @@
         ctx.font = weight+' '+size+'px system-ui';
         const len = ctx.measureText(text).width;
         const bounds=[px-2,py-size,px+len+2,py+3];
+        if(mini && (Math.abs(px-w/2)>w*.48 || Math.abs(py-h/2)>h*.43))return;
         if (bounds[0]<0 || bounds[2]>w || bounds[1]<0 || bounds[3]>h ||
           avoid.some((b) => b[0]<bounds[2]&&b[2]>bounds[0]&&b[1]<bounds[3]&&b[3]>bounds[1])) return;
         avoid.push(bounds);
+        if(fill==='#b0ced0' && len>65){ctx.fillStyle='rgba(24,50,49,.72)';ctx.fillRect(px-2,py-size,len+5,size+4);}
         ctx.strokeStyle='#172823';
         ctx.fillStyle=fill;
         ctx.lineWidth=2.8;
@@ -255,7 +257,9 @@
         ctx.translate(0,-size);
         ctx.beginPath();ctx.moveTo(0,size);ctx.lineTo(-size,0);ctx.lineTo(-size,-size*.53);
         ctx.lineTo(0,-size*1.19);ctx.lineTo(size,-size*.53);ctx.lineTo(size,0);ctx.closePath();
+        ctx.globalAlpha=mini && !p.active && p.id==='office'?.54:1;
         ctx.fillStyle=p.active?palette.route:p.access?'#8cbebf':p.id==='office'?'#a1bfb2':'#8fa89e';ctx.fill();ctx.strokeStyle='#17271f';ctx.lineWidth=p.active?2:1.45;ctx.stroke();
+        if(p.id==='hoyt'){ctx.strokeStyle='#d7c6a2';ctx.lineWidth=1.2;ctx.strokeRect(-size-2,-size*1.21,size*2+4,size*2.06);}
         ctx.font='bold '+(size+2)+'px system-ui';ctx.fillStyle='#1e352a';ctx.textAlign='center';
         ctx.fillText(p.access?'≈':p.done?'✓':({office:'▤',cabin:'Λ',duluth:'≋',hoyt:'S'})[p.id]||'·',0,1);
         ctx.restore();
@@ -284,6 +288,7 @@
       ctx.fillStyle='#e3ecdf';
       ctx.textAlign='right';
       ctx.font='650 10px system-ui';
+      if(mini){ctx.beginPath();ctx.moveTo(w-16,3);ctx.lineTo(w-16,7);ctx.strokeStyle='#d7dfcf';ctx.lineWidth=1.5;ctx.stroke();}
       ctx.fillText('N',w-12,16);
       ctx.textAlign='left';
     }
