@@ -878,7 +878,10 @@
       const c=this.career,p=this.player;
       if(c.record.stage!=='sign' || !c.record.closingReviewed || c.state.minute<c.record.closeAt) return;
       this.ui.close();
-      const place=this.world.standingSpot(p,[p,...this.world.people],1.2,q=>this.world.clearPath(p,q,.20));
+      const office=this.world.features.office,[x,z]=ND.local(office,p.x,p.z);
+      const seat=ND.toWorld(office,ND.clamp(x,-1.37,1.25),z<3.2?4.3:2.03);
+      const usable=this.world.allowed(seat.x,seat.z,.26,false) && distance(p,seat)<3.2 && this.world.people.every(o=>o.late || o.id===p.agent || distance(o,seat)>.66);
+      const place=usable?seat:this.world.standingSpot(p,[p,...this.world.people],1.2,q=>this.world.clearPath(p,q,.20));
       if(!place){this.ui.notice('Step into the open space beside the closing table.');return;}
       const client={...ND.visitors[c.file.id],...place,name:c.file.client,y:this.world.height(place.x,place.z),yaw:direction(place,p),steps:0};
       this.world.handoff={site:c.file.id,client};
