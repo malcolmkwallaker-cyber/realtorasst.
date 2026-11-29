@@ -1371,8 +1371,22 @@
         byId('all-map').textContent='Region · '+Math.round(next*100)/100+' m/px';
         this.drawMap();
       };
-      byId('zoom-in').onclick = () => zoom(.65);
-      byId('zoom-out').onclick = () => zoom(1.55);
+      const zoomSelected=factor=>{
+        const p=g.world.features[g.gps?.id]?.threshold||g.gps?.target;
+        const coords=p?[(p.x-this.mapPose.x)/this.mapPose.zoom+canvas.clientWidth/2,(p.z-this.mapPose.z)/this.mapPose.zoom+canvas.clientHeight/2]:[];
+        if(coords.length && (coords[0]<0||coords[0]>canvas.clientWidth||coords[1]<0||coords[1]>canvas.clientHeight))coords.length=0;
+        zoom(factor,...coords);
+      };
+      byId('zoom-in').onclick=()=>zoomSelected(.65);byId('zoom-out').onclick=()=>zoomSelected(1.55);
+      if(g.gps?.route?.path.length){
+        const fit=document.createElement('button');fit.type='button';fit.textContent='Fit route';
+        fit.onclick=()=>{
+          const points=[g.player,...g.gps.route.path,g.gps.target],xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+          const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+          this.mapPose={x:(minX+maxX)/2,z:(minZ+maxZ)/2,zoom:ND.clamp(Math.max((maxX-minX)/(canvas.clientWidth-48),(maxZ-minZ)/(canvas.clientHeight-48)),.45,3500)};
+          this.drawMap();
+        };this.content.querySelector('.map-buttons').append(fit);
+      }
       byId('local-map').onclick = () => {
         this.mapPose = { x:g.player.x,z:g.player.z,zoom:6 };
         this.drawMap();
