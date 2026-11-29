@@ -16,8 +16,8 @@ ND.captureArt = function captureArt(g) {
     r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
     w.draw(cam,dummy,car,100,false,cockpit);
     if(shack){const s=g.arcade.shack;r.draw(g.arcade.meshes.shack,s.x,s.y,s.z,s.yaw);}
-    for(const [profile,x,z,yaw] of actors){
-      const pt=ND.toWorld(lot,x,z);r.draw(w.actor(profile.id,0,profile),pt.x,lot.y,pt.z,lot.yaw+yaw);
+    for(const [profile,x,z,yaw,gesture=''] of actors){
+      const pt=ND.toWorld(lot,x,z);r.draw(w.actor(profile.id,0,profile,gesture),pt.x,lot.y,pt.z,lot.yaw+yaw);
     }
     if(truck){const pt=ND.toWorld(lot,truck[0],truck[1]);r.draw(w.truckMesh,pt.x,w.height(pt.x,pt.z),pt.z,lot.yaw+truck[2]);}
     if(cockpit){const m=new ND.Mesh();m.box(-.16,1.18,-1.32,.32,.12,.024,ND.color('#45635a'));m.box(-.02,1.195,-1.293,.035,.071,.012,ND.color('#b9d7ac'),ND.SURFACE.lamp);
@@ -105,6 +105,10 @@ ND.captureArt = function captureArt(g) {
       const arenaPic=document.createElement('canvas');arenaPic.width=640;arenaPic.height=384;arenaPic.getContext('2d').drawImage(g.canvas,0,0,640,384);
       pics.push({id:'arena',name:'Tanya’s laser arena',src:arenaPic.toDataURL('image/webp',.79),activity:true});arena.dispose();
       pics.at(-2).activity=true;
+      for(const id of ['emily','kaila','tania','stephanie','adam']){
+        const profile=ND.agents[id];
+        pics.push(at('intro-'+id,profile.name+' at the referral board',[-.40,1.60,-1.90],[-1.94,1.27,2.22],{interior:true,actors:[[profile,-1.80,2.33,.10,'point'],[ND.agents.liz,-2.75,3.10,-.50,'file'],[guide,-.65,2.91,.64]]}));
+      }
       pics.push(at('closing','Signing table · completed file',[-1.85,1.77,1.62],[-.12,1.17,3.23],
         {interior:true,actors:[[ND.visitors.ramble,.72,3.89,-.40],[ND.agents.liz,-1.08,3.52,.61]]}));
       for(const mode of ['low','medium','high']){

@@ -1414,6 +1414,9 @@
         return '<section><h3>'+name+'</h3>'+rows.join('')+(i===0?'<span aria-hidden="true" class="empty-pin"></span>':'')+'</section>';
       });
       this.show('Regional referral board','board','<div class="pinned-referrals">'+columns.join('')+'</div>'+this.actions([button('Ledger',()=>this.phone('ledger'))]));
+      const staff=g.career.file.staff,photo=ND.listingPhotos.office.find(p=>p.id==='intro-'+staff);
+      if(photo){const intro=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');
+        intro.className='board-intro';image.src=photo.src;image.alt=photo.name;caption.textContent=ND.agents[staff].name+' · '+g.career.file.client+' referral';intro.append(image,caption);this.content.prepend(intro);}
       this.listen([button('Ledger',()=>this.phone('ledger'))]);
       for(const card of this.content.querySelectorAll('[data-referral]'))card.onclick=()=>this.album(card.dataset.referral,0,()=>this.referralBoard());
     }
