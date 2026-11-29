@@ -500,6 +500,21 @@
         this.obstacle(lot,lot.type==='office'?-3.75:-2.22,roadside,.20,.20);
       }
       if (lot.type==='office') return;
+      const seed=rng(Math.round(lot.x+lot.z)),front=-lot.d/2;
+      for(const side of [-1,1]){
+        for(let j=0;j<4;j++){
+          const offset=toWorld(lot,side*(lot.w*.36+j*.48),front-.92);
+          const h=this.grade(offset.x,offset.z);
+          mesh.at(offset.x,h+.022,offset.z,lot.yaw,()=>{
+            mesh.ellipsoid(0,0,0,.30,.026,.35,color('#76694c'),M.grass,7,3);
+            if(j===2)mesh.ellipsoid(.05,.016,-.17,.23,.016,.17,color('#797d5d'),M.grass,7,3);
+          });
+        }
+        for(let j=0;j<10;j++){
+          const x=side*(lot.w*.48+seed()*.9),z=front+.81+seed()*2.55,p=toWorld(lot,x,z),h=this.grade(p.x,p.z);
+          mesh.at(p.x,h+.037,p.z,seed()*6.28,()=>mesh.triangle([-.045,0,.015],[0,.014,-.073],[.057,0,.010],color(j%3?'#9b885e':'#817252')));
+        }
+      }
       for (const side of [-1,1]) {
         const plant = toWorld(lot,side*(lot.w/2+.46),lot.d/2-.47);
         mesh.at(plant.x,this.grade(plant.x,plant.z),plant.z,lot.yaw,()=>Models.shrub(mesh));
@@ -1082,7 +1097,7 @@
                   Models.beam(mesh,[face-.014,rise+.02,along+.03],[face-.017,rise+.20,along+.16],.012,color('#b2a193'));
                   if(j%2===0)mesh.triangle([face-.021,rise,along-.03],[face-.023,rise,along+.031],[face-.025,.055,along+.025],color('#686d60'));
                 }
-                Models.shrub(mesh,.43,.84,.64,.32);
+                mesh.at(.43,.84,.64,0,()=>Models.shrub(mesh,true));
                 if((ix+iz)%4===0){const rr=rng(ix*59+iz);mesh.at(.39,.85,-1.17,0,()=>Models.pine(mesh,1.24,rr,true));}
               });
             }
