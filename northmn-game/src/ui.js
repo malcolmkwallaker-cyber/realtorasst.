@@ -261,7 +261,7 @@
             const stage = showing?.state==='attended'?'Checked in':showing?.state==='missed' ? 'Missed · Rebook' : showing?.state==='late' ? 'Showing late' :
               showing?.state==='covered' ? career.role(r.coveredBy)+' covering' :
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
-            return this.row(f.id,site.name,f.contact+' · '+site.town,stage);
+            return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
           break;
         case 'deal': {
