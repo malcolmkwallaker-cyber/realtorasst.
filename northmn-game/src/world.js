@@ -166,6 +166,7 @@
       });
       this.fixedMeshes = this.makeFeatures();
       this.landings=this.makeLandings();
+      this.landmarks=this.makeLandmarks();
       this.people = this.makePeople();
       const officeSeat=this.features.office;this.deskChair={...toWorld(officeSeat,-3.62,-1.31),yaw:officeSeat.yaw,y:officeSeat.y,mesh:renderer.upload(Models.swivelChair())};
       const placed=[];
@@ -220,6 +221,53 @@
       this.traffic = [];
       this.trafficSeed = rng(591);
       this.recent = null;
+    }
+
+    makeLandmarks(){
+      // Old Central School footprint and masonry: NPS National Register 77000746.
+      // USGS 05211000 documents the mill's riverbank location.
+      const records=[['school','Old Central School',-93.529079,47.236429,22.8,22.8],['mill','Blandin riverfront',-93.530848,47.231254,30,23]];
+      const result=[];
+      for(const [id,label,lon,lat,width,depth] of records){
+        const x=(lon+93.528636528576)*75600,z=(47.22611037831-lat)*111200;
+        const y=this.geo.height(x,z),site={id,label,x,z,y,w:width,d:depth,yaw:0},mesh=new Mesh();
+        mesh.at(x,y,z,0,()=>{
+          const brick=color('#ccb48b'),stone=color('#9e7764'),roof=color('#657074'),glass=color('#50676b');
+          if(id==='school'){
+            mesh.box(-11.4,-.72,-11.4,22.8,2.15,22.8,stone,M.granite);
+            mesh.box(-11.3,1.43,-11.3,22.6,8.51,22.6,brick,M.brick);
+            for(let j=0;j<4;j++)mesh.at(0,0,0,j*Math.PI/2,()=>{
+              for(const h of [2.02,5.98])for(const offset of [-8.0,-5.47,-2.98,2.98,5.47,8.0]){
+                mesh.box(offset-.70,h,-11.36,1.4,2.32,.08,glass,M.glass);
+                mesh.box(offset-.85,h-.14,-11.48,1.7,.15,.23,stone);
+                mesh.box(offset-.042,h,-11.415,.084,2.33,.055,brick);
+              }
+              mesh.box(-11.42,5.35,-11.43,22.84,.23,.19,stone);
+              mesh.triangle([-11.65,9.94,-11.65],[11.65,9.94,-11.65],[0,16.55,0],roof,M.shingles);
+              mesh.triangle([-3.1,9.85,-11.54],[3.1,9.85,-11.54],[0,12.89,-11.54],brick,M.brick);
+              for(let k=0;k<12;k++){
+                const p=(i,r)=>[Math.cos(i*Math.PI/12)*r,3.13+Math.sin(i*Math.PI/12)*r,-11.52];
+                mesh.quad(p(k,1.16),p(k+1,1.16),p(k+1,1.56),p(k,1.56),stone);
+              }
+              mesh.box(-1.13,1.15,-11.39,2.26,1.99,.081,glass);
+            });
+            for(const s of [-1,1])mesh.box(s*6.1-.40,11.3,-1.5,.81,3.26,.97,stone,M.brick);
+          }else{
+            mesh.box(-15,-.41,-11.5,30,8.37,23,color('#a28f78'),M.brick);
+            mesh.box(-14.8,7.97,-11.25,29.60,.37,22.5,color('#747e78'),M.concrete);
+            mesh.box(-12,8.25,-6,13.7,4.55,7.2,color('#b1afa0'),M.siding);
+            for(const s of [-1,1]){
+              mesh.round(s*5.2,8.15,3.6,.93,.67,13.42,color('#9b968a'),M.concrete,14);
+              mesh.round(s*5.2,21.45,3.6,.75,.73,.30,color('#716c61'),-1,14);
+            }
+            for(let i=0;i<12;i++)mesh.box(-13.07+i*2.32,4.28,-11.56,1.63,1.93,.09,glass,M.glass);
+          }
+        });
+        this.obstacle(site,0,0,width,depth);
+        this.fixedMeshes.push({x,z,radius:34,mesh:this.renderer.upload(mesh)});
+        result.push(site);
+      }
+      return result;
     }
 
     makeLandings() {
@@ -1045,6 +1093,7 @@
 
     exclusion(x,z,pad) {
       if(this.partnerDesk && contains(this.partnerDesk,x,z,pad+2.4))return true;
+      if(this.landmarks?.some(p=>contains(p,x,z,pad+2.5)))return true;
       if(this.landings && Object.values(this.landings).some(p=>Math.hypot(x-p.x,z-p.z)<pad+17))return true;
       return Object.values(this.features).some((lot) =>
         contains(lot,x,z,pad) || Math.hypot(x-lot.parking.x,z-lot.parking.z) < pad + 3.4);
