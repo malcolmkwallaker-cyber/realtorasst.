@@ -62,6 +62,9 @@ ND.captureArt = function captureArt(g) {
       }
     }
     if(id==='office'){
+      const guide=ND.agents.malcolm;
+      pics.push(at('walking-view','Walking at eye level',[0,1.67,z-4.8],[.20,1.35,z+.15],{zoom:1.05}));
+      pics.push(at('follow-view','Following on the office approach',[0,2.62,z-7.9],[.10,1.12,z-.40],{actors:[[guide,0,z-4.80,Math.PI]],zoom:1.12}));
       const shack=g.arcade.shack,source=ND.toWorld(shack,-.55,-4.54),target=ND.toWorld(shack,0,-.3);
       const eye=ND.local(lot,source.x,source.z),aim=ND.local(lot,target.x,target.z);
       pics.push(at('shack','Ice shack entrance',[eye[0],shack.y-lot.y+1.52,eye[1]],[aim[0],shack.y-lot.y+1.13,aim[1]],{shack:true}));
@@ -80,6 +83,7 @@ ND.captureArt = function captureArt(g) {
       const seat=ND.toWorld(parked,-.427,-.19),seatLocal=ND.local(lot,seat.x,seat.z);
       pics.push(at('cockpit','Snowy Pokegama approach',[seatLocal[0],ry+1.66,seatLocal[1]],
         [seatLocal[0]+14,ry+.90,seatLocal[1]],{vehicle:parked,cockpit:true,snow:1,zoom:1.04}));
+      pics.push(at('follow-drive','Following the SUV on Pokegama',[seatLocal[0]-7.60,ry+3.53,seatLocal[1]+.31],[seatLocal[0]+9,ry+1.05,seatLocal[1]],{vehicle:parked,snow:1,zoom:1.11}));
       pics.push(at('truck','Logging truck on the office approach',[-10,1.3,z-4],[0,2,z-10.5],{truck:[0,z-10.5,Math.PI/2],zoom:.98}));
     }else if(id==='range'){
       for(const mode of ['low','medium','high']){

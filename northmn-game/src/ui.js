@@ -1436,6 +1436,16 @@
       this.listen(actions);
     }
 
+    cameraPreviews() {
+      const shots=ND.listingPhotos.office,back=[button('Back to graphics',()=>this.graphics())];
+      const groups=[['On foot','walking-view','follow-view'],['In the SUV','cockpit','follow-drive'],['Night visibility','front','night']];
+      const html=groups.map(([label,...keys])=>'<section><h3>'+label+'</h3><div class="still-comparison">'+keys.map(key=>{
+        const pic=shots.find(p=>p.id===key);
+        return pic?'<figure><img src="'+pic.src+'" alt=""><figcaption>'+escape(pic.name)+'</figcaption></figure>':'';
+      }).join('')+'</div></section>').join('');
+      this.show('Camera views','graphics-preview',html+this.actions(back));this.listen(back);
+    }
+
     touchPreview() {
       const left=document.body.classList.contains('left-handed');
       const actions=[button(left?'Use right-handed layout':'Use left-handed layout',()=>{
@@ -1478,6 +1488,7 @@
           })),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
+        button('Compare camera views',()=>this.cameraPreviews()),
         button('Preview touch controls',()=>this.touchPreview()),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
           const left=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',left?'1':'0');}catch{}
