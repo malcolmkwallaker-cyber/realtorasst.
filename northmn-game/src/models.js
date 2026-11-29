@@ -142,6 +142,15 @@
       mesh.box(x - .70, 2.81, -3.44, 1.4, .033, .34, c('#f5ebce'), M.lamp);
       mesh.box(x - .70, 2.81, 2.56, 1.4, .033, .34, c('#f5ebce'), M.lamp);
     }
+    // Two opposing laser-tag vests flank the mint beam on the invitation poster.
+    mesh.box(3.48,1.25,1.137,.68,.89,.043,c('#49395c'));
+    for(const side of [-1,1]){
+      const x=3.81+side*.161,ink=c(side<0?'#7ad1c7':'#d2a5de');
+      mesh.box(x-.072,1.55,1.109,.144,.206,.024,ink);
+      mesh.box(x-.042,1.75,1.109,.084,.058,.024,ink);
+    }
+    mesh.box(3.55,1.96,1.11,.54,.046,.021,c('#e4dab9'));
+    for(const side of [-1,1])mesh.floor(3.62+side*.27,.029,.65,.15,.037,c('#afad93'));
     table(mesh, 3.72, 0, -1.93, 2.50, .93, .91);
     mesh.box(3.25, .98, -1.72, .59, .37, .052, charcoal);
     mesh.box(3.30, 1.02, -1.781, .47, .28, .018, c('#44665f'), M.lamp);
