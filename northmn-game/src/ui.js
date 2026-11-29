@@ -310,12 +310,18 @@
               const bought=career.purchase(item.id);g.changed(bought?item.name+' purchased.':'Insufficient funds.');this.phone('ledger');
             }));
           }
+          if (state.minute%1440<540 && !career.day.morningPrep) actions.push(button('Morning prep · review client priorities (15 min)',()=>{
+            if(career.day.morningPrep)return;
+            career.day.morningPrep=true;career.addTime(15);g.changed();
+            this.dialog('Morning briefing',[career.file.intake,career.file.guidance],[button('Open client file',()=>this.phone('deal'),true)]);
+          }));
           if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost),() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);
           break;
         }
       }
+      if(tab==='inbox' && career.state.minute%1440<540 && !career.day.morningPrep) html+='<p class="day-brief">Before 9 AM · Open Ledger for today’s client preparation.</p>';
       const hint = this.firstOpen('phone') ? '<p class="day-brief">Use Inbox to pick a client, Deal to book or negotiate, Team to call, and Ledger to check earnings.</p>' : '';
       this.show('Phone','phone',nav+hint+html);
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
