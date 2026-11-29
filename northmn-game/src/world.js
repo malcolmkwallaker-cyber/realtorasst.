@@ -1477,12 +1477,23 @@
       return actor.poseValue;
     }
 
-    actor(id,pose = 0,profile = ND.agents[id],gesture='') {
+    actor(id,pose = 0,profile = ND.agents[id],gesture='',seconds=0) {
+      const phone=id==='malcolm'?Models.phoneActivity(seconds):'';
+      if(phone && gesture!=='seated' && gesture!=='distance')gesture='';
       if(gesture==='distance')pose=Math.round(pose);
       else if(gesture)pose=0;
-      const key=id+':'+pose+':'+gesture;
-      if (!this.actorMeshes.has(key)) this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose,gesture)));
+      const key=id+':'+pose+':'+gesture+':'+phone;
+      if(!this.actorMeshes.has(key))this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose,gesture,phone)));
       return this.actorMeshes.get(key);
+    }
+
+    drawHandset(camera,seconds) {
+      const activity=Models.phoneActivity(seconds);
+      this.handsetViews??=new Map();
+      if(!this.handsetViews.has(activity))this.handsetViews.set(activity,this.renderer.upload(Models.phoneInHand(activity)));
+      const reach=.57,side=reach*camera.aspect*.54/camera.zoom,drop=reach*.63/camera.zoom;
+      const at=camera.eye.map((v,i)=>v+camera.forward[i]*reach+camera.right[i]*side-camera.up[i]*drop);
+      this.renderer.draw(this.handsetViews.get(activity),...at,Math.atan2(camera.forward[0],-camera.forward[2]));
     }
 
     testFixture(id,key) {
@@ -2202,7 +2213,7 @@
         const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
         const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
@@ -2267,8 +2278,9 @@
         const base=this.height(car.x,car.z)+.13;
         this.cockpitWheelViews??=new Map([[0,this.cockpit]]);
         const index=Math.round((car.steer||0)*3);
-        if(!this.cockpitWheelViews.has(index))this.cockpitWheelViews.set(index,render.upload(Models.cockpit(index/3)));
-        render.draw(this.cockpitWheelViews.get(index),car.x,base,car.z,car.yaw);
+        const handsFree=player.agent==='malcolm',key=handsFree?'phone:'+index:index;
+        if(!this.cockpitWheelViews.has(key))this.cockpitWheelViews.set(key,render.upload(Models.cockpit(index/3,handsFree)));
+        render.draw(this.cockpitWheelViews.get(key),car.x,base,car.z,car.yaw);
         this.drawRearview(car,base,seconds);
         const speed=String(Math.round(Math.abs(car.speed)*2.23694)).padStart(3,' ');
         for (let i=0;i<speed.length;i++) {
@@ -2279,7 +2291,7 @@
       }
       if (showPlayer) {
         const pose = this.stridePose(player,player.stride,seconds);
-        render.draw(this.actor(player.agent,pose),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
+        render.draw(this.actor(player.agent,pose,ND.agents[player.agent],'',seconds),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
       }
     }
   }

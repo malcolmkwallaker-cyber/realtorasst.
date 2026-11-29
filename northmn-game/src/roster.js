@@ -95,6 +95,11 @@
   };
 
   const personalBanter = {
+    malcolm: [
+      'One second, I promised a buyer the lockbox code. Sent. Where were we?',
+      'I put my coffee down to answer a text and now I need somebody to call my coffee.',
+      'Go ahead, I’m listening. I can send Liz that address without looking up.',
+    ],
     bridger: [
       'I’m fifteen minutes late because an entrance like mine needs a little suspense.',
       'If my name is going in the pricing report, make it the biggest thing on the page.',

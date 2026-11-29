@@ -29,7 +29,9 @@
         Models.beam(m,[side*.07,1.21,finishZ-1.19],[-side*.15,1.52,finishZ-1.18],.071,color('#bb694d'));
       }
       for(let j=0;j<26;j++)m.at((j%2?1:-1)*(6+rand()*14),-.08,9-rand()*41,rand()*6,()=>Models.pine(m,4+rand()*6,rand,true));
-      this.ground=renderer.upload(m);this.avatar=renderer.upload(Models.person(agent,0));
+      this.ground=renderer.upload(m);
+      this.avatars=new Map((agent.id==='malcolm'?['text','scroll','call']:['text']).map(activity=>
+        [activity,renderer.upload(Models.person(agent,0,'',activity))]));
       const patch=new Mesh();patch.ellipsoid(0,.003,0,.23,.007,.17,color('#b3c3cc'),-1,9,3);this.patch=renderer.upload(patch);
       const grain=new Mesh();grain.box(-.021,0,-.021,.042,.044,.042,fresh);this.grain=renderer.upload(grain);
       this.landings=[];this.best=0;this.notice('Aim for the grooves. Press Jump to cross the first gap.');
@@ -69,13 +71,13 @@
       const y=bank[2]+(a?(banks[a.to][2]-bank[2])*t+4*t*(1-t)*1.07:0);
       const next=banks[Math.min(4,this.index+1)][0];
       const cam=frame([this.x*.51,y+2.25,z+3.48],Math.atan2(next-this.x*.51,6.15),-.26,r.resize(),1.05);
-      r.begin(cam,this.clock,15*60,0);r.draw(this.ground);r.draw(this.avatar,this.x,y,z);
+      r.begin(cam,this.clock,15*60,0);r.draw(this.ground);r.draw(this.avatars.get(Models.phoneActivity(this.clock))||this.avatars.get('text'),this.x,y,z);
       for(const p of this.landings)r.draw(this.patch,p.x,p.y+.007,p.z);
       if(a && t<.42 && !matchMedia('(prefers-reduced-motion: reduce)').matches)for(let j=0;j<6;j++){
         const v=t/.42;r.draw(this.grain,a.startX+Math.cos(j)*.36*v,bank[2]+Math.sin(v*Math.PI)*.28,-this.index*spacing+Math.sin(j)*.35*v);
       }
     }
-    dispose(){for(const asset of [this.ground,this.avatar,this.patch,this.grain])this.renderer.release(asset);}
+    dispose(){for(const asset of [this.ground,...this.avatars.values(),this.patch,this.grain])this.renderer.release(asset);}
   }
   ND.SnowCourse=SnowCourse;
 })();

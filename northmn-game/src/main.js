@@ -1663,6 +1663,7 @@
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
+        if(onFoot && !this.walkCamera && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
         this.weatherOverlay();
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);

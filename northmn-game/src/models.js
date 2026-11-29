@@ -984,13 +984,17 @@
     return mesh;
   }
 
-  function cockpit(steer=0) {
+  function cockpit(steer=0,handsFree=false) {
     const mesh = new Mesh();
     const dash = c('#30373a');
     const cloth = c('#525651');
     const trim = c('#7a847c');
     mesh.box(-.948,.65,-1.45,1.896,.42,.55,dash,M.cloth);
     mesh.box(-.938,1.07,-1.42,1.876,.057,.51,dash,M.cloth);
+    if(handsFree){
+      mesh.box(-.128,1.126,-1.21,.038,.124,.042,charcoal);
+      handset(mesh,-.110,1.285,-1.19,0,true);
+    }
     mesh.box(-.698,1.13,-1.31,.60,.16,.23,dash);
     mesh.box(-.666,1.155,-1.075,.536,.105,.021,c('#182528'),M.glass);
     mesh.box(.028,1.173,-1.295,.216,.113,.105,dash);
@@ -1152,12 +1156,69 @@
     }
   }
 
-  function person(agent,step = 0,gesture = '') {
+  function phoneActivity(seconds) {
+    const cycle=seconds%12;
+    if(cycle>=8)return 'call';
+    return cycle%1.3<.42?'scroll':'text';
+  }
+
+  // The screen faces positive Z so it faces its owner when held in front of the chest.
+  function handset(mesh,x,y,z,yaw,call,distant=false) {
+    mesh.at(x,y,z,yaw,()=>{
+      const rim=c('#bc9465'),caseColor=c('#313b42');
+      mesh.box(-.047,-.080,-.010,.094,.160,.020,rim,M.paint);
+      mesh.box(-.043,-.076,-.014,.086,.152,.005,caseColor);
+      mesh.box(-.040,-.071,.011,.080,.142,.004,c(call?'#538884':'#7ca6b4'),M.lamp);
+      if(distant)return;
+      mesh.box(-.034,.040,-.019,.023,.026,.006,charcoal);
+      mesh.box(-.027,.049,-.021,.010,.010,.004,steel);
+      if(call){
+        mesh.ellipsoid(0,.015,.017,.021,.021,.003,c('#cce9d8'),M.lamp,8,4);
+        mesh.box(-.012,-.047,.016,.024,.010,.003,c('#d48271'),M.lamp);
+      }else{
+        mesh.box(-.032,.022,.016,.046,.019,.003,ivory,M.lamp);
+        mesh.box(-.005,-.003,.016,.038,.017,.003,c('#315954'),M.paint);
+      }
+    });
+  }
+
+  function phoneInHand(activity) {
+    const mesh=new Mesh(),skin=c('#c69173');
+    handset(mesh,0,0,0,-.10,activity==='call');
+    mesh.ellipsoid(.043,-.061,.003,.031,.053,.025,skin,M.skin,8,5);
+    const tip=activity==='scroll'?[.001,.017,.020]:[.022,-.014,.020];
+    beam(mesh,[.054,-.040,.020],tip,.019,skin,M.skin);
+    beam(mesh,[.051,-.090,0],[.084,-.155,.010],.061,c('#ada996'),M.garment);
+    return mesh;
+  }
+
+  function phoneArms(mesh,h,width,skin,sleeve,activity,step,distant) {
+    const call=activity==='call',swipe=activity==='scroll';
+    const shoulderY=1.25*h;
+    function arm(side,elbow,hand){
+      beam(mesh,[side*width*.92,shoulderY,0],elbow,.104,sleeve,M.garment);
+      beam(mesh,elbow,hand,.083,sleeve,M.garment);
+      mesh.ellipsoid(...hand,.041,.045,.037,skin,M.skin,distant?5:8,4);
+    }
+    if(call){
+      arm(1,[width+.076,1.13*h,-.071],[.145,1.51*h,-.031]);
+      arm(-1,[-width-.030,1.01*h,step*.038],[-width-.045,.82*h,step*.086]);
+      handset(mesh,.124,1.54*h,-.025,Math.PI/2,true,distant);
+    }else{
+      arm(-1,[-width-.019,1.042*h,-.052],[-.008,1.205*h,-.245]);
+      arm(1,[width+.023,1.06*h,-.039],[.104,1.206*h,-.235]);
+      handset(mesh,.041,1.257*h,-.267,-.16,false,distant);
+      if(!distant)beam(mesh,[.095,1.219*h,-.249],[swipe?.035:.059,(swipe?1.275:1.241)*h,-.250],.017,skin,M.skin);
+    }
+  }
+
+  function person(agent,step = 0,gesture = '',activity = 'text') {
     const mesh = new Mesh();
     const short = agent.style === 'small';
     const longBeard = agent.style === 'bald-long-beard';
     const heavy = agent.style === 'heavy';
-    const nod=gesture==='nod';if(nod)gesture='';
+    const usesPhone=agent.id==='malcolm';
+    const nod=!usesPhone && gesture==='nod';if(nod)gesture='';
     const seated=gesture==='seated';if(seated)gesture='file';
     const carryingTV = agent.id === 'brother-malcolm';
     mesh.ellipsoid(0,.014,0,.144,.006,.125,c('#655f54'),M.shade,8,3);
@@ -1174,6 +1235,7 @@
     const torso = heavy ? .363 : (agent.style === 'long' || agent.style === 'bob' || short ? .195 : .215)+(signature%11-5)*.0035;
     const distant=gesture==='distance';
     outfitMesh(mesh,agent,h,torso,heavy?.246:.141,jacket,denim,distant);
+    if(usesPhone)phoneArms(mesh,h,torso,skin,sleeve,activity,step,distant);
     if(distant){
       mesh.ellipsoid(0,1.548*h,-.006,.106,.143*h,.111,skin,M.skin,7,4);
       if(!longBeard && agent.style!=='bald')mesh.ellipsoid(0,1.643*h,.014,.110,.066,.111,hair,-1,7,3);
@@ -1184,7 +1246,7 @@
         const stride=step*side*.13;
         beam(mesh,[side*.10,.78*h,0],[side*.10,.105,stride],skirt?.101:.143,legCloth);
         mesh.box(side*.10-.072,.021,stride-.13,.144,.095,.23,shoe);
-        beam(mesh,[side*torso*.86,1.25*h,0],[side*(torso+.041),.84*h,-stride*.54],.105,sleeve);
+        if(!usesPhone)beam(mesh,[side*torso*.86,1.25*h,0],[side*(torso+.041),.84*h,-stride*.54],.105,sleeve);
       }
       return mesh;
     }
@@ -1197,6 +1259,7 @@
       beam(mesh,[x,.76*h,0],knee,leg*1.47,legCloth);
       beam(mesh,knee,[x,.126*h,-.022+stride],leg*1.32,legCloth);
       mesh.ellipsoid(...knee,leg*.86,.105*h,leg*.82,legCloth,M.garment,8,4);
+      if(usesPhone)continue;
       if (carryingTV) {
         mesh.ellipsoid(side*.239,1.12,-.018,.070,.178,.077,jacket,-1,10,6);
         beam(mesh,[side*.253,1.002,-.026],[side*.302,1.133,-.269],.095,jacket);
@@ -1259,6 +1322,7 @@
       mesh.ellipsoid(0,1.302,-.036,.083,.067,.089,scarf,-1,10,5);
       beam(mesh,[-.039,1.284,-.108],[.032,1.106,-.124],.042,scarf);
     }
+    const headStart=mesh.data.length;
     mesh.round(0, 1.268 * h, -.008, .066, .059, .236 * h, skin, -1, 8);
     mesh.ellipsoid(0, 1.55 * h, -.005, .101, .139 * h, .112, skin, -1, 14, 8);
     mesh.ellipsoid(0, 1.555*h, -.112, .027, .037, .037, skin, -1, 8, 5);
@@ -1313,6 +1377,14 @@
     } else if (heavy) {
       mesh.ellipsoid(0,1.454*h,-.062,.108,.096,.091,c('#8e8e88'),-1,12,7);
       mesh.ellipsoid(0,1.521*h,-.127,.067,.027,.034,hair,-1,10,5);
+    }
+    if(usesPhone && activity!=='call'){
+      const pitch=activity==='scroll'?.31:.27,cos=Math.cos(pitch),sin=Math.sin(pitch),pivot=1.39*h;
+      for(let i=headStart;i<mesh.data.length;i+=12){
+        const y=mesh.data[i+1]-pivot,z=mesh.data[i+2],ny=mesh.data[i+4],nz=mesh.data[i+5];
+        mesh.data[i+1]=pivot+y*cos+z*sin;mesh.data[i+2]=z*cos-y*sin;
+        mesh.data[i+4]=ny*cos+nz*sin;mesh.data[i+5]=nz*cos-ny*sin;
+      }
     }
     for(let i=0;i<mesh.data.length;i+=12)if(mesh.data[i+6]===skin[0] && mesh.data[i+7]===skin[1] && mesh.data[i+8]===skin[2])mesh.data[i+11]=M.skin;
     if(nod)for(let i=0;i<mesh.data.length;i+=12){const amount=Math.max(0,(mesh.data[i+1]-1.38*h)/.30);mesh.data[i+1]-=.026*amount;mesh.data[i+2]-=.032*amount;}
@@ -1437,6 +1509,6 @@
     return mesh;
   }
 
-  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
+  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, phoneActivity, phoneInHand, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
     officePorchLayout,swivelChair,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
 })();
