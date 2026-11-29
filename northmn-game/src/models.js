@@ -152,6 +152,11 @@
     mesh.box(3.55,1.96,1.11,.54,.046,.021,c('#e4dab9'));
     for(const side of [-1,1])mesh.floor(3.62+side*.27,.029,.65,.15,.037,c('#afad93'));
     table(mesh, 3.72, 0, -1.93, 2.50, .93, .91);
+    mesh.ellipsoid(4.79,.986,-2.00,.105,.016,.095,c('#7c7e6a'),M.paint,8,4);
+    mesh.round(4.79,.995,-2.00,.023,.020,.37,steel,-1,8);
+    mesh.round(4.79,1.34,-2.00,.127,.076,.157,c('#d9c9a0'),M.cloth,10);
+    mesh.round(4.79,1.337,-2.00,.102,.097,.019,c('#fbe5ba'),M.lamp,10);
+    mesh.box(2.55,.984,-2.33,.55,.004,.047,c('#c5bf9f'),M.paint);
     mesh.box(3.25, .98, -1.72, .59, .37, .052, charcoal);
     mesh.box(3.30, 1.02, -1.781, .47, .28, .018, c('#44665f'), M.lamp);
     mesh.box(3.51, .92, -1.72, .078, .12, .09, steel);
@@ -682,6 +687,7 @@
       window(mesh, s * w * .27 - windowWidth / 2, office ? .83 : .92, front, windowWidth, office ? 1.39 : 1.02,false,true);
       if(office){
         const x=s*w*.27-windowWidth/2;
+        mesh.box(x+.04,2.160,front-.043,windowWidth-.08,.040,.027,c('#8c9c9b'),M.glass);
         for(const edge of [x+.04,x+windowWidth-.07])mesh.box(edge,.85,front+.035,.027,1.36,.038,charcoal);
         for(let i=0;i<(s<0?4:2);i++)mesh.box(x+.05,2.17-i*.092,front+.12,windowWidth-.1,.052,.05,c('#b7b4a1'));
       }
