@@ -1,0 +1,95 @@
+'use strict';
+
+// Call in a disposable running career to reproduce the authored camera positions and presets.
+// Returns WebP data URLs and floor-plan coordinates for the static game.
+ND.captureArt = function captureArt(g) {
+  const out={};const r=g.renderer,w=g.world;
+  r.setQuality('high');r.resize();
+  const aspect=g.canvas.width/g.canvas.height;
+  function shot(lot,id,name,eye,look,{interior=false,snow=0,hour=13,zoom=1.08,actors=[],vehicle=null,truck=null,cockpit=false}={}){
+    const p=ND.toWorld(lot,eye[0],eye[2]),t=ND.toWorld(lot,look[0],look[2]);
+    const cam=ND.frame([p.x,lot.y+eye[1],p.z],Math.atan2(t.x-p.x,p.z-t.z),Math.atan2(look[1]-eye[1],Math.hypot(t.x-p.x,t.z-p.z)),aspect,zoom);
+    const dummy={...p,agent:'malcolm',yaw:lot.yaw}, car=vehicle||{x:p.x+1000,z:p.z+1000,yaw:lot.yaw,speed:0};
+    if(r.shadowMap)r.shadowMap.at=-Infinity;r.lightHour=undefined;
+    r.begin(cam,100,hour*60,0,center=>w.drawShadows(center,dummy,car,100,false),{world:true,snow,room:interior?lot:null});
+    w.draw(cam,dummy,car,100,false,cockpit);
+    for(const [profile,x,z,yaw] of actors){
+      const pt=ND.toWorld(lot,x,z);r.draw(w.actor(profile.id,0,profile),pt.x,lot.y,pt.z,lot.yaw+yaw);
+    }
+    if(truck){const pt=ND.toWorld(lot,truck[0],truck[1]);r.draw(w.truckMesh,pt.x,w.height(pt.x,pt.z),pt.z,lot.yaw+truck[2]);}
+    if(cockpit){const m=new ND.Mesh();m.box(-.16,1.18,-1.32,.32,.12,.024,ND.color('#45635a'));m.box(-.02,1.195,-1.293,.035,.071,.012,ND.color('#b9d7ac'),ND.SURFACE.lamp);
+      const panel=r.upload(m);r.draw(panel,car.x,w.height(car.x,car.z)+.06,car.z,car.yaw);r.release(panel);}
+    const evidence=w.evidence(lot,id);
+    const projected=evidence?ND.project(cam,[evidence.x,lot.y+evidence.markerHeight,evidence.z]):null;
+    const c=document.createElement('canvas');c.width=640;c.height=384;c.getContext('2d').drawImage(g.canvas,0,0,640,384);
+    return {id,name,eye:[eye[0],eye[2]],aim:[look[0],look[2]],marker:projected?.map(n=>Math.round(n*1000)/1000),src:c.toDataURL('image/webp',.79)};
+  }
+  for(const [i,lot] of Object.values(w.features).entries()){
+    const {id,w:width,d}=lot,z=-d/2,rear=d/2;
+    w.warm(lot.x,lot.z);w.unlocked.add(id);
+    const at=(...args)=>shot(lot,...args);
+    const off=[-8,-6,-10,-7,5,8][i];
+    const exterior=['Office approach','Front walk','Cabin and shared approach','West Howard frontage','Kennedy Drive entry','Hillside approach'][i];
+    const pics=[at('front',exterior,[off,1.67,z-11.2],[0,1.80,z+.22],{zoom:1.03})];
+    if(id==='office'){
+      pics.push(at('desk','Reception and signing desk',[-1.2,1.54,z+1.15],[3.74,.97,-1.93],{interior:true}));
+      pics.push(at('night','Porch after dusk',[2.6,1.67,z-6.8],[0,1.19,z],{hour:20.4}));
+    }else{
+      pics.push(at('living','Living room and front sash',[.40,1.50,lot.partitionZ-.28],[-width*.27,1.4,z+.4],{interior:true}));
+      const target=id==='cabin'?[.83,.57,z+.56]:id==='range'?[width/2-.32,1.21,z+3.96]:[width/2-1.42,.90,z+.55];
+      pics.push(at('kitchen',id==='cabin'?'Well tank':id==='range'?'Electrical service':'Kitchen and utilities',id==='cabin'?[.06,.98,z+1.98]:id==='range'?[width/2-1.65,1.19,z+3.70]:[.8,1.38,-.42],target,{interior:true}));
+      if(id==='ramble'){
+        pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
+        pics.push(at('outside','Rear outlet and grade',[-width/2+2.25,.94,rear+3.2],[-width/2+.67,.32,rear+.39],{zoom:.84}));
+      }else if(id==='hoyt'){
+        pics.push(at('rear','Rear door and latch-side jamb',[0,1.10,rear-2.85],[0,1.10,rear-.33],{interior:true,zoom:.91}));
+      }else if(id==='duluth'){
+        pics.push(at('rear','Retaining wall and level reference',[width/2+3.85,1.16,4.18],[width/2+.72,.49,.55],{zoom:1.10}));
+        pics.push(at('pane','Clear and failed side panes',[width/2+3.4,1.60,.15],[width/2,1.60,.15],{zoom:.91}));
+      }else if(id==='range'){
+        pics.push(at('rear','Back room threshold',[-.90,.86,rear-2.12],[-.22,.06,rear-.70],{interior:true}));
+        pics.push(at('roof','Chimney flashing and shingle courses',[4.65,5.35,1.53],[2.68,3.78,1.83],{zoom:.85}));
+      }else{
+        pics.push(at('rear','Seller’s drain-field sketch',[-.18,1.37,rear-2.03],[-.13,1.37,rear-.28],{interior:true}));
+        pics.push(at('winter','Cabin approach in winter',[off,1.67,z-11.2],[0,1.80,z+.22],{snow:1,zoom:1.03}));
+      }
+    }
+    if(id==='office'){
+      pics.push(at('closing','Signing table · completed file',[-1.85,1.77,1.62],[-.12,1.17,3.23],
+        {interior:true,actors:[[ND.visitors.ramble,.72,3.89,-.40],[ND.agents.liz,-1.08,3.52,.61]]}));
+      for(const mode of ['low','medium','high']){
+        r.setQuality(mode);r.resize();
+        pics.push(at('preset-'+mode,'Office porch · '+mode,[3.7,1.67,z-7.7],[0,1.53,z+.13],{hour:17.0}));
+      }
+      const outside=ND.toWorld(lot,0,z-10.8);const ry=w.height(outside.x,outside.z)-lot.y;
+      const parked={...outside,yaw:lot.yaw+Math.PI/2,speed:0};
+      const seat=ND.toWorld(parked,-.427,-.19),seatLocal=ND.local(lot,seat.x,seat.z);
+      pics.push(at('cockpit','Snowy Pokegama approach',[seatLocal[0],ry+1.66,seatLocal[1]],
+        [seatLocal[0]+14,ry+.90,seatLocal[1]],{vehicle:parked,cockpit:true,snow:1,zoom:1.04}));
+      pics.push(at('truck','Logging truck on the office approach',[-10,1.3,z-4],[0,2,z-10.5],{truck:[0,z-10.5,Math.PI/2],zoom:.98}));
+    }else if(id==='range'){
+      for(const mode of ['low','medium','high']){
+        r.setQuality(mode);r.resize();pics.push(at('preset-'+mode,'Roof flashing · '+mode,[4.65,5.35,1.53],[2.68,3.78,1.83],{zoom:.85}));
+      }
+    }
+    if(id==='duluth'){
+      const town=w.townStops['Canal Park']||lot;
+      const body={rings:w.geo.bodies.filter(b=>b.name==='Lk Superior' || b.name==='Superior Bay').flatMap(b=>b.rings)};
+      if(body){
+        let best=null,score=Infinity;
+        for(const ring of body.rings)for(let j=0;j<ring.length;j+=2){
+          const x=ring[j],z=ring[j+1],dist=Math.hypot(x-town.x,z-town.z);
+          if(dist>2400 || dist>=score)continue;
+          const road=w.geo.nearest(x,z,120);
+          if(road && road.distance>8){score=dist;best={x,z,road};}
+        }
+        if(best){const road=best.road;w.warm(road.x,road.z);
+          const station={id:'vista',x:road.x,z:road.z,y:w.height(road.x,road.z),yaw:0};
+          pics.push(shot(station,'lake','Lake Superior from the road',[0,1.67,0],[best.x-road.x,1.42,best.z-road.z],{hour:9,zoom:1.03}));
+        }
+      }
+    }
+    out[id]=pics;
+  }
+  return out;
+};

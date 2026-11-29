@@ -518,6 +518,19 @@ ND.listingPhotos={
         0.15
       ],
       "src": "assets/photos/duluth-pane.webp"
+    },
+    {
+      "id": "lake",
+      "name": "Lake Superior from the road",
+      "eye": [
+        0,
+        0
+      ],
+      "aim": [
+        -35.657239819003735,
+        16.890271493211912
+      ],
+      "src": "assets/photos/duluth-lake.webp"
     }
   ]
 };

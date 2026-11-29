@@ -1316,6 +1316,17 @@
       this.content.querySelector('.dialog-copy').prepend(result);
     }
 
+    sceneBook(index=0) {
+      const shots=[['office','front'],['cabin','front'],['duluth','pane'],['hoyt','rear'],['duluth','lake'],
+        ['office','night'],['office','desk'],['office','truck'],['office','cockpit'],['office','closing']];
+      const [id,key]=shots[index],pic=ND.listingPhotos[id].find(p=>p.id===key);
+      const actions=[button('Back to graphics',()=>this.graphics()),button('Previous view',()=>this.sceneBook((index+shots.length-1)%shots.length)),
+        button('Next view',()=>this.sceneBook((index+1)%shots.length),true)];
+      this.show(pic.name,'album','<figure class="survey-image"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"><figcaption>'+escape(pic.name)+' · '+(index+1)+' / '+shots.length+'</figcaption></figure>'+this.actions(actions));
+      if(key==='rear' && id==='hoyt')this.content.querySelector('figure').after(this.thermalEvidence());
+      this.listen(actions);
+    }
+
     graphics() {
       const g = this.game;
       const mode=g.renderer.quality;
@@ -1334,6 +1345,7 @@
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
             g.frameDirty=true;this.graphics();
           })),
+        button('Northland scene gallery',()=>this.sceneBook()),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
           const left=document.body.classList.toggle('left-handed');try{localStorage.setItem('north-desk-left-handed',left?'1':'0');}catch{}
           this.graphics();
@@ -1342,6 +1354,13 @@
         button(golden?'Golden hour · Active':'Golden hour',() => { g.setLighting('golden'); this.graphics(); }),
         button('Done',() => this.close()),
       ]);
+      for(const [id,alt] of [['office','Office porch'],['range','Flashing detail']]){
+        const photo=ND.listingPhotos[id].find(p=>p.id==='preset-'+mode);
+        if(!photo)continue;
+        const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');
+        figure.className='preset-preview';image.src=photo.src;image.alt=alt;caption.textContent=alt+' · '+g.renderer.qualityLabel;
+        figure.append(image,caption);this.content.querySelector('.dialog-copy').append(figure);
+      }
     }
 
     dailyReport(report,next) {
