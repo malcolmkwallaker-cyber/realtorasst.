@@ -949,7 +949,10 @@
       const stride = step*side*.15;
       mesh.ellipsoid(x,.076+Math.max(0,stride)*.28,-.044+stride,heavy?.113:.087,.071,.153,shoe,-1,8,4);
       const leg = heavy ? .133 : .091;
-      mesh.ellipsoid(x,.47*h,stride*.47,leg,.37*h,leg,denim,-1,8,4);
+      const knee=[x,.40*h+Math.max(0,stride)*.13,stride*.58-.021];
+      beam(mesh,[x,.76*h,0],knee,leg*1.47,denim);
+      beam(mesh,knee,[x,.126*h,-.022+stride],leg*1.32,denim);
+      mesh.ellipsoid(...knee,leg*.86,.105*h,leg*.82,denim,M.cloth,8,4);
       if (carryingTV) {
         mesh.ellipsoid(side*.239,1.12,-.018,.070,.178,.077,jacket,-1,10,6);
         beam(mesh,[side*.253,1.002,-.026],[side*.302,1.133,-.269],.095,jacket);
@@ -957,6 +960,7 @@
       } else {
         mesh.ellipsoid(side*torso*.91,1.201*h,-.008,.058,.083*h,.066,jacket,9,5);
         mesh.ellipsoid(side*(torso+.034),1.04*h,-.015-stride*.40,heavy?.105:.064,.27*h,heavy?.11:.068,jacket,-1,8,5);
+        mesh.round(side*(torso+.034),.831*h,-.024-stride*.59,.055,.061,.035*h,jacket.map(v=>v*.74),M.cloth,8);
         mesh.ellipsoid(side*(torso+.038),.795*h,-.026-stride*.67,heavy?.060:.048,.078*h,.041,skin,-1,8,5);
       }
     }
