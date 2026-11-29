@@ -112,7 +112,10 @@
       this.world = world;
       const renderer = world.renderer;
       const question = renderer.upload(mysteryBlock());
-      this.meshes = {
+      const folder=new Mesh();
+      folder.box(-.18,0,-.12,.36,.025,.24,gold);
+      folder.box(-.16,.026,-.11,.30,.008,.20,cream);
+      this.meshes = { folder:renderer.upload(folder),
         coffee:question, approval:question, septic:question,
         coin:renderer.upload(coin()),
         star:renderer.upload(token(new Mesh(),outline(10,.75,.36),.13,gold,color('#b67328'),M.lamp)),
@@ -127,7 +130,7 @@
       this.shack = { ...shack,y:world.height(shack.x,shack.z),kind:'shack' };
       this.rooms = [['ramble','approval'],['cabin','septic']].map(([site,kind]) => {
         const lot = world.features[site];
-        return { ...toWorld(lot,1.63,1.70),id:site+'-'+kind,site,kind,y:lot.y+1.37 };
+        return { ...toWorld(lot,lot.w/2-2.38,-1.11),id:site+'-'+kind,site,kind,y:lot.y+.84,yaw:lot.yaw };
       });
       this.road = [];
       this.stops = {};
@@ -175,14 +178,14 @@
     draw(camera, career, car, seconds, carView) {
       const renderer = this.world.renderer;
       for (const item of this.items) {
-        const fixed = item.kind==='shack' || item.kind==='snow';
+        const fixed = item.site || item.kind==='shack' || item.kind==='snow';
         if (Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2]) > 95 ||
             !visibleFrom(camera,item.x,item.z,fixed?2.3:1.1) ||
             (item.id && !this.available(item,career))) continue;
         const spin = item.kind==='coin' ? 3.7 : 1.35;
         const bob = fixed ? 0 : Math.sin(seconds*2.5+item.x*.12)*.11;
         const yaw = fixed ? item.yaw : seconds*spin+item.z*.13;
-        renderer.draw(this.meshes[item.kind],item.x,item.y+bob,item.z,yaw);
+        renderer.draw(this.meshes[item.site?'folder':item.kind],item.x,item.y+bob,item.z,yaw);
       }
       if (!carView && career.state.arcade.star>0 &&
           Math.hypot(car.x-camera.eye[0],car.z-camera.eye[2])<100 && visibleFrom(camera,car.x,car.z,3)) {

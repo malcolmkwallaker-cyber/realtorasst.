@@ -859,7 +859,7 @@
         add(this.arcade.shackDoor,2.1,'Open the ice-fishing shack',() => this.ui.warpShack());
       }
       const prize = this.arcade.roomAt(p,c);
-      if (prize) add(prize,1.5,'Open mystery block',() => this.collectPrize(prize));
+      if (prize) add(prize,1.5,'Read inspection folder',() => this.collectPrize(prize));
       if (!inside) {
         if (stage==='booked' || (stage==='schedule' && !r.unlocked)) {
           objective(doorAt(s),3.45,stage==='booked'?'Open lockbox':'Check property lockbox',() => this.ui.lockbox());
