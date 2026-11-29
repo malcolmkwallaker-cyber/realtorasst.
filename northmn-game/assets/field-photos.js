@@ -166,7 +166,7 @@ ND.listingPhotos={
       ],
       "marker": [
         0.507,
-        0.557
+        0.558
       ],
       "src": "assets/photos/ramble-living.webp"
     },
@@ -199,8 +199,8 @@ ND.listingPhotos={
         3.82
       ],
       "marker": [
-        0.543,
-        0.594
+        0.544,
+        0.598
       ],
       "src": "assets/photos/ramble-rear.webp"
     },
@@ -257,10 +257,23 @@ ND.listingPhotos={
         -4.039999999999999
       ],
       "marker": [
-        0.458,
-        0.55
+        0.455,
+        0.556
       ],
       "src": "assets/photos/cabin-kitchen.webp"
+    },
+    {
+      "id": "lane",
+      "name": "Shared approach from the porch",
+      "eye": [
+        0.08,
+        -5.279999999999999
+      ],
+      "aim": [
+        -6.800000000000001,
+        -11.02
+      ],
+      "src": "assets/photos/cabin-lane.webp"
     },
     {
       "id": "rear",
@@ -349,8 +362,8 @@ ND.listingPhotos={
         3.5999999999999996
       ],
       "marker": [
-        0.507,
-        0.52
+        0.508,
+        0.525
       ],
       "src": "assets/photos/range-rear.webp"
     },
@@ -450,10 +463,23 @@ ND.listingPhotos={
         -3.6000000000000005
       ],
       "marker": [
-        0.773,
+        0.771,
         0.4
       ],
       "src": "assets/photos/hoyt-kitchen.webp"
+    },
+    {
+      "id": "hall",
+      "name": "Hall opening and second bedroom",
+      "eye": [
+        -0.43,
+        -3.4600000000000004
+      ],
+      "aim": [
+        0.27,
+        1.73
+      ],
+      "src": "assets/photos/hoyt-hall.webp"
     },
     {
       "id": "rear",
