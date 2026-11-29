@@ -416,7 +416,11 @@
         float local=1.-smoothstep(.10,.28,abs(fract(vUV.y*2.65)-.49));
         vec2 cell=vPosition.xz*.64;float web=abs(fract(cell.x+sin(cell.y*3.0)*.15)-.5);
         float crack=(1.-smoothstep(.006,.028+fwidth(cell.x),web))*local*smoothstep(.60,.79,noise(vPosition.xz*.083))*(1.-smoothstep(9.,44.,dist));
-        lit*=(1.-uRain*.28)*(1.-seam*.28-crack*.22);
+        float ribbon=abs(sin(vPosition.x*.46+vPosition.z*.67+.70*sin(vPosition.z*.91)+.22*sin(vPosition.x*1.94)));
+        float tar=(1.-smoothstep(.009,.031+fwidth(ribbon),ribbon))*smoothstep(.63,.75,noise(vPosition.xz*.075))*(1.-smoothstep(11.,48.,dist));
+        lit=mix(lit,lit*vec3(.58,.56,.54),tar*.65);
+        lit*=(1.-uWetness*.28)*(1.-seam*.28-crack*.22);
+        lit=mix(lit,vec3(dot(lit,vec3(.26,.56,.18)))*vec3(.94,.98,.99),.13*smoothstep(.04,.30,length(fwidth(vPosition.xz))));
       }else if(vMaterial==8){
         lit*=1.-uRain*.22;
         lit*=.94+.13*noise(vPosition.xz*.33);
