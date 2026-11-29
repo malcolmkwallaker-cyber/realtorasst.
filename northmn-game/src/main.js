@@ -320,25 +320,33 @@
       this.frameDirty = true;
     }
 
-    startTag() {
+    startTag(snow=false) {
       if (!this.started || this.transit || this.tag) return;
       this.save();
       this.ui.close(false);
       this.keys.clear();
       this.sound.update({ moving:false,driving:false,rain:0,stride:this.player.stride,speed:0,indoors:true,paved:true });
-      this.tag = new ND.LaserTag(this.renderer,this.sound);
+      const hud=byId('tag-hud');hud.classList.toggle('snow-course',snow);
+      hud.setAttribute('aria-label',snow?'Snowbank course':'Tanya’s laser tag');
+      hud.querySelector('h2').textContent=snow?'Snowbank course':'Tanya’s Laser Tag';
+      hud.querySelector('.tag-heading span').textContent=snow?'Grand Rapids · Ice shack':'Tanya Sage';
+      hud.querySelector('.tag-score > span').hidden=snow;
+      byId('tag-exit').lastChild.textContent=snow?' Return to work':' Leave match';
+      byId('tag-fire').lastChild.textContent=snow?' Jump':' Fire';
+      byId('tag-score').textContent=snow?'0 / 4 landings':'0 / 5 tagged';
+      this.tag = snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
       this.frameDirty = true;
       byId('toast').hidden = true;
       byId('rain').hidden = true;
       byId('hud').hidden = true;
       byId('tag-hud').hidden = false;
-      this.canvas.setAttribute('aria-label','Tanya’s 3D laser-tag arena');
+      this.canvas.setAttribute('aria-label',snow?'3D snowbank course':'Tanya’s 3D laser-tag arena');
       this.canvas.focus({preventScroll:true});
     }
 
     endTag(showResult) {
       if (!this.tag) return;
-      const { tagged, rivals } = this.tag;
+      const { tagged, rivals, snow, hops } = this.tag;
       this.tag.dispose();
       this.tag = null;
       this.frameDirty = true;
@@ -349,7 +357,8 @@
       this.canvas.setAttribute('aria-label','North Desk 3D world');
       this.canvas.focus({preventScroll:true});
       this.updateHUD(true);
-      if (showResult) this.ui.tagResult(tagged,rivals.length);
+      if (showResult && snow)this.ui.courseResult(hops);
+      else if (showResult)this.ui.tagResult(tagged,rivals.length);
     }
 
     attach() {

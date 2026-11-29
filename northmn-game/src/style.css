@@ -15,6 +15,10 @@
 #pickup-receipt small {font-variant-numeric:tabular-nums;margin-left:.5rem}
 #pickup-receipt progress {display:block;width:100%;height:.29rem;accent-color:#dcb760;margin-top:.26rem}
 @media(max-width:600px){#pickup-receipt{font-size:.76rem;top:7.8rem;right:.4rem;max-width:55vw}}
+.course-plan {display:flex;align-items:center;justify-content:space-around;gap:5px;background:#354e59;padding:1.6rem .7rem;border-radius:.5rem}
+.course-plan span {display:grid;place-items:center;width:16%;height:1.5rem;border-radius:50%;background:#e2ebe6;color:#244451;border-bottom:4px solid #a0bac4}
+.snow-course .tag-reticle,.snow-course #tag-vests {display:none}
+.snow-course .tag-heading,.snow-course .tag-score {background:#293f4aef}
 .map-limit {outline:3px solid #e7bc73;outline-offset:-3px}
 #local-map[data-free='yes']::before {content:'◇ ';color:#eccc8e}
 .map-buttons button:active {transform:translateY(1px);background:#53685b}

@@ -1299,7 +1299,20 @@
       const available = ND.arcadeDestinations.filter((name) => this.game.world.townStops[name]);
       this.dialog('Ice-fishing shack',[
         'Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
-      ],available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])));
+      ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Snowbank course',()=>this.snowInvite())]);
+    }
+
+    snowInvite() {
+      this.dialog('Snowbank course',['Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
+        button('Start the course',()=>this.game.startTag(true),true),button('Back to the shack',()=>this.warpShack())]);
+      const plan=document.createElement('div');plan.className='course-plan';plan.setAttribute('aria-label','Four jumps. The second landing is left and the third is right.');
+      for(const [i,x] of [0,.48,-.63,.75,.06].entries()){const bank=document.createElement('span');bank.style.transform='translateY('+(-x*12)+'px)';bank.textContent=i===4?'⚑':String(i);plan.append(bank);}
+      this.content.querySelector('.dialog-copy').prepend(plan);
+    }
+
+    courseResult(hops) {
+      this.dialog('Crossed stakes',['Four landings in '+hops+' jumps. Your workday resumes at the ice shack.'],[
+        button('Return to work',()=>this.close(),true),button('Run again',()=>this.game.startTag(true))]);
     }
 
     tagInvite() {
