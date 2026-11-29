@@ -180,14 +180,19 @@
           const rank=(town)=>['Grand Rapids','Duluth','Hibbing','Virginia','Tower'].includes(town.name)?0:1;
           return rank(a)-rank(b);
         });
+        const selectedStop=view.stops?.find(p=>p.active);
         for (const t of towns) {
           if (!onScreen(t) || (view.zoom>180 && !['Grand Rapids','Hibbing','Virginia','Duluth','Tower','Grand Marais','International Falls'].includes(t.name))) continue;
+          if(selectedStop && selectedStop.label!==t.name && Math.hypot(x(t.x)-x(selectedStop.x),z(t.z)-z(selectedStop.z))<20 && view.zoom>100)continue;
+          ctx.globalAlpha=['Grand Rapids','Duluth','Hibbing','Virginia','Tower'].includes(t.name)?1:ND.clamp((190-view.zoom)/28,.18,1);
           ctx.fillStyle='#e1d5b6';
           ctx.beginPath();
           ctx.arc(x(t.x),z(t.z),2.2,0,2*Math.PI);
           ctx.fill();
           label(t.name,x(t.x)+6,z(t.z)+4,palette.label,'650',11);
         }
+        ctx.globalAlpha=1;
+        if(view.zoom>380)label('NORTHERN MINNESOTA',16,23,'#c0c9ad','600',10);
         for (const b of waterLabels) {
           label(b.name, x((b.bounds[0]+b.bounds[2])/2), z((b.bounds[1]+b.bounds[3])/2),'#b0ced0','500',10);
         }
@@ -206,7 +211,7 @@
             if(path.length<2 || span<60)continue;
             ctx.font=(road.type<2?'600 ':'500 ')+'10px system-ui';
             const letters=Array.from(road.name),widths=letters.map(c=>ctx.measureText(c).width),width=widths.reduce((a,b)=>a+b,0);
-            if(span<width+24)continue;
+            if(span<width+(road.type<2?45:32))continue;
             let seg=1;
             const sample=d=>{
               while(seg<path.length-1 && path[seg].d<d)seg++;
