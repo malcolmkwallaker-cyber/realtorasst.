@@ -759,7 +759,7 @@
 
     showingDelay() {
       const r = this.record;
-      if (r.stage!=='booked' || !Number.isFinite(r.showAt) || r.rivalVisit===r.showAt) return null;
+      if (r.stage!=='booked' || !Number.isFinite(r.showAt) || r.rivalVisit===r.showAt || r.verifiedFor===r.showAt) return null;
       const fileNumber = files.indexOf(this.file)+1;
       const roll = ND.rng(this.state.seed^Math.imul(r.showAt,0x9e3779b9)^Math.imul(fileNumber,0x85ebca6b));
       if (roll()>=.48) return null;

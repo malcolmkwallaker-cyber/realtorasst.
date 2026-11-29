@@ -394,6 +394,9 @@
         } else if (career.state.minute<r.showAt && !career.showingConflict(r.showAt,career.coveringAgent)) {
           actions.push(button('Ask '+career.role(career.coveringAgent)+' to cover',() => this.delegate()));
         }
+        if (!r.coveredBy && r.verifiedFor!==r.showAt) actions.push(button('Confirm address and access · 2 min',()=>{
+          r.verifiedFor=r.showAt;career.addTime(2);g.changed('Address, access and appointment confirmed with the client.');this.phone('deal');
+        }));
         actions.push(navigate(f.id,'Set showing route'));
       }
       if (r.stage === 'tour') {
