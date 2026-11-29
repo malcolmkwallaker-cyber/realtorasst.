@@ -241,7 +241,7 @@
     uniform sampler2D uSign;
     uniform sampler2D uPlate, uStreetLetters;
     uniform sampler2D uShadow;
-    uniform vec3 uEye, uShadowCenter;
+    uniform vec3 uEye, uShadowCenter,uForward;
     uniform vec3 uHeadlight, uBeam;
     uniform vec3 uRoomCenter;
     uniform vec2 uRoomAxis, uRoomHalfSize;
@@ -542,6 +542,10 @@
       if(vMaterial==-13)lit=paint*(1.-.44*uDay);
       if (vMaterial == -3) lit = paint * (1.04-.045*uDay)*(1.-uMist*smoothstep(20.,140.,dist)*.20);
       if(vMaterial==-8 && !indoors)lit=max(lit,paint*(.64+.16*uDay));
+      if((vMaterial==-8 || vMaterial==-14) && !indoors){
+        float peripheral=(1.-smoothstep(.63,.94,dot(dir,uForward)))*smoothstep(36.,115.,dist);
+        lit=mix(lit,uHaze,peripheral*.40);
+      }
       if (!indoors) {
         if(vMaterial==3 || vMaterial==6){float lobe=pow(max(0.,dot(reflect(dir,n),uSun)),vMaterial==3?13.:28.);lit+=vec3(.06,.055,.046)*lobe*uDay*sun*(vMaterial==3?.36:1.);}
         if(vMaterial==10)lit+=paint*vec3(.055,.045,.024)*smoothstep(.32,.87,n.y)*uDay*(1.-uRain);
