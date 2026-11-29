@@ -823,7 +823,7 @@
       const elapsed=Math.max(0,seconds-(this.lightTime??seconds));
       const delta=((goalHour-(this.lightHour??goalHour)+36)%24)-12;
       const hour=world && this.lightHour!==undefined?(this.lightHour+delta*(1-Math.exp(-elapsed*3.1))+24)%24:goalHour;
-      if(world){this.lightTime=seconds;this.lightHour=hour;}
+      if(world){this.lightTime=seconds;this.lightHour=hour;this.snowCover=snow;}
       const solar = Math.sin((hour - 5.9) / 14.8 * Math.PI);
       const day = ND.clamp(solar * 2.6 + .15, .18, 1);
       const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

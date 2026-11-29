@@ -1527,6 +1527,7 @@
             visibleFrom(camera,lot.x,lot.z,lot.radius)) render.draw(lot.mesh);
       }
       const office=this.features.office;
+      if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
         this.boardChips??=new Map();
@@ -1546,6 +1547,38 @@
       }
       this.drawPeopleAndVehicles(player,car,seconds,showPlayer,carView,
         (x,z,radius) => visibleFrom(camera,x,z,radius));
+    }
+
+    drawWinterApproach(lot) {
+      if(!lot.winterMesh){
+        const m=new Mesh(),ice=color('#a8bdc5'),fresh=color('#e0e8e6'),slush=color('#857f72');
+        const park=lot.parking,step=toWorld(lot,0,-lot.d/2-(lot.type==='office'?3.18:1.66));
+        const len=Math.max(.1,Math.hypot(step.x-park.x,step.z-park.z));
+        const yaw=Math.atan2(step.x-park.x,park.z-step.z);
+        for(let i=1;i<len/.57;i++){
+          const t=i*.57/len,side=i%2?-.095:.095;
+          const at={x:park.x+(step.x-park.x)*t,z:park.z+(step.z-park.z)*t,yaw};
+          const p=toWorld(at,side,0);
+          m.at(p.x,this.height(p.x,p.z)+.012,p.z,yaw+side*.54,()=>{
+            m.ellipsoid(0,.005,-.055,.046,.009,.077,ice,-1,6,3);
+            m.ellipsoid(0,.005,.061,.042,.008,.043,ice,-1,6,3);
+          });
+        }
+        for(const side of [-1,1])for(let i=0;i<8;i++){
+          const p=toWorld(park,side*(3.34+.13*Math.sin(i*1.62)),i*.93-3.4);
+          const y=this.height(p.x,p.z);
+          m.at(p.x,y,p.z,park.yaw,()=>{
+            m.ellipsoid(0,.061,0,.49,.23,.81,slush,-1,7,4);
+            m.ellipsoid(side*.052,.136,0,.46,.23+(i%3)*.04,.77,i%3===2?ice:fresh,-1,9,4);
+          });
+        }
+        for(const x of [-.75,.75])for(let i=0;i<6;i++){
+          const p=toWorld(park,x,-3+i);
+          m.at(p.x,this.height(p.x,p.z)+.017,p.z,park.yaw,()=>m.floor(-.15,0,-.49,.3,.98,color(i%3?'#b5c3c4':'#c3cbca')));
+        }
+        lot.winterMesh=this.renderer.upload(m);
+      }
+      this.renderer.draw(lot.winterMesh);
     }
 
     drawEntryDoor(entry,seconds) {
@@ -1593,7 +1626,7 @@
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
           else if(person.id==='bridger' && cycle<-.46)gesture='watch';
           else if(person.id==='liz' || person.id==='inspector')gesture='file';
-          else if(person===this.visitor && !person.indoor && this.renderer.weather?.snow && cycle<0)gesture='cold';
+          else if(person===this.visitor && !person.indoor && this.renderer.snowCover>.2 && cycle<0)gesture='cold';
           else if(d>2.6 && cycle>.64)gesture='phone';
         }
         const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
