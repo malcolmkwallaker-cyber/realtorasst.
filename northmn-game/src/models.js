@@ -688,7 +688,7 @@
     const longBeard = agent.style === 'bald-long-beard';
     const heavy = agent.style === 'heavy';
     const carryingTV = agent.id === 'brother-malcolm';
-    const h = short ? .78 : heavy ? 1.065 : agent.id === 'gaige' ? 1.045 : 1;
+    const h = short ? .78 : heavy ? 1.065 : agent.id === 'gaige' ? 1.045 : agent.id==='parker'?1.08:agent.id==='inspector'?.95:1;
     const jacket = c(agent.shirt);
     const hair = c(agent.hair);
     const skin = c(agent.skin || '#c69173');
@@ -735,6 +735,13 @@
       mesh.box(-.290,1.051,-.333,.580,.305,.009,c('#2b3b44'),M.glass);
       mesh.box(-.168,1.108,-.243,.336,.171,.029,c('#45484b'));
       mesh.box(.260,1.038,-.334,.014,.007,.008,c('#73c4a7'),M.lamp);
+    }
+    if (agent.id==='inspector') {
+      mesh.box(-.19,1.03*h,-.140,.38,.038,.019,c('#ecc35a'));
+      mesh.box(-.16,.85*h,-.135,.32,.105,.06,c('#735037'),M.cloth);
+    } else if (agent.id==='parker') {
+      mesh.box(-.025,1.10*h,-.145,.050,.19,.020,c('#853a43'));
+      mesh.box(.067,1.18*h,-.127,.065,.027,.015,ivory);
     }
     if (agent.id === 'tanya') {
       const scarf = c('#f1d9b7');
