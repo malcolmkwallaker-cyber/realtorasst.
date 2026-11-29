@@ -66,6 +66,7 @@ ND.captureArt = function captureArt(g) {
         pics.push(at('agreement','Shared lane on the tourable lots',eye,look,{zoom:1.08,laneSurvey:true}));
       }
       if(id==='ramble'){
+        pics.push(at('corner','Front room and street from the inner corner',[width/2-.66,1.60,lot.partitionZ-.33],[-width*.25,1.27,z+.08],{interior:true,zoom:1.32}));
         pics.push(at('rear','Basement landing and high water line',[-.16,1.18,rear-2.50],[-.28,.84,rear-.23],{interior:true,zoom:1.12}));
         lot.cabinetAngle=1.44;lot.cabinetTime=100;
         pics.push(at('trap','Sink, open cabinet and dry trap',[width/2-1.36,.70,z+2.24],[width/2-1.24,.64,z+.60],{interior:true,zoom:1.20}));

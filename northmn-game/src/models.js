@@ -450,7 +450,7 @@
     const lampZ = -d/2+1.89;
     mesh.round(lampX,.014,lampZ,.17,.15,.03,steel,-1,10);
     mesh.round(lampX,.041,lampZ,.024,.024,1.42,steel,-1,8);
-    mesh.round(lampX,1.43,lampZ,.195,.122,.25,c('#ecd7b2'),M.cloth,12);
+    mesh.round(lampX,1.43,lampZ,.165,.108,.25,c('#ecd7b2'),M.cloth,12);
     mesh.round(lampX,1.447,lampZ,.155,.155,.025,c('#ffecd0'),M.lamp,12);
     mesh.round(lampX,1.432,lampZ,.14,.103,.052,c('#f8d897'),M.lamp,12);
     mesh.ellipsoid(lampX,1.449,lampZ,.046,.052,.046,c('#fff3ce'),M.lamp,8,4);
