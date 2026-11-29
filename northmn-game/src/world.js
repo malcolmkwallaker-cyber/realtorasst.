@@ -666,7 +666,6 @@
 
     terrain(mesh, x0, z0, size, steps, background) {
       const n = size / steps;
-      const r = rng(Math.floor(x0 * 1327 + z0 * 263));
       const heights = [];
       const nearby = Object.values(this.features).map(lot=>({lot,r:Math.hypot(lot.w,lot.d)/2}))
         .filter(({lot,r})=>lot.x+r>x0 && lot.z+r>z0 && lot.x-r<x0+size && lot.z-r<z0+size);
@@ -685,12 +684,17 @@
           const k = j * (steps + 1) + i;
           const [a,b,c,d] = [heights[k],heights[k+1],heights[k+steps+2],heights[k+steps+1]];
           const rocky = Math.abs(c[1]-a[1]) > n * .44;
-          const tint = background ? shades[0] : shades[Math.floor(r()*4)];
+          const patch=.5+.25*Math.sin((a[0]+a[2])*.0051)+.25*Math.cos((a[0]-a[2])*.0087);
+          const tint=[.81+patch*.09,.84+patch*.075,.75+patch*.068];
           const material = rocky ? M.granite : M.grass;
           const foundations = nearby.filter(({lot,r})=>
             lot.x+r>a[0] && lot.z+r>a[2] && lot.x-r<c[0] && lot.z-r<c[2]);
           if (!foundations.length) {
-            mesh.quad(d,c,b,a,tint,material,n/4.8,n/4.8);
+            const normal=([x,,z])=>{
+              const gx=this.geo.height(x+4,z)-this.geo.height(x-4,z),gz=this.geo.height(x,z+4)-this.geo.height(x,z-4);
+              const len=Math.hypot(gx,8,gz);return [-gx/len,8/len,-gz/len];
+            };
+            mesh.quad(d,c,b,a,tint,material,n/4.8,n/4.8,[d,c,b,a].map(normal));
             continue;
           }
           for (const face of [[d,c,b],[d,b,a]]) {
