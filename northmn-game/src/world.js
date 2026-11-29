@@ -961,6 +961,17 @@
       }
     }
 
+    stridePose(actor,phase,seconds) {
+      if (actor.poseAt===seconds) return actor.poseValue;
+      const dt=Math.min(.12,Math.max(0,seconds-(actor.poseAt??seconds)));
+      const target=actor.walking?Math.sin(phase):0;
+      const pose=(actor.strideBlend||0)+(target-(actor.strideBlend||0))*(1-Math.exp(-dt*(actor.walking?18:8)));
+      actor.poseAt=seconds;actor.strideBlend=pose;
+      // Bounded cache of articulated keyframes shared by the color and shadow passes.
+      actor.poseValue=Math.round(pose*4)/4;
+      return actor.poseValue;
+    }
+
     actor(id,pose = 0,profile = ND.agents[id]) {
       const key=id+':'+pose;
       if (!this.actorMeshes.has(key)) this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose)));
@@ -1382,7 +1393,7 @@
         const facing = !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
           Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking?.16*Math.sin(seconds*.64+person.x):0);
         const checkingPhone=!person.walking && d>2.6 && Math.sin(seconds*.37+person.z)>.64;
-        const pose=person.walking ? [0,1,0,-1][Math.floor(person.steps)%4] : 0;
+        const pose=this.stridePose(person,(person.steps||0)*Math.PI/2+person.x%5,seconds);
         const lift=person.walking ? .024*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
         render.draw(this.actor(person.id,pose,person),person.x,person.y+lift,person.z,facing);
         if(checkingPhone){
@@ -1422,7 +1433,7 @@
         }
       }
       if (showPlayer) {
-        const pose = player.walking ? [0,1,0,-1][Math.floor(player.stride/1.55)%4] : 0;
+        const pose = this.stridePose(player,player.stride,seconds);
         render.draw(this.actor(player.agent,pose),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
       }
     }
