@@ -78,6 +78,7 @@
       if (!this.panel) this.prevFocus = document.activeElement;
       this.panel = kind;
       this.window.dataset.panel=kind;
+      this.window.classList.remove('speaking');
       if(!this.rotationListener){this.rotationListener=()=>{if(this.panel==='phone')requestAnimationFrame(()=>this.content.querySelector('.nego-log li:last-child')?.scrollIntoView({block:'nearest'}));};window.addEventListener('orientationchange',this.rotationListener);}
       this.window.dataset.listing=this.game.career?.file?.id||'';
       this.overlay.classList.toggle('phone',kind === 'phone');
@@ -215,6 +216,8 @@
       this.show(title,'dialog','<div class="dialog-copy">' + copies.map((copy) => '<p>'+escape(copy)+'</p>').join('') +
         '</div>'+(speaker?'<details class="voice-transcript"><summary>Voice caption and transcript</summary><p>'+escape(ND.voiceCaption(speaker))+'</p><p>'+copies.map(escape).join(' ')+'</p></details>':'')+this.actions(actions));
       this.game.world.dialogSpeaker=speaker||null;
+      this.window.classList.toggle('speaking',Boolean(speaker));
+      if(speaker){this.game.world.spoken={id:speaker,start:this.game.seconds};}
       if(speaker && ND.portraits[speaker]){
         const img=document.createElement('img');img.className='speaker-portrait';img.alt='';img.src=ND.portraits[speaker];
         this.content.querySelector('.dialog-copy').prepend(img);
