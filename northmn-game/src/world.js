@@ -1162,9 +1162,12 @@
           const fwd = dx*hx+dz*hz;
           return fwd > 0 && fwd < 12 && Math.abs(dx*hz-dz*hx) < 2.3;
         };
-        const gap = !ahead(player) && !this.traffic.some((other) => car !== other && ahead(other));
+        const yielding=ahead(player);
+        if (yielding && !car.yielding && car.speed>2) this.trafficHorn?.();
+        car.yielding=yielding;
+        const gap = !yielding && !this.traffic.some((other) => car !== other && ahead(other));
         const target = gap ? (car.truck?[14,10.5,7]:[19,14,9.5])[car.type] : 0;
-        car.speed += (target-car.speed)*Math.min(1,dt*(gap ? 1.5 : 4.5));
+        car.speed=gap?car.speed+(target-car.speed)*Math.min(1,dt*1.5):Math.max(0,car.speed-dt*12);
         car.t += car.speed*dt;
         const along = Math.min(length,car.t);
         const offset = [3.5,2.3,1.75][car.type];

@@ -249,6 +249,15 @@
       tone.stop(now+.28);
     }
 
+    horn() {
+      if (!this.context || !this.enabled) return;
+      const oscillator=this.context.createOscillator(),gain=this.context.createGain();
+      oscillator.type='triangle';oscillator.frequency.value=360;
+      gain.gain.setValueAtTime(.045,this.context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,this.context.currentTime+.19);
+      oscillator.connect(gain);gain.connect(this.master);oscillator.start();oscillator.stop(this.context.currentTime+.20);
+    }
+
     roadBump() {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state!=='running') return;

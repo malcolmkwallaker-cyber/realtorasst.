@@ -23,6 +23,7 @@
       this.arcade = new ND.Arcade(this.world);
       this.maps = new ND.MapPainter(geo);
       this.sound = new ND.Soundscape();
+      this.world.trafficHorn=()=>this.sound.horn();
       this.keys = new Set();
       this.ui = new ND.Interface(this);
       this.saved = ND.restore();
