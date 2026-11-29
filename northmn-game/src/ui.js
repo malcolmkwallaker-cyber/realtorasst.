@@ -1227,6 +1227,14 @@
         '<button type="button" class="small" id="assist-gps">'+(near?'Fast Travel':'Return to SUV')+'</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
+      const record=g.career.state.files[selected.id];
+      const visit=record && ({booked:record.showAt,inspection:record.inspectAt})[record.stage];
+      if (Number.isFinite(visit) && visit>g.career.state.minute) {
+        const timed=document.createElement('button');
+        timed.className='small';timed.textContent='Arrive for '+time(visit,true);
+        timed.onclick=()=>g.assistedDrive(true);
+        byId('assist-gps').after(timed);
+      }
       byId('follow-gps').onclick = () => this.close();
       byId('assist-gps').onclick = () => {
         if (near) g.assistedDrive();

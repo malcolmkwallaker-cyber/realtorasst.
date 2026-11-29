@@ -1032,7 +1032,7 @@
       this.save();
     }
 
-    assistedDrive() {
+    assistedDrive(arriveForAppointment=false) {
       if (!this.gps || this.transit) return;
       if (!this.driving && !this.nearCar(12)) return;
       const { target } = this.gps;
@@ -1043,9 +1043,14 @@
         this.ui.notice('There isn’t enough fuel for this drive. Arrange fuel from your phone ledger.');
         return;
       }
+      const r=this.career.state.files[this.gps.id];
+      const appointment=r && ({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];
       this.travelTo(target,route.end,{
         mode:'FAST TRAVEL',detail:miles.toFixed(1)+' mi · '+Math.round(this.career.driveMinutes(miles))+' in-game min',
-        duration:1750,advance:() => this.career.drive(route.meters,true),
+        duration:1750,advance:() => {
+          this.career.drive(route.meters,true);
+          if (arriveForAppointment && Number.isFinite(appointment)) this.career.advanceTo(appointment);
+        },
       });
     }
 
