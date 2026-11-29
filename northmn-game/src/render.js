@@ -343,7 +343,8 @@
       if (vMaterial == -8) paint = texture(uStreetLetters,vUV).rgb;
       if (!indoors && uSnow>.02 && (vMaterial==1 || vMaterial==4 || vMaterial==10 || vMaterial==11 || vMaterial==14 || vMaterial==8)) {
         float shelterNoise=noise(vPosition.xz*.42);
-        float cover=uSnow*(.31+.69*shelterNoise)*smoothstep(.12,.66,n.y);
+        float surfaceUp=vMaterial==1 || vMaterial==4?abs(n.y):max(0.,n.y);
+        float cover=uSnow*(.31+.69*shelterNoise)*smoothstep(.12,.66,surfaceUp);
         if(vMaterial==8)cover*=.43+.35*noise(vPosition.xz*vec2(.82,.23));
         paint = mix(paint,vec3(.81,.87,.89),cover*(vMaterial==10?.43:.88));
       }
@@ -472,6 +473,15 @@
           vec3(.95,.78,.56)*(shine * sun * uDay * (1.-uRain*.58)*.55);
       }
       if(vMaterial==9)lit=mix(lit,vec3(dot(lit,vec3(.24,.63,.13))),uRain*.14);
+      if(uSnow>.05 && !indoors && (vMaterial==1 || vMaterial==4)){
+        float wind=noise(vPosition.xz*vec2(.17,.036));
+        float bare=1.-smoothstep(.19,.37,wind);
+        float cover=clamp(uSnow*1.2,0.,1.)*(1.-.83*bare)*smoothstep(.20,.70,abs(n.y));
+        float snowLight=.68+.22*max(n.y,0.)*uDay*sun;
+        vec3 snowTint=mix(vec3(.63,.72,.79),vec3(.91,.925,.90),snowLight*uDay);
+        if(uRoom){vec3 local=vPosition-uRoomCenter;float d=length(local.xz-uRoomAxis*(-1.17)-vec2(-uRoomAxis.y,uRoomAxis.x)*(-uRoomHalfSize.y-.6));snowTint+=vec3(.12,.057,.01)*exp(-d*1.2)*(1.-uDay);}
+        lit=mix(lit,snowTint*snowLight,cover);
+      }
       if(uSnow>.05 && !indoors && vMaterial==4){
         vec3 winter=lit/(1.+max(lit-vec3(.82),vec3(0.))*.40);
         lit=mix(lit,winter,uSnow);
