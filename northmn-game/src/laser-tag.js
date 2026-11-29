@@ -83,9 +83,9 @@
     return mesh;
   }
 
-  function rivalMesh(rival) {
+  function rivalMesh(rival,inactive=false) {
     const mesh = Models.person(rival,Math.sin(rival.phase)*.29,rival.slot%2?'watch':'');
-    const accent = color(rival.trim);
+    const accent = color(inactive?'#58566a':rival.trim);
     mesh.box(-.17,.91,-.15,.34,.29,.055,color('#343047'));
     mesh.box(-.030,.94,-.187,.060,.25,.035,accent,M.lamp);
     for(let i=0;i<(rival.name.length%3)+1;i++)mesh.box(-.14+i*.11,.968,.14,.055,.16,.027,accent,M.lamp);
@@ -109,8 +109,17 @@
       const flash=new Mesh();flash.ellipsoid(0,0,0,.071,.074,.15,color('#fff2af'),M.lamp,8,5);
       this.emitter=renderer.upload(flash);
       this.rivals = rivals.map((rival,slot) => ({
-        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),
+        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),dim:renderer.upload(rivalMesh({...rival,slot},true)),
       }));
+      this.rings=[];
+      for(let stage=0;stage<5;stage++){
+        const ring=new Mesh(),radius=.20+stage*.062;
+        for(let j=0;j<18;j++){
+          const point=(ang,r)=>[Math.cos(ang)*r,1.10+Math.sin(ang)*r,-.22],a=j*Math.PI/9,b=(j+1)*Math.PI/9;
+          ring.quad(point(a,radius),point(b,radius),point(b,radius+.026),point(a,radius+.026),color(stage<3?'#b8f8dd':'#85aaac'),M.lamp);
+        }
+        this.rings.push(renderer.upload(ring));
+      }
       this.view = { x:0,z:7.2,yaw:0,pitch:-.024 };
       this.elapsed = 0;
       this.tagged = 0;
@@ -232,7 +241,7 @@
       m.ellipsoid(...end,.12,.12,.09,nearest?color('#b3ffdf'):color('#c6bfc6'),M.lamp,9,4);this.beamMesh=this.renderer.upload(m);
       if (nearest) {
         this.hitUntil=this.elapsed+.33;
-        nearest.tagged=true;
+        nearest.tagged=true;nearest.tagTime=this.elapsed;
         this.tagged++;
       }
       this.feedback.textContent = nearest ? nearest.name+' tagged · out of the round' : 'Miss';
@@ -251,8 +260,15 @@
         const seen=point && point[0]>.04 && point[0]<.96 && point[1]>.09 && point[1]<.87 && this.visibleRival(rival);
         tag.hidden=!seen;
         if(seen){tag.style.left=(point[0]*100)+'%';tag.style.top=(point[1]*100)+'%';tag.classList.toggle('last-rival',this.tagged===4);}
-        if (rival.tagged) continue;
         const facing = Math.atan2(this.view.x-rival.x,rival.z-this.view.z);
+        if(rival.tagged){
+          const stage=Math.floor((this.elapsed-rival.tagTime)*13);
+          if(stage>=0 && stage<this.rings.length){
+            render.draw(rival.dim,rival.x,0,rival.z,facing);
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches)render.draw(this.rings[stage],rival.x,0,rival.z,facing);
+          }
+          continue;
+        }
         render.draw(rival.mesh,rival.x,Math.sin(this.elapsed*4+rival.phase)*.009,rival.z,facing);
       }
       const front = angle(this.view.yaw,this.view.pitch);
@@ -264,7 +280,7 @@
     }
 
     dispose() {
-      for (const item of [this.arena,this.gun,this.emitter,...this.rivals.map((rival)=>rival.mesh)]) {
+      for (const item of [this.arena,this.gun,this.emitter,...this.rings,...this.rivals.flatMap(rival=>[rival.mesh,rival.dim])]) {
         this.renderer.release(item);
       }
       if(this.beamMesh)this.renderer.release(this.beamMesh);
