@@ -487,7 +487,14 @@
           (this.stepStarts??=new Map()).set(event.code,performance.now());
         }
         switch (event.code) {
-          case 'KeyE': this.updateInteraction();this.interact(); break;
+          case 'KeyE': {
+            const choice=this.updateInteraction();
+            if(this.comfort.holdInspect && choice?.label.startsWith('Inspect ')){
+              this.holdInspect={label:choice.label,at:performance.now()};
+              byId('interact').classList.add('holding');
+            }else this.interact();
+            break;
+          }
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');} break;
           case 'KeyR': this.toggleCruise(); break;
           case 'KeyT': this.nearby(true)?.play(); break;
@@ -507,6 +514,7 @@
           this.throttleStarted=null;
           if(remaining>0 && this.car.speed<3){this.keys.add(event.code);this.moveCar(remaining);this.keys.delete(event.code);}
         }
+        if(event.code==='KeyE')this.cancelHold();
         if (this.playing() && !this.driving && this.stepStarts?.has(event.code)) {
           const elapsed=(performance.now()-this.stepStarts.get(event.code))/1000;
           const remaining=Math.max(0,.13-elapsed);
@@ -1172,6 +1180,19 @@
     interact() {
       if (!this.playing()) return;
       this.updateInteraction()?.play();
+    }
+
+    cancelHold(){
+      this.holdInspect=null;byId('interact').classList.remove('holding');byId('interact').style.removeProperty('--hold-turn');
+    }
+
+    tickHold(timestamp){
+      const held=this.holdInspect;if(!held)return;
+      const choice=this.playing()?this.nearby():null;
+      if(!choice || held.label!==choice.label){this.cancelHold();return;}
+      const t=Math.min(1,(timestamp-held.at)/650);
+      byId('interact').style.setProperty('--hold-turn',(360*t)+'deg');
+      if(t>=1){this.cancelHold();choice.play();}
     }
 
     updateInteraction() {
@@ -1879,6 +1900,7 @@
         this.lastDraw = timestamp;
         this.nextDraw = timestamp+(1000/rate-1.5);
       }
+      this.tickHold(timestamp);
       const active=this.playing();
       if (!active) this.clockWasActive=false;
       this.measureGraphics(timestamp,draw,active && !this.world.pending.length);

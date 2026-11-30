@@ -330,6 +330,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}
 .run-status{position:absolute;right:1rem;bottom:5rem;background:#142c27e8;padding:.4rem .65rem;border-radius:.35rem;font-size:.8rem;pointer-events:none}.run-status meter{width:4rem;accent-color:#a6cf9a}
 .tour-progress{position:absolute;top:3.6rem;left:50%;transform:translateX(-50%);background:#19362deb;color:#fff2d6;border-radius:.45rem;padding:.3rem .6rem;font-size:.76rem;text-align:center}.tour-progress progress{display:block;width:100%;height:.32rem;accent-color:#a6d6b2}@media(max-width:650px){.tour-progress{top:6.3rem}}
+.interact.holding kbd{border-radius:50%;background:conic-gradient(#458764 var(--hold-turn,0deg),#243a35 0);outline:2px solid #b2dbb4}
 .observation-label {position:absolute;transform:translate(-50%,-50%);background:#20352de8;color:#f9e4ad;border:1px solid #ac9c73;border-radius:4px;padding:3px 6px;font-size:.68rem;pointer-events:none}
 #walk-marker {pointer-events:auto;margin-top:5px;padding:4px 10px}
 #objective-detail { display: block; margin-top: 3px; color: #deded0; font-size: .74rem; line-height: 1.32; }
