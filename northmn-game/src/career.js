@@ -829,6 +829,7 @@
         this.state.minute=(day.index+1)*DAY-1;
         this.checkShowings(this.state.minute);
         this.refreshDeals();
+        this.simulateRivalSale(day.index);
         this.awardDailyGoals();this.settleWeeklyGoal(day.index);
         const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
           .reduce((sum,line)=>sum+line.amount,0);
@@ -1074,6 +1075,21 @@
       r.coveredBy = agent;
       this.addTime(3);
       return true;
+    }
+
+    rivalSales(start,end){
+      const totals={office:{closings:0,volume:0},pines:{closings:0,volume:0}};
+      for(const l of this.state.ledger){
+        if(l.day<start*DAY || l.day>=end*DAY || !['moving-day','rival-sale'].includes(l.kind))continue;
+        const row=l.kind==='moving-day'?totals.office:totals.pines;row.closings++;row.volume+=l.price||0;
+      }return totals;
+    }
+
+    simulateRivalSale(day){
+      if(![1,4].includes(day%7))return;
+      const rand=ND.rng(this.state.seed^Math.imul(day+1,17431)),agent=ND.splitPine[Math.floor(rand()*ND.splitPine.length)];
+      const price=1000*Math.round(140+rand()*260);
+      this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
     stealBack(){

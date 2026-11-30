@@ -513,6 +513,7 @@
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
             (record ? '<div class="rows">'+record+'</div>' : '<p class="detail">Earn your first fee by closing a transaction.</p>');
           actions.push(button('Meet Split Pine',()=>this.dialog('Split Pine Realty',ND.splitPine.map(p=>p.name+' · '+p.title+'. “'+p.line+'”'),[button('Back to Ledger',()=>this.phone('ledger'))])));
+          actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const rivals=state.rivalScores||{office:0,pines:0};
           html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
           if (rivals.pines>0) actions.push(button('Recover a rival appointment · 15 min',()=>{
@@ -1527,6 +1528,12 @@
           error.hidden = false;
         }
       };
+    }
+
+    rivalBoard(){
+      const c=this.game.career,week=Math.floor(c.day.index/7),totals=c.rivalSales(week*7,(week+1)*7);
+      const lines=Object.entries(totals).map(([key,row])=>(key==='office'?'North Desk':'Split Pine')+' · '+row.closings+' closings · '+money(row.volume)+' sold.');
+      this.dialog('Office standings · Week '+(week+1),lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     recoveryPitch(){
