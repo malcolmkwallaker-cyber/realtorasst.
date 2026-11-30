@@ -527,6 +527,17 @@
       }
       this.pavedStrip(mesh,toWorld(park,0,3.7),toWorld(park,0,-3.7),6.3,material,.115);
       if (lot.type === 'office') {
+        const sign=toWorld(park,2.75,2.62);
+        mesh.at(sign.x,this.grade(sign.x,sign.z),sign.z,park.yaw,()=>{
+          mesh.box(-.06,0,-.05,.12,1.94,.1,color('#b9b5a9'));
+          mesh.box(-.48,1.38,-.09,.96,.52,.15,color('#1e493e'));
+          mesh.box(-.29,1.57,-.11,.57,.12,.02,white);
+          mesh.box(-.18,1.68,-.11,.35,.08,.02,white);
+          for(const x of [-.21,.18])mesh.box(x,1.51,-.11,.10,.08,.03,color('#eee4b1'),M.lamp);
+        });
+        for(const edge of [-1.65,1.65])for(const end of [-3.15,3.15]){
+          const p=toWorld(park,edge,end);mesh.floor(p.x-.11,this.grade(p.x,p.z)+.16,p.z-.11,.22,.22,color('#b1e3d4'),M.lamp);
+        }
         const mark=(x,z)=>{const p=toWorld(park,x,z);return [p.x,this.pavingHeight(p.x,p.z)+.013,p.z];};
         for(const side of [-1,1])for(let j=0;j<5;j++){
           const x=side*.81-.095,z=-1.72+j*.61;
