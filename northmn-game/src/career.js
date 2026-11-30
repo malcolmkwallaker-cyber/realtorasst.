@@ -967,6 +967,13 @@
       return personalities[(files.indexOf(this.file)+(this.state.deals[this.file.id]?.gen||0))%personalities.length];
     }
 
+    get sellerMood(){
+      const r=this.record,last=r.log?.filter(l=>l.by==='you').at(-1);
+      if(!last)return ND.clamp(52+(r.moodBonus||0),0,100);
+      const distance=(last.amount-(last.credit||0)-this.reserve())/Math.max(1,this.file.list);
+      return ND.clamp(Math.round(61+distance*450-(r.lowballCount||0)*7+(r.moodBonus||0)),0,100);
+    }
+
     sellerMove() {
       const style=this.sellerStyle,terms=this.record.offerTerm;
       return {Firm:.28,Flexible:.55,Sentimental:terms==='Personal letter'?.53:.31,
