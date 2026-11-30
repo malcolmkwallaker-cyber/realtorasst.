@@ -1560,11 +1560,18 @@
 
     actor(id,pose = 0,profile = ND.agents[id],gesture='',seconds=0) {
       const phone=id==='malcolm'?Models.phoneActivity(seconds):'';
-      if(phone && gesture!=='seated' && gesture!=='distance')gesture='';
+      if(phone && gesture!=='seated' && gesture!=='distance' && gesture!=='run')gesture='';
       if(gesture==='distance')pose=Math.round(pose);
-      else if(gesture)pose=0;
+      else if(gesture && gesture!=='run')pose=0;
       const key=id+':'+pose+':'+gesture+':'+phone;
-      if(!this.actorMeshes.has(key))this.actorMeshes.set(key,this.renderer.upload(Models.person(profile,pose,gesture,phone)));
+      if(!this.actorMeshes.has(key)){
+        const running=gesture==='run',mesh=Models.person(profile,running?pose*1.38:pose,running?'':gesture,phone);
+        if(running)for(let i=0;i<mesh.data.length;i+=12){
+          const torsoHeight=Math.max(0,mesh.data[i+1]-.67);
+          mesh.data[i+2]-=torsoHeight*.14;
+        }
+        this.actorMeshes.set(key,this.renderer.upload(mesh));
+      }
       return this.actorMeshes.get(key);
     }
 
@@ -2466,7 +2473,7 @@
       }
       if (showPlayer) {
         const pose = this.stridePose(player,player.stride,seconds);
-        render.draw(this.actor(player.agent,pose,ND.agents[player.agent],'',seconds),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
+        render.draw(this.actor(player.agent,pose,ND.agents[player.agent],player.running?'run':'',seconds),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
       }
     }
   }
