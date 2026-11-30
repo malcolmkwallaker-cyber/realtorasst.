@@ -1600,9 +1600,12 @@
         if (note) {
           const mark=this.walkMarker(site,points[note[0]],note[1]);
           const evidence=this.world.evidence(site,note[0]);
-          if(mark && evidence && distance(p,points[note[0]])<=(note[0]==='roof'?5:4) && this.world.clearPath(p,points[note[0]]))
-            return {...goal,point:{...evidence,key:note[0],label:note[1],evidence:true,walkMarker:true}};
-          return {...goal,point:mark};
+          const stop=points[note[0]];
+          const sameRoom=note[0]==='roof'?!indoors:indoors && this.roomName(site,p)===this.roomName(site,stop);
+          const visible=sameRoom && !this.world.level && this.world.clearPath(p,stop,.15);
+          if(mark && visible && evidence && distance(p,stop)<=(note[0]==='roof'?5:4))
+            return {...goal,point:{...evidence,key:note[0],label:note[1],roomCue:true,evidence:true,walkMarker:true}};
+          return {...goal,point:mark && {...mark,roomCue:visible}};
         }
         if (indoors && remaining.some((n)=>n[0]==='roof')) {
           return {...goal,point:{...site.threshold,y:site.y,label:'Exit for the roof view',markerHeight:1.78}};
@@ -2266,7 +2269,7 @@
       const inside=this.world.interiorAt(target.x,target.z),eyeRoom=this.world.interiorAt(camera.eye[0],camera.eye[2]);
       if(inside && inside!==eyeRoom && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)){el.hidden=true;return;}
       el.classList.toggle('evidence-pin',!!target.evidence);
-      el.classList.toggle('next-clue',!!target.evidence && this.career.record.stage==='tour');
+      el.classList.toggle('next-clue',!!target.roomCue && this.career.record.stage==='tour');
       if (target.evidence && !this.world.canSee({x:camera.eye[0],z:camera.eye[2]},target)) {el.hidden=true;return;}
       if (target.walkMarker && !target.evidence && !this.world.clearPath({x:camera.eye[0],z:camera.eye[2]},target,.09)) {
         el.hidden=true;
