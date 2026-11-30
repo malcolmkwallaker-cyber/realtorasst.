@@ -427,7 +427,7 @@
       for (const file of files) {
         const r = s.files[file.id];
         if(['offer','counter'].includes(r.stage)){
-          if(!Number.isFinite(r.decisionAt))r.decisionAt=(Math.floor(s.minute/DAY)+2)*DAY+17*60;
+          if(!Number.isFinite(r.decisionAt))r.decisionAt=(Math.floor(s.minute/DAY)+(this.negotiationDifficulty==='Standard'?2:1))*DAY+17*60;
           if(file.side!=='seller' && this.event.id==='bidding' && !r.competition){
             r.competition={amount:Math.min(file.limit,Math.round((file.reserve+1000)/250)*250),until:s.minute+120,responded:false};
           }
@@ -957,6 +957,7 @@
 
     setDifficulty(level){
       if(!['Standard','Tough','Cutthroat'].includes(level)||this.record.round || level===this.negotiationDifficulty)return;
+      if(level!=='Standard' && Number.isFinite(this.record.decisionAt))this.record.decisionAt=Math.min(this.record.decisionAt,(this.day.index+1)*DAY+17*60);
       this.state.ledger.push({kind:'difficulty',label:'Negotiation difficulty',item:level,amount:0,day:this.state.minute});
     }
 
@@ -1025,7 +1026,7 @@
       const concession=prior?Math.max(0,net-(prior.amount-(prior.credit||0))):0;
       const gap=Math.max(0,ask-net);
       const tempo=round>=3?Math.max(.5,this.sellerMove()):this.sellerMove();
-      const move=Math.min(gap*.78,Math.max(gap*tempo,concession*.65));
+      const move=Math.min(gap*.78,Math.max(gap*tempo,concession*.65))*(this.negotiationDifficulty==='Standard'?1:.68);
       const next=lowball?ask:Math.max(floor,ask-move);
       const counter=Math.min(f.limit,Math.round(next/250)*250);
       if (counter<=net) return { result:'accepted',...this.contract(price,credit) };
