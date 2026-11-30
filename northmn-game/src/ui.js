@@ -353,7 +353,7 @@
 
     listen(actions) {
       this.content.querySelectorAll('[data-dialog]').forEach((item) => {
-        item.onclick = () => actions[Number(item.dataset.dialog)].handler();
+        item.onclick = () => {const a=actions[Number(item.dataset.dialog)];if(!a)return;this.game.logAction(a.label);a.handler();};
       });
     }
 
