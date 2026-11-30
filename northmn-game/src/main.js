@@ -100,7 +100,7 @@
       byId('boot-progress').hidden=true;setTimeout(()=>{byId('load-tip').hidden=true;},Math.max(3000,6000-performance.now()));const loading=byId('load-status');loading.textContent='Ready · '+(performance.now()/1000).toFixed(1)+' s';loading.hidden=false;
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
-      byId('build-version').textContent='Playtest 4 · '+(location.pathname.match(/\/([a-f0-9]{7,40})\//i)?.[1]?.slice(0,8)||'self-hosted edition');
+      byId('build-version').textContent='Playtest 5 · '+(location.pathname.match(/\/([a-f0-9]{7,40})\//i)?.[1]?.slice(0,8)||'self-hosted edition');
       const resume=byId('resume-game');resume.hidden=!this.saved;
       const summary=byId('resume-summary');summary.setAttribute('aria-live','polite');summary.hidden=!this.saved;
       if(this.saved){const s=this.saved.career;summary.textContent=ND.agents[s.agent].name+' · '+money(s.cash)+' cash · '+s.totalClosed+' closings · '+money(s.volume)+' sold';try{const v=localStorage.getItem('north-desk-last-saved');if(v)summary.textContent+=' · Last saved '+new Date(v).toLocaleString();}catch{}}
@@ -1347,6 +1347,7 @@
     async transitionDoor(position,yaw,showSwing=false) {
       if (this.crossing) return;
       this.crossing = true;
+      this.history.previous=null;
       this.clearMovement();
       const fade = byId('door-fade');
       const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2094,6 +2095,7 @@
       this.rangeTour=null;
       const destination = this.gps?.id;
       this.transit = true;
+      this.history.previous=null;
       this.ui.close(false);
       this.clearMovement();
       const curtain = byId('transit');
@@ -2106,9 +2108,9 @@
       byId('transit-destination').textContent = target.label;
       byId('transit-miles').textContent = detail;
       curtain.hidden = false;
-      setTimeout(() => {
+      const journey=new Promise(resolve=>setTimeout(resolve,duration));
+      Promise.all([journey,this.world.warmDuringTrip(target.x,target.z)]).then(() => {
         advance();
-        this.world.warm(target.x,target.z);
         let position = target;
         if (fallback && !this.world.allowed(target.x,target.z,.85,true)) {
           position = { ...target,x:fallback.x,z:fallback.z,yaw:fallback.heading };
@@ -2131,7 +2133,10 @@
         if (keepRoute && destination && destination!==target.name) this.setGPS(destination);
         this.changed('Arrived · '+target.label+(lot?' · '+Math.ceil(distance(position,lot.threshold))+' m on foot to the entrance.':'.'));
         this.canvas.focus({preventScroll:true});
-      },duration);
+      },()=>{
+        this.transit=false;curtain.hidden=true;this.frameDirty=true;this.clearMovement();
+        this.ui.notice('Travel was interrupted. Reopen the map to try the trip again.');
+      });
     }
 
     mapView(pose) {
@@ -2643,7 +2648,7 @@
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
         const rate = this.renderer.low ? (this.started?30:16) :
-          (this.started && !this.renderer.software ? 60 : 30);
+          (this.started ? 60 : 30);
         this.frameDirty = false;
         if(this.started && (!this.ui.panel || this.ui.graphicsOpen) && this.lastDraw && timestamp-this.lastDraw<1500) {
           const sample=1000/Math.max(1,timestamp-this.lastDraw);
@@ -2672,6 +2677,7 @@
       this.tickHold(timestamp);
       const active=this.playing();
       if (!active) this.clockWasActive=false;
+      this.renderer.sampleResolution(timestamp,(active || !!this.tag) && !this.ui.panel && !this.crossing,draw);
       this.measureGraphics(timestamp,draw,active && document.hasFocus());
       if (this.tag) {
         if (!this.ui.panel) this.tag.tick(dt,this.keys);
@@ -2759,6 +2765,8 @@
         this.renderer.speaking=Boolean(this.world.dialogSpeaker);
         this.renderer.begin(camera,this.seconds,minutes,this.rain-mist*.79-snow*.55,castShadows,{
           world:true,snow,mist,headlights:this.headlightBeam(minutes),room,exposure:this.eyeExposure,
+          staticRevision:this.renderer.software && !this.world.level && this.walkCamera!==2 && !this.driving?
+            [this.renderer.quality,this.renderer.lighting,this.world.recent,this.world.tiles.size,this.world.backdrops.size,this.world.fixedMeshes.length].join('|'):null,
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
@@ -2777,7 +2785,7 @@
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(this.carGuide && distance(this.player,this.car)>3.3?this.carGuide:tourGuide);
         this.world.drawPlayerRing(tourGuide,p,this.seconds,this.reducedMotion);
-        this.labelObservations(this.world.level?null:tourGuide,camera);
+
         if(tourGuide && (this.floorPlanGuide!==tourGuide.note || timestamp>=(this.floorPlanAt||0))){
           this.floorPlanAt=timestamp+80;
           this.floorPlanGuide=tourGuide.note;
@@ -2793,11 +2801,17 @@
         }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
+        this.renderer.staticView?.present();
         this.cloud.broadcast(this.seconds);
         this.weatherOverlay();
         if (this.started && !this.ui.panel) this.updateHUD();
-        this.pin(camera);
-        this.visitorTag(camera);
+        // DOM label layout is independent of world animation. Keep it within one input frame on native GPUs.
+        if(!this.renderer.software || this.ui.panel || timestamp>=(this.labelFrameAt||0)){
+          this.labelObservations(this.world.level?null:tourGuide,camera);
+          this.pin(camera);
+          this.visitorTag(camera);
+          this.labelFrameAt=timestamp+65;
+        }
         if(this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion))this.finishScenicPhoto();
         if(this.pendingPhoto)this.savePhoto();
         if(this.captureBug){this.captureBug=false;const img=document.createElement('canvas');img.width=480;img.height=Math.round(480*this.canvas.height/this.canvas.width);img.getContext('2d').drawImage(this.canvas,0,0,img.width,img.height);

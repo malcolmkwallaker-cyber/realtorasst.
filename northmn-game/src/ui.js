@@ -120,6 +120,7 @@
         if(old>=0)this.menuTrail.splice(old);
         else if(open)(this.menuTrail??=[]).push({open,id});
       }
+      if(this.game.history)this.game.history.previous=null;
       this.game.frameDirty=true;this.game.clockWasActive=false;this.game.clearMovement();this.game.rebinding=null;
       this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();
@@ -2912,10 +2913,11 @@
     }
     releaseNotes(){
       this.dialog('What changed',[
-        'Software rendering now draws nearby streets with lighter lighting. Textures, street signs and inspection markings are still visible.',
-        'Quick keyboard and touch presses move through the usual collision checks. Opening a menu clears pending movement.',
-        'The walking camera eases around obstructions and resets its position when you enter or leave a building.',
-        'Automatic graphics keeps adjusting after you reload. Choosing a preset manually saves that choice.',
+        'Menus pause the workday and the people around you. Pause also shows the last minute of frame times and where hitches occurred.',
+        'Every listing has an inside door handle. Stand in the front yard facing the house to finish any observation from its evidence file.',
+        'Clients and staff step aside from doorways and inspection points.',
+        'Career saves keeps your three latest autosaves. Continue recovers from a damaged latest save.',
+        'The office loads first. On software graphics, Medium adjusts 3D resolution and reuses the scenery when the camera is still. Automatic graphics offers Low after ten seconds below 20 FPS.',
       ],[button('Done',()=>this.close())]);
     }
     knownIssues(){
@@ -3090,20 +3092,20 @@
 
     graphics() {
       const g = this.game;
-      const metrics=()=>Math.round(g.sceneFps||0)+' FPS · '+g.renderer.lastFrameCalls+' draw calls · '+(g.renderer.meshBytes/(1024*1024)).toFixed(1)+' MB allocated mesh buffers · '+(g.renderer.software?'Software rendering':'GPU rendering');
+      const metrics=()=>Math.round(g.sceneFps||0)+' FPS · '+g.renderer.lastFrameCalls+' draw calls · '+g.canvas.width+' × '+g.canvas.height+' pixels · '+(g.renderer.meshBytes/(1024*1024)).toFixed(1)+' MB allocated mesh buffers · '+(g.renderer.software?'Software rendering':'GPU rendering');
       clearInterval(this.graphicsPoll);
       const mode=g.renderer.quality;
       const golden = g.renderer.lighting==='golden';
       this.dialog('Graphics',[
         'Active preset · '+g.renderer.qualityLabel+' · '+(g.sceneFps?Math.round(g.sceneFps)+' FPS in the scene':'Measuring once play starts')+'.',
         g.lockUnavailable?'Mouse look: drag anywhere on the scene. A full-width drag turns 180° at the default sensitivity.':'Mouse look: click the scene to capture your mouse, then press Escape to release it.',
-        g.renderer.software ? 'Software rendering uses textured surfaces and simpler lighting. High draws the clearest scene, Medium reduces resolution and Low also turns off sun shadows.' : 'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
+        g.renderer.software ? 'Software rendering uses textured surfaces and simpler lighting. High draws the clearest scene, Medium adjusts 3D resolution to frame time. Low also turns off sun shadows.' : 'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
         'Custom properties and clients · Open Phone → Ledger → Custom listing data to import a JSON pack. The mods folder contains the format.',
         'Sound design · North Desk. Original Web Audio score, synthesized character voices and location effects.',
         'Natural lighting follows the game clock. Golden hour gives you a warm late-afternoon look while the workday clock keeps its own time.',
       ],[
         button('Auto-detect graphics',()=>{
-          g.graphicsAdjusted=false;g.graphicsSample=null;g.setGraphics('high',true);g.renderer.adaptiveGraphics=true;
+          g.graphicsSample=null;g.setGraphics('high',true);g.renderer.adaptiveGraphics=true;
           this.close();this.notice('Measuring frame rate while you play.');
         }),
         ...['high','medium','low'].map(value=>{
@@ -3281,7 +3283,7 @@
     }
 
     buildName(){
-      return location.pathname.match(/\/([0-9a-f]{8,40})\//i)?.[1]||'North Desk · Playtest 4';
+      return location.pathname.match(/\/([0-9a-f]{8,40})\//i)?.[1]||'North Desk · Playtest 5';
     }
 
     rateBuild(){

@@ -38,8 +38,10 @@
   }
 
   function contains(b, x, z, radius) {
-    const [dx, dz] = local(b, x, z);
-    return Math.abs(dx) < b.w / 2 + radius && Math.abs(dz) < b.d / 2 + radius;
+    const dx=x-b.x,dz=z-b.z,hw=b.w/2+radius,hd=b.d/2+radius;
+    if(!b.yaw)return Math.abs(dx)<hw && Math.abs(dz)<hd;
+    const c=b.axisCos??Math.cos(b.yaw),s=b.axisSin??Math.sin(b.yaw);
+    return Math.abs(dx*c+dz*s)<hw && Math.abs(dz*c-dx*s)<hd;
   }
 
   function regionView(x, z) {
@@ -877,7 +879,7 @@
 
     obstacle(lot, dx, dz, w, d, bucket = this.obstacles) {
       const p = toWorld(lot, dx, dz);
-      const box = { ...p, w, d, yaw: lot.yaw };
+      const box = { ...p,w,d,yaw:lot.yaw,axisCos:Math.cos(lot.yaw),axisSin:Math.sin(lot.yaw) };
       const r = Math.hypot(w, d) / 2 + 2;
       bucket.add(box, p.x - r, p.z - r, p.x + r, p.z + r);
       return box;
@@ -1571,20 +1573,30 @@
       this.backdrops.set(id,{ ix,iz,mesh:first,water:this.renderer.upload(water) });
     }
 
-    warm(x,z) {
+    *arrivalTiles(x,z) {
       this.prepareMarketBlocks(x,z);
-      const at = regionView(x,z);
-      for (let i = -1; i <= 1; i++) {
-        for (let j = -1; j <= 1; j++) this.buildTile(at.x0+i,at.z0+j);
+      const at=regionView(x,z),bx=Math.floor(x/BACKDROP),bz=Math.floor(z/BACKDROP);
+      for(const [i,j] of [[0,0],[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]]){
+        if(!this.tiles.has(ND.key(at.x0+i,at.z0+j))){this.buildTile(at.x0+i,at.z0+j);yield;}
+        if(!this.backdrops.has(ND.key(bx+i,bz+j))){this.buildBackdrop(bx+i,bz+j);yield;}
       }
-      const bx = Math.floor(x/BACKDROP);
-      const bz = Math.floor(z/BACKDROP);
-      for (let i = -1; i <= 1; i++) {
-        for (let j = -1; j <= 1; j++) this.buildBackdrop(bx+i,bz+j);
+      this.traffic=[];this.deer=null;this.wildlifeTimer=6.5;
+    }
+
+    warm(x,z) {
+      const tiles=this.arrivalTiles(x,z);
+      while(!tiles.next().done){/* A synchronous caller needs collisions immediately. */}
+    }
+
+    async warmDuringTrip(x,z) {
+      await new Promise(requestAnimationFrame);
+      let start=performance.now();
+      for(const _ of this.arrivalTiles(x,z)){
+        if(performance.now()-start>=5){
+          await new Promise(requestAnimationFrame);
+          start=performance.now();
+        }
       }
-      this.traffic = [];
-      this.deer=null;
-      this.wildlifeTimer=6.5;
     }
 
     refreshQuality(x,z) {
@@ -1662,6 +1674,7 @@
       if(phone && gesture!=='seated' && gesture!=='distance' && gesture!=='run')gesture='';
       if(gesture==='distance')pose=Math.round(pose);
       else if(gesture && gesture!=='run')pose=0;
+      if(this.renderer.software)pose=Math.round(pose*2)/2;
       const style=id===this.wardrobeAgent?this.wardrobeStyle:'';
       const look={'style-suit':['suit','#343d46'],'style-blazer':['blazer','#2e506d'],'style-jacket':['vest','#36614d']}[style];
       if(look)profile={...profile,outfit:look[0],shirt:look[1]};
@@ -2277,30 +2290,51 @@
       return '';
     }
 
+    canSeeStreet(room,camera) {
+      if(!room || camera.eye[1]>room.y+(room.type==='brick'?5.6:2.74))return true;
+      const visibleOpening=(x1,z1,x2,z2)=>{
+        const a=toWorld(room,x1,z1),b=toWorld(room,x2,z2);
+        const corners=[a,b].flatMap(p=>[0,2.6].map(y=>ND.project(camera,[p.x,room.y+y,p.z])));
+        const visible=corners.filter(Boolean);
+        if(!visible.length)return false;
+        if(visible.length<4)return true;
+        return [0,1].every(i=>visible.some(p=>p[i]>=-.02) && visible.some(p=>p[i]<=1.02));
+      };
+      // Every front facade has windows and a door. Hillside also has a side window.
+      return visibleOpening(-room.w/2,-room.d/2,room.w/2,-room.d/2) ||
+        (room.id==='duluth' && visibleOpening(room.w/2,-1.18,room.w/2,1.46));
+    }
+
     draw(camera, player, car, seconds, showPlayer, carView, parkingGuide=null) {
       const render = this.renderer;
-      const tileVisible = (tile,size) => visibleFrom(camera,(tile.ix+.5)*size,(tile.iz+.5)*size,size*.72);
-      const backdrops = [...this.backdrops.values()].filter((tile) => tileVisible(tile,BACKDROP));
-      render.drawDistantTerrain(backdrops);
-      for (const tile of this.tiles.values()){
-        if(!tileVisible(tile,CHUNK))continue;
-        if(render.software){
-          const dx=Math.max(tile.ix*CHUNK-camera.eye[0],0,camera.eye[0]-(tile.ix+1)*CHUNK);
-          const dz=Math.max(tile.iz*CHUNK-camera.eye[2],0,camera.eye[2]-(tile.iz+1)*CHUNK);
-          if(dx*dx+dz*dz>165*165)continue;
+      const eyeRoom=this.interiorAt(camera.eye[0],camera.eye[2]);
+      const lean=render.software && render.quality!=='high';
+      const streetVisible=!lean || this.canSeeStreet(eyeRoom,camera);
+      if(!render.staticView?.reuse){
+        const tileVisible = (tile,size) => visibleFrom(camera,(tile.ix+.5)*size,(tile.iz+.5)*size,size*.72);
+        const backdrops = streetVisible?[...this.backdrops.values()].filter((tile) => tileVisible(tile,BACKDROP)):[];
+        render.drawDistantTerrain(backdrops);
+        for (const tile of this.tiles.values()){
+          if(!streetVisible || !tileVisible(tile,CHUNK))continue;
+          if(render.software){
+            const dx=Math.max(tile.ix*CHUNK-camera.eye[0],0,camera.eye[0]-(tile.ix+1)*CHUNK);
+            const dz=Math.max(tile.iz*CHUNK-camera.eye[2],0,camera.eye[2]-(tile.iz+1)*CHUNK);
+            if(dx*dx+dz*dz>165*165)continue;
+          }
+          if(tile.batches.length){
+            const limit=eyeRoom?(lean?28:75):(lean?98:155);
+            for(const batch of tile.batches)if(Math.hypot(batch.x-camera.eye[0],batch.z-camera.eye[2])<limit+batch.radius && visibleFrom(camera,batch.x,batch.z,batch.radius))render.draw(tile.mesh,0,0,0,0,batch.first,batch.count);
+          }else render.draw(tile.mesh);
         }
-        if(tile.batches.length){
-          const limit=this.interiorAt(player.x,player.z)?75:155;
-          for(const batch of tile.batches)if(Math.hypot(batch.x-camera.eye[0],batch.z-camera.eye[2])<limit+batch.radius && visibleFrom(camera,batch.x,batch.z,batch.radius))render.draw(tile.mesh,0,0,0,0,batch.first,batch.count);
-        }else render.draw(tile.mesh);
+        for (const tile of backdrops) render.draw(tile.water);
+        for (const lot of this.fixedMeshes) {
+          const range=Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]);
+          if((!streetVisible && lot.id!==eyeRoom.id) || range>=(lot.bridge?1500:830) || !visibleFrom(camera,lot.x,lot.z,lot.radius))continue;
+          render.draw(lot.mesh);
+          if(lot.interior && range<110)render.draw((lean?lot.id===eyeRoom?.id || range<13:range<(render.low?28:47))?lot.interior:lot.summary);
+        }
       }
-      for (const tile of backdrops) render.draw(tile.water);
-      for (const lot of this.fixedMeshes) {
-        const range=Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]);
-        if(range>=(lot.bridge?1500:830) || !visibleFrom(camera,lot.x,lot.z,lot.radius))continue;
-        render.draw(lot.mesh);
-        if(lot.interior && range<110)render.draw(range<(render.low?28:47)?lot.interior:lot.summary);
-      }
+      render.staticView?.drawActors();
       const office=this.features.office;
       if(parkingGuide)this.drawParkingGuide(parkingGuide,car,seconds);
       else this.parkedSince=null;
@@ -2396,7 +2430,7 @@
         if (this.sold.has(site.id) && Math.hypot(site.x-player.x,site.z-player.z) < 320) render.draw(mesh);
       }
       this.drawPeopleAndVehicles(player,car,seconds,showPlayer,carView,
-        (x,z,radius) => visibleFrom(camera,x,z,radius));
+        (x,z,radius) => visibleFrom(camera,x,z,radius) && (streetVisible || contains(eyeRoom,x,z,.8)));
       if(!render.low && !matchMedia('(prefers-reduced-motion: reduce)').matches)this.drawTireSpray(camera,car,seconds,carView);
     }
 
@@ -2706,7 +2740,7 @@
         const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
         const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated && !person.brokerGreeting?'seated':d>(render.software?16:42)?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated && !person.brokerGreeting?'seated':d>(render.software?(render.quality==='high'?16:5):42)?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
@@ -2725,7 +2759,7 @@
         if(Math.hypot(lot.x-player.x,lot.z-player.z)>80)continue;
         const t=seconds*.22+lot.w,pt=toWorld(lot,Math.sin(t)*3,-lot.d/2-lot.setback+1.3);
         Object.assign(neighbor,pt,{y:this.height(pt.x,pt.z),yaw:lot.yaw+(Math.cos(t)>0?Math.PI/2:-Math.PI/2)});
-        if(visible(pt.x,pt.z,1.7))render.draw(this.actor(neighbor.id,Math.sin(t*11)>0?1:-1,neighbor),pt.x,neighbor.y,pt.z,neighbor.yaw);
+        if(visible(pt.x,pt.z,1.7))render.draw(this.actor(neighbor.id,Math.sin(t*11)>0?1:-1,neighbor,render.software && Math.hypot(pt.x-player.x,pt.z-player.z)>5?'distance':''),pt.x,neighbor.y,pt.z,neighbor.yaw);
       }
       for (const other of this.traffic) {
         if (!visible(other.x,other.z,other.truck?7:3)) continue;

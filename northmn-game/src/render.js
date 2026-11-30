@@ -135,6 +135,7 @@
     }
 
     round(x, y, z, bottom, top, height, tint, material = -1, sides = 10) {
+      if(Mesh.compactCurves)sides=Math.min(sides,7);
       for (let i = 0; i < sides; i++) {
         const a = i * TAU / sides;
         const b = (i + 1) * TAU / sides;
@@ -150,6 +151,7 @@
     }
 
     ellipsoid(x, y, z, rx, ry, rz, tint, material = -1, slices = 10, rows = 5) {
+      if(Mesh.compactCurves){slices=Math.min(slices,7);rows=Math.min(rows,4);}
       const ring = (j) => {
         const b = j*Math.PI/rows;
         const sin = Math.sin(b);
@@ -166,8 +168,9 @@
         const lower = ring(j+1);
         for (let i = 0; i < slices; i++) {
           const [a,b,c,d] = [upper[i],upper[i+1],lower[i+1],lower[i]];
-          this.quad(a.point,b.point,c.point,d.point,tint,material,1/slices,1/rows,
-            [a.normal,b.normal,c.normal,d.normal]);
+          // Each polar cap has only one non-degenerate triangle per segment.
+          if(j>0)this.triangle(a.point,b.point,c.point,tint,material,[[0,0],[1/slices,0],[1/slices,1/rows]],[a.normal,b.normal,c.normal]);
+          if(j<rows-1)this.triangle(a.point,c.point,d.point,tint,material,[[0,0],[1/slices,1/rows],[0,1/rows]],[a.normal,c.normal,d.normal]);
         }
         upper = lower;
       }
@@ -684,6 +687,7 @@
       float h = max(.028, ray.y);
       float warmBand=exp(-abs(ray.y-.035)*12.)*(1.-smoothstep(.24,.91,uDay));
       sky+=vec3(.12,.045,.012)*warmBand;
+      if(!uLow){
       vec2 high=ray.xz/(h+.19)*5.1+vec2(uTime*.0019,-uTime*.0008);
       float cirrus=smoothstep(.56,.83,noise(high*vec2(1.,3.))+noise(high*.49)*.12)*smoothstep(.025,.26,ray.y);
       sky=mix(sky,uHaze*.93+uSunTint*.16,cirrus*.28*(1.-uRain));
@@ -691,6 +695,7 @@
       float starHash=hash(floor(cell));
       float star=step(.993,starHash)*(1.-smoothstep(.01,.14,length(fract(cell)-.5)));
       sky+=vec3(.69,.76,.86)*star*(1.-smoothstep(.18,.39,uDay))*smoothstep(.11,.55,ray.y)*(1.-uRain);
+      }
       vec2 p = ray.xz / (h+.12) * 2.6 + vec2(uTime*.013, uTime*.006);
       float c = uLow ? noise(p)*.66 + .16 :
         noise(p)*.57 + noise(p*2.09)*.25 + noise(p*4.13)*.13 + noise(p*8.41)*.05;
@@ -709,6 +714,58 @@
     }
   `;
 
+  // Software WebGL can reuse the static street and furniture while people, vehicles
+  // and prompts keep updating. Restore depth along with color so actors occlude correctly.
+  class StaticView {
+    constructor(gl){this.gl=gl;}
+
+    target(w,h){
+      const gl=this.gl,frame=gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER,frame);
+      const attachment=(format,where)=>{
+        const buffer=gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER,buffer);
+        gl.renderbufferStorage(gl.RENDERBUFFER,format,w,h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,where,gl.RENDERBUFFER,buffer);
+        return buffer;
+      };
+      const color=attachment(gl.RGBA8,gl.COLOR_ATTACHMENT0),depth=attachment(gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT);
+      return {frame,color,depth,valid:gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE};
+    }
+
+    begin(view,now,revision){
+      const gl=this.gl,w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+      const pose=[...view.eye,...view.forward,view.zoom,view.shiftY||0];
+      const still=this.pose && pose.every((n,i)=>Math.abs(n-this.pose[i])<(i<3?.002:.0003));
+      this.pose=pose;this.active=false;this.reuse=false;
+      if(!still){this.stamp=null;return;}
+      if(this.w!==w || this.h!==h){
+        for(const t of [this.background,this.scene])if(t){
+          gl.deleteRenderbuffer(t.depth);gl.deleteRenderbuffer(t.color);gl.deleteFramebuffer(t.frame);
+        }
+        this.w=w;this.h=h;this.background=this.target(w,h);this.scene=this.target(w,h);this.stamp=null;
+        gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      }
+      if(!this.scene.valid || !this.background.valid)return;
+      this.active=true;
+      this.reuse=this.stamp!==null && now-this.stamp<.25 && this.revision===revision &&
+        this.capturedPose.every((n,i)=>Math.abs(n-pose[i])<(i<3?.002:.0003));
+      if(!this.reuse){this.stamp=now;this.revision=revision;this.capturedPose=pose;}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,(this.reuse?this.scene:this.background).frame);
+    }
+
+    copy(from,to,mask){
+      const gl=this.gl;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from.frame);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to?.frame||null);
+      gl.blitFramebuffer(0,0,this.w,this.h,0,0,this.w,this.h,mask,gl.NEAREST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,to?.frame||null);
+    }
+
+    drawActors(){if(this.active)this.copy(this.background,this.scene,this.gl.COLOR_BUFFER_BIT|this.gl.DEPTH_BUFFER_BIT);}
+    present(){if(this.active){this.copy(this.scene,null,this.gl.COLOR_BUFFER_BIT);this.active=false;}}
+  }
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -722,6 +779,8 @@
       this.adaptiveGraphics=true;
       try { this.adaptiveGraphics=localStorage.getItem(autoGraphicsKey)==='1' || !localStorage.getItem(graphicsKey); } catch {}
       this.software = softwareRenderer(gl);
+      Mesh.compactCurves=this.software;
+      if(this.software)this.staticView=new StaticView(gl);
       try{const saved=localStorage.getItem('north-desk-simple-scenery');this.simpleScenery=saved===null?this.software:saved==='1';}
       catch{this.simpleScenery=this.software;}
       try{
@@ -833,7 +892,7 @@
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, canvas);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, this.software?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
 
@@ -851,7 +910,7 @@
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,canvas);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,this.software?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
 
@@ -879,7 +938,7 @@
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,canvas);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,this.software?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
 
@@ -889,7 +948,8 @@
       image.src = globalThis.ND_MATERIALS;
       await image.decode();
       const canvas = document.createElement('canvas');
-      const size = image.width / 4;
+      const tileSize=image.width/4;
+      const size=this.software?Math.min(128,tileSize):tileSize;
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext('2d');
       this.materials = gl.createTexture();
@@ -897,10 +957,10 @@
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.materials);
       gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1 + Math.floor(Math.log2(size)), gl.RGBA8, size, size, 16);
       for (let i = 0; i < 16; i++) {
-        ctx.drawImage(image, i % 4 * size, Math.floor(i / 4) * size, size, size, 0, 0, size, size);
+        ctx.drawImage(image,i%4*tileSize,Math.floor(i/4)*tileSize,tileSize,tileSize,0,0,size,size);
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
       }
-      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, this.software?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const filter = gl.getExtension('EXT_texture_filter_anisotropic');
       if (filter && !this.software) gl.texParameterf(gl.TEXTURE_2D_ARRAY, filter.TEXTURE_MAX_ANISOTROPY_EXT, 4);
@@ -928,13 +988,31 @@
       this.gl.deleteVertexArray(mesh.vao);
     }
 
+    sampleResolution(now,active,draw) {
+      if(!this.software || this.quality!=='medium' || !active){this.resolutionWindow=null;return;}
+      if(!draw)return;
+      const w=this.resolutionWindow;
+      if(!w || now-w.last>1000){this.resolutionWindow={start:now,last:now,frames:0};return;}
+      w.last=now;w.frames++;
+      const span=now-w.start;
+      if(span<1000)return;
+      const fps=1000*w.frames/span,current=this.mediumWidth||448;
+      if(fps<38){this.mediumWidth=Math.max(320,current-64);this.fastSeconds=0;}
+      else if(fps>55){
+        this.fastSeconds=(this.fastSeconds||0)+1;
+        if(this.fastSeconds>=5){this.mediumWidth=Math.min(448,current+64);this.fastSeconds=0;}
+      }else this.fastSeconds=0;
+      w.start=now;w.frames=0;
+    }
+
     resize() {
       const canvas = this.canvas;
-      const scale = this.software ? Math.min(1,(this.low?480:this.quality==='medium'?600:720)/(canvas.clientWidth||1),(this.low?300:this.quality==='medium'?375:450)/(canvas.clientHeight||1)) : this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
+      const softwareWidth=this.low?336:this.quality==='medium'?(this.mediumWidth||448):720;
+      const scale = this.software ? Math.min(1,softwareWidth/(canvas.clientWidth||1),softwareWidth*.625/(canvas.clientHeight||1)) : this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
         this.quality==='medium' ? Math.min(.86,960/(canvas.clientWidth||1),600/(canvas.clientHeight||1)) :
           Math.min(devicePixelRatio||1,1.25,1920/(canvas.clientWidth||1));
-      const width = Math.max(1, Math.round(canvas.clientWidth * scale));
-      const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+      const width = Math.max(1, Math.floor(canvas.clientWidth * scale));
+      const height = Math.max(1, Math.floor(canvas.clientHeight * scale));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -995,7 +1073,7 @@
       const map = this.shadowMap;
       if (!map) return null;
       const center = camera.eye.map((v,i) => v + (i===1?-1.6:camera.forward[i]*23));
-      const interval=this.quality==='medium'?.22:this.software?.48:.075;
+      const interval=this.software?(this.quality==='medium'?.75:.48):this.quality==='medium'?.22:.075;
       if (seconds-map.at<interval && Math.hypot(...center.map((v,i)=>v-map.center[i]))<4 &&
           dot(sun,map.sun)>.9999) return map;
 
@@ -1031,7 +1109,7 @@
       return map;
     }
 
-    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0,arcade=false } = {}) {
+    begin(camera, seconds, minutes, rain, castShadows, { world=false,snow=0,mist=0,headlights,room,exposure=0,arcade=false,staticRevision=null } = {}) {
       const gl = this.gl;
       const naturally = minutes % 1440 / 60;
       const goalHour=world && this.lighting==='golden'?18.95:naturally;
@@ -1061,11 +1139,17 @@
         this.renderShadows(camera,seconds,color.sun,castShadows) : null;
       // Windshields, halos and contact shadows use alpha on every preset.
       gl.enable(gl.BLEND);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.disable(gl.DEPTH_TEST);
-      gl.bindVertexArray(this.skyVao);
-      this.cameraUniforms(this.sky, camera, seconds, color);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if(this.staticView){
+        if(staticRevision!==null)this.staticView.begin(camera,seconds,staticRevision);
+        else{this.staticView.active=false;this.staticView.reuse=false;this.staticView.stamp=null;}
+      }
+      if(!this.staticView?.reuse){
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.disable(gl.DEPTH_TEST);
+        gl.bindVertexArray(this.skyVao);
+        this.cameraUniforms(this.sky, camera, seconds, color);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       gl.enable(gl.DEPTH_TEST);
       this.cameraUniforms(this.land, camera, seconds, color);
       this.current = this.land;
