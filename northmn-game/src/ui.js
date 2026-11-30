@@ -2753,7 +2753,7 @@
         let days=1;while(days<366 && ND.marketSeason(today+days)!=='winter')days++;
         this.dialog('Winter course calendar',['The snow course opens in '+days+' game days.'],[button('Back to work',()=>this.close())]);return;
       }
-      this.dialog('Snowbank course',['Timed slalom: pass all six gates to collect the cash prize. Each gate also earns a road coin.','Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
+      this.dialog('Snowbank course',[...(this.game.career.state.ledger.some(l=>l.kind==='slalom-champion')?['Your title · Snow Course Champion']:[]),'Timed slalom: pass all six gates to collect the cash prize. Each gate also earns a road coin.','Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
         ...['Easy','Medium','Expert'].map((level,i)=>button(level+' slalom · '+money([25,50,100][i]),()=>this.game.startTag(true,true,level),i===0)),button('Start the course',()=>this.game.startTag(true)),button('Back to the shack',()=>this.warpShack())]);
       const plan=document.createElement('div');plan.className='course-plan';plan.setAttribute('aria-label','Four jumps. The second landing is left and the third is right.');
       for(const [i,x] of [0,.48,-.63,.75,.06].entries()){const bank=document.createElement('span');bank.style.transform='translateY('+(-x*12)+'px)';bank.textContent=i===4?'⚑':String(i);plan.append(bank);}
