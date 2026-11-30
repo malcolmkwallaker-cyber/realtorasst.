@@ -1216,6 +1216,7 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.loan && this.file.loan!=='Cash')this.record.preapprovalUntil=this.state.minute+30*DAY;
       if(this.file.brief?.days)this.record.moveDeadline=this.state.minute+this.file.brief.days*DAY;
       this.record.fit=this.homeFit(this.file.id);
       if(this.file.side!=='seller')this.trustUpdates.push(this.file.client+' · '+this.record.fit+'/5 fit for '+this.clientPriority().toLowerCase()+'.');
@@ -1599,6 +1600,7 @@
       const r = this.record;
       if (r.stage!=='offer' || f.side==='seller' || !Number.isInteger(price) || price < f.low - 40000 || price > f.limit ||
         ![0,1500,3000].includes(credit)) return { result:'invalid' };
+      if(f.loan && f.loan!=='Cash' && (!r.loanReady || r.preapprovalUntil<this.state.minute))return {result:'invalid',reason:'The buyer needs a current preapproval. See financing on the Deal tab.'};
       if(r.competition && !r.competition.responded){
         if(Number.isInteger(escalation) && escalation>=price && escalation<=f.limit && price-credit<=r.competition.amount){
           const adjusted=Math.min(escalation,r.competition.amount+credit+250);

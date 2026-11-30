@@ -1036,6 +1036,7 @@
         extra+='<p>Financing · '+escape(f.loan)+' · '+({Cash:7,Conventional:30,FHA:45,VA:35})[f.loan]+' game days from contract to closing · '+(r.loanReady?'Verified':'Verification needed')+'</p>';
         if(!r.loanReady)actions.push(button(steps[f.loan],()=>{if(!r.loanReady){r.loanReady=true;career.addTime(10);g.changed(steps[f.loan]+' · complete');}this.phone('deal');}));
       }
+      if(r.preapprovalUntil)extra+='<p>Preapproval '+(career.state.minute>r.preapprovalUntil?'expired':'valid until')+' · '+time(r.preapprovalUntil,true)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
