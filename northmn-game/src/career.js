@@ -11,7 +11,7 @@
   const STAR_SECONDS = 15;
   const BRIDGER_DELAY = 15;
   const SHOWING_REMINDER = 15;
-  const LATE_SHOWING_TRUST = 3;
+  const LATE_SHOWING_TRUST = 2;
   // Continue the existing saved showingAlert sequence (reminder, late, missed).
   const CHECKED_IN_ON_TIME=4, CHECKED_IN_IN_GRACE=5;
   const checkedIn=r=>r.showingAlert===CHECKED_IN_ON_TIME || r.showingAlert===CHECKED_IN_IN_GRACE;
@@ -874,8 +874,11 @@
         if (checkedIn(r)) continue;
         const left = r.showAt-Math.floor(minute);
         const level = left < -this.showingGrace ? 3 : left < 0 ? 2 : left <= SHOWING_REMINDER ? 1 : 0;
-        if (level <= (r.showingAlert || 0)) continue;
-        const lost = level>=2 && (r.showingAlert||0)<2 ? -this.trust(-LATE_SHOWING_TRUST,'The showing started before you arrived.',r) : 0;
+        const steps=Math.floor(Math.min(this.showingGrace,Math.max(0,-left))/10);
+        const charged=r.lateIntervals??((r.showingAlert||0)>=2?steps:0);
+        const lost=steps>charged?-this.trust(-(steps-charged)*LATE_SHOWING_TRUST,'Each ten minutes late costs two trust.',r):0;
+        r.lateIntervals=steps;
+        if (level <= (r.showingAlert || 0) && !lost) continue;
         r.showingAlert = level;
         if (level===3) {
           r.missedAt = r.showAt;
@@ -1318,7 +1321,7 @@
 
     book(at) {
       if (this.record.stage!=='schedule') return false;
-      this.record.showAt = at;
+      this.record.showAt = at;this.record.lateIntervals=0;
       const weekday=Math.floor(at/DAY)%7;
       this.record.rivalListing=!!this.rivalListing(this.file.id);
       delete this.record.contest;
