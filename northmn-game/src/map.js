@@ -70,7 +70,11 @@
         for(const stop of view.observations||[]){
           const [a,b]=ND.local(room,stop.x,stop.z);
           ctx.save();ctx.translate(a,b);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
-          ctx.beginPath();ctx.arc(0,0,stop.active?9:7,0,Math.PI*2);ctx.fillStyle=stop.logged?'#94dcaa':'#e8b757';ctx.fill();
+          ctx.beginPath();
+          if(view.colorblind && stop.flagged){ctx.moveTo(0,-10);ctx.lineTo(10,0);ctx.lineTo(0,10);ctx.lineTo(-10,0);ctx.closePath();}
+          else if(view.colorblind && stop.logged)ctx.rect(-7,-7,14,14);
+          else ctx.arc(0,0,stop.active?9:7,0,Math.PI*2);
+          ctx.fillStyle=stop.logged?(view.colorblind?'#9bd4ed':'#94dcaa'):'#e8b757';ctx.fill();
           ctx.lineWidth=stop.active?2.5:1;ctx.strokeStyle=stop.active?'white':'#142e28';ctx.stroke();
           ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);
           if(stop.flagged){ctx.fillStyle='#cb5447';ctx.fillRect(5,-12,1.8,9);ctx.beginPath();ctx.moveTo(6,-12);ctx.lineTo(13,-10);ctx.lineTo(6,-8);ctx.fill();}
