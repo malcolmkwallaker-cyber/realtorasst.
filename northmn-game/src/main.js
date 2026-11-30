@@ -1278,6 +1278,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(!talkOnly)add(this.arcade.pump,3.3,'Refuel at the pump',()=>this.ui.refuel(true));
       if (inOffice) {
         const title = { lead:c.file.side==='seller'?'Review the listing file':'Review the buyer file',
           title:'Review title and financing',sign:'Use the closing table' }[stage];

@@ -224,7 +224,10 @@
         return { ...toWorld(lot,lot.w/2-2.38,-1.11),id:site+'-'+kind,site,kind,y:lot.y+.84,yaw:lot.yaw };
       });
       this.road = [];
-      this.stops = {};
+      const pumpPoint=toWorld(office,office.w/2+5.7,-office.d/2-4.2);
+      this.pump={...pumpPoint,y:world.height(pumpPoint.x,pumpPoint.z),yaw:office.yaw,id:'office-fuel',kind:'pump',label:'North Desk fuel station',town:'Grand Rapids'};
+      const pump=new Mesh();pump.box(-.45,0,-.28,.9,.91,.56,teal);pump.box(-.42,.90,-.24,.84,.63,.48,cream);pump.box(-.31,1.12,-.252,.62,.26,.02,teal);pump.box(.43,.54,-.05,.11,.6,.11,color('#353831'));this.meshes.pump=renderer.upload(pump);
+      this.stops = {[this.pump.id]:this.pump};
       for (const road of roads) {
         const last = Math.max(road.coinStart+50,...road.extras.map(([,meters]) => meters));
         const hit = world.geo.nearest(...road.anchor,10, (s) => s.name===road.name && s.length>last+5);
@@ -243,7 +246,7 @@
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
-      this.items = [this.shack,this.shackCoin,...this.rooms,...this.road];
+      this.items = [this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
     roomAt(player, career) {
@@ -280,7 +283,7 @@
         if(Math.hypot(camera.eye[0]-file.x,camera.eye[2]-file.z)<6.1)renderer.draw(this.folderOutline,file.x,desk.y+.994,file.z,desk.yaw+.18);
       }
       for (const item of this.items) {
-        const fixed = item.site || item.kind==='shack' || item.kind==='snow';
+        const fixed = item.site || item.kind==='pump' || item.kind==='shack' || item.kind==='snow';
         if (Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2]) > 95 ||
             !visibleFrom(camera,item.x,item.z,fixed?2.3:1.1) ||
             (item.id && !this.available(item,career))) continue;

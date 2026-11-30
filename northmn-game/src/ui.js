@@ -1009,10 +1009,11 @@
       this.dialog(brother.name,copies,actions,brother.id);
     }
 
-    refuel() {
+    refuel(station=false) {
       const g = this.game;
+      if(station && Math.hypot(g.car.x-g.arcade.pump.x,g.car.z-g.arcade.pump.z)>8){this.notice('Park your SUV beside the pump first.');return;}
       const cost = g.career.fuelCost;
-      this.dialog('SUV fuel', ['A local service can refuel the parked SUV for '+money(cost)+'. Allow eight minutes for the stop.'],[
+      this.dialog('SUV fuel', [(station?'At the pump, a fill costs ':'A local service can refuel the parked SUV for ')+money(cost)+'. Allow eight minutes for the stop.'],[
         button('Pay '+money(cost),() => {
           const spent = g.career.refill();
           if (!spent) this.notice('There isn’t enough cash for fuel.');
