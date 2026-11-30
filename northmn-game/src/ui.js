@@ -1096,6 +1096,7 @@
         if(g.world.level)g.changeLevel(g.world.level.site,null);
         Object.assign(g.player,point,{yaw:office.yaw});g.world.warm(point.x,point.z);
         g.world.meetingUntil=g.seconds+7;g.sound.applause();
+        g.scenicPhoto({id:'rank-'+g.career.rankIndex,name:s.promotions.at(-1).title+' promotion',closing:true});
         this.dialog('Office promotion',[g.career.role('liz')+' calls the team together.','Congratulations on earning '+s.promotions.at(-1).title+'.',s.promotions.at(-1).unlock],[button('Back to work',()=>this.close())],'liz');
       }));
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
