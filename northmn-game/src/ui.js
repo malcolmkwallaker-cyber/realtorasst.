@@ -2892,6 +2892,10 @@
         this.close();g.frameDirty=true;g.captureBug=true;
       }),button('Cancel',()=>this.pause())]);
     }
+    launchSurvey(){
+      const done=answer=>{try{localStorage.setItem('north-desk-launch-survey',JSON.stringify(answer));}catch{}byId('launch-survey').hidden=true;this.close();};
+      const actions=[button('Save answers on this device',()=>done({heard:byId('heard-from').value.slice(0,300),want:byId('want-most').value.slice(0,300)})),button('Skip',()=>done(null))];this.show('Optional player survey','survey','<p>Responses stay on this device.</p><label>How did you hear about North Desk? <input id="heard-from" maxlength="300"></label><label>What do you want most? <input id="want-most" maxlength="300"></label>'+this.actions(actions));this.listen(actions);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
