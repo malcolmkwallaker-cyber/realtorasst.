@@ -263,6 +263,7 @@
         c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
       this.dialog(person.name,[line],[
         button('Back to the property',() => this.close(),true),
+        ...[['What matters to you?',c.clientPriority()],['What have we recorded?',c.record.notes.length+' observations are on file.'],['Where are we headed?',c.goal?.title||c.file.guidance]].map(([q,a])=>button(q,()=>this.dialog(person.name,[a],[button('Back to conversation',()=>this.talkToVisitor(person))],person.id))),
         ...(person.id==='inspector'?[button('How did you become an inspector?',()=>this.dialog('Riley Morgan',['I started helping my uncle repair miners’ cottages. A patch of fresh paint once hid a soaked rim joist. That house is why I follow water back to the source.'],[button('Back to Riley',()=>this.talkToVisitor(person))],person.id))]:[]),
         ...(c.record.stage==='tour'?[button(person.leading?'I’ll lead again':'Lead me to the next observation',()=>this.clientLead(person)),button(person.waitHere?'Follow me again':'Wait here, please',()=>{person.waitHere=!person.waitHere;person.station=null;person.route=[];this.close();this.notice(person.waitHere?person.name+' will wait here.':person.name+' is following again.');})]:[]),
         button('Replay voice',() => this.game.sound.say(line,person.id)),
@@ -1502,6 +1503,7 @@
         g.changed();this.dialog(person.name,[glitch?'Your appointment reminders were doubling. I cleared the queue. Not every showing needs an encore.':'Signal and calendar look good. I even checked the button labeled “please don’t press.”'],[button('Back to Team',()=>this.phone('team'))]);
       }));
       if(real==='bridger' && !onPhone && !career.state.ledger.some(l=>l.kind==='bridger-tip' && l.week===week))actions.push(button('Ask for this week’s rival tip',()=>{career.state.ledger.push({kind:'bridger-tip',week,label:'Bridger’s weekly visit',amount:0,day:career.state.minute});g.changed();this.dialog(person.name,['Between us, Split Pine is '+career.rivalWeakness.label.toLowerCase()+' this week.'],[button('Back to work',()=>this.close())],real);}));
+      for(const [topic,answer] of [['Ask about your work',person.title+' · '+person.line],['Ask about the active file',f.guidance],['Ask about the town',g.world.features[f.id].town+' · '+g.world.features[f.id].road.segment.name]])actions.push(button(topic,()=>this.dialog(person.name,[answer],[button('Continue conversation',()=>this.person(id,onPhone,advise))],real)));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
