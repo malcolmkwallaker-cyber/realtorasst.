@@ -416,6 +416,11 @@
           }
           if(career.fundraiserDay)actions.push(button('Northland community fundraiser',()=>this.fundraiser()));
           if(career.totalClosed>=10 && !state.ledger.some(l=>l.kind==='tv-spot'))actions.push(button('Film 30-second office TV spot',()=>this.filmSpot()));
+          const poll=career.tvPoll;
+          if(poll){
+            html+='<p class="day-brief"><strong>Local TV poll · '+(poll.closed?'Final':'Voting open')+'</strong><br>North Desk '+poll.home+' · Split Pine '+poll.away+'</p>';
+            if(!poll.closed && !poll.spot.poll.vote)for(const [id,name] of [['home','North Desk'],['away','Split Pine']])actions.push(button('Vote for '+name,()=>{if(!poll.spot.poll.vote)poll.spot.poll.vote=id;g.changed('Your vote was counted.');this.phone('inbox');}));
+          }
           const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
           if(radio)actions.push(button('Join local radio interview',()=>this.radioShow(radio)));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
