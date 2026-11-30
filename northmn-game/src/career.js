@@ -1930,7 +1930,7 @@
       const f = this.file;
       this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,price:r.price,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
       if(r.revealed){
-        this.state.ledger.push({kind:'press-clipping',label:'Morning host finds a Northland home',body:f.client+' celebrated the closing with five listeners looking for an agent.',amount:0,day:this.state.minute});
+        this.state.ledger.push({kind:'press-clipping',label:'Northland radio host buys a lake home',body:f.client+' celebrated the closing with five listeners looking for an agent.',amount:0,day:this.state.minute});
         for(let i=0;i<5;i++)this.state.ledger.push({kind:'client-referral',label:'Radio listener '+(i+1),source:f.id,from:f.client+'’s listener '+(i+1),amount:0,day:this.state.minute});
       }
       if(f.season==='spring')this.state.ledger.push({kind:'planting-day',label:'Planting day with '+f.client,site:f.id,client:f.client,day:this.state.minute,amount:0});
