@@ -1528,6 +1528,16 @@
       };
     }
 
+    rivalShowing(){
+      const g=this.game,c=g.career,x=c.record.contest;
+      if(x?.status!=='open')return this.lockbox();
+      const needs={condition:'Which inspection would tell me what I am buying?',timing:'I need to move before my lease expires.',price:'My biggest worry is paying above the comps.'};
+      const pitches=[['condition','Walk the condition report'],['timing','Compare move-in dates'],['price','Show comparable sales']];
+      this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
+        const won=c.resolveContest(key);if(won===null)return;g.changed(won?'The client chose North Desk.':'The client chose Split Pine.');this.lockbox();
+      })));
+    }
+
     lockbox() {
       const g = this.game;
       const c = g.career;
@@ -1551,6 +1561,7 @@
         this.dialog(site.name,[c.file.client+' will meet you here '+time(r.showAt,true)+'.'],actions);
         return;
       }
+      if(r.contest?.status==='open'){this.rivalShowing();return;}
       const delay = c.showingDelay();
       if (delay) {
         const respond=choice=>{if(c.resolveDelay(choice))g.changed();this.lockbox();};

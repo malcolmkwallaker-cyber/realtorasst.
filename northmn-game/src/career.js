@@ -1048,6 +1048,12 @@
     book(at) {
       if (this.record.stage!=='schedule') return false;
       this.record.showAt = at;
+      const weekday=Math.floor(at/DAY)%7;
+      delete this.record.contest;
+      if([2,4].includes(weekday)){
+        const index=(Math.floor(at/DAY)+files.indexOf(this.file))%ND.splitPine.length;
+        this.record.contestedAt=at;this.record.contest={index,status:'open',need:['condition','timing','price'][index]};
+      }
       this.record.stage = 'booked';
       this.record.showingAlert = 0;
       delete this.record.missedAt;
@@ -1068,6 +1074,13 @@
       r.coveredBy = agent;
       this.addTime(3);
       return true;
+    }
+
+    resolveContest(pitch){
+      const r=this.record,x=r.contest;if(r.stage!=='booked' || x?.status!=='open')return null;
+      const won=pitch===x.need;x.status=won?'won':'lost';
+      this.state.ledger.push({kind:'rival-contest',label:(won?'Won':'Lost')+' showing · '+this.file.client,site:this.file.id,rival:ND.splitPine[x.index].name,won,amount:0,day:this.state.minute});
+      return won;
     }
 
     showingDelay() {
