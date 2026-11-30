@@ -1961,7 +1961,7 @@
         button('Tanya’s laser tag',() => this.tagInvite()),
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
-        button('First-day tutorial',() => this.tutorial()),
+        button('Replay first-day tutorial',() => this.tutorial(0)),
         button('Playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
         button('Save and quit to title',()=>g.quitToTitle()),
