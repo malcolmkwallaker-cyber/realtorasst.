@@ -1494,6 +1494,8 @@
         const r=career.record;if(career.state.minute>=r.showAt || r.coveredBy || career.showingConflict(r.showAt,'scotty') || career.state.cash<35){this.notice('Scotty needs an open calendar and the $35 fee before the appointment.');return;}
         r.coveredBy='scotty';career.state.cash-=35;career.state.ledger.push({kind:'showing-cover',label:'Scotty · showing coverage',amount:-35,day:career.state.minute});g.changed('Scotty has the showing. Your calendar is open.');this.phone('deal');
       }));
+      const week=Math.floor(career.day.index/7);
+      if(real==='tanya' && !career.state.ledger.some(l=>l.kind==='tanya-invite' && l.week===week))actions.push(button('Accept Tanya’s weekly rematch',()=>{career.state.ledger.push({kind:'tanya-invite',week,label:'Tanya’s weekly match',amount:0,day:career.state.minute});g.save();this.tagInvite();}));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
