@@ -1671,7 +1671,7 @@
           const sameRoom=note[0]==='roof'?!indoors:indoors && this.roomName(site,p)===this.roomName(site,stop);
           const visible=sameRoom && !this.world.level && this.world.clearPath(p,stop,.15);
           if(mark && visible && evidence && distance(p,stop)<=(note[0]==='roof'?5:4))
-            return {...goal,point:{...evidence,key:note[0],label:note[1],roomCue:true,evidence:true,walkMarker:true}};
+            return {...goal,point:{...evidence,key:note[0],subtle:note[5]==='subtle',label:note[1],roomCue:true,evidence:true,walkMarker:true}};
           return {...goal,point:mark && {...mark,roomCue:visible}};
         }
         if (indoors && remaining.some((n)=>n[0]==='roof')) {

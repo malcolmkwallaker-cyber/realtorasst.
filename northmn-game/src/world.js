@@ -1755,6 +1755,10 @@
     drawEvidence(target,camera) {
       if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4))return;
       const facing=Math.atan2(camera.eye[0]-target.x,target.z-camera.eye[2]);
+      if(target.subtle){
+        if(!this.hairline){const m=new Mesh(),t=color('#685d53');m.quad([-.12,0,0],[-.11,.01,0],[.034,.047,0],[.024,.04,0],t);m.quad([.024,.04,0],[.034,.047,0],[.12,.086,0],[.11,.083,0],t);this.hairline=this.renderer.upload(m);}
+        this.renderer.draw(this.hairline,target.x,target.y+target.markerHeight,target.z,facing);return;
+      }
       this.renderer.draw(this.evidenceModel(target.key),target.x,target.y+target.markerHeight,target.z,facing);
     }
 
