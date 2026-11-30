@@ -24,6 +24,7 @@
     const coleraine=g.world.townStops.Coleraine;
     const green=g.geo.nearest(coleraine.x,coleraine.z,5000,s=>/green way|golf course/i.test(s.name));
     marker('golf-eagle','golf','Eagle Ridge · 3-hole game',green||coleraine,'Coleraine');
+    marker('range-lanes','bowling','Range Lanes · bowling',g.world.townStops.Hibbing,'Hibbing');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -81,6 +82,9 @@
     }
     if(stop.activity==='golf'){
       sport(ui,'Eagle Ridge golf',score=>{const strokes=18-Math.floor(score/3),prize=strokes<=12?15:0;if(c.record.golfGuest){c.record.golfGuest=false;c.trust(5,'Spent a round discussing the client’s plans.');}c.state.cash+=prize;c.state.ledger.push({kind:'golf',score:strokes,label:'Three-hole golf · par 12',amount:prize,day:c.state.minute});g.changed();ui.dialog('Golf scorecard',[strokes+' strokes · Par 12 · '+ND.money(prize)],[ND.button('Leave course',()=>ui.close())]);});return;
+    }
+    if(stop.activity==='bowling'){
+      sport(ui,'Range Lanes',score=>{const prize=score>=27?15:3;c.state.cash+=prize;c.state.ledger.push({kind:'bowling',score,label:score>=27?'Strike bonus':'Three-frame bowling',amount:prize,day:c.state.minute});g.changed();ui.dialog('Bowling score',[score+' pins in three frames · '+ND.money(prize)],[ND.button('Leave the alley',()=>ui.close())]);});return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
