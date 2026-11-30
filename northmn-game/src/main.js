@@ -1317,7 +1317,7 @@
 
     startHandoff() {
       const c=this.career,p=this.player;
-      if(c.record.stage!=='sign' || !c.record.closingReviewed || c.state.minute<c.record.closeAt) return;
+      if(c.record.stage!=='sign' || !c.record.closingReviewed || (c.record.signatures||0)<3 || c.state.minute<c.record.closeAt) return;
       this.ui.close();
       const office=this.world.features.office,[x,z]=ND.local(office,p.x,p.z);
       const site=this.world.interiorAt(p.x,p.z),onSite=site===this.world.features[c.file.id];

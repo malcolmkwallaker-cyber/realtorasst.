@@ -1239,7 +1239,12 @@
         actions.push(button('Review settlement statement',() => this.closingStatement(speaker),true));
       } else if (ready) {
         copies.push(client+' is ready to sign. Meet at the table to exchange keys.');
-        actions.push(button('Meet the client to exchange keys',()=>g.startHandoff(),true));
+        const papers=['Settlement statement','Transfer acknowledgement','Receipt for keys'];
+        const index=r.signatures||0;
+        if(index<papers.length)actions.push(button('Sign · '+papers[index],()=>{
+          if((r.signatures||0)!==index)return;r.signatures=index+1;g.save();this.closingTable(speaker);
+        },true));else actions.push(button('Meet the client to exchange keys',()=>g.startHandoff(),true));
+        copies.push('Signatures '+index+' of '+papers.length+'.');
       } else {
         copies.push('The statement is ready. '+client+' will meet you here at the appointment.');
       }
