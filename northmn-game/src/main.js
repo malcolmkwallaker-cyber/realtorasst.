@@ -1398,7 +1398,9 @@
       if(!guide)return;
       const p=this.player,inYard=!this.world.interiorAt(p.x,p.z);
       const clue=this.world.evidence(guide.site,guide.note[0]);
-      const point=clue && (inYard===(guide.note[0]==='roof'))?clue:(guide.path[0]||guide.target);
+      const sameSpace=!guide.viaStairs && inYard===(guide.note[0]==='roof') && this.world.clearPath(p,guide.target,.12);
+      const turn=guide.path.findLast(pt=>distance(p,pt)<=2.4 && this.world.clearPath(p,pt,.20))||guide.path[0];
+      const point=clue && sameSpace?clue:(turn||guide.target);
       p.yaw=direction(p,point);
       p.pitch=clamp(Math.atan2((point.y??guide.site.y)+(point.markerHeight??1)-this.world.height(p.x,p.z)-1.6,Math.max(.2,distance(p,point))),-.40,.49);
       this.frameDirty=true;
