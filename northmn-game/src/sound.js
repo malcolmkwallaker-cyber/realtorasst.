@@ -312,6 +312,7 @@
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
+      if(this.officeBus)this.officeBus.gain.setTargetAtTime(office && !this.quietOffice?.3:0,now,.18);
       if(office && !this.quietOffice && now>(this.officeCueAt||0)){
         const ring=Math.floor(now/6)%3===0;this.officeCueAt=now+(ring?8:4);
         this.officeBus??=ctx.createGain();if(!this.officeRouted){this.officeBus.gain.value=.3;this.officeBus.connect(this.master);this.officeRouted=true;}
