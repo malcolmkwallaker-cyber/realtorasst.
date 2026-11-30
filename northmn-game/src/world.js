@@ -2163,6 +2163,13 @@
       }
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
+      if(this.trophyCount && Math.hypot(player.x-office.x,player.z-office.z)<18){
+        if(!this.trophyShelf){const wood=new Mesh(),cup=new Mesh();wood.box(-1.3,0,-.14,2.6,.09,.28,color('#73563b'),M.oak);cup.round(0,.02,0,.11,.16,.13,color('#cfa24e'),M.paint,10);cup.round(0,.14,0,.035,.04,.12,color('#e3bd67'),M.paint,8);cup.round(0,.25,0,.055,.20,.16,color('#dfb961'),M.paint,10);this.trophyShelf=render.upload(wood);this.trophyCup=render.upload(cup);}
+        const count=Math.min(this.trophyCount,15);
+        for(let i=0;i<count;i++){const row=Math.floor(i/5),shelf=toWorld(office,-office.w/2+1.7,office.d/2-.19),pt=toWorld(office,-office.w/2+.68+i%5*.50,office.d/2-.24);
+          if(i%5===0)render.draw(this.trophyShelf,shelf.x,office.y+.69+row*.6,shelf.z,office.yaw);
+          render.draw(this.trophyCup,pt.x,office.y+.78+row*.60,pt.z,office.yaw);}
+      }
       if(this.brokerOffice && Math.hypot(player.x-office.x,player.z-office.z)<20){
         if(!this.brokerDeskMesh){const m=new Mesh();m.box(-.85,.74,-.40,1.70,.10,.76,color('#715237'),M.oak);for(const x of [-.77,.59])m.box(x,0,-.34,.17,.74,.57,color('#5a4638'),M.oak);m.box(.17,.84,-.28,.43,.31,.05,color('#465f60'),M.glass);m.box(-.53,.85,.12,.30,.13,.035,color('#d7b96c'),M.paint);this.brokerDeskMesh=render.upload(m);}
         const pos=toWorld(office,office.w/2-1.2,office.d/2-1.3);render.draw(this.brokerDeskMesh,pos.x,office.y,pos.z,office.yaw);

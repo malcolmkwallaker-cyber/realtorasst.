@@ -286,6 +286,7 @@
       this.world.showingSite=this.career.record.stage==='booked'?this.career.file.id:null;
       this.world.hasReferralBoard=this.career.rankIndex>=1;
       this.world.brokerOffice=this.career.rankIndex>=4;
+      this.world.trophyCount=this.career.state.ledger.filter(l=>l.kind==='office-month' && l.winner==='North Desk').length;
       const office=this.world.features.office;
       if(this.career.owns('assistant') && !this.world.coordinator){
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
