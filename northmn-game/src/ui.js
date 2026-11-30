@@ -1696,6 +1696,10 @@
       const upcoming=ND.files.flatMap(f=>{const r=c.state.files[f.id],at=({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];return at>=c.state.minute?[f.client+' · '+time(at,true)]:[];});
       const events=c.state.recaps.filter(d=>Math.floor(d.index/7)===week-1).flatMap(d=>d.trustLog||[]);
       const best=events.filter(e=>e.line.startsWith('+')).sort((a,b)=>parseInt(b.line,10)-parseInt(a.line,10))[0];
+      if(best && !c.state.ledger.some(l=>l.kind==='team-shout' && l.week===week)){
+        c.state.ledger.push({kind:'team-shout',label:'Team meeting shout-out · '+best.client,week,brokerTrust:2,morale:1,amount:0,day:c.state.minute});
+        g.changed('Team shout-out · +2 team trust.');
+      }
       const shout=best?'Trust shout-out · '+best.client+' · '+best.line:'The broker invites everyone to bring a client success to next Monday’s meeting.';
       this.dialog('Monday team briefing',[shout,'Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
     }
