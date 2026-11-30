@@ -421,6 +421,7 @@
             html+='<p class="day-brief"><strong>Local TV poll · '+(poll.closed?'Final':'Voting open')+'</strong><br>North Desk '+poll.home+' · Split Pine '+poll.away+'</p>';
             if(!poll.closed && !poll.spot.poll.vote)for(const [id,name] of [['home','North Desk'],['away','Split Pine']])actions.push(button('Vote for '+name,()=>{if(!poll.spot.poll.vote)poll.spot.poll.vote=id;g.changed('Your vote was counted.');this.phone('inbox');}));
           }
+          if(career.day.index%7===0)actions.push(button('Monday team briefing',()=>this.mondayBrief()));
           const quarter=career.quarterChallenge();
           html+='<p class="day-brief">Broker challenge · Quarter '+(quarter.quarter+1)+'<br>'+money(quarter.volume)+' of '+money(quarter.target)+' sold. '+(quarter.end-career.day.index)+' days remain.</p>';
           const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
@@ -1684,6 +1685,12 @@
     pressWall(){
       const entries=this.game.career.state.ledger.filter(l=>l.kind==='press-clipping').reverse();
       this.dialog('North Desk press wall',entries.map(e=>e.label+' · '+e.body),[button('Back to Ledger',()=>this.phone('ledger'))]);
+    }
+
+    mondayBrief(){
+      const g=this.game,c=g.career,week=Math.floor(c.day.index/7),board=c.rivalSales(Math.max(0,week-1)*7,week*7);
+      const upcoming=ND.files.flatMap(f=>{const r=c.state.files[f.id],at=({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];return at>=c.state.minute?[f.client+' · '+time(at,true)]:[];});
+      this.dialog('Monday team briefing',['Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
     }
 
     teamTalk(){
