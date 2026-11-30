@@ -1798,6 +1798,7 @@
 
     assistedDrive(arriveForAppointment=false) {
       if (!this.gps || this.transit) return;
+      if(this.career.weather(false).storm){this.ui.notice('Snowstorm · Fast Travel reopens at 10 AM.');return;}
       const walkMinutes=this.driving?0:Math.ceil(distance(this.player,this.car)/84);
       const { target } = this.gps;
       const route = this.geo.route(this.car,target,!!this.gps.scenic);

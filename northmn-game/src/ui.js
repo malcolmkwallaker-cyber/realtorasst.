@@ -2348,7 +2348,9 @@
         if(!g.driving){if(g.world.level)g.changeLevel(g.world.level.site,null);g.enterCar();}
         g.frameDirty=true;g.ui.notice('Manual drive · hold W to accelerate, use A and D to steer.');
       };
-      byId('assist-gps').onclick=()=>g.assistedDrive();
+      const assist=byId('assist-gps');
+      if(g.career.weather(false).storm){assist.disabled=true;assist.textContent='Fast travel suspended until 10 AM';}
+      assist.onclick=()=>g.assistedDrive();
       byId('zoom-stop').onclick = () => { this.mapPose = { x:selected.target.x,z:selected.target.z,zoom:8 }; this.drawMap(); };
       byId('clear-route').onclick = () => { g.clearRoute(); this.mapPlaces(); this.mapRoute(); this.drawMap(); };
     }

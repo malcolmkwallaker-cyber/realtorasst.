@@ -658,6 +658,7 @@
     weather(nearLake,minute=this.state.minute) {
       const hour = minute%DAY/60;
       const event = this.event.id;
+      if (event==='snow' && this.day.index%2===1 && hour>=9 && hour<10) return {label:'Snowstorm',intensity:.95,snow:true,storm:true};
       if (event==='snow' && hour<12) return { label:'Snow flurries', intensity:hour<10.5?.67:.39, snow:true };
       if (event==='rain' && hour>=12) return { label:'Rain',intensity:.71 };
       if ((nearLake || event==='fog') && hour<(event==='fog'?13:10)) return { label:'Lake mist',intensity:event==='fog'?(nearLake?.77:.43):.38 };
