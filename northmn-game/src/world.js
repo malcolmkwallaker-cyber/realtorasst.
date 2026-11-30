@@ -1665,7 +1665,7 @@
     }
 
     walkingRoute(lot,from,target,reach,canStep=null) {
-      const step = .40;
+      const step = canStep?.32:.40;
       const start = local(lot,from.x,from.z);
       const queue = [{point:from,i:0,j:0,parent:null}];
       const seen = new Set(['0,0']);

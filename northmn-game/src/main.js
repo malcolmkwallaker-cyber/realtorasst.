@@ -1085,7 +1085,10 @@
         const points=this.walkPoints(site);
         const remaining=this.career.file.notes.filter((note)=>!this.career.record.notes.includes(note[0]));
         const guide=this.tourRoute(),note=guide?.note;
-        if(guide && indoors!==(note[0]!=='roof'))return {...goal,point:{...site.threshold,y:site.y,label:indoors?'Front door · roof viewing spot':'Enter through the front door',markerHeight:1.18,walkMarker:true}};
+        if(guide && indoors!==(note[0]!=='roof')){
+          const doorMark=this.walkMarker(site,site.threshold,indoors?'Front door · roof viewing spot':'Enter through the front door');
+          return {...goal,point:doorMark};
+        }
         if(guide && !this.world.clearPath(p,guide.target,.23)){
           const next=guide.path.findLast(q=>this.world.clearPath(p,q,.30));
           if(next)return {...goal,point:{...next,y:site.y,label:'Through the doorway · '+note[1],markerHeight:.45,walkMarker:true}};
