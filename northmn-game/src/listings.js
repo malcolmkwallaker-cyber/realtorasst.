@@ -136,10 +136,11 @@
   ND.buyerBriefs["maple-step"]={"title":"Remote worker","detail":"My workday needs reliable broadband and space for a video call."};
   ND.buyerBriefs["tower-maples"]={"title":"Snowbird","detail":"We arrive in fall and leave in spring. Pick a flexible closing and show the seasonal price."};
   ND.buyerBriefs["range-shop"]={"title":"Local business owner","detail":"My studio needs customer access and a legal place to live upstairs."};
+  ND.buyerBriefs["tower-garden"]={"title":"Retired couple","detail":"We want the kitchen, bath and bedroom on one level, with a step-free approach."};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
-    internet:[25,100,250,500,1000][index%5],workspace:index%4!==0,category:kinds[id]||({range:"Fixer",cabin:"Cabin",duluth:"Hillside house"})[baseId]||"Detached house",
+    oneLevel:['ramble','hoyt','cabin'].includes(baseId),internet:[25,100,250,500,1000][index%5],workspace:index%4!==0,category:kinds[id]||({range:"Fixer",cabin:"Cabin",duluth:"Hillside house"})[baseId]||"Detached house",
     type:['home','brick','cabin'][index%3],w:9.5+(index%4)*.55,d:8.8+(index%3)*.5,
     wallTone:['#d1c0a9','#b1937c','#a8aba0','#c3ae95','#9facaf'][index%5],
     hallX:[0,.85,-.8][index%3],partitionZ:[.63,-.42,1.15][index%3],priceScale:.9+(index%7)*.045
