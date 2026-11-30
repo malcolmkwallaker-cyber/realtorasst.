@@ -26,7 +26,7 @@
 
   class Soundscape {
     constructor() {
-      this.enabled = true;
+      this.enabled = true;try{this.enabled=localStorage.getItem('north-desk-muted')!=='1';}catch{}
       this.volume=.7;this.musicLevel=1;try{const v=localStorage.getItem('north-desk-music-level');if(v!==null)this.musicLevel=ND.clamp(Number(v)||0,0,1);}catch{}
       try{this.quietOffice=localStorage.getItem('north-desk-quiet-office')==='1';}catch{}
       try {const v=localStorage.getItem('north-desk-volume');if(v!==null && Number.isFinite(+v))this.volume=ND.clamp(+v,0,1);} catch {}
@@ -83,7 +83,7 @@
     }
 
     toggle() {
-      this.enabled = !this.enabled;
+      this.enabled = !this.enabled;try{localStorage.setItem('north-desk-muted',this.enabled?'0':'1');}catch{}if(!this.enabled)globalThis.speechSynthesis?.cancel();
       if (this.enabled) this.open();
       else {
         this.stopVoice();
@@ -157,7 +157,7 @@
       utterance.lang='en-US';
       const delivery={mara:[.94,1.05],rowan:[.86,.80],nora:[1.11,1.18],avery:[1,.97],lena:[.96,1.03]}[id];
       if(delivery)[utterance.rate,utterance.pitch]=delivery;
-      utterance.volume = .78;
+      utterance.volume = .78*this.volume;
       this.utterance = utterance;
       utterance.onend = () => { if (this.utterance===utterance) this.utterance = null; };
       utterance.onerror = () => { if (this.utterance===utterance) this.speak(id); };
