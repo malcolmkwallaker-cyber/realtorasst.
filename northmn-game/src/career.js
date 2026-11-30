@@ -488,6 +488,9 @@
       }
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.backupArranged && r.primaryReview && !r.primaryReleased && s.minute>=r.primaryReview){
+          r.primaryReleased=true;this.trustUpdates.push('The primary buyer withdrew. '+file.client+' can now submit the backup contract.');
+        }
         if(r.homeSaleDue && !r.homeSold && s.minute>r.homeSaleDue && !['lost','closed','lead'].includes(r.stage)){
           r.stage='lost';r.outcome='The buyer could not release the home-sale contingency in time.';r.nextAt=this.nextWorkday;this.day.lost++;this.trust(-2,r.outcome,r);
         }
@@ -1219,6 +1222,7 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.brief?.title==='Backup buyer')this.record.primaryReview=this.state.minute+2*DAY;
       if(this.file.brief?.title==='Contingent buyer')this.record.homeSaleDue=this.state.minute+12*DAY;
       if(this.file.loan && this.file.loan!=='Cash')this.record.preapprovalUntil=this.state.minute+30*DAY;
       if(this.file.brief?.days)this.record.moveDeadline=this.state.minute+this.file.brief.days*DAY;
@@ -1604,6 +1608,7 @@
       const r = this.record;
       if (r.stage!=='offer' || f.side==='seller' || !Number.isInteger(price) || price < f.low - 40000 || price > f.limit ||
         ![0,1500,3000].includes(credit)) return { result:'invalid' };
+      if(f.brief?.title==='Backup buyer' && !r.primaryReleased)return {result:'invalid',reason:'Arrange the backup and wait for the primary contract release.'};
       if(f.loan && f.loan!=='Cash' && (!r.loanReady || r.preapprovalUntil<this.state.minute))return {result:'invalid',reason:'The buyer needs a current preapproval. See financing on the Deal tab.'};
       if(r.competition && !r.competition.responded){
         if(Number.isInteger(escalation) && escalation>=price && escalation<=f.limit && price-credit<=r.competition.amount){

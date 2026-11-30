@@ -139,6 +139,7 @@
   ND.buyerBriefs["tower-garden"]={"title":"Retired couple","detail":"We want the kitchen, bath and bedroom on one level, with a step-free approach."};
   ND.buyerBriefs["itaska-court"]={"title":"Starter-home couple","detail":"We are looking for our first home together and must stay below $200,000."};
   ND.buyerBriefs['tower-hill']={title:'Contingent buyer',detail:'Our purchase depends on selling our current home. Call our listing agent before the contingency expires.'};
+  ND.buyerBriefs['virginia-west']={title:'Backup buyer',detail:'Another buyer has the primary contract. Please arrange a backup and tell me when the first file is released.'};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
