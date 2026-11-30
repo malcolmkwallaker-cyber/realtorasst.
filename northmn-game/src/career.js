@@ -805,6 +805,10 @@
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
         this.monthlyBill('vehicle','SUV loan payment',Math.min(300,this.loanBalance('vehicle')));
+        if(this.loanBalance('vehicle')===0 && !this.state.ledger.some(l=>l.kind==='car-payoff')){
+          this.state.ledger.push({kind:'car-payoff',label:'SUV paid in full · title received',amount:0,day:this.day.index*DAY});
+          this.trustUpdates.push('You own the SUV outright! Monthly cash flow improves by $300.');
+        }
         if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');

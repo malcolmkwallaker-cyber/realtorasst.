@@ -476,6 +476,7 @@
           const invested=career.fundBalance('investment');
           html+='<p>Investment balance · '+money(invested)+' · 5% game interest each month.</p>';
           if(invested>0)actions.push(button('Withdraw investment · '+money(invested),()=>{career.transferFund('investment',-invested);g.changed();this.phone('ledger');}));
+          if(state.ledger.some(l=>l.kind==='car-payoff'))html+='<p class="day-brief">Vehicle milestone · The SUV title is yours. $300 a month freed for the business.</p>';
           html+='<p>SUV financing · '+money(career.loanBalance('vehicle'))+' remaining · $300 per month until paid.</p>';
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+career.stockMarket().reduce((v,s)=>v+s.count*s.price,0)+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
