@@ -2230,6 +2230,9 @@
       }
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
+      if(this.photoDog && this.dogMesh && seconds<this.photoDog.end){
+        const host=this.photoDog.client,pt=toWorld(host,.55,.03);render.draw(this.dogMesh,pt.x,this.height(pt.x,pt.z),pt.z,host.yaw);
+      }
       const event=this.seasonHost;
       if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
         const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};

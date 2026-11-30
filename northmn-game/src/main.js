@@ -1386,6 +1386,7 @@
       if(!receipt)return;
       const representative={...ND.visitors.inspector,...ND.toWorld(handoff.client,0,-1.4),id:'closing-representative',name:'Seller’s representative',title:'Closing',seated:false,steps:0};
       representative.y=this.world.height(representative.x,representative.z);representative.yaw=direction(representative,handoff.client);
+      this.world.photoDog=c.record.dogTreat?{client:handoff.client,end:this.seconds+8}:null;
       this.world.settlementScene={from:representative,buyer:{...handoff.client,signing:false},until:this.seconds+5};
       this.world.fileMotion={start:this.seconds,from:representative,to:{...handoff.client},keys:true,gift:c.record.closingGift};
       this.soldPhotoView={client:{...handoff.client},start:this.seconds};this.frameDirty=true;
