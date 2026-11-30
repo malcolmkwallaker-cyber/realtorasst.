@@ -1524,6 +1524,8 @@
       }));
       if(real==='bridger' && !onPhone && !career.state.ledger.some(l=>l.kind==='bridger-tip' && l.week===week))actions.push(button('Ask for this week’s rival tip',()=>{career.state.ledger.push({kind:'bridger-tip',week,label:'Bridger’s weekly visit',amount:0,day:career.state.minute});g.changed();this.dialog(person.name,['Between us, Split Pine is '+career.rivalWeakness.label.toLowerCase()+' this week.'],[button('Back to work',()=>this.close())],real);}));
       for(const [topic,answer] of [['Ask about your work',person.title+' · '+person.line],['Ask about the active file',f.guidance],['Ask about the town',g.world.features[f.id].town+' · '+g.world.features[f.id].road.segment.name]])actions.push(button(topic,()=>this.dialog(person.name,[answer],[button('Continue conversation',()=>this.person(id,onPhone,advise))],real)));
+      const visitToday=career.state.ledger.some(l=>l.kind==='staff-checkin' && l.person===real && l.date===career.day.index);
+      if(!visitToday)actions.push(button('Catch up with '+person.short,()=>{if(!career.state.ledger.some(l=>l.kind==='staff-checkin' && l.person===real && l.date===career.day.index))career.state.ledger.push({kind:'staff-checkin',person:real,date:career.day.index,rapport:1,label:'Caught up with '+person.name,day:career.state.minute,amount:0});g.changed(career.relationship(real)+' · '+person.name);this.person(id,onPhone,advise);}));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
@@ -2017,7 +2019,7 @@
     characterBook(){
       const c=this.game.career,people=c.state.ledger.filter(l=>l.kind==='met-person');
       const back=[button('Back to Team',()=>this.phone('team'))];
-      this.show('People you’ve met','dialog',people.map(p=>'<article class="day-brief">'+(ND.portraits[p.person]?'<img class="headshot" alt="" src="'+ND.portraits[p.person]+'">':'')+'<strong>'+escape(p.name)+'</strong><p>'+escape(p.bio)+' · Relationship '+c.rapport(p.person)+'</p></article>').join('')+(people.length?'':'<p>Talk to a colleague or meet a client to start the directory.</p>')+this.actions(back));this.listen(back);
+      this.show('People you’ve met','dialog',people.map(p=>'<article class="day-brief">'+(ND.portraits[p.person]?'<img class="headshot" alt="" src="'+ND.portraits[p.person]+'">':'')+'<strong>'+escape(p.name)+'</strong><p>'+escape(p.bio)+' · '+c.relationship(p.person)+' · '+c.rapport(p.person)+' relationship points'+'</p></article>').join('')+(people.length?'':'<p>Talk to a colleague or meet a client to start the directory.</p>')+this.actions(back));this.listen(back);
     }
 
     storyBook(){

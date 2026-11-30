@@ -566,6 +566,9 @@
       }
     }
 
+    relationship(id){
+      const points=this.rapport(id);return points>=8?'Trusted':points>=4?'Friend':points>=1?'Acquaintance':'Stranger';
+    }
     rapport(id){return this.state.ledger.filter(l=>l.person===id).reduce((v,l)=>v+(l.rapport||0),0);}
     meetPerson(person){
       if(!person?.id || this.state.ledger.some(l=>l.kind==='met-person' && l.person===person.id))return;
