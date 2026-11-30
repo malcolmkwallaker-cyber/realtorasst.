@@ -925,6 +925,10 @@
         const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
           .reduce((sum,line)=>sum+line.amount,0);
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
+        if(day.index%7===6){
+          const days=this.state.recaps.filter(d=>d.index>=day.index-6 && d.index<=day.index),sum=k=>days.reduce((n,d)=>n+(d[k]||0),0);
+          this.state.ledger.push({kind:'weekly-report',week:Math.floor(day.index/7)+1,label:'Weekly performance report',net:sum('net'),miles:sum('miles'),trust:sum('trust'),closed:sum('closings'),kept:sum('showings')+sum('inspections'),missed:sum('missed'),amount:0,day:this.state.minute});
+        }
         if (this.state.recaps.length>21) this.state.recaps.shift();
         this.state.day=makeDay(day.index+1,this.state.seed);
         if(this.day.index%30===0){

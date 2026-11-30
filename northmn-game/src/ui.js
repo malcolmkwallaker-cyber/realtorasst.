@@ -585,6 +585,7 @@
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
+          actions.push(button('Weekly reports',()=>this.weeklyReports()));
           actions.push(button('Today’s recap',()=>{const net=state.ledger.filter(l=>!['opening','travel-time'].includes(l.kind) && Math.floor(l.day/1440)===career.day.index).reduce((n,l)=>n+(l.amount||0),0);this.dailyReport({...career.day,worked:true,net},false);}));
           actions.push(button('Search past transactions',()=>this.searchLedger()));
           if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
@@ -2838,6 +2839,9 @@
       const c=this.game.career,back=[button('Back to Ledger',()=>this.phone('ledger'))];this.show('Search past transactions','dialog','<label>Client or event <input id="ledger-query" type="search"></label><label>Category <select id="ledger-kind"><option value="">All activity</option><option value="deal">Deal</option><option value="trust">Trust</option><option value="money">Money</option></select></label><ol id="ledger-results"></ol>'+this.actions(back));this.listen(back);
       const input=byId('ledger-query'),list=byId('ledger-results');const update=()=>{list.replaceChildren();const needle=input.value.trim().toLowerCase();
         for(const l of c.state.ledger.slice().reverse()){const kind=byId('ledger-kind').value;if((kind==='trust' && l.kind!=='trust-history')||(kind==='money' && !l.amount)||(kind==='deal' && !l.client && !['commission','moving-day','client-referral'].includes(l.kind)))continue;const words=[l.client,l.from,l.label,l.kind,l.item].filter(Boolean).join(' · ');if(!words.toLowerCase().includes(needle))continue;const row=document.createElement('li');row.textContent=time(l.day,true)+' · '+words+(l.amount?' · '+money(l.amount):'');list.append(row);}if(!list.childElementCount)list.textContent='No matching entry.';};input.oninput=byId('ledger-kind').onchange=update;update();
+    }
+    weeklyReports(){
+      const c=this.game.career,reports=c.state.ledger.filter(l=>l.kind==='weekly-report').reverse();this.dialog('Weekly reports',reports.length?reports.map(l=>'Week '+l.week+' · '+l.closed+' closed · '+l.kept+' appointments kept · '+l.missed+' missed · '+l.trust+' trust · '+money(l.net)+' net · '+l.miles.toFixed(1)+' mi'):['The first report is ready after Sunday’s workday.'],[button('Back to Ledger',()=>this.phone('ledger'))]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
