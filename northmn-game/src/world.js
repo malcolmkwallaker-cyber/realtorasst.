@@ -2045,6 +2045,10 @@
         }
         person.routine=routine;
         const separation=Math.hypot(player.x-person.x,player.z-person.z);
+        if(separation<4.5 && player.agent!==person.id && !person.walking){
+          const aim=Math.atan2(player.x-person.x,person.z-player.z),change=Math.atan2(Math.sin(aim-person.yaw),Math.cos(aim-person.yaw));
+          person.yaw+=change*(1-Math.exp(-dt*2.8));
+        }
         const door=separation<3.2 && !person.seated && !person.yieldTo && this.interiorAt(person.x,person.z);
         if(door && Math.hypot(person.x-door.threshold.x,person.z-door.threshold.z)<2){
           person.yieldTo=this.standingSpot(person,[player,...this.people.filter(o=>o!==person)],1.18,q=>Math.hypot(q.x-door.threshold.x,q.z-door.threshold.z)>2 && this.clearPath(person,q,.22));

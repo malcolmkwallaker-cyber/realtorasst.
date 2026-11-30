@@ -28,6 +28,10 @@ A separate browser run verified the tax reserve reminder, quarterly remittance w
 
 A fresh Chrome career with seed 857 booked three contested appointments across two weeks. The test answered the timed client pitches, won two showings and lost the third file. It spent $100 on a recovery campaign after checking the displayed odds. During day four it opened the client’s rival call, reviewed the alternatives and kept the client. The simulated market recorded four Split Pine closings worth $1,060,000 over the fourteen days; the weekly board changed. The harness advanced the calendar and positioned the agent at each appointment. This scenario tested rivalry rather than closing those three contracts.
 
+## Cast interactions
+
+Chrome opened all 21 roster conversations and the five opening client conversations. On the first pass 17 staff moved or turned during a six-second proximity sample. Bethany, Bridger, Liz and Brother Malcolm received an explicit greeting turn after this check. Background, unlockable and seasonal characters have different availability windows.
+
 ## Weekly listings and replay
 
 A Chrome check started three careers with different seeds. It accepted all five opening files in each career, recorded each buyer, parcel and defect signature, and found fifteen different combinations. Each regression run also played Mara through the inspection credit.
