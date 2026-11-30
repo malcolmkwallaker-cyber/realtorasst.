@@ -216,6 +216,7 @@
       const c = this.game.career;
       if (!c.trustUpdates.length) return;
       this.trustBanner={career:c,lines:c.trustUpdates.splice(0),until:performance.now()+6000};
+      if(this.trustBanner.lines.some(line=>/\+(\d+) trust/.exec(line)?.[1]>=14))this.game.trustLiftAt=this.game.seconds;
       this.notice(byId('toast').hidden?'':this.noticeText||'',6000);
     }
 

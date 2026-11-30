@@ -1805,7 +1805,9 @@
       const idle=!this.driving && this.walkCamera===1 && !this.ui.panel && !this.reducedMotion && this.seconds-(this.lastActivity??this.seconds)>10;
       const idleAngle=idle?Math.sin((this.seconds-this.lastActivity-10)*.13)*.21:0;
       const yaw = p.yaw+idleAngle+(this.driving && !this.comfort.fixedLens ? (this.carLook || 0) : 0);
-      const pitch = p.pitch;
+      const lift=this.seconds-(this.trustLiftAt??-Infinity);
+      const pulse=lift<.38 && !this.reducedMotion && !this.comfort.noShake?.valueOf()?Math.sin(lift*26)*.014*(1-lift/.38):0;
+      const pitch = p.pitch+pulse;
       const [fx,,fz] = angle(yaw);
       const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
       if (this.driving && this.driveCamera === 0) {
