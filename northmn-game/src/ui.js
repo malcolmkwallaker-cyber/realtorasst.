@@ -1826,7 +1826,13 @@
         if(r.stage==='market' && indication>r.incoming){r.incoming=indication;r.log.push({by:'buyer',kind:'open house',amount:indication});}
         g.changed('Open-house visitors offered '+money(indication)+'.');this.sellerRoom();return;
       }
-      this.dialog('Open house · visitor '+(index+1)+' of 3',[guests[index]+' is at the door.'],[button('Greet '+guests[index]+' and show the home',()=>{if((r.openHouseCount||0)!==index)return;r.openHouseCount=index+1;this.openHouseGuests();})]);
+      const home=g.world.features[c.file.id],facts=[
+        ['Which town is this address in?',home.town,home.town==='Duluth'?'Hibbing':'Duluth'],
+        ['What is the current list price?',money(r.ask),money(r.ask+17000)],
+        ['What was recorded during the walkthrough?',c.file.notes[0][1],'Industrial freight elevator']
+      ],[question,right,wrong]=facts[index],options=index%2?[wrong,right]:[right,wrong];
+      this.dialog('Open house · '+guests[index],[question],options.map(answer=>button(answer,()=>{if((r.openHouseCount||0)!==index)return;
+        r.openHouseCount=index+1;(r.openHouseAnswers??=[]).push(answer===right);g.changed(answer===right?'Visitor confirmed the detail.':'The file shows '+right+'.');this.openHouseGuests();})));
     }
 
     stageRooms(){
