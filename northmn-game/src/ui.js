@@ -781,11 +781,17 @@
       if(['offer','counter'].includes(r.stage) && Number.isFinite(r.decisionAt))details.push(['Seller decision deadline',time(r.decisionAt,true)]);
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
+      let compChart='';
+      if(['offer','counter'].includes(r.stage)){
+        const benchmarks=[['Low comparable',f.low],['Midpoint of comparable range',(f.low+f.high)/2],['High comparable',f.high],['Subject asking price',r.ask||f.list]];
+        const ceiling=Math.max(...benchmarks.map(b=>b[1]));
+        compChart='<figure class="comp-chart"><figcaption>Local comparable sales</figcaption>'+benchmarks.map(([name,value])=>'<div><span>'+name+'</span><meter min="0" max="'+ceiling+'" value="'+value+'"></meter><b>'+money(Math.round(value))+'</b></div>').join('')+'</figure>';
+      }
       const html = '<div class="message"><span class="contact">'+escape(f.contact)+'</span><h3>'+escape(site.name)+
         '</h3><p>'+escape(site.town+' · '+site.road.segment.name+' · '+f.beds)+'</p>'+photo+
         '<p>'+escape(f.intake)+'</p><small>'+f.notes.length+' walkthrough observations · about '+(f.notes.length*2)+' minutes</small></div>'+
         '<dl class="details">'+details.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+
-        '</dl>'+(career.recentTrust.has(r)?'<p class="detail">'+escape(career.recentTrust.get(r))+'</p>':'')+extra+this.actions(actions);
+        '</dl>'+compChart+(career.recentTrust.has(r)?'<p class="detail">'+escape(career.recentTrust.get(r))+'</p>':'')+extra+this.actions(actions);
       return { html:html+((r.stage==='lost' || ['inspection','title','sign','closed'].includes(r.stage))?this.negotiationLog(r):''), actions };
     }
 

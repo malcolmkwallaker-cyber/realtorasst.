@@ -3,6 +3,10 @@
 .cast-preview {display:block;width:7.6rem;margin:0 auto .5rem}
 .speaker-portrait {float:left;width:4.5rem;margin:0 .8rem .45rem 0}
 .row[aria-pressed="true"] {outline:2px solid #dac08e;outline-offset:-2px}
+.comp-chart {margin: 1rem 0; font-variant-numeric: tabular-nums}
+.comp-chart figcaption {font-weight: 700; margin-bottom: .4rem}
+.comp-chart div {display: grid; grid-template-columns: 1.5fr minmax(2rem, 1fr) auto; gap: .4rem; align-items: center; padding: .25rem 0}
+.comp-chart meter {width: 100%}
 .survey-image { margin: .75rem 0; }
 .survey-image img,.survey-image canvas,.listing-cover img {display:block;width:100%;height:auto;border-radius:.3rem}
 .survey-image figcaption,.listing-cover span {display:block;padding:.45rem 0;font-size:.84rem}
