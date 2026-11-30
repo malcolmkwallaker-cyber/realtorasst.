@@ -247,7 +247,7 @@
       const g=this.game,c=g.career,week=Math.floor(c.day.index/7);
       const prior=c.state.ledger.find(l=>l.kind==='broker-checkin' && l.week===week);
       if(prior){this.notice('This week’s broker check-in is recorded.');return;}
-      this.dialog(person.name,['Tell me how this week went.'],[button('Review the week together',()=>{c.state.ledger.push({kind:'broker-checkin',week,amount:0,day:c.state.minute,label:'Weekly broker check-in'});g.changed();this.close();})]);
+      this.dialog(person.name,['Which part of your week needs attention?'],['Finding new leads','Converting showings'].map(focus=>button(focus,()=>this.dialog(person.name,['Which action will you take next?'],['Call past clients','Review the active deal'].map(plan=>button(plan,()=>{c.state.ledger.push({kind:'broker-checkin',week,focus,plan,amount:0,day:c.state.minute,label:'Weekly broker check-in'});g.changed('Weekly plan · '+plan);this.close();}))))));
     }
 
     storyPerson(person){
