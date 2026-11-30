@@ -561,7 +561,7 @@
       return [
         ['espresso','Office coffee machine',325,'Coffee for each showing. The client arrives comfortable and gains 1 trust.'],
         ['gallery','SOLD gallery',450,'Mount an oak photo display.'],
-        ['outdoor-sign','Roadside office sign',800,'A second sign faces approaching traffic.'],
+        ['outdoor-sign','Roadside office sign',800,'A second sign faces traffic and brings one walk-in referral each Monday.'],
         ['meeting-room','Conference space',1800,'Fit a meeting table and chairs.'],
         ['shelf','Client bookshelf',190,'Bound volumes for the waiting area.'],
         ['desk-lamp','Brass reading lamp',95,'Warm light at the client desk.'],
@@ -701,6 +701,7 @@
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
         if (this.state.recaps.length>21) this.state.recaps.shift();
         this.state.day=makeDay(day.index+1,this.state.seed);
+        if(this.owns('outdoor-sign') && this.day.index%7===0)this.state.ledger.push({kind:'client-referral',label:'Walk-in from roadside sign',from:'North Desk roadside sign',source:'office',amount:0,day:this.day.index*DAY+480});
       }
       this.state.minute=minute;
       if (Math.floor(minute)!==Math.floor(previous)) {
