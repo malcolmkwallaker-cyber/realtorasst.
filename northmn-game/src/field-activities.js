@@ -34,6 +34,7 @@
       const road=g.geo.nearest(office.x+45+i*34,office.z-30+i*12,200,s=>s.a.component===g.geo.network);if(road)marker('flyer-'+i,'flyer','Flyer delivery '+(i+1),{x:road.x+Math.cos(road.heading)*(road.segment.width/2+1.2),z:road.z+Math.sin(road.heading)*(road.segment.width/2+1.2)},'Grand Rapids',{index:i});
     }
     marker('charity-5k','charityrun','Grand Rapids charity 5K',office.lobby,'Grand Rapids');
+    marker('parade','parade','Independence Day parade float',ND.toWorld(office,office.w/2+8,-office.d/2),'Grand Rapids');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -117,6 +118,11 @@
       if(c.day.charityFinish){ui.notice('You have finished today’s charity 5K.');return;}
       let distance=0;const started=performance.now();let onBeat=false;
       function lap(){ui.dialog('Grand Rapids charity 5K',[distance+' / 5,000 m · Run each leg with the pacing group.'],[ND.button('Stride on green',()=>{if(!onBeat){ui.notice('Hold for the green beat.');return;}distance+=500;if(distance<5000){lap();return;}c.day.charityFinish=true;c.addTime(30);c.state.ledger.push({kind:'charity-run',label:'Charity 5K',standing:2,seconds:Math.round((performance.now()-started)/1000),amount:0,day:c.state.minute});g.changed('Finished the charity 5K · +2 reputation');ui.close();}),ND.button('Leave run',()=>ui.close())]);const p=ui.content.querySelector('.dialog-copy p');const frame=()=>{if(!p.isConnected)return;const t=(performance.now()-started)/1000;onBeat=(t%1)<.46;p.textContent=distance+' / 5,000 m · '+Math.floor(t)+' s · '+(onBeat?'● Stride now':'○ Wait for beat');p.style.color=onBeat?'#ade9a6':'';requestAnimationFrame(frame);};frame();}lap();return;
+    }
+    if(stop.activity==='parade'){
+      const date=new Date(Date.UTC(2026,10,23+c.day.index));
+      if(date.getUTCMonth()!==6 || date.getUTCDate()!==4){ui.notice('The Grand Rapids float rolls on July 4.');return;}
+      ui.dialog('July Fourth parade',['The North Desk float lines up at the office.'],[ND.button('Ride the float',()=>{if(!c.day.floatRidden){c.day.floatRidden=true;c.state.ledger.push({kind:'parade',label:'Grand Rapids Independence Day parade',standing:3,amount:0,day:c.state.minute});g.changed('The crowd waves · +3 reputation');}ui.close();}),ND.button('Leave parade',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
