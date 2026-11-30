@@ -981,7 +981,7 @@
     }
 
     enterCar() {
-      this.driving = true;this.rearView=false;
+      this.carGuide=null;this.driving = true;this.rearView=false;
       this.carLook = 0;
       Object.assign(this.player,{x:this.car.x,z:this.car.z,yaw:this.car.yaw,pitch:-.05,bob:0});
       this.cameraY = null;
@@ -1072,8 +1072,14 @@
     returnToCar() {
       if (this.driving) return;
       const walk = distance(this.player,this.car);
-      if (walk < 3.3) return;
+      if (walk < 3.3) {this.ui.notice('Your SUV is here · press E to enter.');return;}
       this.ui.close();
+      const p=this.player,site=this.world.interiorAt(p.x,p.z) || Object.values(this.world.features).find(l=>distance(p,l)<30);
+      const target=this.findExit(this.car,p);
+      if(site && target && walk<55){
+        const path=this.world.walkingRoute({...site,w:Math.max(site.w,walk*2+7),d:Math.max(site.d,walk*2+7)},p,target,.42,(x,z)=>this.canWalk(x,z));
+        if(path.length)this.carGuide={start:{x:p.x,z:p.z},target,site,path,note:['suv','Parked SUV']};
+      }
       this.player.yaw=direction(this.player,this.car);
       this.ui.notice('Parked SUV · '+Math.ceil(walk)+' m. Follow the vehicle icon on the map.');
     }
@@ -2312,7 +2318,7 @@
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
-        this.world.drawTourPath(tourGuide);
+        this.world.drawTourPath(this.carGuide && distance(this.player,this.car)>3.3?this.carGuide:tourGuide);
         this.world.drawPlayerRing(tourGuide,p,this.seconds,this.reducedMotion);
         this.labelObservations(this.world.level?null:tourGuide,camera);
         if(tourGuide){
