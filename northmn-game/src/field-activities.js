@@ -133,7 +133,7 @@
     }
     if(stop.activity==='marketbooth'){
       if(c.day.index%7!==5){ui.notice('The farmers market opens on Saturday.');return;}
-      ui.dialog('Saturday farmers market',['Staff the homebuyers’ information booth for one hour.'],[ND.button('Work the booth',()=>{if(c.day.boothDone){ui.notice('You worked this market.');return;}c.day.boothDone=true;c.addTime(60);g.changed('Booth shift complete');ui.close();}),ND.button('Leave market',()=>ui.close())]);return;
+      ui.dialog('Saturday farmers market',['Staff the homebuyers’ information booth for one hour.'],[ND.button('Work the booth',()=>{if(c.day.boothDone){ui.notice('You worked this market.');return;}c.day.boothDone=true;c.state.cash+=50;c.state.ledger.push({kind:'market-shift',label:'Saturday market booth',amount:50,day:c.state.minute});for(const from of ['Market grower','Produce shopper'])c.state.ledger.push({kind:'client-referral',from,label:'Market booth inquiry',amount:0,day:c.state.minute});c.addTime(60);g.changed('Booth shift complete · $50 and two inquiries');ui.close();}),ND.button('Leave market',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
