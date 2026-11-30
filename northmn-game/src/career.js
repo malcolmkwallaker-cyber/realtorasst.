@@ -598,7 +598,7 @@
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
         {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
-        {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals now and attract $650,000–$850,000 returning leads in Coleraine and Duluth.'}];
+        {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals now and attract $650,000–$850,000 returning leads two days sooner in Coleraine and Duluth.'}];
     }
     owns(id) { return this.state.ledger.some(line=>line.kind==='upgrade' && line.item===id); }
     purchase(id) {
@@ -607,6 +607,13 @@
       this.state.cash-=item.price;
       this.state.ledger.push({label:item.name,kind:'upgrade',item:id,amount:-item.price,day:this.state.minute});
       if(id.startsWith('style-'))this.equipStyle(id);
+      if(id==='marketing'){
+        for(const site of ['cabin','duluth']){
+          const record=this.state.files[site];
+          if(record.stage==='closed' && Number.isFinite(record.nextAt))record.nextAt=Math.max(this.state.minute,record.nextAt-2*DAY);
+        }
+        this.refreshDeals();
+      }
       return true;
     }
 
@@ -1327,7 +1334,7 @@
       if(withheld)this.state.ledger.push({kind:'tax-hold',label:'Quarterly tax reserve · '+this.file.client,amount:-withheld,day:this.state.minute});
       this.day.closings++;
       r.stage = 'closed';
-      r.nextAt = this.nextWorkday+4*DAY;
+      r.nextAt = this.nextWorkday+(this.owns('marketing') && ['cabin','duluth'].includes(this.file.id)?2:4)*DAY;
       this.state.totalClosed = (this.state.totalClosed||0)+1;
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;
