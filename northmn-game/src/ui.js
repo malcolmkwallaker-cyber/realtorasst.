@@ -2858,7 +2858,7 @@
       this.dialog('Start new career plus?',['A backup of the Broker career stays in this browser. Your office furnishings carry into the fresh career.'],[button('Start new career plus',()=>{
         g.save();try{localStorage.setItem('north-desk-broker-backup',JSON.stringify(g.saved));}catch{this.notice('There is no space for a Broker backup.');return;}
         const office=new Set(c.officeShop.map(a=>a[0]||a.id));office.add('office-desk');const carry=c.state.ledger.filter(l=>l.kind==='upgrade' && office.has(l.item)).map(l=>({...l,amount:0,day:480}));
-        g.start(false);g.career.state.ledger.push(...carry,{kind:'new-career-plus',label:'Broker legacy',amount:0,day:g.career.state.minute});g.changed('New career plus · Office upgrades carried forward.');
+        g.start(false);g.career.state.ledger.push(...carry,{kind:'new-career-plus',label:'Broker legacy',amount:0,day:g.career.state.minute});g.career.setDifficulty('Cutthroat');g.changed('New career plus · Cutthroat sellers and shorter deadlines.');
       }),button('Keep Broker career',()=>this.pause())]);
     }
     scrapbook(){
