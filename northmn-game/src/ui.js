@@ -386,6 +386,10 @@
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
             return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
+          for(const post of state.ledger.filter(l=>l.kind==='office-post').slice(-4).reverse()){
+            const photo=state.ledger.find(l=>l.kind==='scenic-photo' && l.item===post.item);
+            html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
+          }
           html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
           break;
         case 'deal': {
@@ -920,6 +924,12 @@
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)]];
       const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
+      actions.push(button('Post SOLD photo to office feed',()=>{
+        const state=g.career.state,photoId='sold-'+s.totalClosed;
+        if(state.ledger.some(l=>l.kind==='office-post' && l.item===photoId)){this.notice('Your SOLD photo is already posted.');return;}
+        state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,amount:0,day:state.minute});
+        g.changed('Posted to the North Desk feed');this.phone('inbox');
+      }));
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
