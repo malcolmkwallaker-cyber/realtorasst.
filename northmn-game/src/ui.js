@@ -513,6 +513,14 @@
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
             (record ? '<div class="rows">'+record+'</div>' : '<p class="detail">Earn your first fee by closing a transaction.</p>');
           actions.push(button('Meet Split Pine',()=>this.dialog('Split Pine Realty',ND.splitPine.map(p=>p.name+' · '+p.title+'. “'+p.line+'”'),[button('Back to Ledger',()=>this.phone('ledger'))])));
+          const awards=state.ledger.filter(l=>l.kind==='office-month' && l.winner==='North Desk' && !l.presented);
+          if(awards.length)actions.push(button('Attend office trophy presentation',()=>{
+            const award=awards[0];award.presented=true;this.close();const office=g.world.features.office;
+            if(g.driving)g.exitCar();if(g.world.level)g.changeLevel(g.world.level.site,null);
+            Object.assign(g.player,office.deskApproach,{yaw:office.yaw});g.world.warm(g.player.x,g.player.z);
+            g.world.meetingUntil=g.seconds+8;g.sound.applause();g.changed();
+            this.dialog('Monthly office trophy',['The broker gathers the team at the table to present the Month '+(award.month+1)+' trophy.','North Desk closed '+award.board.office.closings+' files. Your $500 prize is already in the Ledger.'],[button('Back to work',()=>this.close())],'liz');
+          }));
           actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const rivals=state.rivalScores||{office:0,pines:0};
           html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
