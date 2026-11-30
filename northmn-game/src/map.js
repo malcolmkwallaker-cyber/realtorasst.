@@ -62,6 +62,10 @@
         ctx.save();ctx.translate(0,-room.d/2);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
         ctx.fillStyle='#143c37';ctx.fillRect(-8,-9,16,18);ctx.lineWidth=2;ctx.strokeStyle='#c8f3ed';ctx.strokeRect(-5,-7,10,14);
         ctx.fillStyle='#f9df9d';ctx.fillRect(1,0,2,2);ctx.restore();
+        for(const [i,foot] of (view.footprints||[]).entries()){
+          const [fx,fz]=ND.local(room,foot.x,foot.z);
+          ctx.save();ctx.translate(fx,fz);ctx.rotate(foot.yaw-room.yaw);ctx.fillStyle='rgba(215,228,203,'+(.12+.42*i/view.footprints.length)+')';ctx.fillRect(i%2?-.12:.04,-.11,.08,.22);ctx.restore();
+        }
         for(const stop of view.observations||[]){
           const [a,b]=ND.local(room,stop.x,stop.z);
           ctx.save();ctx.translate(a,b);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
