@@ -144,13 +144,15 @@
       if (!this.enabled) return;
       const speech = globalThis.speechSynthesis;
       const localVoice = speech?.getVoices().find((voice)=>voice.localService && voice.lang.startsWith('en-US'));
-      if (!localVoice || typeof SpeechSynthesisUtterance==='undefined') {
+      const client=['mara','rowan','nora','avery','lena'].includes(id);
+      if ((!client && !localVoice) || !speech || typeof SpeechSynthesisUtterance==='undefined') {
         this.speak(id);
         return;
       }
       this.stopVoice();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.voice = localVoice;
+      if(localVoice)utterance.voice=localVoice;
+      utterance.lang='en-US';
       utterance.volume = .78;
       this.utterance = utterance;
       utterance.onend = () => { if (this.utterance===utterance) this.utterance = null; };
