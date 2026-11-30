@@ -1531,7 +1531,7 @@
 
     recoveryPitch(){
       const g=this.game,c=g.career;
-      this.dialog('Win back '+c.file.client,['Offer a new appointment and a market comparison. The local campaign costs $100.'],[button('Send recovery campaign',()=>{
+      this.dialog('Win back '+c.file.client,['You have one follow-up. A $100 mailing includes fresh comparable sales and a second tour.','The client’s last trust score gives you a '+Math.round(c.recoveryChance*100)+'% chance to win back the file.'],[button('Pitch a second tour and send the comparison',()=>{
         const result=c.stealBack();g.changed(result===null?'Campaign unavailable.':result?'The client is willing to rebook.':'The client is staying with Split Pine.');this.phone('deal');
       }),button('Keep the cash',()=>this.phone('deal'))]);
     }
