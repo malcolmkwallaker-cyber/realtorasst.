@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 import math
-import os
+from datetime import datetime, timezone, timedelta
 import secrets
 import sqlite3
 import time
@@ -133,6 +133,10 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('INSERT INTO careers(owner) VALUES (?)',(digest(key),))
             db.commit()
             return self.respond(201,{'key':key,'revision':0})
+        if route=='/api/rankings' and method=='GET':
+            day=parse_qs(url.query).get('day',[''])[0]
+            scores=db.execute('SELECT name,closings,volume,trust FROM scores WHERE day=? ORDER BY closings DESC,volume DESC,trust DESC,name LIMIT 50',(day,)).fetchall()
+            return self.respond(200,{'scores':[dict(zip(('name','closings','volume','trust'),s)) for s in scores]})
         key=self.bearer()
         if route=='/api/watch' and method=='GET':
             row=db.execute('SELECT live,updated FROM careers WHERE viewer=?',(key,)).fetchone()
@@ -166,14 +170,10 @@ class Handler(BaseHTTPRequestHandler):
                 scene['frame']=image
             db.execute('UPDATE careers SET live=?,updated=? WHERE owner=? AND viewer IS NOT NULL',(json.dumps(scene),int(time.time()),key));db.commit()
             return self.respond(200,{})
-        if route=='/api/rankings' and method=='GET':
-            day=parse_qs(url.query).get('day',[''])[0]
-            scores=db.execute('SELECT name,closings,volume,trust FROM scores WHERE day=? ORDER BY closings DESC,volume DESC,trust DESC,name LIMIT 50',(day,)).fetchall()
-            return self.respond(200,{'scores':[dict(zip(('name','closings','volume','trust'),s)) for s in scores]})
         if route=='/api/score' and method=='POST':
             body=self.payload();day=body.get('day','');name=body.get('name','')
-            from datetime import date
-            if day!=date.today().isoformat() or not isinstance(name,str) or not 1<=len(name.strip())<=32:raise RequestError(400,'Choose a name and today’s challenge.')
+            today=datetime.now(timezone.utc).date()
+            if day not in (today.isoformat(), (today-timedelta(days=1)).isoformat()) or not isinstance(name,str) or not 1<=len(name.strip())<=32:raise RequestError(400,'Choose a name and today’s challenge.')
             values=[body.get(k) for k in ('closings','volume','trust')]
             if not all(type(n) is int and 0<=n<=limit for n,limit in zip(values,(500,1_000_000_000,100))):raise RequestError(400,'Invalid score.')
             db.execute("""INSERT INTO scores VALUES(?,?,?,?,?,?) ON CONFLICT(day,owner) DO UPDATE SET

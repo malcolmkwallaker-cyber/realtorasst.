@@ -100,6 +100,7 @@
 
     close(focus = true) {
       if (!this.panel) return;
+      if(focus && this.game.challengeFinished() && this.game.started){this.challengeResults();return;}
       this.game.sound.stopVoice();
       this.game.world.dialogSpeaker=null;
       this.panel = '';
@@ -1657,7 +1658,41 @@
     challengeResults(){
       const g=this.game,c=g.career;
       this.dialog('Challenge results',[g.challenge.day+' UTC · '+c.totalClosed+' closings · '+money(c.state.volume)+' sold · '+c.record.trust+' client trust.'],
-        [button('Return to title',()=>g.quitToTitle(),true)]);
+        [button('Daily leaderboard',()=>this.challengeBoard(),true),button('Copy results',async()=>{
+          try{await navigator.clipboard.writeText(this.challengeCard());this.notice('Results copied.');}catch{this.notice(this.challengeCard());}
+        }),button('Return to title',()=>g.quitToTitle())]);
+    }
+
+    challengeCard(){
+      const g=this.game,c=g.career;
+      return ['North Desk · '+g.challenge.day,c.rank.title,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+' trust'].join(' | ');
+    }
+
+    challengeBoard(){
+      const g=this.game,cloud=g.cloud,day=g.challenge.day;
+      const actions=[button('Show scores',()=>submit(false)),button('Publish my score',()=>submit(true),true),button('Back to results',()=>this.challengeResults())];
+      this.show('Daily leaderboard','challenge-board','<p>'+escape(this.challengeCard())+'</p><label>Game server <input id="score-host" type="url"></label><label>Public scoreboard name <input id="score-name" maxlength="32" placeholder="Northland agent"></label><p id="score-status" role="status"></p><ol id="score-list"></ol>'+this.actions(actions));
+      this.listen(actions);
+      byId('score-host').value=cloud.account?.endpoint || location.origin;
+      const submit=async publish=>{
+        const output=byId('score-status'),list=byId('score-list');
+        try{
+          const endpoint=cloud.endpoint(byId('score-host').value);
+          const account={endpoint};
+          if(publish){
+            const name=byId('score-name').value.trim();
+            if(!name)throw Error('Enter your public scoreboard name.');
+            const store='north-desk-score-identity:'+endpoint;
+            account.key=cloud.account?.endpoint===endpoint?cloud.account.key:localStorage.getItem(store);
+            if(!account.key){account.key=(await cloud.request(account,'profile','POST',{})).key;localStorage.setItem(store,account.key);}
+            const c=g.career;
+            await cloud.request(account,'score','POST',{day,name,closings:c.totalClosed,volume:c.state.volume,trust:c.record.trust});
+          }
+          const {scores}=await cloud.request(account,'rankings?day='+day);
+          list.replaceChildren(...scores.map(s=>{const li=document.createElement('li');li.textContent=s.name+' · '+s.closings+' closings · '+money(s.volume)+' sold · '+s.trust+' trust';return li;}));
+          output.textContent=publish?'Score posted.':(scores.length?'Top scores for '+day:'No scores yet for '+day+'.');
+        }catch(error){output.textContent=error.message+' Enter the address of a North Desk game server.';}
+      };
     }
 
     cloudSaves(){
