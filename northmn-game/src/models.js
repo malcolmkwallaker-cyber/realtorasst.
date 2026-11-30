@@ -652,6 +652,10 @@
     const material = brick ? M.brick : cabin ? M.cedar : M.siding;
     if(lot.category){
       const front=-d/2,metal=c('#434d54');
+      if(lot.season==='winter'){
+        for(let i=0;i<13;i++)mesh.box(-w*.45+i*w*.072,2.53,front-.12,.07,.09,.06,c(i%2?'#e9cf80':'#bc5553'),M.lamp);
+        mesh.box(1.49,.01,front-.72,.43,.32,.40,c('#a64245'),M.cloth);mesh.box(1.67,.012,front-.73,.07,.33,.42,c('#d4b96d'));
+      }
       if(['Duplex','Townhouse','Condo'].includes(lot.category)){
         const units=lot.category==='Duplex'?2:lot.category==='Condo'?5:3;
         for(let unit=0;unit<units;unit++)mesh.box(1.55+unit*.25,1.14,front-.17,.20,.25,.11,metal,M.paint);

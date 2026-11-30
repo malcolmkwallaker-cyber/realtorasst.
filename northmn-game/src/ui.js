@@ -1283,6 +1283,7 @@
         hoyt:'I wanted a clean handover for the next owner. We got there together.',
         duluth:'That view was the easy part. Thanks for helping me make sense of everything else.'};
       const thankYou=g.career.state.deals[s.id]?.gen?'Thanks for staying with me from our first visit to closing day. '+site.name+' has a new chapter.':thanks[s.id];
+      if(g.career.record.holidayDue && g.career.state.minute<=g.career.record.holidayDue)g.ui.notice('Home for Christmas · The family opens the ribboned gift under the porch lights.');
       const rate=s.trust>=90?10:s.trust>=80?6:s.trust>=70?3:0;
       const stats = [['Trust bonus formula',rate+'% of gross brokerage fee at '+s.trust+' trust. Agent commission is 70% of gross.'],['Client referral',(s.referralEarned?'Received':'No referral this time')+' · '+Math.round(s.referralOdds*100)+'% chance'],['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
