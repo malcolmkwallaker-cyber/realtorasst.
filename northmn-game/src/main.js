@@ -2463,7 +2463,8 @@
       const speaker=this.world.dialogSpeaker;
       const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
       const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
-      const draw=this.frameDirty || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp>=this.nextDraw);
+      const photoReady=this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion);
+      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp>=this.nextDraw);
       this.lastDialogPhone=phonePose;
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
