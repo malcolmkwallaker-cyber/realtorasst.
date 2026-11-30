@@ -1571,6 +1571,30 @@
       return this.evidenceMeshes.get(cacheKey);
     }
 
+    drawTourPath(guide) {
+      if(this.floorRoute!==guide){
+        if(this.floorMesh)this.renderer.release(this.floorMesh);
+        this.floorRoute=guide;this.floorMesh=null;
+        if(guide?.path.length){
+          const mesh=new Mesh(),tint=color('#ffe39a');
+          let from=guide.start,offset=.16;
+          for(const to of guide.path){
+            const dx=to.x-from.x,dz=to.z-from.z,len=Math.hypot(dx,dz);
+            if(!len)continue;
+            for(;offset<len;offset+=.46){
+              const x=from.x+dx*offset/len,z=from.z+dz*offset/len;
+              mesh.at(x-guide.start.x,this.height(x,z)-guide.site.y+.042,z-guide.start.z,Math.atan2(dx,-dz),()=>{
+                mesh.floor(-.047,0,-.11,.094,.22,tint,M.lamp);
+              });
+            }
+            offset-=len;from=to;
+          }
+          if(mesh.data.length)this.floorMesh=this.renderer.upload(mesh);
+        }
+      }
+      if(this.floorMesh)this.renderer.draw(this.floorMesh,guide.start.x,guide.site.y,guide.start.z);
+    }
+
     drawEvidence(target,camera) {
       if(!target?.evidence || !visibleFrom(camera,target.x,target.z,1.4))return;
       const facing=Math.atan2(camera.eye[0]-target.x,target.z-camera.eye[2]);
@@ -1640,14 +1664,15 @@
       }
     }
 
-    walkingRoute(lot,from,target,reach) {
+    walkingRoute(lot,from,target,reach,canStep=null) {
       const step = .40;
       const start = local(lot,from.x,from.z);
       const queue = [{point:from,i:0,j:0,parent:null}];
       const seen = new Set(['0,0']);
       for (let at=0;at<queue.length;at++) {
         const node = queue[at];
-        if (Math.hypot(node.point.x-target.x,node.point.z-target.z)<=reach && this.canSee(node.point,target)) {
+        if (Math.hypot(node.point.x-target.x,node.point.z-target.z)<=reach && this.canSee(node.point,target) &&
+          (!canStep || this.interiorAt(node.point.x,node.point.z)===this.interiorAt(target.x,target.z))) {
           const path = [];
           for (let leg=node;leg.parent;leg=leg.parent) path.push(leg.point);
           return path.reverse();
@@ -1657,9 +1682,10 @@
           if (seen.has(key)) continue;
           seen.add(key);
           const x=start[0]+i*step,z=start[1]+j*step;
-          if (Math.abs(x)>lot.w/2+2 || z < -lot.d/2-4.8 || z>lot.d/2+1) continue;
+          const margin=canStep?10:2;
+          if (Math.abs(x)>lot.w/2+margin || z < -lot.d/2-margin-3 || z>lot.d/2+margin) continue;
           const point=toWorld(lot,x,z);
-          if (this.collides(point.x,point.z,.24)) continue;
+          if (canStep ? !canStep(point.x,point.z) || !canStep((point.x+node.point.x)/2,(point.z+node.point.z)/2) : this.collides(point.x,point.z,.24)) continue;
           queue.push({point,i,j,parent:node});
         }
       }

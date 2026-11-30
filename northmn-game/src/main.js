@@ -1103,6 +1103,21 @@
       return goal;
     }
 
+    tourRoute() {
+      const c=this.career,p=this.player;
+      if(!this.started || this.driving || c.record.stage!=='tour')return null;
+      const site=this.world.features[c.file.id];
+      if(distance(p,site)>Math.max(site.w,site.d)+12)return null;
+      const note=c.file.notes.find(n=>!c.record.notes.includes(n[0]));
+      if(!note)return null;
+      const target=this.walkPoints(site)[note[0]],old=this.tourPath;
+      if(old?.site===site && old.note===note && distance(p,old.start)<.8)return old;
+      const start={x:p.x,z:p.z},pass=(x,z)=>this.canWalk(x,z);
+      const path=this.world.walkingRoute(site,start,target,.92,pass);
+      this.tourPath={site,note,target,start,path};
+      return this.tourPath;
+    }
+
     walkMarker(site,target,label) {
       const player=this.player;
       if (this.world.clearPath(player,target)) return {...target,y:site.y,label,markerHeight:1.36,walkMarker:true};
@@ -1666,6 +1681,7 @@
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
+        this.world.drawTourPath(active?this.tourRoute():null);
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
         this.weatherOverlay();
