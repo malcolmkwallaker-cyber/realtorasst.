@@ -891,6 +891,7 @@
           const margin=board.office.closings-board.pines.closings || board.office.volume-board.pines.volume;
           const winner=margin>0?'North Desk':margin<0?'Split Pine':'Tie',season=this.day.index/90;
           this.state.ledger.push({kind:'season-final',label:'Season '+season+' · '+winner,season,winner,board,amount:0,day:this.day.index*DAY});
+          if(winner!=='Tie')this.state.ledger.push({kind:'season-trophy',label:'Northland Season '+season+' Champion · '+winner,winner,season,amount:0,day:this.day.index*DAY});
           this.state.rivalScores={office:0,pines:0};
           const q=this.quarterChallenge(this.day.index-1),prize=q.volume>=q.target?1000:0;
           this.state.cash+=prize;this.state.ledger.push({kind:'quarter-target',label:'Quarter '+(q.quarter+1)+' broker challenge',target:q.target,volume:q.volume,amount:prize,day:this.day.index*DAY});

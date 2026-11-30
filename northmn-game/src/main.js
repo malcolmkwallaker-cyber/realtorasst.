@@ -287,7 +287,7 @@
       this.world.hasReferralBoard=this.career.rankIndex>=1;
       this.world.brokerOffice=this.career.rankIndex>=4;
       this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
-      this.world.trophyCount=this.career.state.ledger.filter(l=>l.kind==='office-month' && l.winner==='North Desk').length;
+      this.world.trophyCount=this.career.state.ledger.filter(l=>['office-month','season-trophy'].includes(l.kind) && l.winner==='North Desk').length;
       const office=this.world.features.office;
       if(this.career.owns('assistant') && !this.world.coordinator){
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
