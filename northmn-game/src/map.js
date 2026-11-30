@@ -51,6 +51,12 @@
         const hall=room.hallX||0,partition=room.id==='office'?1.26:room.partitionZ;
         ctx.beginPath();ctx.moveTo(-room.w/2,partition);ctx.lineTo(hall-(room.id==='office'?.95:1.25),partition);
         ctx.moveTo(hall+(room.id==='office'?.95:1.25),partition);ctx.lineTo(room.w/2,partition);ctx.stroke();
+        if(!view.level && room.id!=='office'){
+          const x=room.w/2-2.38,z=room.d/2-2.32;
+          ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x,z+2.07);ctx.moveTo(x+1.18,z);ctx.lineTo(x+2.15,z);ctx.stroke();
+          ctx.lineWidth=1/scale;ctx.strokeStyle='#d8b490';
+          for(let i=0;i<5;i++)ctx.strokeRect((room.hallX||0)-.85,room.d/2-3.1+.27*i,1,.27);
+        }
         ctx.fillStyle='#ffcb82';ctx.fillRect(-.67,-room.d/2-.12,1.34,.25);
         ctx.save();ctx.translate(0,-room.d/2);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
         ctx.fillStyle='#143c37';ctx.fillRect(-8,-9,16,18);ctx.lineWidth=2;ctx.strokeStyle='#c8f3ed';ctx.strokeRect(-5,-7,10,14);
