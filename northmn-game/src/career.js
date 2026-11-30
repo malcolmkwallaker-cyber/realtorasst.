@@ -1117,6 +1117,8 @@
       return options[Math.floor(this.day.index/7)%options.length];
     }
 
+    get rivalOfWeek(){return ND.splitPine[Math.floor(this.day.index/7)%ND.splitPine.length];}
+
     rivalListing(id){
       const ids=['cabin','range','hoyt','duluth','ramble'],week=Math.floor(this.day.index/7);
       if(id!==ids[week%ids.length])return null;
