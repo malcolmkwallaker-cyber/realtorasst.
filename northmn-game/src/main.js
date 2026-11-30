@@ -1698,7 +1698,7 @@
 
     camera(dt) {
       const aspect = this.renderer.resize();
-      const lens=original=>this.comfort.viewAngle?clamp(this.comfort.viewAngle,60,90)*Math.PI/180:original;
+      const lens=(extra=0)=>clamp((this.comfort.viewAngle??75)*Math.PI/180+extra,Math.PI/3,Math.PI/2);
       this.reducedMotion=this.comfort.steady || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const p = this.player;
       if (!this.started) {
@@ -1738,13 +1738,13 @@
         const x = p.x-fx*back;
         const z = p.z-fz*back;
         const y = Math.max(this.world.height(x,z)+1.6,ground+3.62);
-        return ND.frame([x,y,z],yaw,-.22+pitch*.49,aspect,lens(Math.PI/(3.0-speedFov)));
+        return ND.frame([x,y,z],yaw,-.22+pitch*.49,aspect,lens(speedFov*.25));
       }
       if (this.driving) {
         const seat = ND.toWorld(this.car,-.427,-.19);
         const ahead=ND.toWorld(this.car,0,-8),grade=clamp(Math.atan2(this.world.height(ahead.x,ahead.z)-ground,8),-.18,.18);
         this.roadPitch=mix(this.roadPitch||0,grade,1-Math.exp(-dt*3));
-        return ND.frame([seat.x,ground+1.68,seat.z],yaw,pitch-.075+(this.comfort.steady?0:this.roadPitch*.63),aspect,lens(Math.PI/(2.91-speedFov)));
+        return ND.frame([seat.x,ground+1.68,seat.z],yaw,pitch-.075+(this.comfort.steady?0:this.roadPitch*.63),aspect,lens(speedFov*.16));
       }
       if (this.walkCamera) {
         const talk=this.ui.panel==='dialog' && this.world.dialogSpeaker;
@@ -1783,12 +1783,12 @@
         const settle=this.reducedMotion?0:Math.exp(-Math.max(0,this.seconds-(this.exitedAt??-Infinity))*6);
         const height=room?(this.world.level?this.world.levelFloor():room.y)+1.99:Math.max(ground+2.65+settle*.28,this.world.height(eye.x,eye.z)+1.7);
         const aim=Math.atan2(p.x+fx*1.15-eye.x,eye.z-p.z-fz*1.15);
-        return ND.frame([eye.x,height,eye.z],aim,pitch*.66-(room?.10:.21),aspect,lens(room?Math.PI/2.35:Math.PI/3.31));
+        return ND.frame([eye.x,height,eye.z],aim,pitch*.66-(room?.10:.21),aspect,lens());
       }
       const clearance = this.world.cameraDistance(p.x,p.z,Math.sin(yaw),-Math.cos(yaw),.76);
       const setback = clearance<.69 ? this.world.cameraDistance(p.x,p.z,-Math.sin(yaw),Math.cos(yaw),.73-clearance) : 0;
       return ND.frame([p.x-Math.sin(yaw)*setback,ground+1.66+(this.reducedMotion?0:this.world.inside(p.x,p.z)?p.bob*.35:p.bob),p.z+Math.cos(yaw)*setback],
-        yaw,pitch,aspect,lens(Math.PI/3.04));
+        yaw,pitch,aspect,lens());
     }
 
     updateHUD(quick = false) {
