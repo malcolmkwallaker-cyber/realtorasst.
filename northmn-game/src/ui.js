@@ -415,6 +415,7 @@
             actions.push(button('Open sales sprint board',()=>this.rivalBoard()));
           }
           if(career.fundraiserDay)actions.push(button('Northland community fundraiser',()=>this.fundraiser()));
+          if(career.totalClosed>=10 && !state.ledger.some(l=>l.kind==='tv-spot'))actions.push(button('Film 30-second office TV spot',()=>this.filmSpot()));
           const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
           if(radio)actions.push(button('Join local radio interview',()=>this.radioShow(radio)));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
@@ -1630,6 +1631,21 @@
       });
       const theme=['formal tailoring','lake-blue blazers','North Desk work jackets'][Math.floor(c.day.index/30)%3];
       this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish. Visit four marked volunteer stops in ten minutes. The game clock continues while you move.','Today’s fashion theme: '+theme+'.'],[fashion,button(c.day.pledges?'View today’s result':'Start pledge route',()=>{if(!g.startFundraiser())this.notice('Today’s total: '+money(c.day.pledges?.dollars||0));}),button('Back to Inbox',()=>this.phone('inbox'))]);
+    }
+
+    filmSpot(){
+      const g=this.game,c=g.career;
+      if(c.totalClosed<10 || c.state.ledger.some(l=>l.kind==='tv-spot'))return this.phone('inbox');
+      const spot={kind:'tv-spot',label:'North Desk television debut',shots:['Meet the agent','Tour the home','Hand over the keys'],duration:30,amount:0,day:c.state.minute};
+      c.state.ledger.push(spot);g.changed();this.playSpot(spot);
+    }
+
+    playSpot(spot){
+      const frames=[ND.listingPhotos.ramble[0],ND.listingPhotos.cabin[0],ND.listingPhotos.duluth[0]];
+      const back=[button('Finish viewing',()=>this.phone('inbox'))];
+      this.show('North Desk · On air','dialog','<figure class="listing-cover"><img alt="Office TV commercial"><figcaption></figcaption></figure>'+this.actions(back));this.listen(back);
+      const picture=this.content.querySelector('img'),caption=this.content.querySelector('figcaption'),start=performance.now();
+      const advance=()=>{if(!picture.isConnected)return;const i=Math.min(2,Math.floor((performance.now()-start)/10000));picture.src=frames[i].src;caption.textContent=spot.shots[i]+' · '+(i*10)+'–'+((i+1)*10)+' seconds';if(i<2)setTimeout(advance,10000);};advance();
     }
 
     radioShow(invite){
