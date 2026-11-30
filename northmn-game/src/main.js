@@ -27,6 +27,7 @@
       this.keys = new Set();
       this.ui = new ND.Interface(this);
       this.lastActivity=0;
+      try{this.usedMouseLook=localStorage.getItem('north-desk-mouse-used')==='1';}catch{}
       this.saved = ND.restore();
       this.cloud=new ND.CareerCloud(this);
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
@@ -604,7 +605,7 @@
 
       document.addEventListener('pointerlockchange',() => {
         drag = null;
-        if (document.pointerLockElement===canvas) {this.lockUnavailable=false;this.usedMouseLook=true;}
+        if (document.pointerLockElement===canvas) {this.lockUnavailable=false;this.usedMouseLook=true;try{localStorage.setItem('north-desk-mouse-used','1');}catch{}}
         this.updateMouseHint();
       });
       document.addEventListener('pointerlockerror',() => this.mouseLockFallback());
@@ -649,7 +650,7 @@
 
     updateMouseHint() {
       const hint = byId('mouse-look');
-      hint.hidden = !this.started || this.ui.panel || this.transit || this.tag ||
+      hint.hidden = this.usedMouseLook || !this.started || this.ui.panel || this.transit || this.tag ||
         document.pointerLockElement===this.canvas || !matchMedia('(pointer: fine)').matches;
       if (!hint.hidden) {
         const text = this.lockUnavailable ? 'Drag to look · full width turns 180°' : 'Click to use mouse look';
