@@ -431,6 +431,7 @@
         case 'team':
           html = '<div class="rows">'+g.world.people.filter((p) => p.id !== career.state.agent)
             .map((p) => this.row(p.id,p.name,p.title,p.town)).join('')+'</div>';
+          if(Math.floor(career.day.index/30)%12===11 && career.sphere.length)actions.push(button('Send holiday cards to all past clients · $50',()=>{g.changed(career.sendHolidayCards()?'December cards mailed.':'Cards already sent or insufficient funds.');this.phone('team');}));
           for(const person of career.sphere.filter(l=>l.cardYear!==Math.floor(career.day.index/360)))actions.push(button('Birthday card to '+person.client+' · $5',()=>{
             const sent=career.sendBirthdayCard(person.client);g.changed(sent?'Card sent to '+person.client+'.':'You need $5 for a card.');
             if(!sent){this.phone('team');return;}

@@ -1567,6 +1567,12 @@
       return [...rows.values()].sort((a,b)=>b.closed-a.closed || b.volume-a.volume || a.index-b.index);
     }
 
+    sendHolidayCards(){
+      const year=Math.floor(this.day.index/360);
+      if(Math.floor(this.day.index/30)%12!==11 || !this.sphere.length || this.state.cash<50 || this.state.ledger.some(l=>l.kind==='holiday-mail' && l.year===year))return false;
+      this.state.cash-=50;this.state.ledger.push({kind:'holiday-mail',label:'Holiday cards to '+this.sphere.length+' past clients',year,amount:-50,day:this.state.minute});return true;
+    }
+
     sendBirthdayCard(client){
       const contact=this.sphere.find(l=>l.client===client),year=Math.floor(this.day.index/360);
       if(!contact || contact.cardYear===year || this.state.cash<5)return false;
