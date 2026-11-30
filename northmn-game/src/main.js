@@ -753,9 +753,10 @@
       if(this.followTour(dt))return;
       const p = this.player;
       const key = (code) => Number(this.keys.has(code));
-      const turn = key('ArrowRight')-key('ArrowLeft');
+      const sideways=key('ArrowRight')-key('ArrowLeft');
+      const turn = this.comfort.matchedKeys?0:sideways;
       const forward = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.forward||0),-1,1);
-      const right = clamp(key('KeyD')-key('KeyA')+(this.padAxes?.right||0),-1,1);
+      const right = clamp(key('KeyD')-key('KeyA')+(this.comfort.matchedKeys?sideways:0)+(this.padAxes?.right||0),-1,1);
       this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
