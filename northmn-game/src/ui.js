@@ -736,6 +736,7 @@
           }
         }
         if (career.event.id==='bidding') extra='<p class="detail">'+escape(career.event.detail)+'</p>'+extra;
+        if (!r.round)extra+=this.negotiationLog(r);
         if (r.round) {
           extra += '<p class="detail">Round '+(Math.min(r.round,3)+(r.final?0:1))+' of 3. The seller is at '+money(r.counter)+
             (r.final?' and says that is final.':'.')+'</p>'+this.negotiationLog(r);
@@ -907,10 +908,10 @@
     }
 
     negotiationLog(r) {
-      if (!Array.isArray(r.log) || !r.log.length) return '';
+      if (!Array.isArray(r.log) || !r.log.length) return ['offer','counter','market'].includes(r.stage)?'<p class="detail">Negotiation log · No offers submitted yet.</p>':'';
       const who = { you:'You', seller:'Seller', buyer:'Buyer' };
       const label = (entry) => who[entry.by]+({ list:' listed at', hold:' held at', final:' final', accept:' accepted', new:' (new buyer)' }[entry.kind]||'');
-      const history=r.log.slice(-6);
+      const history=r.log;
       const settled=r.price>0 && !['offer','counter','market','lost'].includes(r.stage);
       const outcome=r.stage==='lost'?'<p class="withdrawn-file">Offer withdrawn</p>':settled?'<p class="agreement-file">✓ Agreed · '+money(r.price)+'<small>Total agreed credits '+money(r.credit??0)+'</small></p>':'';
       return outcome+'<ol class="nego-log" aria-label="Negotiation">'+history.map((entry,i)=>{
