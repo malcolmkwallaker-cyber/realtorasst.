@@ -258,6 +258,19 @@
       this.meshes.arcadeHall=renderer.upload(wall);this.hall=hall;this.hallDoor=toWorld(hall,0,-2.2);
       this.stops[hall.id]={...this.hallDoor,yaw:hall.yaw,id:hall.id,label:hall.label,town:hall.town};
       for(const x of [-2.5,2.5])world.obstacle(hall,x,0,.1,3.6);
+      const hibbing=world.townStops.Hibbing,west=world.townStops.Nashwauk;
+      if(hibbing && west){
+        const samples=[];
+        for(let step=1;step<=8;step++){
+          const t=step/12, x=hibbing.x*(1-t)+west.x*t, z=hibbing.z*(1-t)+west.z*t;
+          const near=world.geo.nearest(x,z,1200);
+          if(!near)continue;
+          const p=lanePoint(near.segment,near.segment.length*.5,near.segment.width/2+2.3);
+          if(world.allowed(p.x,p.z,.35,false))samples.push({...p,height:world.height(p.x,p.z)});
+        }
+        const best=samples.sort((a,b)=>b.height-a.height)[0];
+        if(best)this.stops['hibbing-overlook']={...best,id:'hibbing-overlook',label:'Iron Range scenic overlook',town:'Hibbing'};
+      }
       this.items = [hall,this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 

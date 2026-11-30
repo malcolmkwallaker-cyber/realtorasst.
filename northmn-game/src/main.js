@@ -1397,6 +1397,8 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      const overlook=this.arcade.stops['hibbing-overlook'];
+      if(!talkOnly && overlook)add(overlook,12,'Photograph the Iron Range overlook',()=>this.scenicPhoto({id:overlook.id,name:'Iron Range overlook'}));
       const bridge=this.world.townStops['Aerial Lift Bridge'];
       if(!talkOnly && bridge)add(bridge,55,'Photograph the Aerial Lift Bridge',()=>this.scenicPhoto({id:'duluth-bridge',name:'Duluth lift bridge'}));
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
