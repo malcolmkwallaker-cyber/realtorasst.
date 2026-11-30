@@ -572,7 +572,8 @@
     }
 
     get shop() {
-      return [...this.officeShop,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+      const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
+      return [...this.officeShop,...gallery,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...(this.totalClosed>=10?[{id:'sedan',name:'Touring sedan',price:8000,detail:'Add a second vehicle that uses half the SUV’s fuel.'}]:[]),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},

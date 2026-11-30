@@ -347,7 +347,7 @@
       }
       const desk=this.world.features.office;
       if(Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<15){
-        const photos=career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240).slice(-21);
+        const photos=career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240).slice(-(career.owns('gallery-2')?21:career.owns('gallery')?12:6));
         this.photoFrames??=new WeakMap();
         for(const [index,photo] of photos.entries()){
           let art=this.photoFrames.get(photo);
