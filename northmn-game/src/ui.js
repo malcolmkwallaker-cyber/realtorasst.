@@ -1251,6 +1251,9 @@
         if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>20){g.setGPS(site.id,true);return;}
         this.keyHunt();
       }));
+      if(['schedule','booked'].includes(r.stage) && !r.tidied)actions.push(button('Tidy the listing · +2 trust',()=>{
+        if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){g.setGPS(site.id,true);return;}this.tidyListing();
+      }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
@@ -2211,6 +2214,10 @@
       requestAnimationFrame(tick);
     }
 
+    tidyListing(){
+      const g=this.game,c=g.career,r=c.record;if(r.tidied)return;
+      r.tidied=true;c.trust(2,'You tidied the entrance before the showing.');g.changed('Listing ready for the client.');this.phone('deal');
+    }
     keyHunt(){
       const g=this.game,c=g.career,r=c.record;if(r.keyFound)return;
       const clues=[['Follow the boundary paint.','Survey flag','Driveway'],['Find the page with a parcel stamp.','Survey binder','Coffee tin'],['The hinge casts a shadow over me.','Gate post','Window box']],index=r.keyClue||0,q=clues[index];
