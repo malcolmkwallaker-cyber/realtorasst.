@@ -251,6 +251,7 @@
     homeToast(){
       const g=this.game,c=g.career;
       this.dialog('Dinner at home',['Your partner kept supper warm. “Tell me about the people who got their keys today.”'],[button('Raise a toast',()=>{c.state.ledger.push({kind:'home-toast',milestone:c.totalClosed,morale:2,label:'Home closing celebration',day:c.state.minute,amount:0});g.changed('A toast to the new homeowners.');this.close();})]);
+      const scene=document.createElement('div');scene.className='home-dinner';scene.setAttribute('aria-label','Two place settings and raised glasses at the kitchen table');scene.innerHTML='<span>🥘</span><span>🥂</span><span>🍽</span>';this.content.prepend(scene);
     }
 
     familyCall(milestone){
