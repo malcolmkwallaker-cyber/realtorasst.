@@ -115,8 +115,8 @@
     }
     if(stop.activity==='charityrun'){
       if(c.day.charityFinish){ui.notice('You have finished today’s charity 5K.');return;}
-      let distance=0;const started=performance.now();
-      function lap(){ui.dialog('Grand Rapids charity 5K',[distance+' / 5,000 m · Run each leg with the pacing group.'],[ND.button('Run next leg',()=>{distance+=500;if(distance<5000){lap();return;}c.day.charityFinish=true;c.addTime(30);c.state.ledger.push({kind:'charity-run',label:'Charity 5K',standing:2,seconds:Math.round((performance.now()-started)/1000),amount:0,day:c.state.minute});g.changed('Finished the charity 5K · +2 reputation');ui.close();}),ND.button('Leave run',()=>ui.close())]);}lap();return;
+      let distance=0;const started=performance.now();let onBeat=false;
+      function lap(){ui.dialog('Grand Rapids charity 5K',[distance+' / 5,000 m · Run each leg with the pacing group.'],[ND.button('Stride on green',()=>{if(!onBeat){ui.notice('Hold for the green beat.');return;}distance+=500;if(distance<5000){lap();return;}c.day.charityFinish=true;c.addTime(30);c.state.ledger.push({kind:'charity-run',label:'Charity 5K',standing:2,seconds:Math.round((performance.now()-started)/1000),amount:0,day:c.state.minute});g.changed('Finished the charity 5K · +2 reputation');ui.close();}),ND.button('Leave run',()=>ui.close())]);const p=ui.content.querySelector('.dialog-copy p');const frame=()=>{if(!p.isConnected)return;const t=(performance.now()-started)/1000;onBeat=(t%1)<.46;p.textContent=distance+' / 5,000 m · '+Math.floor(t)+' s · '+(onBeat?'● Stride now':'○ Wait for beat');p.style.color=onBeat?'#ade9a6':'';requestAnimationFrame(frame);};frame();}lap();return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
