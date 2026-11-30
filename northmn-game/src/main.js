@@ -412,6 +412,9 @@
       window.addEventListener('pointerdown',event=>{if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
         if(tagMovement.has(event.code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(event.code))this.autoTour=null;
+        if(event.code==='Tab' && !this.ui.panel && this.tourRoute() && (event.target===this.canvas || event.target===document.body)){
+          event.preventDefault();this.cycleMarker(event.shiftKey?-1:1);return;
+        }
         this.ui.trap(event);
         if (event.code === 'Escape') {
           if (event.repeat || this.transit || this.crossing) return;
@@ -1120,6 +1123,17 @@
       return goal;
     }
 
+    cycleMarker(direction=1){
+      const options=this.career.file.notes.filter(n=>!this.career.record.notes.includes(n[0]));
+      if(!options.length)return;
+      const at=options.indexOf(this.tourRoute()?.note);
+      this.selectMarker(options[(at+direction+options.length)%options.length][0]);
+    }
+
+    selectMarker(key){
+      this.selectedMarker=key;this.autoTour=null;this.tourPath=null;this.updateHUD(true);this.frameDirty=true;
+    }
+
     startMarkerWalk() {
       if(this.autoTour){this.autoTour=null;return;}
       const guide=this.tourRoute();
@@ -1153,7 +1167,8 @@
       if(!this.started || this.driving || c.record.stage!=='tour')return null;
       const site=this.world.features[c.file.id];
       if(distance(p,site)>Math.max(site.w,site.d)+12)return null;
-      const note=c.file.notes.find(n=>!c.record.notes.includes(n[0]));
+      const pending=c.file.notes.filter(n=>!c.record.notes.includes(n[0]));
+      const note=pending.find(n=>n[0]===this.selectedMarker)||pending[0];
       if(!note)return null;
       const target=this.walkPoints(site)[note[0]],old=this.tourPath;
       if(old?.site===site && old.note===note && distance(p,old.start)<.8)return old;
