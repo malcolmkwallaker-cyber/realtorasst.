@@ -1780,7 +1780,7 @@
 
     get inspectionMinutes(){
       const normal=Math.max(7,(this.perk.inspectionTime??28)-(this.event.id==='contractor'?9:0));
-      return this.owns('assistant')?Math.max(1,normal-10):normal;
+      return Math.max(1,normal-(this.owns('assistant')?10:0)-(this.record.lizHelp?5:0));
     }
 
     inspection(decision) {

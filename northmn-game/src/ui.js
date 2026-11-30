@@ -1485,6 +1485,7 @@
       }
       const relevant = advise || id === f.advisor;
       const actions = [];
+      if(real==='liz' && !career.record.lizHelp && !['closed','lost'].includes(career.record.stage))actions.push(button('Ask Liz to prepare paperwork · save 5 min',()=>{career.record.lizHelp=true;g.changed('Liz prepared this file. Inspection paperwork takes five fewer minutes.');this.phone('deal');}));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
