@@ -922,8 +922,8 @@
         const travel=route?Math.ceil(c.driveMinutes(route.meters*ND.MILES)):null;
         return [{id:file.id,at,client:file.client,label:labels[r.stage],covered:r.coveredBy,travel}];
       }).sort((a,b)=>a.at-b.at);
-      if (!visits.length) return '';
-      const first=visits[0],day=Math.floor(first.at/1440),sameDay=visits.filter(v=>Math.floor(v.at/1440)===day);
+      if (!visits.length) return '<p class="day-brief">Closing board · No appointments booked.</p>';
+      const first=visits.find(v=>v.at>=c.state.minute)||visits[0],day=Math.floor(first.at/1440),sameDay=visits.filter(v=>Math.floor(v.at/1440)===day);
       const now=c.state.minute,start=Math.min(day*1440+480,...sameDay.map(v=>v.at-(v.travel||0))),end=Math.max(day*1440+1080,...sameDay.map(v=>v.at+30));
       const percent=n=>Math.max(0,Math.min(100,(n-start)/(end-start)*100));
       const lanes=[];
