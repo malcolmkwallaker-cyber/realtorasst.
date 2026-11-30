@@ -110,7 +110,7 @@
       if(g.driving){ui.notice('Park and deliver the flyer on foot.');return;}
       const drops=c.day.flyerDrops||=[];if(drops.includes(stop.id)){ui.notice('Already delivered here.');return;}
       drops.push(stop.id);if(drops.length===10){c.state.cash+=20;c.state.ledger.push({kind:'flyer-delivery',label:'Ten flyers delivered',amount:20,day:c.state.minute});}
-      g.changed(drops.length+'/10 flyers delivered'+(drops.length===10?' · $20 earned':''));return;
+      g.changed(drops.length+'/10 flyers delivered'+(drops.length===10?' · $20 earned':''));if(drops.length<10){const next=Object.values(g.arcade.stops).find(p=>p.activity==='flyer' && !drops.includes(p.id));if(next)g.setGPS(next.id);}return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
