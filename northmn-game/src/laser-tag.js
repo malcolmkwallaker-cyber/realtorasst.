@@ -180,6 +180,17 @@
           if(Math.abs(rival.x-cx)>1.08)rival.z=z;
         }
       }
+      if(!this.incoming && this.elapsed>(this.nextReturn||4)){
+        const shooter=this.rivals.find(r=>!r.tagged && this.visibleRival(r));
+        if(shooter){this.incoming={x:view.x,z:view.z,due:this.elapsed+1.0,name:shooter.name};this.feedback.textContent=shooter.name+' lights up your vest · move to dodge.';}
+        this.nextReturn=this.elapsed+4;
+      }
+      if(this.incoming && this.elapsed>=this.incoming.due){
+        const shot=this.incoming;this.incoming=null;
+        if(Math.hypot(view.x-shot.x,view.z-shot.z)<.8){
+          this.hitsTaken=(this.hitsTaken||0)+1;this.streak=0;this.feedback.textContent='Your vest registered a tag.';this.sound.arcade(false);
+        }else this.feedback.textContent='Dodged the return tag.';
+      }
       this.updateHud();
     }
 
