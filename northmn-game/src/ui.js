@@ -1533,7 +1533,7 @@
       if(x?.status!=='open')return this.lockbox();
       const needs={condition:'Which inspection would tell me what I am buying?',timing:'I need to move before my lease expires.',price:'My biggest worry is paying above the comps.'};
       const pitches=[['condition','Walk the condition report'],['timing','Compare move-in dates'],['price','Show comparable sales']];
-      this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
+      this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch. Win: +10 client trust and $75.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
         const won=c.resolveContest(key);if(won===null)return;g.changed(won?'The client chose North Desk.':'The client chose Split Pine.');this.lockbox();
       })));
       const timer=document.createElement('p');timer.setAttribute('role','timer');this.content.prepend(timer);

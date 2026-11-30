@@ -1080,6 +1080,10 @@
       const r=this.record,x=r.contest;if(r.stage!=='booked' || x?.status!=='open')return null;
       const won=pitch===x.need;x.status=won?'won':'lost';
       this.state.ledger.push({kind:'rival-contest',label:(won?'Won':'Lost')+' showing · '+this.file.client,site:this.file.id,rival:ND.splitPine[x.index].name,won,amount:0,day:this.state.minute});
+      if(won){
+        this.trust(10,'The client chose your pitch over Split Pine.');
+        this.state.cash+=75;this.state.ledger.push({kind:'contest-bonus',label:'Contested showing won',amount:75,day:this.state.minute});
+      }
       return won;
     }
 
