@@ -1,0 +1,207 @@
+"""Run with Python 3.9+; only the standard library is required."""
+import argparse
+import hashlib
+import json
+import math
+import os
+import secrets
+import sqlite3
+import time
+from contextlib import closing
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Lock
+from urllib.parse import urlsplit, parse_qs
+import mimetypes
+
+ROOT = Path(__file__).resolve().parent
+MAX_BODY = 2 * 1024 * 1024
+
+
+def digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def initialize(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(path)) as db:
+        db.executescript("""
+        PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS careers (
+            owner TEXT PRIMARY KEY, rev INTEGER NOT NULL DEFAULT 0, save TEXT,
+            viewer TEXT UNIQUE, live TEXT, updated INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS scores (
+            day TEXT NOT NULL, owner TEXT NOT NULL, name TEXT NOT NULL,
+            closings INTEGER NOT NULL, volume INTEGER NOT NULL, trust INTEGER NOT NULL,
+            PRIMARY KEY(day,owner)
+        );
+        """)
+        db.commit()
+
+
+class RequestError(Exception):
+    def __init__(self, code, message):
+        self.code = code
+        super().__init__(message)
+
+
+class GameServer(ThreadingHTTPServer):
+    daemon_threads = True
+    def __init__(self, host, path, origins):
+        self.database = path
+        self.origins = set(origins)
+        self.registrations = {}
+        self.guard = Lock()
+        initialize(path)
+        super().__init__(host, Handler)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(12)
+
+    def respond(self, code, data=b'', media='application/json; charset=utf-8'):
+        if not isinstance(data, bytes):
+            data = json.dumps(data, allow_nan=False, separators=(',', ':')).encode()
+        self.send_response(code)
+        origin = self.headers.get('Origin')
+        if origin in self.server.origins:
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
+            self.send_header('Access-Control-Allow-Headers','Authorization, Content-Type')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Cache-Control','no-store' if self.path.startswith('/api/') else 'no-cache')
+        self.send_header('Content-Type',media)
+        self.send_header('Content-Length',str(len(data)))
+        self.end_headers()
+        if self.command!='HEAD':
+            self.wfile.write(data)
+
+    def payload(self):
+        if self.headers.get_content_type()!='application/json':
+            raise RequestError(415,'Expected JSON.')
+        try:
+            length = int(self.headers.get('Content-Length','0'))
+            if not 0 < length <= MAX_BODY:
+                raise RequestError(413,'Save exceeds the size limit or is empty.')
+            def invalid(value):
+                raise ValueError(value)
+            data = json.loads(self.rfile.read(length),parse_constant=invalid)
+            if isinstance(data,dict):
+                return data
+        except (ValueError,RecursionError):
+            pass
+        raise RequestError(400,'Invalid JSON object.')
+
+    def bearer(self):
+        prefix, _, key = self.headers.get('Authorization','').partition(' ')
+        if prefix!='Bearer' or not 30<=len(key)<=100:
+            raise RequestError(401,'A recovery or viewer code is required.')
+        return digest(key)
+
+    def dispatch(self, db):
+        url=urlsplit(self.path)
+        route, method=url.path,self.command
+        if method=='OPTIONS':
+            return self.respond(204)
+        if not route.startswith('/api/'):
+            if method not in ('HEAD','GET'):
+                raise RequestError(405,'Use GET for game files.')
+            name=route.lstrip('/') or 'index.html'
+            file=(ROOT/name).resolve()
+            if ROOT not in file.parents or not (name in ('index.html','watch.html') or name.startswith(('src/','assets/'))) or not file.is_file():
+                raise RequestError(404,'File not found.')
+            return self.respond(200,file.read_bytes(),mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
+        if (method,route)==('GET','/api/status'):
+            return self.respond(200,{'game':'North Desk','version':1})
+        if (method,route)==('POST','/api/profile'):
+            self.payload()
+            now=time.monotonic()
+            with self.server.guard:
+                book=self.server.registrations
+                for addr,stamp in list(book.items()):
+                    if now-stamp[0]>3600:del book[addr]
+                addr=self.client_address[0]
+                start,count=book.get(addr,(now,0))
+                if count>=32:raise RequestError(429,'Profile creation limit reached for this hour.')
+                book[addr]=(start,count+1)
+            key=secrets.token_urlsafe(32)
+            db.execute('INSERT INTO careers(owner) VALUES (?)',(digest(key),))
+            db.commit()
+            return self.respond(201,{'key':key,'revision':0})
+        key=self.bearer()
+        if route=='/api/watch' and method=='GET':
+            row=db.execute('SELECT live,updated FROM careers WHERE viewer=?',(key,)).fetchone()
+            if not row:raise RequestError(404,'This spectator link is inactive.')
+            return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
+        row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
+        if not row:raise RequestError(403,'Unknown recovery code.')
+        if (method,route)==('GET','/api/save'):
+            return self.respond(200,{'revision':row[0],'save':json.loads(row[1]) if row[1] else None})
+        if (method,route)==('PUT','/api/save'):
+            body=self.payload();save=body.get('save');rev=body.get('revision')
+            career=save.get('career') if isinstance(save,dict) else None
+            if not isinstance(career,dict) or career.get('version')!=1 or not isinstance(career.get('files'),dict) or type(rev) is not int:
+                raise RequestError(400,'Expected a North Desk career and its revision.')
+            change=db.execute('UPDATE careers SET save=?,rev=rev+1 WHERE owner=? AND rev=?',(json.dumps(save,allow_nan=False),key,rev))
+            if change.rowcount!=1:raise RequestError(409,'A newer save exists on the server. Load it or disconnect before continuing.')
+            db.commit()
+            return self.respond(200,{'revision':rev+1})
+        if route=='/api/viewer' and method in ('POST','DELETE'):
+            token=secrets.token_urlsafe(32) if method=='POST' else None
+            db.execute('UPDATE careers SET viewer=?,live=NULL,updated=0 WHERE owner=?',(digest(token) if token else None,key));db.commit()
+            return self.respond(200,{'viewer':token})
+        if route=='/api/live' and method=='PUT':
+            body=self.payload()
+            numeric=('x','z','yaw','minute','trust','closings','volume')
+            if not all(type(body.get(k)) in (int,float) and math.isfinite(body[k]) for k in numeric):raise RequestError(400,'Invalid scene.')
+            scene={k:body[k] for k in numeric}
+            scene.update({k:str(body.get(k,''))[:90] for k in ('agent','town','client','stage','file')})
+            db.execute('UPDATE careers SET live=?,updated=? WHERE owner=? AND viewer IS NOT NULL',(json.dumps(scene),int(time.time()),key));db.commit()
+            return self.respond(200,{})
+        if route=='/api/rankings' and method=='GET':
+            day=parse_qs(url.query).get('day',[''])[0]
+            scores=db.execute('SELECT name,closings,volume,trust FROM scores WHERE day=? ORDER BY closings DESC,volume DESC,trust DESC,name LIMIT 50',(day,)).fetchall()
+            return self.respond(200,{'scores':[dict(zip(('name','closings','volume','trust'),s)) for s in scores]})
+        if route=='/api/score' and method=='POST':
+            body=self.payload();day=body.get('day','');name=body.get('name','')
+            from datetime import date
+            if day!=date.today().isoformat() or not isinstance(name,str) or not 1<=len(name.strip())<=32:raise RequestError(400,'Choose a name and today’s challenge.')
+            values=[body.get(k) for k in ('closings','volume','trust')]
+            if not all(type(n) is int and 0<=n<=limit for n,limit in zip(values,(500,1_000_000_000,100))):raise RequestError(400,'Invalid score.')
+            db.execute("""INSERT INTO scores VALUES(?,?,?,?,?,?) ON CONFLICT(day,owner) DO UPDATE SET
+                name=excluded.name,closings=excluded.closings,volume=excluded.volume,trust=excluded.trust
+                WHERE (excluded.closings,excluded.volume,excluded.trust)>(scores.closings,scores.volume,scores.trust)""",(day,key,name.strip(),*values));db.commit()
+            return self.respond(200,{})
+        raise RequestError(404,'Unknown endpoint.')
+
+    def handle_request(self):
+        try:
+            with closing(sqlite3.connect(self.server.database,timeout=5)) as db:
+                self.dispatch(db)
+        except RequestError as error:
+            self.respond(error.code,{'error':str(error)})
+        except (BrokenPipeError,ConnectionResetError,TimeoutError):
+            return
+        except sqlite3.Error:
+            self.respond(503,{'error':'Storage is temporarily unavailable.'})
+
+    do_GET=do_HEAD=do_POST=do_OPTIONS=do_PUT=do_DELETE=handle_request
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--bind',default='127.0.0.1')
+    parser.add_argument('--port',type=int,default=8787)
+    parser.add_argument('--database',type=Path,default=Path.home()/'.north-desk'/'careers.sqlite3')
+    parser.add_argument('--allow-origin',action='append',default=[],help='Additional allowed browser origin, including scheme.')
+    args=parser.parse_args()
+    if ROOT in args.database.resolve().parents:
+        parser.error('Keep the database outside the game directory.')
+    with GameServer((args.bind,args.port),args.database,args.allow_origin) as app:
+        print('North Desk on http://'+args.bind+':'+str(args.port),flush=True)
+        app.serve_forever()
