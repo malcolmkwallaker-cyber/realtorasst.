@@ -536,6 +536,8 @@
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
           if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · '+(career.isChampion?'Reigning title holder · weekly premium referral.':'Title held by Split Pine. A new challenge arrives next month.')+'</p>';
+          const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);
+          if(recruited.length)html+='<p>Recruited pipeline · '+recruited.length+' unplaced referrals · '+money(recruited.reduce((v,l)=>v+l.pipeline,0))+' potential volume.</p>';
           const applicant=state.ledger.find(l=>l.kind==='rival-recruit' && !l.decided);
           if(applicant)actions.push(button('Interview '+ND.splitPine.find(p=>p.id===applicant.agent).name,()=>this.recruitRival(applicant)));
           const defense=state.ledger.find(l=>l.kind==='title-defense' && !l.result);
@@ -1575,7 +1577,8 @@
       if(!p || applicant.decided)return;
       this.dialog('Meet '+p.name,[p.line,'“I’d like to bring my clients to North Desk. Do you have room on the team?”'],[button('Offer a place',()=>{
         if(applicant.decided)return;applicant.decided=true;applicant.signed=true;applicant.joinAt=c.nextWorkday;
-        g.changed(p.name+' accepted your offer.');this.phone('ledger');
+        for(const amount of [185000,290000])c.state.ledger.push({kind:'client-referral',label:'Recruited client · '+p.name,source:'recruit',from:p.name,pipeline:amount,amount:0,day:c.state.minute});
+        g.changed(p.name+' accepted and brought two referrals worth $475,000 in potential volume.');this.phone('ledger');
       }),button('Decline',()=>{applicant.decided=true;g.changed('The agent is staying at Split Pine.');this.phone('ledger');})]);
     }
 
