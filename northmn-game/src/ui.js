@@ -2781,13 +2781,13 @@
       c.state.ledger.push({kind:'tag-round',agent:c.state.agent,score:count,label:'Laser tag result',amount:0,day:c.state.minute});
       if(count>0)c.state.ledger.push({kind:'arcade-tickets',label:'Laser tag tickets',tickets:count,amount:0,day:c.state.minute});
       const previous=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-record').map(l=>l.score));
-      const reward=Math.max(0,count-previous)*15;
+      const reward=Math.max(0,count-previous)*15+count*5;
       if (reward) {
         c.state.cash+=reward;c.state.ledger.push({kind:'tag-record',score:count,day:c.state.minute,amount:reward,label:'Laser league personal best'});
         this.game.changed();
       }
       this.dialog(count === total ? 'Tanya wins the match' : 'Match complete',
-        [count+' of '+total+' opponents tagged.','Personal best '+Math.max(count,previous)+' / '+total+'. Earn $15 for each new personal-best tag.'+(reward?' Earned '+money(reward)+'.':'')],[
+        [count+' of '+total+' opponents tagged.','Personal best '+Math.max(count,previous)+' / '+total+'. Earn $5 per tag and $15 for each new personal-best tag.'+(reward?' Earned '+money(reward)+'.':'')],[
           button('Play again',() => this.game.startTag(),true),
           button('Back to work',() => this.close()),
         ],'tanya');
