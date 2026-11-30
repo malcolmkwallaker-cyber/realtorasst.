@@ -540,10 +540,11 @@
         const percent=v=>100*Math.max(0,Math.min(1,(v-low)/(high-low)));
         const redraw=()=>{
           const amount=form.elements.price.value,credit=Number(form.elements.credit.value);
+          const trust=career.record.trust,delta=ND.clamp(trust+career.offerTrust(Number(amount),credit),0,100)-trust;
           preview.innerHTML='<strong>'+escape(g.world.features[f.id].name)+'</strong><div class="offer-scale"><i style="left:'+percent(f.list)+'%"></i>'+
             '<em class="ceiling-tick" aria-label="Buyer ceiling" style="left:'+percent(f.limit)+'%"></em>'+(amount?'<b style="left:'+percent(Number(amount))+'%"></b>':'')+'</div><small>List '+money(f.list)+' · Approved up to '+money(f.limit)+'</small>'+
             '<dl><dt>Proposed price</dt><dd class="'+(previous && amount && Number(amount)!==previous.amount?'changed-term':'')+'">'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd class="'+(previous && credit!==(previous.credit||0)?'changed-term':'')+'">'+money(credit)+'</dd><dt>Earnest money</dt><dd>To be agreed</dd>'+
-            '<dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>'+
+            '<dt>Predicted trust if accepted</dt><dd>'+(amount?(delta>0?'+':'')+delta:'—')+'</dd><dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>'+
             (previous && amount?'<p class="offer-difference">Net change '+(Number(amount)-credit>=previous.amount-(previous.credit||0)?'↑ ':'↓ ')+money(Math.abs(Number(amount)-credit-previous.amount+(previous.credit||0)))+'</p>':'');
         };form.prepend(preview);form.addEventListener('input',redraw);redraw();
       }

@@ -1006,6 +1006,12 @@
       return this.contract(r.incoming,r.buyerCosts);
     }
 
+    offerTrust(price,credit) {
+      const net=price-credit;
+      const gap=this.file.side==='seller'?this.file.limit-net:net-this.reserve();
+      return gap<=1000?6:gap<=3000?2:-Math.min(15,Math.round((gap-3000)/700));
+    }
+
     contract(price, credit) {
       const f = this.file;
       const r = this.record;
@@ -1013,9 +1019,7 @@
       r.credit = credit;
       r.stage = 'inspection';
       r.inspectAt = this.nextWorkday+2*60;
-      const net = price-credit;
-      const gap = f.side==='seller' ? f.limit-net : net-this.reserve();
-      const points = gap<=1000 ? 6 : gap<=3000 ? 2 : -Math.min(15,Math.round((gap-3000)/700));
+      const points = this.offerTrust(price,credit);
       const delta = this.trust(points,points>0?'The agreed price worked in your client’s favor.':'The negotiated price left value on the table.');
       r.dealScore = { delta };
       return { delta };
