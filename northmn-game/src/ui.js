@@ -112,6 +112,9 @@
       this.window.classList.toggle('celebrate-window',kind === 'celebrate');
       byId('window-title').textContent = title;
       this.content.innerHTML = html;
+      if(this.menuTrail?.length && !Array.from(this.content.querySelectorAll('button')).some(b=>/^Back( to .*)?$/.test(b.textContent))){
+        const back=document.createElement('button');back.type='button';back.className='menu-back';back.textContent='Back';back.onclick=()=>this.back();this.content.append(back);
+      }
       this.content.scrollTop = 0;
       this.overlay.hidden = false;
       byId('game').classList.add('has-panel');
