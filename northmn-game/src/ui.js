@@ -493,7 +493,12 @@
           const record=state.files[f.id];
           if(!record.remorseAt || record.remorseAnswered || state.minute<record.remorseAt || ['lost','closed'].includes(record.stage))continue;
           html+='<div class="day-brief"><strong>'+escape(f.client)+' left a message</strong><p>“Was that the right price? Can we go through it again?”</p><button type="button" data-dialog="'+actions.length+'">Return buyer call</button></div>';
-          actions.push(button('Return buyer call',()=>{record.remorseAnswered=true;g.changed('You reviewed yesterday’s signed terms.');this.phone('inbox');}));
+          actions.push(button('Return buyer call',()=>{
+            const reply=(points,line)=>{if(record.remorseAnswered)return;record.remorseAnswered=true;career.trust(points,line,record);g.changed(line);this.phone('inbox');};
+            this.dialog(f.client+' · Morning call',['“Can you remind me what protects me if the inspection goes badly?”'],[
+              button('Review the evidence and inspection window · +2',()=>reply(2,'You talked through the buyer’s remaining options.')),
+              button('Tell them to stop worrying · −2',()=>reply(-2,'Your buyer felt brushed off.'))]);
+          }));
         }
       }
       const closing=ND.files.find(f=>{
