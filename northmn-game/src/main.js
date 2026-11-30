@@ -4,13 +4,13 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','KeyI','Escape']);
   const keyActions = {
     KeyW:'Move forward / accelerate',KeyS:'Move back / brake',KeyA:'Step left / steer left',KeyD:'Step right / steer right',
     ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
     ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
     KeyQ:'Look at observation',KeyT:'Talk',KeyR:'Reset camera / cruise control',KeyL:'Ledger / headlights',
-    KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
+    KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
   };
   const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
@@ -573,6 +573,7 @@
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');}else this.ui.phone('ledger');break;
           case 'KeyR': if(this.driving)this.toggleCruise();else{this.cameraY=null;this.chaseEye=null;this.chaseReach=null;this.player.pitch=0;this.walkCamera=1;this.frameDirty=true;}break;
           case 'KeyT': this.nearby(true)?.play(); break;
+          case 'KeyI': this.ui.phone('inbox');break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM':
             if(this.tourRoute()){this.compactPlan=!this.compactPlan;this.updateHUD(true);this.frameDirty=true;}
