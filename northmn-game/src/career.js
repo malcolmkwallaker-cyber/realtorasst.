@@ -167,7 +167,7 @@
 
   for(const home of ND.marketHomes){
     const source=files.find(f=>f.id===home.baseId);
-    files.push({...structuredClone(source),id:home.id,marketSlot:true,baseId:home.baseId,category:home.category,list:Math.round(source.list*home.priceScale/500)*500});
+    files.push({...structuredClone(source),id:home.id,marketSlot:true,baseId:home.baseId,internet:home.internet,workspace:home.workspace,category:home.category,list:Math.round(source.list*home.priceScale/500)*500});
     visitors[home.id]={...structuredClone(visitors[home.baseId]),id:home.id+'-client'};
   }
   const baseFiles = structuredClone(files);

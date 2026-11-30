@@ -1009,6 +1009,10 @@
       if(['Single parent','Relocating family'].includes(f.brief?.title)){
         const school=ND.nearestSchool(site);if(school)extra+='<p>Nearest mapped school · '+escape(school.name)+' · '+school.miles.toFixed(2)+' mi straight-line · Grades '+escape(school.grades)+'. Confirm enrollment boundaries with the district.</p>';
       }
+      if(!seller)actions.push(button('Check broadband and office space',()=>{
+        const available=f.internet||({ramble:250,cabin:25,range:100,hoyt:100,duluth:500})[f.id]||100;
+        this.dialog('Property service sheet',['Fictional listing service · '+available+' Mbps download. '+(f.workspace===false?'Shared living space only.':'Space is available for a dedicated desk.')],[button('Save service details to file',()=>{if(!r.serviceReviewed){r.serviceReviewed=true;if(f.brief?.title==='Remote worker')career.trust(2,'Verified the workspace and broadband speed.');g.changed();}this.phone('deal');})]);
+      }));
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
