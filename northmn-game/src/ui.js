@@ -591,6 +591,7 @@
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
+          actions.push(button('Share career score',async()=>{const card=this.careerCard();try{await navigator.clipboard.writeText(card);this.notice('Career score copied.');}catch{this.dialog('Copy career score',[card],[button('Back to Ledger',()=>this.phone('ledger'))]);}}));
           actions.push(button('Weekly reports',()=>this.weeklyReports()));
           actions.push(button('Today’s recap',()=>{const net=state.ledger.filter(l=>!['opening','travel-time'].includes(l.kind) && Math.floor(l.day/1440)===career.day.index).reduce((n,l)=>n+(l.amount||0),0);this.dailyReport({...career.day,worked:true,net},false);}));
           actions.push(button('Search past transactions',()=>this.searchLedger()));
@@ -2860,6 +2861,9 @@
         const office=new Set(c.officeShop.map(a=>a[0]||a.id));office.add('office-desk');const carry=c.state.ledger.filter(l=>l.kind==='upgrade' && office.has(l.item)).map(l=>({...l,amount:0,day:480}));
         g.start(false);g.career.state.ledger.push(...carry,{kind:'new-career-plus',label:'Broker legacy',amount:0,day:g.career.state.minute});g.career.setDifficulty('Cutthroat');g.changed('New career plus · Cutthroat sellers and shorter deadlines.');
       }),button('Keep Broker career',()=>this.pause())]);
+    }
+    careerCard(){
+      const c=this.game.career;return ['North Desk · '+ND.agents[c.state.agent].name,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+'/100 current client trust',ND.careerRanks[c.rankIndex].title].join(' · ');
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
