@@ -1176,9 +1176,18 @@
       return true;
     }
 
+    appraisal(){
+      const r=this.record;
+      if(r.appraisal)return r.appraisal;
+      const middle=(this.file.low+this.file.high)/2;
+      const value=r.price>middle?Math.round(middle/250)*250:r.price;
+      return r.appraisal={value,cleared:value>=r.price};
+    }
+
     checkClosingFile(key){
       const r=this.record;
       if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
+      if(key==='financing' && !this.appraisal().cleared)return false;
       r.clearance??=[];
       if(r.clearance.includes(key))return false;
       if(key==='financing' && r.financing==='waive' && ND.rng(this.state.seed ^ this.file.list ^ Math.floor(r.inspectAt))()<.15){

@@ -1258,7 +1258,14 @@
       } else if (r.stage === 'title') {
         const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
         const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
+        const withAppraisal=career.appraisal();
         const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':key==='title'?'Call title company':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
+          if(key==='financing' && !withAppraisal.cleared){
+            this.dialog('Low appraisal',['The appraisal came in at '+money(withAppraisal.value)+' against a '+money(r.price)+' contract.'],[
+              button('Renegotiate to '+money(withAppraisal.value),()=>{r.price=withAppraisal.value;withAppraisal.cleared=true;g.changed('Seller signed a revised price.');this.desk();}),
+              button('End the deal',()=>{r.stage='lost';r.outcome='The appraisal gap could not be resolved.';r.nextAt=career.nextWorkday;career.day.lost++;g.changed(r.outcome);this.phone('deal');}),
+              button('Return to clearance',()=>this.desk())]);return;
+          }
           if(!career.checkClosingFile(key)){if(r.stage==='lost'){g.changed(r.outcome);this.phone('deal');}return;}g.changed(label);
           if(key==='title'){this.dialog('Title company call',['We checked the ownership record and resolved the title requirements. Your title commitment is ready for settlement.'],[button('Return to clearance',()=>this.desk(),true)]);return;}
           if(key==='financing'){this.dialog('Lender call',[career.file.client+' has final financing approval for the agreed '+money(r.price)+'. The confirmation is in the file.'],[button('Return to clearance',()=>this.desk(),true)],'joel');return;}
