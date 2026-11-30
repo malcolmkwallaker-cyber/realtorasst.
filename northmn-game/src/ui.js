@@ -3232,7 +3232,7 @@
 
     rateBuild(){
       const g=this.game,build=this.buildName();
-      this.dialog('Rate this build',['How was your first closing? Choose 1 to 5 stars. A connected game host sees the average.'],[
+      this.dialog('Rate this build',['How was your first closing? Choose 1 to 5 stars or Skip. A connected game host sees the average.'],[
         ...[1,2,3,4,5].map(stars=>button(stars+' ★',async()=>{
           try{
             if(g.cloud.account){
