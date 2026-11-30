@@ -991,7 +991,9 @@
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
           if(!spot || Math.hypot(g.player.x-spot.x,g.player.z-spot.z)>4.5){this.notice('Visit the '+['living room','kitchen','back room'][index]+' at the fixer, then confirm the work on your phone.');return;}
-          (r.renovationSurvey||=[])[index]=true;g.changed('Renovation work recorded.');this.phone('deal');
+          this.dialog('Renovate the '+['living room','kitchen','back room'][index],['The investor funds the work. Pick the scope for this room.'],['Keep and clean','Repair original finishes','Replace worn fixtures'].map((label,scope)=>button(label,()=>{
+            (r.renovationChoices||=[])[index]=scope;(r.renovationSurvey||=[])[index]=true;g.changed(label+' recorded.');this.phone('deal');
+          })));
         };
         this.dialog('Renovation walkthrough',['Visit and verify the three rooms before relisting.'],['Living room finish','Kitchen fixtures','Back room repairs'].map((s,i)=>button((r.renovationSurvey?.[i]?'✓ ':'')+s,()=>visit(i))));
       }));
