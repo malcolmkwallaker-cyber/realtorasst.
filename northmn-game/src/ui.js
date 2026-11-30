@@ -1981,7 +1981,7 @@
         }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
-        ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · $6',()=>{g.setGPS('office');g.assistedDrive();})]:[]),
+        ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         ...(!g.driving && !g.world.interiorAt(g.player.x,g.player.z)?[button('Walk back to parked SUV',()=>g.walkToCar())]:[]),
@@ -2209,10 +2209,10 @@
       const cover=ND.listingPhotos[g.gps.id]?.[0];
       const photo=cover?'<img class="route-preview" src="'+cover.src+'" alt="'+escape(cover.name)+'">':'';
       el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+estimate.fuel.toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
-        '<p class="detail">Drive it yourself uses fuel and saves the $6 travel fee. Fast Travel arrives parked and uses about '+
+        '<p class="detail">Drive it yourself uses fuel and saves the '+money(estimate.fare)+' travel fee. Fast Travel arrives parked and uses about '+
         Math.round(estimate.minutes)+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
-        '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · $6</button></div>'+
+        '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · '+money(estimate.fare)+'</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
       if(foot){

@@ -1117,7 +1117,8 @@
     }
 
     tripFuel(miles) { return Math.max(0,miles)*.36*(this.owns('tires')?.85:1); }
-    tripEstimate(miles){return {fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
+    travelFee(miles){return miles<10?6:miles<=30?10:15;}
+    tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
     drive(meters, assisted = false) {
       const miles = meters * ND.MILES;
