@@ -1295,6 +1295,10 @@
         g.sound.progress(flag?'booking':'lead');
         if(!g.reducedMotion && !g.comfort.quietRewards)byId('tour-progress').animate([{backgroundColor:'#387849'},{backgroundColor:'#19362d'}],{duration:650});
         this.close();
+        if(g.practice && g.career.record.stage==='offer'){
+          this.dialog('Practice complete',g.career.file.notes.map(n=>n[1]+' · '+(g.career.record.flags?.includes(n[0])?'Flagged for inspection':'Logged as routine')),
+            [button('Back to title',()=>g.quitToTitle(),true)]);return;
+        }
         const reason = note[4] || (result.important ? 'This condition can affect the inspection or repair estimate.' :
           'This is a routine condition to document for the client.');
         const scoring = result.matched ? '' : result.important ?
