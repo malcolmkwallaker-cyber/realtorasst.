@@ -1088,6 +1088,14 @@
       return true;
     }
 
+    officeTalk(risky){
+      const week=Math.floor(this.day.index/7),ledger=this.state.ledger;
+      if(ledger.some(l=>l.kind==='locker-talk' && l.week===week))return null;
+      const success=!risky || ND.rng(this.state.seed^Math.imul(week+1,76561))()>=.4;
+      ledger.push({kind:'locker-talk',label:risky?'Rival trash talk':'Positive team pep talk',week,success,risky,morale:success?(risky?4:1):-2,amount:0,day:this.state.minute});
+      return success;
+    }
+
     get rivalWeakness(){
       const options=[{key:'timing',label:'Slow appointment paperwork'},{key:'condition',label:'Rushed first-time buyer explanations'},{key:'price',label:'Thin local comparable-sale research'}];
       return options[Math.floor(this.day.index/7)%options.length];

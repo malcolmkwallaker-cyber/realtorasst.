@@ -1546,6 +1546,12 @@
       };
     }
 
+    teamTalk(){
+      const g=this.game,c=g.career;
+      const speak=risky=>{const result=c.officeTalk(risky);g.changed(result===null?'The team has heard this week’s talk.':result?'The office is fired up.':'The room went quiet.');this.close();};
+      this.dialog('Talk to the team',['Give the office a little encouragement, or take a shot at Split Pine. A risky joke has a 40% chance to backfire.'],[button('Give a pep talk',()=>speak(false)),button('Try some trash talk',()=>speak(true)),button('Leave it',()=>this.close())]);
+    }
+
     rivalIntel(){
       const g=this.game,c=g.career,week=Math.floor(c.day.index/7);
       let report=c.state.ledger.find(l=>l.kind==='intel' && l.week===week);
