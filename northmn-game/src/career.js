@@ -504,6 +504,14 @@
       return this.state.ledger.reduce((sum,line)=>sum+(Number(line.followers)||0),0);
     }
 
+    socialCampaign(){
+      if(this.state.cash<100)return false;
+      this.state.cash-=100;
+      this.state.ledger.push({kind:'campaign',label:'Local social campaign · five new followers',followers:5,amount:-100,day:this.state.minute});
+      this.state.ledger.push({kind:'client-referral',label:'Social inquiry · awaiting a matching listing',from:'North Desk social campaign',source:'social',amount:0,day:this.state.minute});
+      return true;
+    }
+
     requestRural(){
       const f=this.file,r=this.record;
       if(!this.owns('truck') || f.id!=='cabin' || r.stage!=='lead' || r.rural)return false;

@@ -471,6 +471,11 @@
               const bought=career.purchase(item.id);g.changed(bought?item.name+' purchased.':'Insufficient funds.');this.phone('ledger');
             }));
           }
+          const waiting=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched);
+          html+='<p>Social audience · '+career.followers+' followers. '+waiting.length+' referrals waiting for a matching listing.</p>';
+          actions.push(button('Local social ad · $100',()=>{
+            const paid=career.socialCampaign();g.changed(paid?'Five followers and one new inquiry arrived.':'You need $100 for this campaign.');this.phone('ledger');
+          }));
           if (state.minute%1440<540 && !career.day.morningPrep) actions.push(button('Morning prep · review client priorities (15 min)',()=>{
             if(career.day.morningPrep)return;
             career.day.morningPrep=true;career.addTime(15);g.changed();
