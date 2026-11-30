@@ -255,6 +255,8 @@
       const hall={...building,id:'north-arcade',label:'Northland Arcade',town:'Grand Rapids',kind:'arcadeHall',yaw:office.yaw,y:world.height(building.x,building.z)};
       const wall=new Mesh();wall.box(-2.55,0,-1.82,5.1,2.74,3.64,color('#436159'));wall.box(-.76,0,-1.846,1.52,2.0,.04,teal);wall.box(-2.6,2.68,-1.9,5.2,.2,3.8,cream);
       wall.at(0,.65,-1.99,0,()=>ND.Models.streetMarker(wall,'ARCADE'));
+      for(const side of [-1,1])wall.box(side*.90,.04,-1.90,.07,2.15,.06,mint,M.lamp);
+      wall.at(-2.8,1.7,-2.5,0,()=>ND.Models.streetMarker(wall,'ARCADE'));
       this.meshes.arcadeHall=renderer.upload(wall);this.hall=hall;this.hallDoor=toWorld(hall,0,-2.2);
       this.stops[hall.id]={...this.hallDoor,yaw:hall.yaw,id:hall.id,label:hall.label,town:hall.town};
       for(const x of [-2.5,2.5])world.obstacle(hall,x,0,.1,3.6);
