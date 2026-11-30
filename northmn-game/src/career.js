@@ -290,8 +290,8 @@
     const pick = (list) => list[Math.floor(roll()*list.length)];
     const range = (a,b) => a+(b-a)*roll();
     const step = (value,size=500) => Math.round(value/size)*size;
-    const seller = roll()<.32;
-    const list = premium ? step(range(650000,850000)) : step(base.list*(1+.035*Math.min(gen,8))*range(.92,1.1));
+    const sellerRoll=roll(),seller=base.category==='Foreclosure'?false:sellerRoll<.32;
+    const list = premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
     const low = step(list*range(.925,.96));
     const high = step(list*range(1.012,1.035));
     const reserve = step(list*(seller?range(.965,.982):range(.955,.985)),250);
@@ -330,6 +330,7 @@
         'Recent closes cluster near '+money(mid)+'. Keep the inspection contingency, and don’t show the seller your client’s full approval.',
       gen,
     };
+    if(base.category==='Foreclosure')file.intake+=' Bank-owned, sold as-is. The bank requires written estimates for all repairs.';
     if (premium) file.contact+=' · premium referral';
     if (seller) file.side = 'seller';
     else delete file.side;
