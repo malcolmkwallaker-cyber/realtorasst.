@@ -290,7 +290,7 @@
     const pick = (list) => list[Math.floor(roll()*list.length)];
     const range = (a,b) => a+(b-a)*roll();
     const step = (value,size=500) => Math.round(value/size)*size;
-    const sellerRoll=roll(),seller=base.category==='Foreclosure'?false:sellerRoll<.32;
+    const sellerRoll=roll(),seller=id==='quarry-row'?false:base.category==='Foreclosure'?false:sellerRoll<.32;
     const list = premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
     const low = step(list*range(.925,.96));
     const high = step(list*range(1.012,1.035));
@@ -330,9 +330,12 @@
         'Recent closes cluster near '+money(mid)+'. Keep the inspection contingency, and don’t show the seller your client’s full approval.',
       gen,
     };
+    if(id==='quarry-row'){
+      delete file.side;file.flip=true;file.intake=client+' wants to buy this fixer, renovate it and list it again through North Desk.';
+    }
     if(base.category==='Foreclosure')file.intake+=' Bank-owned, sold as-is. The bank requires written estimates for all repairs.';
     if (premium) file.contact+=' · premium referral';
-    if (seller) file.side = 'seller';
+    if (seller && !file.flip) file.side = 'seller';
     else delete file.side;
     const visitor = {
       id: host.id.split('~')[0]+'~'+gen, name: first+' '+last, title: seller ? 'Seller' : 'Buyer',
@@ -514,7 +517,7 @@
           this.marketOffers.push(file);
         }
         if (!['closed','lost'].includes(r.stage) || !Number.isFinite(r.nextAt) || s.minute<r.nextAt) continue;
-        if(this.slowWeek)continue;
+        if(this.slowWeek || (file.flip && file.side!=='seller' && r.stage==='closed'))continue;
         const gen = (s.deals[file.id]?.gen||0)+1;
         const waiting=s.ledger.find(l=>l.kind==='client-referral' && !l.matched && l.source!==file.id);
         const advertised=this.owns('marketing') && ['cabin','duluth'].includes(file.id);
@@ -1143,6 +1146,19 @@
       const priorities=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'];
       let hash=this.state.seed;for(const char of file.client)hash=Math.imul(hash^char.charCodeAt(0),16777619);
       return priorities[(hash>>>0)%priorities.length];
+    }
+
+    relistFlip(){
+      const f=this.file,r=this.record;
+      if(!f.flip || r.stage!=='closed' || f.side==='seller')return false;
+      const deal=this.state.deals[f.id],price=r.price,trust=r.trust;
+      deal.file.side='seller';deal.file.acquiredAt=price;deal.file.list=Math.round(price*1.08/500)*500;
+      deal.file.low=price;deal.file.high=Math.round(price*1.16/500)*500;
+      deal.file.reserve=price;deal.file.limit=deal.file.high;
+      deal.file.intake=f.client+' is ready to list the renovated property. Review the repairs and set an asking price.';
+      deal.visitor.title='Seller';deal.visitor.greeting='We have the keys. Help us get ready to list.';
+      this.state.files[f.id]={stage:'schedule',attempt:0,notes:[],trust,reviewed:false,renovated:true};
+      applyDeal(f.id,deal);return true;
     }
 
     prepareSurvey(){
