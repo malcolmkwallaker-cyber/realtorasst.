@@ -1568,6 +1568,7 @@
       const lines=Object.entries(totals).map(([key,row])=>(key==='office'?'North Desk':'Split Pine')+' · '+row.closings+' closings · '+money(row.volume)+' sold.');
       const month=Math.floor(c.day.index/30),current=c.rivalSales(month*30,(month+1)*30);
       lines.push('Month '+(month+1)+' so far · North Desk '+current.office.closings+' / '+money(current.office.volume)+' · Split Pine '+current.pines.closings+' / '+money(current.pines.volume)+'. Monthly prize $500. Closings lead; volume breaks ties.');
+      const sprint=c.salesSprint();lines.push('Monthly sales sprint · days '+(sprint.start+1)+'–'+sprint.end+'. Each closing scores 3; winning a contested showing scores 1.');
       const previous=c.state.ledger.findLast(l=>l.kind==='office-month');if(previous)lines.push('Last month · '+previous.winner+'.');
       this.dialog('Office standings · Week '+(week+1),lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
     }

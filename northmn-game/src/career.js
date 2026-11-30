@@ -1088,6 +1088,14 @@
       return true;
     }
 
+    salesSprint(day=this.day.index){
+      const month=Math.floor(day/30),start=month*30+7,end=start+3,board=this.rivalSales(start,end);
+      const events=this.state.ledger.filter(l=>l.kind==='rival-contest' && l.day>=start*DAY && l.day<end*DAY);
+      const home=board.office.closings*3+events.filter(l=>l.won).length;
+      const away=board.pines.closings*3+events.filter(l=>!l.won).length;
+      return {month,start,end,ongoing:day>=start && day<end,home,away};
+    }
+
     get brokerTrust(){return ND.clamp(50+this.state.ledger.reduce((n,l)=>n+(l.brokerTrust||0),0),0,100);}
 
     officeTalk(risky){
