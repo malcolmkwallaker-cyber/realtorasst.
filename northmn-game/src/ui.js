@@ -243,6 +243,11 @@
       this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
     }
 
+    townEvent(person){
+      const g=this.game,c=g.career,week=Math.floor(c.day.index/7);if(c.state.ledger.some(l=>l.kind==='town-event' && l.week===week)){this.notice('You attended this week’s event.');return;}
+      this.dialog(person.name,['Welcome the visitors at the Northland community drive.'],[button('Work the welcome table · 20 min',()=>{c.state.ledger.push({kind:'town-event',week,label:'Community welcome table',day:c.state.minute,amount:0});c.addTime(20);g.changed('Community event complete');this.close();})]);
+    }
+
     brokerRecovery(){
       const c=this.game.career;c.record.recovery||=[];this.game.changed('Broker recovery plan added.');this.phone('deal');
     }
@@ -257,6 +262,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='community-ren')actions.push(button('Attend the town event',()=>this.townEvent(person)));
       if(person.id==='reporter-jo'){
         const deal=c.state.ledger.findLast(l=>l.kind==='moving-day' && l.price>=500000 && !l.interviewed);
         if(deal)actions.push(button('Interview about '+deal.client,()=>this.dialog(person.name,['What made the deal work?'],['Inspection evidence','Patient negotiations'].map(reason=>button(reason,()=>this.dialog(person.name,['What should other buyers take away?'],['Check the comps','Keep the contingency'].map(lesson=>button(lesson,()=>{deal.interviewed=true;c.state.ledger.push({kind:'press-clipping',label:'A conversation about '+deal.client,body:reason+'. '+lesson+'.',amount:0,day:c.state.minute});g.changed('Interview printed.');this.close();}))))))));
