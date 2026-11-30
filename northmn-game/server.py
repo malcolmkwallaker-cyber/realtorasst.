@@ -113,7 +113,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise RequestError(405,'Use GET for game files.')
             name=route.lstrip('/') or 'index.html'
             file=(ROOT/name).resolve()
-            if ROOT not in file.parents or not (name in ('index.html','watch.html') or name.startswith(('src/','assets/'))) or not file.is_file():
+            public = file in (ROOT/'index.html', ROOT/'watch.html') or any(folder in file.parents for folder in (ROOT/'src', ROOT/'assets'))
+            if not public or not file.is_file():
                 raise RequestError(404,'File not found.')
             return self.respond(200,file.read_bytes(),mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
         if (method,route)==('GET','/api/status'):

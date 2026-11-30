@@ -71,7 +71,10 @@
         this.request(a,'live','PUT',scene).catch(()=>{}).finally(()=>{this.sending=false;});
       }catch{this.sending=false;}
     }
-    disconnect(){this.account=null;this.pending=null;this.remember();this.setStatus('Disconnected');}
+    async disconnect(){
+      if(this.account?.viewer)await this.share(false);
+      this.account=null;this.pending=null;this.remember();this.setStatus('Disconnected');
+    }
     queue(save){
       if(!this.account || this.account.paused)return;
       this.pending=JSON.stringify(save);if(!this.busy)this.flush();
