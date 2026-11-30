@@ -490,6 +490,7 @@
           break;
         }
         case 'team':
+          if(!state.ledger.some(l=>l.kind==='rival-coffee' && l.month===Math.floor(career.day.index/30)))actions.push(button('Coffee invitation from Alex',()=>{this.dialog('Alex Reed',['Coffee before the phones start ringing? We can talk trails or keep it strictly business.'],['Trade weekend stories','Compare listing notes'].map((choice,i)=>button(choice,()=>{state.ledger.push({kind:'rival-coffee',person:'split-alex',month:Math.floor(career.day.index/30),rapport:i?1:2,label:choice,amount:0,day:state.minute});g.changed('Coffee with Alex recorded.');this.phone('team');})));}));
           if(career.day.index>=89 && !state.ledger.some(l=>l.kind==='staff-party' && l.quarter===Math.floor((career.day.index+1)/90)))actions.push(button('Attend the quarterly staff party',()=>{if(g.world.interiorAt(g.player.x,g.player.z)!==g.world.features.office){this.notice('Meet the team at the Grand Rapids office.');return;}state.ledger.push({kind:'staff-party',quarter:Math.floor((career.day.index+1)/90),label:'Quarterly staff party',morale:8,day:state.minute,amount:0});g.changed('The team celebrates its quarter · +8 morale');this.dialog('Quarterly staff party',['The office gathers around the conference table to trade stories about the quarter.'],[button('Join the conversation',()=>this.phone('team'))]);}));
           actions.push(button('People you’ve met',()=>this.characterBook()));
           html = '<div class="rows">'+g.world.people.filter((p) => p.id !== career.state.agent)
