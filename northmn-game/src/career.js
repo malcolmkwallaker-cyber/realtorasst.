@@ -493,6 +493,10 @@
       }
       for (const file of files) {
         const r = s.files[file.id];
+        const incident=r.incident;
+        if(incident?.stage==='waiting' && ((incident.type==='pipe' && r.stage==='tour')||(incident.type==='cold' && r.stage==='sign' && s.minute>=r.closeAt-1440)||(incident.type==='bid' && r.stage==='offer'))){
+          incident.stage='open';incident.at=s.minute;this.trustUpdates.push(file.client+' called about '+({pipe:'a burst pipe',cold:'closing worries',bid:'a competing offer'})[incident.type]+'. Open the Deal tab.');
+        }
         if(r.backupArranged && r.primaryReview && !r.primaryReleased && s.minute>=r.primaryReview){
           r.primaryReleased=true;this.trustUpdates.push('The primary buyer withdrew. '+file.client+' can now submit the backup contract.');
         }
@@ -1227,6 +1231,10 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.marketSlot && !this.record.incident && this.file.side!=='seller'){
+        const random=ND.rng(this.state.seed^this.file.list^Math.imul(this.file.gen||1,8713)),roll=random();
+        if(roll<.68)this.record.incident={type:['pipe','cold','bid'][Math.floor(random()*3)],stage:'waiting'};
+      }
       if(this.file.brief?.title==='Backup buyer')this.record.primaryReview=this.state.minute+2*DAY;
       if(this.file.brief?.title==='Contingent buyer')this.record.homeSaleDue=this.state.minute+12*DAY;
       if(this.file.loan && this.file.loan!=='Cash')this.record.preapprovalUntil=this.state.minute+30*DAY;
