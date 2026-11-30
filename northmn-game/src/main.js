@@ -1165,6 +1165,7 @@
         }
         for (const file of ND.files) {
           const lot = this.world.features[file.id];
+          if(stage==='booked' && lot!==s){add(doorAt(lot),3.1,'Check house number · wrong showing',()=>this.ui.notice('Your showing is at #'+s.houseNumber+' · '+s.name+' in '+s.town+'.'));continue;}
           if (!c.state.files[file.id].unlocked || (lot===s && ['booked','inspection'].includes(stage))) continue;
           add(doorAt(lot),3.05,'Enter house · '+lot.name,() => this.enterBuilding(lot));
         }
