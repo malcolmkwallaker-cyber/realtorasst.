@@ -31,6 +31,7 @@
       if(kind==='race'){velocity=Math.min(1,velocity+.25);canvas.focus();return;}
       const delta=Math.min(...spots.map(x=>Math.abs(x-aim)));
       const hit=delta<(kind==='claw'?.085:.11) && (kind!=='ring' || Math.abs(power()-.62)<.31);
+      if(kind==='claw' && hit){const toys=['Loon','Moose','Bear','Otter','Fox','Hare','Walleye','Owl','Lynx','Beaver'],slot=spots.indexOf(spots.reduce((a,b)=>Math.abs(a-aim)<Math.abs(b-aim)?a:b)),toy=toys[(slot+attempt*3+c.day.index)%toys.length];if(!c.state.ledger.some(l=>l.kind==='plush' && l.toy===toy)){c.state.ledger.push({kind:'plush',toy,label:toy+' plush',amount:0,day:c.state.minute});g.save();}}
       landing={aim,at:elapsed,hit};if(hit)points++;attempt++;status.textContent=hit?'Scored!':'Missed the target.';
       if(attempt===3)award(points,points*(kind==='claw'?3:2));
     }
