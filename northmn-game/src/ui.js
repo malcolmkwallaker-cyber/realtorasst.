@@ -1523,6 +1523,7 @@
       }
       actions.push(button(onPhone ? 'Back to phone' : 'Back to work',() => onPhone ? this.phone(relevant ? 'deal' : 'team') : this.close()));
       const lines = ND.conversation(person,career,g.world.features[f.id]);
+      if(career.rankIndex>0)lines.push('Congratulations on making '+ND.careerRanks[career.rankIndex].title+'. '+(real==='liz'?'I saved your promotion note for the office board.':'The office has noticed your closings.'));
       const officeJob={liz:'I handle the title file and paperwork.',joel:'I create listing flyers and marketing pieces.',scotty:'I cover showings when the calendar overlaps.'};if(officeJob[real])lines.push(officeJob[real]);
       const staffActor=g.world.people.find(p=>p.id===real);if(staffActor?.routine)lines.push('Today · '+staffActor.routine+'.');
       if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
