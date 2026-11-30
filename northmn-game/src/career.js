@@ -422,6 +422,11 @@
       this.refreshDeals();
     }
 
+    weekendShift(){
+      if(this.day.index%7!==5 || this.day.sideShift)return false;
+      this.day.sideShift=true;this.state.cash+=100;this.state.ledger.push({kind:'side-shift',label:'Saturday open house shift',amount:100,day:this.state.minute});return true;
+    }
+
     get slowWeek(){return Math.floor(this.day.index/7)%8===6;}
 
     refreshDeals() {
