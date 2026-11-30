@@ -699,6 +699,22 @@
       });
     }
 
+    scenicPhoto(spot) {
+      if(this.career.state.ledger.some(l=>l.kind==='scenic-photo' && l.item===spot.id)){
+        this.ui.notice('This photo is already in your collection.');return;
+      }
+      this.pendingScenicPhoto=spot;this.frameDirty=true;
+    }
+
+    finishScenicPhoto() {
+      const spot=this.pendingScenicPhoto;this.pendingScenicPhoto=null;
+      const image=document.createElement('canvas');image.width=240;image.height=144;
+      const context=image.getContext('2d');context.drawImage(this.canvas,0,0,image.width,image.height);
+      const s=this.career.state;
+      s.ledger.push({kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),amount:0,day:s.minute});
+      this.sound.progress('observation');this.changed(spot.name+' · added to your Northland photo collection');
+    }
+
     savePhoto(){
       this.pendingPhoto=false;
       this.canvas.toBlob(blob=>{
@@ -1381,6 +1397,8 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      const bridge=this.world.townStops['Aerial Lift Bridge'];
+      if(!talkOnly && bridge)add(bridge,55,'Photograph the Aerial Lift Bridge',()=>this.scenicPhoto({id:'duluth-bridge',name:'Duluth lift bridge'}));
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
       if(!talkOnly && c.owns('sedan'))add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
       if(!talkOnly)add(this.arcade.hallDoor,3.1,'Enter Northland Arcade',()=>this.ui.arcadeLobby());
@@ -2529,6 +2547,7 @@
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);
         this.visitorTag(camera);
+        if(this.pendingScenicPhoto)this.finishScenicPhoto();
         if(this.pendingPhoto)this.savePhoto();
       }
       requestAnimationFrame((t) => this.loop(t));
