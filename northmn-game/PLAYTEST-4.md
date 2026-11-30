@@ -24,6 +24,10 @@ The Chrome test started with the $1,650 float, played Mara through her inspectio
 
 A separate browser run verified the tax reserve reminder, quarterly remittance without a second cash debit, the savings milestone and its one-time bonus, a marketing inquiry, a free subscribed delivery and the 20% lakefront commission premium. It opened the coordinator's office and checked that a purchased pair of paddles appeared in the cabin view.
 
+## Two-week rivalry
+
+A fresh Chrome career with seed 857 booked three contested appointments across two weeks. The test answered the timed client pitches, won two showings and lost the third file. It spent $100 on a recovery campaign after checking the displayed odds. During day four it opened the client’s rival call, reviewed the alternatives and kept the client. The simulated market recorded four Split Pine closings worth $1,060,000 over the fourteen days; the weekly board changed. The harness advanced the calendar and positioned the agent at each appointment. This scenario tested rivalry rather than closing those three contracts.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
