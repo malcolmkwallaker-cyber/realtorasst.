@@ -1,0 +1,27 @@
+# Self-host North Desk
+
+Requires Python 3.9 or later with SQLite. From the repository root, run the following command.
+
+```sh
+python3 northmn-game/server.py --bind 127.0.0.1 --port 8787
+```
+
+Open [North Desk locally](http://127.0.0.1:8787/). The same process serves the game, cloud saves, challenge scores and read-only spectators. Ordinary careers continue to work offline.
+
+For an internet deployment, put an HTTPS reverse proxy in front of port 8787 and keep the database on a writable persistent volume. Set its location with `--database /persistent/northdesk.sqlite3`. Keep the database outside the game directory. To use the public static game with this server, pass `--allow-origin https://raw.githack.com` and enter your HTTPS server address in the game. From the self-hosted game, use its own origin.
+
+## Move a career to another browser
+
+Open **Pause → Career saves → Cloud saves**. Connect with a blank recovery code to create a profile, then copy the recovery code somewhere private. On a second browser, connect to the same server with that code and choose **Load server save**. Cloud sync uses revisions. If two browsers write to the same career, the older browser keeps its local snapshot and offers to load the newer server version. Save a manual slot first if you want to keep both versions.
+
+Select **Start spectator sharing** to create a separate viewer link. The spectator sees a low-resolution game frame and deal status, updated about every four seconds during play. **Stop spectator sharing** revokes the link. A viewer code cannot read the full save or submit changes. If you lose the owner recovery code, you can continue from a browser that already holds it.
+
+## Back up a running server
+
+Use the SQLite backup API to include current transactions.
+
+```sh
+python3 -c 'import sqlite3,sys; source=sqlite3.connect(sys.argv[1]); backup=sqlite3.connect(sys.argv[2]); source.backup(backup); backup.close(); source.close()' /persistent/northdesk.sqlite3 /backups/northdesk.sqlite3
+```
+
+To restore, stop the process and start it with `--database` pointing to a restored copy in a fresh directory. A request to `/api/status` should return the game name and protocol version. Verify a recovery code in a second browser before retiring the original database. Public challenge scores are reported by game clients.
