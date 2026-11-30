@@ -1936,7 +1936,7 @@
       const g = this.game;g.clockWasActive=false;g.keys.clear();
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
-        button('Back to work',() => this.close(),true),
+        button('Resume game',() => this.close(),true),
         button('Keyboard controls',()=>this.controls()),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),

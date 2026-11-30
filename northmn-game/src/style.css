@@ -331,6 +331,7 @@ html.large-text{font-size:125%}.large-text .window{max-height:93dvh}.large-text 
 .menu-back{margin-top:.7rem}
 #overlay.phone,#overlay.phone .window{transition:none;animation:none}
 .phone-shortcuts{display:block;margin-top:1rem;color:#c9d7ce}
+.window[data-panel=pause] .actions button:first-child{min-height:2.8rem;font-size:1.04rem}
 @keyframes tour-clue-pulse {50% {outline:3px solid #ffe8a7;box-shadow:0 0 12px #ffc651}}
 @media(prefers-reduced-motion:no-preference){.next-clue {animation:tour-clue-pulse 1.8s ease-in-out infinite}}
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}
