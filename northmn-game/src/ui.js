@@ -933,6 +933,8 @@
       const stats = [['Client referral',(s.referralEarned?'Received':'No referral this time')+' · '+Math.round(s.referralOdds*100)+'% chance'],['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Cash after payout',money(s.cashAfter)]];
+      const next=ND.careerRanks[g.career.rankIndex+1];
+      if(next)stats.push(['Next · '+next.title,Math.max(0,next.closings-s.totalClosed)+' more closings and '+money(Math.max(0,next.volume-s.volume))+' more volume · '+next.unlock]);
       const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
       actions.push(button('Post SOLD photo to office feed',()=>{
         const state=g.career.state,photoId='sold-'+s.totalClosed;
