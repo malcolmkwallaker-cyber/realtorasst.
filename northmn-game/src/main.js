@@ -1317,7 +1317,11 @@
 
     nearby(talkOnly=false) {
       if (talkOnly && this.driving) return null;
-      if (this.driving) return { label:Math.abs(this.car.speed)>1.9?'Stop SUV before exiting':'Exit SUV',play:() => this.exitCar() };
+      if(this.driving){
+        const bay=Math.abs(this.car.speed)<=1.9 && this.nearBay(5);
+        if(bay && distance(this.car,bay.parking)>.35 && this.canPark(bay.parking))return {label:'Park here · '+bay.name,play:()=>this.parkAtBay(bay)};
+        return {label:Math.abs(this.car.speed)>1.9?'Stop SUV before exiting':'Exit SUV',play:()=>this.exitCar()};
+      }
       const g = this;
       const p = this.player;
       const c = this.career;
