@@ -1191,6 +1191,13 @@
       return true;
     }
 
+    giftPreference(file=this.file){
+      const priority=this.clientPriority(file);
+      if(/garden/i.test(priority))return 'Garden tools';
+      if(/lake/i.test(priority))return 'Lake map print';
+      if(/workshop/i.test(priority))return 'Workshop kit';
+      return 'Northland coffee';
+    }
     relistFlip(){
       const f=this.file,r=this.record;
       if(!f.flip || r.stage!=='closed' || f.side==='seller' || !r.renovationSurvey?.every(Boolean) || r.renovationSurvey.length!==3)return false;
@@ -1877,6 +1884,7 @@
     close() {
       const r = this.record;
       if (r.stage!=='sign' || !r.closingReviewed || !Number.isFinite(r.closeAt) || this.state.minute<r.closeAt) return null;
+      if(r.closingGift && r.closingGift===this.giftPreference() && !r.giftDelivered){r.giftDelivered=true;this.trust(3,'You chose a closing gift that suits the client.');}
       const beforeRank=this.rankIndex;
       this.addTime(45);
       const { commission,bonus,withheld,spendable:earned } = this.payout();
