@@ -2223,6 +2223,7 @@
       if(this.visitor)people.push(this.visitor);
       if(this.rival)people.push(this.rival);
       for (const person of people) {
+        if(this.fewPeople && person!==this.visitor && person!==this.rival && Math.hypot(person.x-player.x,person.z-player.z)>18)continue;
         if (person.late || person.id === player.agent || Math.hypot(person.x-player.x,person.z-player.z) > 105 ||
             !visible(person.x,person.z,1.6)) continue;
         const d = Math.hypot(person.x-player.x,person.z-player.z);
