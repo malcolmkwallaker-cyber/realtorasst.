@@ -330,6 +330,11 @@
         'Recent closes cluster near '+money(mid)+'. Keep the inspection contingency, and don’t show the seller your client’s full approval.',
       gen,
     };
+    if(ND.buyerBriefs[id]?.title==='Snowbird'){
+      const factor=[1.02,.98,1.04,.97][(gen-1)%4];
+      for(const key of ['list','low','high','limit','reserve'])file[key]=step(file[key]*factor);
+      file.seasonFactor=factor;
+    }
     if(ND.buyerBriefs[id]){file.brief=ND.buyerBriefs[id];file.intake+=' '+file.brief.detail;}
     if(id==='quarry-row'){
       delete file.side;file.flip=true;file.intake=client+' wants to buy this fixer, renovate it and list it again through North Desk.';
@@ -1792,7 +1797,7 @@
       r.stage = 'sign';
       const today = this.day.index*DAY+(this.perk.closeEarlier ? 14 : 15)*60;
       r.closeAt = this.state.minute+20 <= today ? today : this.nextWorkday+2*60;
-      if(later)r.closeAt+=DAY;
+      if(later)r.closeAt+=this.file.brief?.title==='Snowbird'?7*DAY:DAY;
       r.closingPreference=later?'Extra preparation day for the buyer':'Earliest available slot for the seller';
       this.day.titles++;
       return true;
