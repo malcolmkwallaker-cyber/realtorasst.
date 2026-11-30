@@ -1411,6 +1411,13 @@
     return mesh;
   }
 
+  function stairFlight(mesh,x,z,steps=5){
+    const tread=.27,rise=.145;
+    for(let i=0;i<steps;i++)mesh.box(x-.5,0,z+i*tread,1,(i+1)*rise,tread,c(i%2?'#ab835e':'#977658'),M.oak);
+    for(const i of [0,steps-1])mesh.box(x+.47,(i+1)*rise,z+i*tread+.08,.044,.80,.044,steel);
+    beam(mesh,[x+.49,rise+.80,z+.09],[x+.49,steps*rise+.80,z+(steps-1)*tread+.09],.055,c('#74583d'),M.oak);
+  }
+
   function lockedDoor(lot) {
     const mesh = new Mesh();
     mesh.box(-2.12,.013,0,2.12,2.13,.061,lot.type==='cabin'?c('#6e5136'):c('#58635b'),M.oak);
@@ -1510,6 +1517,6 @@
     return mesh;
   }
 
-  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, phoneActivity, phoneInHand, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
+  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, phoneActivity, phoneInHand, stairFlight, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
     officePorchLayout,swivelChair,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
 })();

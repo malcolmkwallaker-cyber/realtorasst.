@@ -495,6 +495,7 @@
         const asphalt = lot.type === 'cabin' ? M.gravel : M.asphalt;
         this.driveway(mesh, lot, asphalt);
         this.yard(mesh,lot);
+        if(lot.id!=='office')mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>Models.stairFlight(mesh,lot.hallX-.35,lot.d/2-3.1));
         meshes.push({id:lot.id,x:lot.x,z:lot.z,radius:25,mesh:this.renderer.upload(mesh),interior:this.renderer.upload(furniture),summary:this.renderer.upload(summary)});
       }
       const bridge = new Mesh();
@@ -830,7 +831,11 @@
       const deck = this.officeDeck(x,z);
       if (deck!==null) return deck;
       for (const lot of Object.values(this.features)) {
-        if (contains(lot, x, z, .5)) return lot.y;
+        if (contains(lot, x, z, .5)){
+          const [lx,lz]=local(lot,x,z),step=Math.floor((lz-lot.d/2+3.1)/.27);
+          if(lot.id!=='office' && Math.abs(lx-lot.hallX+.35)<.50 && step>=0 && step<5)return lot.y+(1+step)*.145;
+          return lot.y;
+        }
       }
       const paving = this.pavingHeight(x,z);
       if (Number.isFinite(paving)) return paving;
