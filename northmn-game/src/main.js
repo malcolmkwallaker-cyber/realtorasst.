@@ -1022,7 +1022,11 @@
         const [x,z] = ND.local(this.car,p.x,p.z);
         add(ND.toWorld(this.car,clamp(x,-.98,.98),clamp(z,-2.26,2.26)),1.86,'Enter SUV',() => this.enterCar(),true);
       }
-      if (!talkOnly && (objectives.length || picks.length)) return (objectives.length?objectives:picks).sort((a,b)=>a.d-b.d)[0];
+      if(!talkOnly && (objectives.length || picks.length)){
+        const ranked=(objectives.length?objectives:picks).sort((a,b)=>a.d-b.d);
+        const held=ranked.find(a=>a.label===this.lastPrompt && a.d<=ranked[0].d+.18);
+        const choice=held || ranked[0];this.lastPrompt=choice.label;return choice;
+      }
       picks.length=0;
       for (const person of this.world.people) {
         if (person.id === p.agent) continue;
