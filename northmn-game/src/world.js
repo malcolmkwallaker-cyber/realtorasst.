@@ -2328,6 +2328,7 @@
           else if(replyAge>.08 && replyAge<.48)gesture='nod';
           else if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
           else if(this.dialogSpeaker)gesture='';
+          else if(person===this.visitor && person.leading && !person.turning)gesture='point';
           else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
           else if(seconds<person.waveUntil)gesture='wave';
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
