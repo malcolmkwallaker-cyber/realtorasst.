@@ -94,7 +94,7 @@
     }
 
     startScreen() {
-      const loading=byId('load-status');loading.textContent='Ready · '+(performance.now()/1000).toFixed(1)+' s';loading.hidden=false;
+      byId('boot-progress').hidden=true;const loading=byId('load-status');loading.textContent='Ready · '+(performance.now()/1000).toFixed(1)+' s';loading.hidden=false;
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
       const resume=byId('resume-game');resume.hidden=!this.saved;
@@ -2714,7 +2714,7 @@
     const canvas = byId('scene');
     try {
       const renderer = new ND.Renderer(canvas);
-      const [geo] = await Promise.all([ND.Geography.open(),renderer.loadMaterials()]);
+      const bar=byId('boot-progress');bar.value=1;const [geo]=await Promise.all([ND.Geography.open().then(geo=>{bar.value++;return geo;}),renderer.loadMaterials().then(()=>{bar.value++;})]);
       new Game(geo,renderer,canvas);
     } catch (error) {
       console.error(error);
