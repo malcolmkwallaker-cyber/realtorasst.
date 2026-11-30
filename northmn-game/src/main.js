@@ -720,7 +720,7 @@
       p.walking = moved>.0001;
       p.walkVelocity=dt?moved/dt:0;
       p.stride += moved * (run ? 4.8 : 5.5);
-      p.bob = mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
+      p.bob = this.comfort.steady?0:mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
 
     roomName(lot,point=this.player){
