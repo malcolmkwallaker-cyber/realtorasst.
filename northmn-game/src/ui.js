@@ -1501,6 +1501,7 @@
         if(glitch)career.state.ledger.push({kind:'phone-repair',date:day,label:'Parker repaired the phone',amount:0,day:career.state.minute});
         g.changed();this.dialog(person.name,[glitch?'Your appointment reminders were doubling. I cleared the queue. Not every showing needs an encore.':'Signal and calendar look good. I even checked the button labeled “please don’t press.”'],[button('Back to Team',()=>this.phone('team'))]);
       }));
+      if(real==='bridger' && !onPhone && !career.state.ledger.some(l=>l.kind==='bridger-tip' && l.week===week))actions.push(button('Ask for this week’s rival tip',()=>{career.state.ledger.push({kind:'bridger-tip',week,label:'Bridger’s weekly visit',amount:0,day:career.state.minute});g.changed();this.dialog(person.name,['Between us, Split Pine is '+career.rivalWeakness.label.toLowerCase()+' this week.'],[button('Back to work',()=>this.close())],real);}));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
