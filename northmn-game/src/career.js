@@ -1161,6 +1161,8 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      this.record.fit=this.homeFit(this.file.id);
+      if(this.file.side!=='seller')this.trustUpdates.push(this.file.client+' · '+this.record.fit+'/5 fit for '+this.clientPriority().toLowerCase()+'.');
       this.record.stage = 'schedule';
       this.day.files++;
       this.trust(this.perk.leadTrust??0,'Your buyer-care perk helped at intake.');
