@@ -553,6 +553,7 @@
         s.deals[file.id] = makeDeal(file.id,gen,s.seed,advertised || waiting?.premium);
         if(waiting){
           waiting.matched=file.id;const next=s.deals[file.id].file;
+          if(waiting.relative){next.client=waiting.relative;s.deals[file.id].visitor.name=waiting.relative;}
           next.contact=waiting.from+' · past client referral';next.intake=waiting.from+' recommended North Desk. '+next.intake;
         }
         applyDeal(file.id,s.deals[file.id]);
@@ -1276,6 +1277,9 @@
       this.record.fit=this.homeFit(this.file.id);
       if(this.file.side!=='seller')this.trustUpdates.push(this.file.client+' · '+this.record.fit+'/5 fit for '+this.clientPriority().toLowerCase()+'.');
       this.record.stage = 'schedule';
+      if(this.file.id==='range' && this.totalClosed>=2 && this.state.ledger.some(l=>l.kind==='moving-day' && l.site==='ramble') && !this.state.ledger.some(l=>l.kind==='mara-family')){
+        this.state.ledger.push({kind:'mara-family',label:'Mara introduced her sister',amount:0,day:this.state.minute},{kind:'client-referral',source:'ramble',from:'Mara Chen',relative:'Tessa Chen',label:'Mara’s sister Tessa',amount:0,day:this.state.minute});
+      }
       this.day.files++;
       this.trust(this.perk.leadTrust??0,'Your buyer-care perk helped at intake.');
       this.addTime(this.perk.intake??9);
