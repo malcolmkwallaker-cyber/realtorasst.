@@ -457,6 +457,9 @@
             const visits=state.ledger.filter(l=>l.kind==='delivery' && l.amount===0 && Math.floor(l.day/(1440*30))===Math.floor(career.day.index/30)).length;
             html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
           }
+          const invested=career.fundBalance('investment');
+          html+='<p>Investment balance · '+money(invested)+' · 5% game interest each month.</p>';
+          if(invested>0)actions.push(button('Withdraw investment · '+money(invested),()=>{career.transferFund('investment',-invested);g.changed();this.phone('ledger');}));
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');

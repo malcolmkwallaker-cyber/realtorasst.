@@ -769,6 +769,10 @@
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
         if (this.state.recaps.length>21) this.state.recaps.shift();
         this.state.day=makeDay(day.index+1,this.state.seed);
+        if(this.day.index%30===0){
+          const interest=Math.floor(this.fundBalance('investment')*.05);
+          if(interest>0)this.state.ledger.push({kind:'fund-interest',item:'investment',label:'Monthly investment interest',principal:interest,amount:0,day:this.day.index*DAY});
+        }
         if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
@@ -1484,7 +1488,7 @@
     }
 
     fundBalance(fund){
-      return this.state.ledger.filter(l=>l.kind==='fund-transfer' && l.item===fund).reduce((sum,l)=>sum+(l.principal||0),0);
+      return this.state.ledger.filter(l=>['fund-transfer','fund-interest'].includes(l.kind) && l.item===fund).reduce((sum,l)=>sum+(l.principal||0),0);
     }
 
     transferFund(fund,deposit){
