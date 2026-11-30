@@ -1456,7 +1456,7 @@
       if (alert && warning.textContent!==alert) warning.textContent=alert;
       byId('heading').textContent = heading+' '+String(deg).padStart(3,'0')+'°'+
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');
-      if (quick || this.seconds>=(this.minimapAt||0)) {
+      if (!this.tourRoute() && (quick || this.seconds>=(this.minimapAt||0))) {
         this.minimapAt = this.seconds+(this.renderer.low?.40:.24);
         const targetZoom=this.driving?4.2:2.45;
         const elapsed=Math.max(0,this.seconds-(this.lastMiniZoomAt??this.seconds));
@@ -1723,7 +1723,9 @@
         this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
-        this.world.drawTourPath(active?this.tourRoute():null);
+        const tourGuide=active?this.tourRoute():null;
+        this.world.drawTourPath(tourGuide);
+        if(tourGuide)this.maps.draw(byId('minimap'),this.mapView({x:p.x,z:p.z,zoom:2.45,mini:true,room:tourGuide.site}));
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
         this.weatherOverlay();
