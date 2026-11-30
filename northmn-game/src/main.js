@@ -409,7 +409,9 @@
         };
         hold.onpointerup = hold.onlostpointercapture = hold.onpointercancel = () => this.keys.delete(code);
       }
+      window.addEventListener('pointerdown',event=>{if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
+        if(tagMovement.has(event.code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(event.code))this.autoTour=null;
         this.ui.trap(event);
         if (event.code === 'Escape') {
           if (event.repeat || this.transit || this.crossing) return;
@@ -471,7 +473,7 @@
           if (remaining) {this.keys.add(event.code);this.moveFoot(remaining);this.keys.delete(event.code);}
         }
       });
-      window.addEventListener('blur',() => { this.keys.clear(); this.save(); });
+      window.addEventListener('blur',() => { this.autoTour=null;this.keys.clear(); this.save(); });
       window.addEventListener('pagehide',() => this.save());
       document.addEventListener('visibilitychange',() => {
         this.clockWasActive=false;
