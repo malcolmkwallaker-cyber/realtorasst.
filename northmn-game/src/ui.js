@@ -2216,7 +2216,7 @@
       const file=ND.files.find(f=>f.id===selected.id);
       const cover=ND.listingPhotos[g.gps.id]?.[0];
       const photo=cover?'<img class="route-preview" src="'+cover.src+'" alt="'+escape(cover.name)+'">':'';
-      el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+estimate.fuel.toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
+      el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+Math.round(estimate.minutes)+' min · '+estimate.fuel.toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
         '<p class="detail">Drive it yourself uses fuel and saves the '+money(estimate.fare)+' travel fee. Fast Travel arrives parked and uses about '+
         Math.round(estimate.minutes)+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
