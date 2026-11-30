@@ -772,7 +772,7 @@
         const { commission,bonus } = career.payout();
         extra = '<p>Title and lender review are complete. Closing is at the North Desk '+time(r.closeAt,true)+'.</p>'+
           '<p class="detail">Projected payout '+money(commission+bonus)+(bonus?' including a '+money(bonus)+' client-trust bonus.':'.')+'</p>';
-        actions.push(navigate('office','Route to closing'));
+        actions.push(navigate('office','Route to closing'),navigate(f.id,f.id==='cabin'?'Close by the cabin fireplace':'Close at the property kitchen'));
       }
       if (r.stage === 'closed') extra = '<p>'+money(r.price)+' closed · '+money(r.credit)+' seller credit.</p>'+
         (Number.isFinite(r.nextAt) ? '<p class="detail">The SOLD sign is up. A new lead comes in at this address '+time(r.nextAt,true)+'.</p>' : '');

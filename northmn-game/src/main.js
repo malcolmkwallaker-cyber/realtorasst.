@@ -1320,7 +1320,8 @@
       if(c.record.stage!=='sign' || !c.record.closingReviewed || c.state.minute<c.record.closeAt) return;
       this.ui.close();
       const office=this.world.features.office,[x,z]=ND.local(office,p.x,p.z);
-      const seat=ND.toWorld(office,ND.clamp(x,-1.37,1.25),z<3.2?4.3:2.03);
+      const site=this.world.interiorAt(p.x,p.z),onSite=site===this.world.features[c.file.id];
+      const seat=onSite?ND.toWorld({...p,yaw:site.yaw},1.2,.25):ND.toWorld(office,ND.clamp(x,-1.37,1.25),z<3.2?4.3:2.03);
       const usable=this.world.allowed(seat.x,seat.z,.26,false) && distance(p,seat)<3.2 && this.world.people.every(o=>o.late || o.id===p.agent || distance(o,seat)>.66);
       const place=usable?seat:this.world.standingSpot(p,[p,...this.world.people],1.2,q=>this.world.clearPath(p,q,.20));
       if(!place){this.ui.notice('Step into the open space beside the closing table.');return;}
@@ -1415,6 +1416,10 @@
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
       if(!talkOnly)add(this.arcade.pump,3.3,'Refuel at the pump',()=>this.ui.refuel(true));
+      if(!talkOnly && inListing && stage==='sign'){
+        const station=this.walkPoints(s)[s.id==='cabin'?'living':'kitchen'];
+        if(station)objective(station,3.5,s.id==='cabin'?'Close by the fireplace':'Use the kitchen closing table',()=>this.ui.closingTable('liz'));
+      }
       if (inOffice) {
         const title = { lead:c.file.side==='seller'?'Review the listing file':'Review the buyer file',
           title:'Review title and financing',sign:'Use the closing table' }[stage];
