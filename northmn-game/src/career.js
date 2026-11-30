@@ -871,6 +871,11 @@
         if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
         this.monthlyBill('ads','Monthly marketing campaign',this.marketingBudget);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
+        if(this.day.index%90===0){
+          const q=this.quarterChallenge(this.day.index-1),prize=q.volume>=q.target?1000:0;
+          this.state.cash+=prize;this.state.ledger.push({kind:'quarter-target',label:'Quarter '+(q.quarter+1)+' broker challenge',target:q.target,volume:q.volume,amount:prize,day:this.day.index*DAY});
+          this.trustUpdates.push(prize?'Quarterly target met · $1,000 broker bonus.':'The broker has your quarterly report.');
+        }
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
         if(this.day.index%90===0 && this.taxReserve>0){
           const paid=this.taxReserve;
