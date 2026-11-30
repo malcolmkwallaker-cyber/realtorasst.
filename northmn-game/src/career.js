@@ -503,6 +503,7 @@
 
     get shop() {
       return [{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+        ...(this.totalClosed>=10?[{id:'sedan',name:'Touring sedan',price:8000,detail:'Add a second vehicle that uses half the SUV’s fuel.'}]:[]),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
@@ -1136,6 +1137,16 @@
     }
 
     get sunsetDrive(){const hour=this.state.minute%DAY/60;return hour>=18 && hour<20;}
+
+    get activeVehicle(){return this.state.ledger.findLast(l=>l.kind==='selected-car')?.item||'suv';}
+    selectVehicle(id){
+      if(!['suv','sedan'].includes(id) || (id!=='suv' && !this.owns(id)) || this.activeVehicle===id)return false;
+      const ledger=this.state.ledger,previous=ledger.findLast(l=>l.kind==='vehicle-fuel' && l.item===id);
+      ledger.push({kind:'vehicle-fuel',label:'Parked vehicle fuel',item:this.activeVehicle,fuel:this.state.tank,amount:0,day:this.state.minute});
+      this.state.tank=previous?.fuel??100;
+      ledger.push({kind:'selected-car',label:id==='suv'?'Selected SUV':'Selected touring sedan',item:id,amount:0,day:this.state.minute});
+      return true;
+    }
 
     get roadWallet(){
       return this.state.ledger.reduce((n,line)=>n+(line.kind==='road-wallet'?(line.coins||0):0),0);

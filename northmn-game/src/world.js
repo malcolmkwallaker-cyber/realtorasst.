@@ -2487,7 +2487,8 @@
         const base=this.height(car.x,car.z)+.055;
         if(this.carClean && !this.cleanSUV)this.cleanSUV=render.upload(Models.suv(color('#688d7a')));
         if(this.bluePaint && !this.blueSUV)this.blueSUV=render.upload(Models.suv(color('#365f78')));
-        render.draw(this.bluePaint?this.blueSUV:this.carClean?this.cleanSUV:this.suv,car.x,base,car.z,car.yaw);
+        if(this.activeVehicle==='sedan' && !this.sedan)this.sedan=render.upload(Models.suv(color('#647a89'),true));
+        render.draw(this.activeVehicle==='sedan'?this.sedan:this.bluePaint?this.blueSUV:this.carClean?this.cleanSUV:this.suv,car.x,base,car.z,car.yaw);
         if(this.roofRack){
           if(!this.cargoBasket){const rack=new Mesh(),metal=color('#515957');for(const x of [-.70,.65])rack.box(x,2.0,-.68,.055,.17,1.9,metal);for(let z=-.68;z<1.24;z+=.32)rack.box(-.70,2.0,z,1.4,.06,.055,metal);this.cargoBasket=render.upload(rack);}
           render.draw(this.cargoBasket,car.x,base,car.z,car.yaw);
