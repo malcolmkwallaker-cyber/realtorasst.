@@ -1203,6 +1203,7 @@
       const receipt=c.close();
       if(!receipt)return;
       this.world.fileMotion={start:this.seconds,from:{...this.player},to:{...handoff.client},keys:true};
+      this.soldPhotoView={client:{...handoff.client},start:this.seconds};this.frameDirty=true;
       this.world.handoff=null;this.clearRoute();this.changed();
       this.ui.celebrate(receipt);
     }
@@ -1774,6 +1775,10 @@
         const sway = this.reducedMotion ? 0 : Math.sin(this.seconds*.084)*.043;
         const yaw = direction(origin,lot) - .235 + sway;
         return ND.frame([origin.x,y,origin.z],yaw,-.018,aspect,Math.PI/3.14);
+      }
+      const portrait=this.soldPhotoView;
+      if(portrait && this.ui.panel==='celebrate' && !this.comfort.noClosingCamera && this.walkCamera){
+        const shot=this.closingView(portrait.client,aspect,portrait.start);if(shot)return shot;
       }
       const handoff=this.world.handoff;
       if(handoff && !this.comfort.noClosingCamera && this.walkCamera && !this.driving){
