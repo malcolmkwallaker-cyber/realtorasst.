@@ -1917,7 +1917,9 @@
         actions.push(button((shares>0?'Buy ':'Sell ')+s.name+' · '+money(s.price),()=>{const ok=c.tradeStock(s.id,shares);g.changed(ok?'Trade recorded.':'Insufficient cash or shares.');this.stockMarket();}));
       }
       actions.push(button('Hold · back to Ledger',()=>this.phone('ledger')));
-      this.dialog('Northland paper market',quotes.map(s=>s.name+' · '+money(s.price)+' per share · '+s.count+' owned.'),actions);
+      const featured=quotes[Math.floor(c.day.index/7)%quotes.length];
+      const headline=featured.price>featured.prior?'New orders lift the weekly quote.':featured.price<featured.prior?'Slower bookings pull the weekly quote down.':'Local orders hold steady this week.';
+      this.dialog('Northland paper market',[featured.name+' · '+headline,...quotes.map(s=>s.name+' · '+money(s.price)+' per share · '+s.count+' owned · '+(s.price>=s.prior?'+':'−')+money(Math.abs(s.price-s.prior))+' this week.')],actions);
     }
 
     monthlyRankings(){
