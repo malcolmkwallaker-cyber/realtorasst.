@@ -389,7 +389,11 @@
           const deal = this.deal();
           html = deal.html;
           actions = deal.actions;
-          if(['booked','inspection'].includes(career.record.stage))actions.push(button('Drive to '+(career.record.stage==='booked'?'showing':'inspection'),()=>g.driveTo(career.file.id)));
+          if(['booked','inspection'].includes(career.record.stage)){
+            const label='Drive to '+(career.record.stage==='booked'?'showing':'inspection');
+            html+='<button type="button" data-dialog="'+actions.length+'">'+label+'</button>';
+            actions.push(button(label,()=>g.driveTo(career.file.id)));
+          }
           break;
         }
         case 'team':
@@ -2192,7 +2196,7 @@
       const q = byId('map-search').value.trim().toLowerCase();
       const presets = Object.values(g.world.features).map((site) => [site.id,site.name,site.town]);
       const coinRuns = [...Object.values(g.arcade.stops),...Object.values(g.world.landings)].map((stop) => [stop.id,stop.label,stop.town]);
-      const towns = g.geo.towns.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((town)=>[town.name,town.name,'']);
+      const towns=Object.keys(g.world.townStops).sort((a,b)=>a.localeCompare(b)).map(name=>[name,name,'Town']);
       const matches = [...presets,...coinRuns,...towns].filter((p)=>p.slice(1).join(' ').toLowerCase().includes(q));
       byId('map-places').innerHTML = matches.map(([id,label,town]) => '<button type="button" class="row" data-place="'+escape(id)+
         '" aria-current="'+(g.gps?.id===id)+'">'+escape(label)+(town?'<span class="tag">'+escape(town)+'</span>':'')+'</button>').join('') ||
