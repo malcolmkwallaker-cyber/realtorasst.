@@ -2481,6 +2481,10 @@
         }
         for(const s of [-1,1]){const wheel=toWorld(car,s*.931,-2.26*.632);render.draw(this.frontWheel,wheel.x,base,wheel.z,car.yaw+(car.steer||0)*.50);}
         if(car.braking)render.draw(this.brakeLamps,car.x,base,car.z,car.yaw);
+        if(car.speed<-.15){
+          if(!this.reverseLamps){const lamps=new Mesh();for(const side of [-1,1])lamps.box(side*.71-.07,.83,2.34,.14,.08,.022,color('#eaf2e4'),M.lamp);this.reverseLamps=render.upload(lamps);}
+          render.draw(this.reverseLamps,car.x,base,car.z,car.yaw);
+        }
       }
       if (carView) {
         const base=this.height(car.x,car.z)+.13;

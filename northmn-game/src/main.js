@@ -937,6 +937,7 @@
         this.warnedFuel = this.seconds+5;
         this.ui.notice('The tank is empty. Arrange fuel delivery from your phone ledger.');
       }
+      if(car.speed<-.25 && this.seconds>=(this.reverseBeepAt||0)){this.sound.progress('reverse');this.reverseBeepAt=this.seconds+1.2;}
       p.x=car.x;
       p.z=car.z;
       p.yaw=car.yaw;
