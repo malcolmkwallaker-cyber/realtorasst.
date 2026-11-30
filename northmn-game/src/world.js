@@ -2028,10 +2028,11 @@
           const [from,to] = flip ? [road.b,road.a] : [road.a,road.b];
           const minute=Math.floor((this.trafficMinute||0)%1440);
           const scheduled=/169/.test(road.name||'') && [420,720,960].some(t=>minute>=t && minute<t+45);
-          const truck=road.type<2 && (scheduled || s()<.30);
+          const plow=this.winterPlow && road.name===this.favoriteRoad && !this.traffic.some(v=>v.plow);
+          const truck=plow || (road.type<2 && (scheduled || s()<.30));
           this.traffic.push({ x:from.x,z:from.z,from,to,t:0,type:road.type,
             model:Math.floor(s()*this.trafficModels.length),yaw:road.heading+(flip?Math.PI:0),speed:0,
-            truck,kind:truck?'logging truck':'traffic',w:truck?2.6:1.9,d:truck?10.8:4.06 });
+            plow,truck,kind:plow?'snowplow':truck?'logging truck':'traffic',w:truck?2.6:1.9,d:truck?10.8:4.06 });
         }
       }
       for (const car of this.traffic) {
@@ -2062,6 +2063,7 @@
         car.x = car.from.x + hx*along - hz*offset;
         car.z = car.from.z + hz*along + hx*offset;
         car.yaw = Math.atan2(hx,-hz);
+        if(car.plow){this.plowed??=new WeakSet();this.plowed.add(car.from);this.plowed.add(car.to);}
         if(car.truck){
           const yaw=car.trailerYaw??car.yaw,diff=Math.atan2(Math.sin(car.yaw-yaw),Math.cos(car.yaw-yaw));
           car.trailerYaw=yaw+diff*(1-Math.exp(-car.speed*dt/4.4));

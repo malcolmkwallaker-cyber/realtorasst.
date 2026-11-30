@@ -918,8 +918,9 @@
       const coffee = this.career.state.arcade.coffee>0 ? 1.28 : 1;
       const usable = this.career.state.tank > 0;
       const brake = key('Space') || !usable;
+      const plowed=this.weather.snow && road && this.world.plowed?.has(road.segment.a) && this.world.plowed?.has(road.segment.b);
       const surfaceGrip=paved?1:.84;
-      const grip = surfaceGrip*(1-(this.weather.snow?.48:this.weather.label==='Rain'?.25:0)*this.rain);
+      const grip = surfaceGrip*(1-(this.weather.snow?(plowed?.12:.48):this.weather.label==='Rain'?.25:0)*this.rain);
       const previousSpeed = car.speed;
       const launch=push>0 && previousSpeed>=0 && previousSpeed<3?1+(paved?.16:.36)*(1-previousSpeed/3):1;
       const thrust = 8.4*launch*(1-.42*Math.max(0,previousSpeed)/topSpeed);
@@ -951,6 +952,10 @@
           car.z = z;
           moved = true;
           this.career.drive(move);
+          if(paved && road.segment.name){
+            this.roadMileage??=new Map();const meters=(this.roadMileage.get(road.segment.name)||0)+move;this.roadMileage.set(road.segment.name,meters);
+            if(meters>(this.roadMileage.get(this.world.favoriteRoad)||0) || !this.world.favoriteRoad)this.world.favoriteRoad=road.segment.name;
+          }
           this.checkCurb(road,x,z);
         } else {
           car.speed = 0;car.cruise=0;
@@ -2304,6 +2309,7 @@
         this.clockWasActive=true;
         this.player.signal=this.driving?this.car.signal:0;
         this.world.trafficMinute=this.career.state.minute;
+        this.world.winterPlow=!!this.weather.snow;
         this.world.updateTraffic(this.player,dt);
         const wallBump = this.world.updatePeople(this.player,dt);
         if (wallBump && this.seconds>=this.geneTalkAt) {
