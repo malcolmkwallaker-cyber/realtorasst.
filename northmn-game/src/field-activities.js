@@ -38,7 +38,7 @@
       }),ND.button('Leave activity',()=>ui.close())]);
       const box=ui.content.querySelector('.dialog-copy'),aim=document.createElement('input'),label=document.createElement('label'),meter=document.createElement('meter');
       aim.type='range';aim.min=0;aim.max=100;aim.value=50;label.textContent='Aim · target '+Math.round(target*100)+' ';label.append(aim);box.append(label);
-      meter.max=1;meter.setAttribute('aria-label','Shot power');box.append(meter);
+      meter.max=1;meter.optimum=.6;meter.low=.46;meter.high=.74;meter.setAttribute('aria-label','Shot power');const powerLabel=document.createElement('label');powerLabel.textContent='Power · target 60% ';powerLabel.append(meter);box.append(powerLabel);
       const power=()=>.5+.5*Math.sin((performance.now()-start)/380);
       const update=()=>{if(meter.isConnected){meter.value=power();requestAnimationFrame(update);}};update();
     }round();
