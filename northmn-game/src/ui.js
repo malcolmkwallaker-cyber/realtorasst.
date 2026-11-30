@@ -486,6 +486,7 @@
             this.dialog('Daily mileage and expenses',lines,options);
           }));
           actions.push(button(career.totalClosed<3?'Iron Range tour · '+career.totalClosed+'/3 closings':'Iron Range road tour · 5 towns · $100',()=>g.startRangeTour()));
+          html+='<p><strong>Career reputation · '+career.reputation+'/100</strong></p>';
           html+='<p class="detail">'+career.followers+' local followers · 25 unlock premium requests on eligible Coleraine and Duluth leads.</p>';
           const dailyRoute=g.arcade.featuredRoute(career);
           if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label+' · $25 for all six',()=>g.setGPS(dailyRoute.id,true)));

@@ -479,6 +479,13 @@
       return careerRanks.findLastIndex(rank=>this.totalClosed>=rank.closings && (this.state.volume||0)>=rank.volume);
     }
 
+    get reputation(){
+      const deals=this.state.ledger.filter(l=>l.kind==='moving-day');
+      const average=deals.length?deals.reduce((n,l)=>n+l.trust,0)/deals.length:50;
+      const referrals=this.state.ledger.filter(l=>l.kind==='client-referral').length;
+      return ND.clamp(Math.round(average*.8+10+Math.min(10,referrals)+this.anniversaryScore),0,100);
+    }
+
     get anniversaryScore(){
       return this.state.ledger.filter(l=>l.kind==='moving-day' && this.state.minute>=l.day+365*DAY).reduce((n,l)=>n+(l.trust>=75?3:-3),0);
     }
