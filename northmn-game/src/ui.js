@@ -1244,7 +1244,7 @@
       if(['schedule','booked','tour','offer'].includes(r.stage) && !r.golfGuest)actions.push(button('Invite client to Eagle Ridge · $25, 2 hours',()=>{if(career.state.cash<25){this.notice('Client golf costs $25.');return;}career.state.cash-=25;career.state.ledger.push({kind:'client-golf',label:'Client golf outing',amount:-25,day:career.state.minute});career.addTime(120);r.golfGuest=true;g.changed('Client will join your next three-hole round.');g.setGPS('golf-eagle',true);}));
       if(career.day.flyerDrops?.length)extra+='<label>Flyer route · '+career.day.flyerDrops.length+'/10 <progress max="10" value="'+career.day.flyerDrops.length+'"></progress></label>';
       if(r.stage==='lead' && !r.placedSign)actions.push(button('Install the yard sign · earn $15',()=>{
-        if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){g.setGPS(site.id,true);return;}r.placedSign=true;career.state.cash+=15;career.state.ledger.push({kind:'placed-sign',label:site.name+' yard sign',site:f.id,amount:15,day:career.state.minute});g.changed('For-sale sign installed · $15');this.close();
+        if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){g.setGPS(site.id,true);return;}r.placedSign=true;g.world.freshSign={site,start:g.seconds};career.state.cash+=15;career.state.ledger.push({kind:'placed-sign',label:site.name+' yard sign',site:f.id,amount:15,day:career.state.minute});g.changed('For-sale sign installed · $15');this.close();
       }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{

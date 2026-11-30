@@ -2244,6 +2244,11 @@
         if(!this.envelopeMesh){const m=new Mesh();m.box(-.115,0,-.012,.23,.13,.015,color('#eee3c7'),M.paper);m.box(.072,.084,-.014,.03,.029,.005,color('#a86d69'));this.envelopeMesh=render.upload(m);}
         render.draw(this.envelopeMesh,post.x+.18,post.y+1.05,post.z-.18,post.yaw);
       }
+      if(this.freshSign && seconds-this.freshSign.start<8){
+        const s=this.freshSign.site,pt=toWorld(s,-s.w*.35,-s.d/2-2.6);
+        if(!this.newSaleSign){const m=new Mesh();Models.yardSign(m);this.newSaleSign=render.upload(m);}
+        render.draw(this.newSaleSign,pt.x,this.height(pt.x,pt.z)-Math.max(0,1.1-(seconds-this.freshSign.start)),pt.z,s.yaw);
+      }
       const event=this.seasonHost;
       if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
         const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};
