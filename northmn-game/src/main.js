@@ -1443,6 +1443,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(this.world.walkInActor)add(this.world.walkInActor,3,'Welcome '+this.world.walkInActor.name,()=>this.ui.dialog('Office walk-in',['“I’m looking at houses around here. Can your office help?”'],[button('Take the inquiry',()=>{if(c.acceptWalkIn())this.changed('New walk-in referral recorded.');this.ui.close();}),button('Back to work',()=>this.ui.close())]),true);
       if(inOffice && this.world.newHire)add(this.world.newHire,2.9,'Welcome '+this.world.newHire.short,()=>this.ui.dialog(this.world.newHire.name,['“It’s good to be on this side of the desk. I brought my client files.”'],[button('View team',()=>this.ui.phone('team'))]),true);
       if(inOffice && this.world.coordinator)add(this.world.coordinator,2.7,'Review paperwork with Casey',()=>this.ui.dialog('Casey Reed · transaction coordinator',[c.file.client+'’s file is on my desk.','Inspection paperwork takes '+c.inspectionMinutes+' minutes with me handling the addendum.'],[]),true);
       if(!talkOnly && this.world.rivalOpenHouse)add(this.world.rivalOpenHouse,4,'Scout Split Pine open house',()=>this.ui.scoutRival());
@@ -2402,6 +2403,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      if(this.world.walkInActor)people.push(this.world.walkInActor);
       if(this.world.newHire)people.push(this.world.newHire);
       if(this.world.coordinator)people.push(this.world.coordinator);
       if(this.world.partnerActor)people.push(this.world.partnerActor);

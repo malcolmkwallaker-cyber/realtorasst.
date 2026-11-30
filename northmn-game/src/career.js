@@ -1166,6 +1166,13 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    get walkIn(){return this.state.ledger.find(l=>l.kind==='walk-in' && !l.accepted && l.arrives<=this.state.minute);}
+
+    acceptWalkIn(){
+      const person=this.walkIn;if(!person)return false;person.accepted=true;
+      this.state.ledger.push({kind:'client-referral',label:'Walk-in prospect · '+person.name,from:person.name,source:'reception',amount:0,day:this.state.minute});this.addTime(5);return true;
+    }
+
     get townFavorite(){
       return ND.clamp(this.state.ledger.reduce((score,l)=>{
         if(l.kind==='rival-contest')return score+(l.won?5:-4);
