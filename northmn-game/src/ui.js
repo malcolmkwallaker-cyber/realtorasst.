@@ -571,6 +571,7 @@
           }));
           const badges=state.ledger.filter(l=>l.kind==='rival-badge');
           html+='<details><summary>Rival badges · '+badges.length+'</summary>'+(badges.length?badges.map(b=>'<p>★ '+escape(b.label)+' · '+escape(time(b.day,true))+'</p>').join(''):'<p>Beat the featured agent at a contested showing to earn your first badge.</p>')+'</details>';
+          html+='<p>Town favorite · '+career.townFavorite+'/100 <progress value="'+career.townFavorite+'" max="100" aria-label="Town favorite"></progress></p>';
           const rivals=state.rivalScores||{office:0,pines:0};
           html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
           if (rivals.pines>0) actions.push(button('Recover a rival appointment · 15 min',()=>{

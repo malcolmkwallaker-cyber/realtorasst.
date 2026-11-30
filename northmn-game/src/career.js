@@ -1164,6 +1164,16 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    get townFavorite(){
+      return ND.clamp(this.state.ledger.reduce((score,l)=>{
+        if(l.kind==='rival-contest')return score+(l.won?5:-4);
+        if(l.kind==='fundraiser')return score+3;
+        if(l.kind==='poach-loss')return score-2;
+        if(l.kind==='office-month')return score+(l.winner==='North Desk'?4:l.winner==='Split Pine'?-2:0);
+        return score;
+      },50),0,100);
+    }
+
     get tvPoll(){
       const spot=this.state.ledger.find(l=>l.kind==='tv-spot' && l.poll);if(!spot)return null;
       const age=ND.clamp(this.day.index-spot.poll.start+1,1,7),home=spot.poll.homeBase*age+(spot.poll.vote==='home'?1:0),away=spot.poll.rivalBase*age+(spot.poll.vote==='away'?1:0);
