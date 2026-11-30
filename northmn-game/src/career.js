@@ -427,6 +427,12 @@
       return this.day.index-(last?Math.floor(last.day/DAY)+1:0)>=3;
     }
 
+    dayOff(){
+      const state=this.state;
+      state.ledger.push({kind:'day-off',label:'Rest and recharge',amount:0,day:state.minute});
+      this.advanceTo(this.nextWorkday);this.day.creative=true;return true;
+    }
+
     weekendShift(){
       if(this.day.index%7!==5 || this.day.sideShift)return false;
       this.day.sideShift=true;this.state.cash+=100;this.state.ledger.push({kind:'side-shift',label:'Saturday open house shift',amount:100,day:this.state.minute});
@@ -851,6 +857,9 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && this.day.creative){
+        this.day.creative=false;points++;reason+=' Rested creativity +1.';
+      }
       if(points>0 && this.tired){
         record.fatigueRemainder=(record.fatigueRemainder||0)+points;
         const loss=Math.floor(record.fatigueRemainder/10);record.fatigueRemainder%=10;points-=loss;
