@@ -889,6 +889,7 @@
         for(const review of this.state.ledger.filter(l=>l.kind==='client-review' && l.stars===5 && l.trust>=90 && !l.sentReferral && Math.floor(l.day/DAY)<this.day.index)){
           review.sentReferral=true;this.state.ledger.push({kind:'client-referral',label:'Five-star client referral',from:review.client,source:review.site,amount:0,day:this.day.index*DAY});
         }
+        if(this.day.index%21===4)this.state.ledger.push({kind:'walk-in',label:'Mystery walk-in',name:'A. Pine',spy:true,arrives:this.day.index*DAY+9*60,amount:0,day:this.day.index*DAY});
         if(this.day.index%30===12)this.state.ledger.push({kind:'disputed-review',label:'Disputed review from Split Pine',amount:0,day:this.day.index*DAY});
         if(this.day.index%30===15 && !this.state.ledger.some(l=>l.kind==='rival-recruit' && l.signed)){
           const candidate=ND.splitPine[(1+Math.floor(this.day.index/30))%3];

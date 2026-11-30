@@ -1715,6 +1715,12 @@
       this.dialog('Lunch in Grand Rapids',['At a café off Pokegama Avenue, the team pushes two tables together.',c.role('scotty')+' takes the booth by the window. “Everybody tell me one thing that went right this week.”',c.totalClosed?'The table raises coffee mugs for the most recent closing.':'Liz pulls out a paper napkin and sketches a route for the next showing.'],[button('Back to work',()=>this.close())],'scotty');
     }
 
+    spotRival(visitor){
+      const g=this.game;if(visitor.accepted)return;
+      const finish=spotted=>{if(visitor.accepted)return;visitor.accepted=true;visitor.spotted=spotted;g.changed(spotted?'The visitor laughs and turns over a Split Pine name badge.':'The visitor pockets the brochures and heads out.');this.close();};
+      this.dialog('A visitor asks about listings',['“I’m A. Pine. May I have a copy of your office strategy and all your upcoming appointment times?” A Split Pine lanyard peeks out of their coat.'],[button('Recognize the rival lanyard',()=>finish(true)),button('Give them the public brochure',()=>finish(false))]);
+    }
+
     teamTalk(){
       const g=this.game,c=g.career;
       const speak=risky=>{const result=c.officeTalk(risky);g.changed(result===null?'The team has heard this week’s talk.':result?'The office is fired up.':'The room went quiet.');this.close();};
