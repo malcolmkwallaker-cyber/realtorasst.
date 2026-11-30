@@ -2872,7 +2872,7 @@
     }
     passHandOff(){
       const g=this.game,p=g.passGame,snapshot=p.players[p.turn];try{localStorage.setItem('north-desk-pass-play',JSON.stringify(p));}catch{}
-      this.dialog('Pass to Player '+(p.turn+1),['Hand over the controls when ready.'],[button('Start my turn',()=>{
+      this.dialog('Pass to Player '+(p.turn+1),['Hand over the controls when ready.',...p.players.map((save,i)=>'Player '+(i+1)+' · '+(save?.career.totalClosed||0)+' closed · '+money(save?.career.volume||0)+' sold · '+money(save?.career.cash??1650)+' cash')],[button('Start my turn',()=>{
         g.choice=snapshot?.career.agent||(p.turn?'bethany':'malcolm');g.start(!!snapshot,snapshot);
       })]);
     }
