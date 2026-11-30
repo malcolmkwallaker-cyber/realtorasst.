@@ -758,7 +758,7 @@
       const indoors=!!this.world.interiorAt(p.x,p.z);
       this.stamina??=100;
       const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
-      this.stamina=clamp(this.stamina+(run && !indoors?-8.5:8)*dt,0,100);
+      this.stamina=indoors?100:clamp(this.stamina+(run?-8.5:8)*dt,0,100);
       p.running=!!run;
       const coffee = this.career.state.arcade.coffee>0 ? 1.24 : 1;
       const step = this.walkSpeed()*(run?2:1)*coffee*dt/d;
