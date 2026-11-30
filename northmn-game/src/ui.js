@@ -932,7 +932,7 @@
       const thankYou=g.career.state.deals[s.id]?.gen?'Thanks for staying with me from our first visit to closing day. '+site.name+' has a new chapter.':thanks[s.id];
       const stats = [['Client referral',(s.referralEarned?'Received':'No referral this time')+' · '+Math.round(s.referralOdds*100)+'% chance'],['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
-        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)]];
+        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Cash after payout',money(s.cashAfter)]];
       const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
       actions.push(button('Post SOLD photo to office feed',()=>{
         const state=g.career.state,photoId='sold-'+s.totalClosed;
