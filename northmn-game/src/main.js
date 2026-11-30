@@ -1009,6 +1009,7 @@
       this.carLook = (this.carLook || 0) * (push ? (1-dt*.92) : 1);
       if (moved) {
         this.checkRoadArcade();
+        this.tickRangeTour();
         const gps = this.gps;
         if (gps && !gps.detourFinished && distance(this.car,gps.target)<18 && gps.preferred?.meters>160) {
           gps.detourFinished=true;
@@ -1153,6 +1154,7 @@
       this.snowContact = false;
       if(this.tripStart && distance(this.tripStart,this.car)>25)this.career.state.ledger.push({kind:'vehicle-trip',label:'Manual vehicle trip',amount:0,day:this.career.state.minute});
       this.tripStart=null;
+      this.rangeTour=null;
       this.exitedAt=this.seconds;this.chaseEye=null;this.chaseReach=null;this.carLook=0;this.rearView=false;this.frameDirty=true;
       Object.assign(this.player,{...outside,yaw:toward?direction(outside,toward):this.car.yaw,pitch:0});
       this.cameraY = null;
@@ -1791,6 +1793,25 @@
       this.autoTour={floor:true,trip:foot.id,path,index:0,target:foot.target,site:this.world.features[foot.id]};
     }
 
+    startRangeTour() {
+      const names=['Grand Rapids','Coleraine','Nashwauk','Hibbing','Virginia'];
+      if(!names.every(name=>this.world.townStops[name]))return;
+      this.rangeTour={names,index:0};this.driveTo(names[0]);this.ui.notice('Iron Range tour · Stop 1 of 5 · Grand Rapids');
+    }
+
+    tickRangeTour() {
+      const tour=this.rangeTour;
+      if(!tour || !this.driving)return;
+      const name=tour.names[tour.index];
+      if(distance(this.car,this.world.townStops[name])>45)return;
+      if(++tour.index<tour.names.length){
+        this.setGPS(tour.names[tour.index]);this.changed(name+' visited · Next stop '+tour.names[tour.index]);return;
+      }
+      const state=this.career.state;state.cash+=100;
+      state.ledger.push({kind:'range-tour',amount:100,label:'Five-town Iron Range drive',day:state.minute});
+      this.rangeTour=null;this.clearRoute();this.changed('Iron Range tour complete · $100');
+    }
+
     clearRoute() {
       this.gps = null;
       this.save();
@@ -1854,6 +1875,7 @@
 
     travelTo(target, fallback, { mode,detail,duration,advance,keepRoute,departurePhoto,passenger=false }) {
       if(this.world.level)this.changeLevel(this.world.level.site,null);
+      this.rangeTour=null;
       const destination = this.gps?.id;
       this.transit = true;
       this.ui.close(false);
