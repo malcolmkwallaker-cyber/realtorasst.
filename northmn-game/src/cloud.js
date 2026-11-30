@@ -1,0 +1,78 @@
+'use strict';
+(() => {
+  const settings='north-desk-cloud-v1';
+  class CareerCloud {
+    constructor(game){
+      this.game=game;this.pending=null;this.busy=false;this.state='Disconnected';
+      try{const c=JSON.parse(localStorage.getItem(settings));if(c?.endpoint && c?.key){this.account=c;this.state='Ready to sync';}}catch{}
+    }
+    setStatus(text){
+      this.state=text;
+      const el=document.getElementById('cloud-status');if(el)el.textContent=text;
+    }
+    remember(){try{if(this.account)localStorage.setItem(settings,JSON.stringify(this.account));else localStorage.removeItem(settings);}catch{this.setStatus('Browser storage unavailable. Copy your recovery code.');}}
+    endpoint(value){
+      const u=new URL(value);
+      if((u.protocol!=='https:' && !(u.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(u.hostname))) || u.username || u.password)throw Error('Use HTTPS or a local development server.');
+      return u.origin;
+    }
+    async request(account,path,method='GET',body){
+      const headers={};if(account.key)headers.Authorization='Bearer '+account.key;
+      if(body!==undefined)headers['Content-Type']='application/json';
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+      try{
+        const res=await fetch(account.endpoint+'/api/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+        const json=await res.json().catch(()=>({}));
+        if(!res.ok){const err=Error(json.error||'Server request failed ('+res.status+').');err.status=res.status;throw err;}
+        return json;
+      }finally{clearTimeout(timer);}
+    }
+    async connect(endpoint,key){
+      if(this.account || this.connecting)return;
+      this.connecting=true;
+      try{
+        const account={endpoint:this.endpoint(endpoint),key:key.trim(),revision:0};
+        if(!account.key){const result=await this.request(account,'profile','POST',{});account.key=result.key;}
+        const remote=await this.request(account,'save');
+        if(remote.save && !ND.validSave(remote.save))throw Error('The remote career cannot be loaded by this version.');
+        account.revision=remote.revision;account.paused=!!remote.save;
+        this.account=account;this.remember();
+        this.setStatus(remote.save?'Remote career found. Choose Load server save.':'Connected');
+        if(!remote.save && this.game.saved)this.queue(this.game.saved);
+      }finally{this.connecting=false;}
+    }
+    async load(){
+      const account=this.account;if(!account || this.busy)return;
+      account.paused=true;this.pending=null;
+      const remote=await this.request(account,'save');
+      if(account!==this.account)return;
+      if(!ND.validSave(remote.save))throw Error('There is no compatible save on this server yet.');
+      this.game.saved=remote.save;account.revision=remote.revision;account.paused=false;this.remember();
+      this.game.start(true);this.setStatus('Synced');
+    }
+    disconnect(){this.account=null;this.pending=null;this.remember();this.setStatus('Disconnected');}
+    queue(save){
+      if(!this.account || this.account.paused)return;
+      this.pending=JSON.stringify(save);if(!this.busy)this.flush();
+    }
+    async flush(){
+      if(this.busy || !this.pending || !this.account || this.account.paused)return;
+      this.busy=true;
+      const account=this.account;
+      try{
+        while(account===this.account && this.pending && !account.paused){
+          const payload=this.pending;this.pending=null;this.setStatus('Syncing…');
+          const remote=await this.request(account,'save','PUT',{revision:account.revision,save:JSON.parse(payload)});
+          if(account!==this.account)break;
+          account.revision=remote.revision;this.remember();this.setStatus('Synced');
+        }
+      }catch(e){
+        if(account===this.account){
+          if(e.status===409){account.paused=true;this.remember();}
+          this.setStatus(e.status===409?'Conflict · load server save or disconnect':'Sync failed · local save kept');
+        }
+      }finally{this.busy=false;if(this.account!==account && this.pending)this.flush();}
+    }
+  }
+  ND.CareerCloud=CareerCloud;
+})();

@@ -348,15 +348,19 @@
     };
   }
 
-  function restore() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(SAVE));
+  function validSave(saved) {
       const v = saved?.career;
       if (!ND.agents[v?.agent] || v.version !== 1 || !Number.isFinite(v.minute) ||
         !Number.isFinite(v.cash) || !Number.isFinite(v.tank) || !Number.isFinite(v.mileage) ||
         !files.some((f) => f.id === v.active) || !Array.isArray(v.ledger) ||
-        !files.every((file) => status[v?.files?.[file.id]?.stage] && Array.isArray(v.files[file.id].notes))) return null;
-      return saved;
+        !files.every((file) => status[v?.files?.[file.id]?.stage] && Array.isArray(v.files[file.id].notes))) return false;
+      return true;
+  }
+
+  function restore() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(SAVE));
+      return validSave(saved)?saved:null;
     } catch {
       return null;
     }
@@ -1197,5 +1201,5 @@
     }
   }
 
-  Object.assign(ND, { eventForDay,coinValue:COIN_VALUE,careerRanks,files, visitors, Career, status, restore, persist, money, time });
+  Object.assign(ND, { eventForDay,coinValue:COIN_VALUE,careerRanks,files, visitors, Career, status, validSave, restore, persist, money, time });
 })();

@@ -1646,8 +1646,28 @@
       return shots.find(p=>p.id===id)||shots[0];
     }
 
+    cloudSaves(){
+      const g=this.game,cloud=g.cloud,a=cloud.account;
+      const actions=[];
+      const run=fn=>async()=>{try{await fn();if(this.panel==='cloud')this.cloudSaves();}catch(e){this.notice(e.message);}};
+      let form='';
+      if(a){
+        actions.push(button('Copy recovery code',run(async()=>{await navigator.clipboard.writeText(a.key);this.notice('Recovery code copied.');})),
+          button('Load server save',()=>this.dialog('Load the server career?',['This replaces the active local career. Manual save slots are kept.'],[button('Load server career',run(()=>cloud.load())),button('Cancel',()=>this.cloudSaves())])),
+          button('Disconnect this browser',()=>{cloud.disconnect();this.cloudSaves();}));
+        form='<p>Server · '+escape(a.endpoint)+'</p><details><summary>Recovery code</summary><code>'+escape(a.key)+'</code></details>';
+      }else{
+        form='<label>Self-hosted server <input id="cloud-host" type="url" placeholder="https://game.example.com"></label><label>Recovery code <input id="cloud-key" type="password" autocomplete="off" placeholder="Leave blank to create a career"></label>';
+        actions.push(button('Connect to server',run(()=>cloud.connect(byId('cloud-host').value,byId('cloud-key').value))));
+      }
+      actions.push(button('Back to saves',()=>this.saveSlots()));
+      this.show('Cloud saves','cloud',form+'<p role="status" id="cloud-status">'+escape(cloud.state)+'</p>'+this.actions(actions));this.listen(actions);
+      if(!a && location.protocol.startsWith('http'))byId('cloud-host').value=location.origin;
+    }
+
     saveSlots() {
       const g=this.game,actions=[],shots=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
+      actions.push(button('Cloud saves · '+g.cloud.state,()=>this.cloudSaves()));
       for(let i=1;i<=3;i++) {
         const key='north-desk-slot-'+i;
         let slot;try {slot=JSON.parse(localStorage.getItem(key));} catch {}

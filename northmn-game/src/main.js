@@ -27,6 +27,7 @@
       this.keys = new Set();
       this.ui = new ND.Interface(this);
       this.saved = ND.restore();
+      this.cloud=new ND.CareerCloud(this);
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
       try{this.comfort=JSON.parse(localStorage.getItem('north-desk-view-options')||'{}')||{};}catch{this.comfort={};}
       this.choice = this.saved?.career.agent || 'malcolm';
@@ -211,6 +212,7 @@
       };
       if (ND.persist(data)) {
         this.saved=data;
+        this.cloud.queue(data);
         this.savedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
         const indicator=byId('saved-career');
         indicator.textContent='✓ Saved '+this.savedAt;indicator.hidden=false;
