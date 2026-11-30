@@ -1689,6 +1689,10 @@
 
     mondayBrief(){
       const g=this.game,c=g.career,week=Math.floor(c.day.index/7),board=c.rivalSales(Math.max(0,week-1)*7,week*7);
+      if(g.driving)g.exitCar();if(g.world.level)g.changeLevel(g.world.level.site,null);
+      const office=g.world.features.office;
+      Object.assign(g.player,office.deskApproach,{yaw:office.yaw});g.world.warm(g.player.x,g.player.z);
+      g.world.fullMeeting=true;g.world.meetingUntil=g.seconds+8;g.frameDirty=true;
       const upcoming=ND.files.flatMap(f=>{const r=c.state.files[f.id],at=({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];return at>=c.state.minute?[f.client+' · '+time(at,true)]:[];});
       this.dialog('Monday team briefing',['Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
     }

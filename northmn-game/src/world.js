@@ -2444,13 +2444,15 @@
       }
       if(this.meetingUntil>seconds){
         const office=this.features.office;
-        for(const [i,id] of ['liz','scotty','joel'].entries()){
+        const officeTeam=this.fullMeeting?people.filter(p=>!p.late && p.id!==player.agent && Math.hypot(p.x-office.x,p.z-office.z)<15).map(p=>p.id):['liz','scotty','joel'];
+        for(const [i,id] of officeTeam.entries()){
           if(id===player.agent)continue;
           const source=people.findIndex(p=>p.id===id);if(source<0)continue;
-          const point=toWorld(office,-2.4+i*1.12,2.05);
+          const point=toWorld(office,-2.4+i%5*1.12,2.05+Math.floor(i/5)*.85);
           people[source]={...people[source],...point,y:office.y,seated:false,late:false,waveUntil:this.meetingUntil};
         }
       }
+      if(this.meetingUntil<=seconds)this.fullMeeting=false;
       if(this.visitor){
         people.push(this.visitor);
         if(this.visitor.seated && visible(this.visitor.x,this.visitor.z,1.5))render.draw(chair.mesh,this.visitor.x,this.visitor.y,this.visitor.z,this.visitor.yaw);
