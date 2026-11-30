@@ -1167,8 +1167,10 @@
       } else if (r.stage === 'title') {
         const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
         const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
-        const checklistActions=pending.map(([key,label])=>button('Verify · '+label+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
-          if(career.checkClosingFile(key)){g.changed(label);this.desk();}
+        const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
+          if(!career.checkClosingFile(key))return;g.changed(label);
+          if(key==='financing'){this.dialog('Lender call',[career.file.client+' has final financing approval for the agreed '+money(r.price)+'. The confirmation is in the file.'],[button('Return to clearance',()=>this.desk(),true)],'joel');return;}
+          this.desk();
         }));
         this.dialog('Title and lender review', [
           ...checklist.map(([key,label])=>(r.clearance?.includes(key)?'✓ ':'☐ ')+label),
