@@ -1621,6 +1621,7 @@
             Models.beam(mesh,[x,y,-.028],[endX,endY,-.028],this.renderer.low?.030:.022,tint,M.lamp);
           }
         }
+        mesh.box(-.019,height+.04,0,.038,.36,.038,color('#e9cd88'),M.lamp);
         this.evidenceMeshes.set(cacheKey,this.renderer.upload(mesh));
       }
       return this.evidenceMeshes.get(cacheKey);
