@@ -12,6 +12,10 @@ The camera states and positions stayed valid at the sampled checkpoints. These c
 
 A fresh career booked Mara’s Grand Rapids showing. From the office parking bay the browser operated the normal throttle, steering and brake inputs through 30 route points to the rambler, then drove the SUV back to the office. Both legs covered about 0.7 miles. The test observed fuel consumption and zero fast-travel charges. The successful round trip recorded zero stalls. Earlier runs found an unnecessary GPS reversal at the road entry and collisions when the test driver cut a street corner. The route now considers both ends of each road segment. The test driver keeps its lane through intersections.
 
+## Full deal without fast travel
+
+A fresh Chrome career accepted Mara’s file, booked and drove to the showing, walked to all three conditions, agreed an offer, drove to the inspection and secured the $2,100 credit. It drove back to the office, confirmed title, financing and insurance, checked the settlement, completed the three signatures and exchanged keys. The Ledger recorded one closing, 2.12 driven miles and zero fast-travel charges. The test used simulated steering, throttle and brake inputs, normal collision checking and the appointment wait buttons. All three driving legs finished without a stall in the final run. An earlier run stopped behind traffic because the test driver advanced vehicle movement without advancing all wildlife timers. The test now advances both.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
