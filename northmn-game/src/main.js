@@ -643,6 +643,15 @@
       p.bob = mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
 
+    footSurface(){
+      const p=this.player,room=this.world.interiorAt(p.x,p.z);
+      if(!room)return this.geo.nearest(p.x,p.z,6.6) && !this.geo.nearest(p.x,p.z,4.4)?'gravel':'ground';
+      const [x,z]=ND.local(room,p.x,p.z);
+      if(room.type==='office')return 'carpet';
+      if(z>room.partitionZ)return 'carpet';
+      return x>room.w*.16?'tile':'wood';
+    }
+
     canWalk(x,z) {
       const [px,pz] = ND.local(this.car,x,z);
       return (Math.abs(px)>1.23 || Math.abs(pz)>2.51) && this.world.allowed(x,z,.30,false);
@@ -1797,7 +1806,7 @@
       if (this.started && draw) {
         const p = this.player;
         this.sound.update({moving:active,driving:this.driving,rain:this.rain,stride:p.stride,speed:this.car.speed,
-          indoors:this.world.inside(p.x,p.z),paved:!!this.geo.nearest(p.x,p.z,4.4)});
+          indoors:this.world.inside(p.x,p.z),surface:this.footSurface(),paved:!!this.geo.nearest(p.x,p.z,4.4)});
       }
       if (!this.transit && draw) {
         const p = this.player;

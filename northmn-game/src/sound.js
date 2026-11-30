@@ -160,7 +160,7 @@
       voice.source.stop(now+.04);
     }
 
-    step(paved) {
+    step(paved,surface) {
       const ctx = this.context;
       const tick = ctx.createBufferSource();
       const filter = ctx.createBiquadFilter();
@@ -168,7 +168,7 @@
       tick.buffer = this.noise;
       tick.playbackRate.value = .83+Math.random()*.39;
       filter.type='lowpass';
-      filter.frequency.value=paved?710:410;
+      filter.frequency.value=({wood:835,tile:1480,carpet:325,gravel:1040})[surface] || (paved?710:410);
       tick.connect(filter).connect(gain).connect(this.master);
       const now = ctx.currentTime;
       gain.gain.setValueAtTime(.19, now);
@@ -282,7 +282,7 @@
       tone.stop(now+.17);
     }
 
-    update({ moving, driving, rain, stride, speed, indoors, paved }) {
+    update({ moving, driving, rain, stride, speed, indoors, paved, surface }) {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
@@ -293,7 +293,7 @@
       this.weather.frequency.setTargetAtTime(240 + rain*2800 + (driving?movementSpeed*24:0),now,.21);
       this.rustle.gain.setTargetAtTime(moving ? (indoors?.018:.083) + rain*.11 + (driving?movementSpeed*.005:0) : .004,now,.20);
       const step = Math.floor(stride / Math.PI);
-      if (moving && !driving && step !== this.lastStep) this.step(paved);
+      if (moving && !driving && step !== this.lastStep) this.step(paved,surface);
       this.lastStep = step;
     }
   }
