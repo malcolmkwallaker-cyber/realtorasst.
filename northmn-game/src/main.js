@@ -1530,7 +1530,7 @@
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
       const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
-      if(room)roomLabel.textContent=this.roomName(room);
+      if(room)roomLabel.textContent=this.roomName(room)+' · 1st floor';
       const guide=this.tourRoute(),bearing=byId('walk-bearing');
       bearing.hidden=!guide;
       if(guide){
