@@ -1567,6 +1567,15 @@
       return [...rows.values()].sort((a,b)=>b.closed-a.closed || b.volume-a.volume || a.index-b.index);
     }
 
+    pastClientCall(client){
+      const contact=this.sphere.find(l=>l.client===client),week=Math.floor(this.day.index/7);
+      if(!contact || contact.lastCallWeek===week)return null;
+      contact.lastCallWeek=week;this.addTime(10);
+      const probability=.20,received=ND.rng(this.state.seed^Math.floor(contact.day)^Math.imul(week+1,9137))()<probability;
+      if(received)this.state.ledger.push({kind:'client-referral',label:'Past client check-in referral',from:client,source:contact.site,amount:0,day:this.state.minute});
+      return received;
+    }
+
     get sphere(){
       const latest=new Map();
       for(const line of this.state.ledger)if(line.kind==='moving-day')latest.set(line.client,line);
