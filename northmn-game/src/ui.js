@@ -1534,6 +1534,7 @@
       if(['liz','scotty'].includes(real) && !career.state.ledger.some(l=>l.kind==='staff-gift' && l.person===real && l.date===career.day.index))actions.push(button('Bring '+(real==='liz'?'coffee':'a donut')+' · $5',()=>{
         if(career.state.cash<5){this.notice('You need $5.');return;}career.state.cash-=5;career.state.ledger.push({kind:'staff-gift',person:real,rapport:2,date:career.day.index,label:'Gift for '+person.name,amount:-5,day:career.state.minute});g.changed(person.short+' appreciated the gift.');this.phone('team');
       }));
+      if(career.state.ledger.some(l=>l.kind==='staff-party' && Math.floor(l.day/1440)===career.day.index))actions.push(button('Trade a party tip with '+person.short,()=>this.dialog(person.name,[person.tip||person.line,person.title+' · '+f.guidance],[button('Back to the party',()=>this.phone('team'))],real)));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
