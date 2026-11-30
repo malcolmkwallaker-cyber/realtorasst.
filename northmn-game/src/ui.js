@@ -2885,7 +2885,7 @@
       this.dialog('What changed',['Walkthroughs now show a floor route and a Go to marker action.','Roof observations have an exterior viewing spot.','The Ledger includes visible office upgrades and competition with Split Pine.','The arcade and seasonal field stops award tickets, road coins and prizes.','Optional self-hosting supports multiplayer, watch links and cross-browser careers.','Tested scenarios and remaining limitations are available in the Known issues screen.'],[button('Done',()=>this.close())]);
     }
     knownIssues(){
-      this.dialog('Known issues',['Software WebGL can still run slowly. Select Low and fewer background pedestrians if necessary.','Physical gamepad, phone performance and every room/camera combination still need a device playtest.','Online play requires a running North Desk server. Scores submitted by game clients are self-reported.'],[button('Back',()=>this.game.started?this.pause():this.close())]);
+      this.dialog('Known issues',['Build · '+this.buildName(),'Software WebGL can still run slowly. Select Low and fewer background pedestrians if necessary.','Physical gamepad, phone performance and every room/camera combination still need a device playtest.','Online play requires a running North Desk server. Scores submitted by game clients are self-reported.'],[button('Back',()=>this.game.started?this.pause():this.close())]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
