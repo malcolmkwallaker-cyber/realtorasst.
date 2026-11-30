@@ -19,9 +19,9 @@
     const mesh = new Mesh();
     const mint = color('#68e3d5');
     const violet = color('#c88dff');
-    const wall = color('#24223a');
+    const wall = color('#48536b');
     const dark = color('#181d2d');
-    mesh.box(-10,-.15,-16,20,.15,25,color('#33394a'),M.paint,3.2);
+    mesh.box(-10,-.15,-16,20,.15,25,color('#586574'),M.paint,3.2);
     mesh.box(-10,0,-16,.22,5,25,wall);
     mesh.box(9.78,0,-16,.22,5,25,wall);
     mesh.box(-10,0,-16,20,5,.22,wall);
@@ -266,7 +266,7 @@
     draw() {
       const render = this.renderer;
       const camera = this.camera();
-      render.begin(camera,this.elapsed,20*60+29,0,null,{arcade:true});
+      render.begin(camera,this.elapsed,14*60,0,null,{arcade:true});
       render.draw(this.arena);
       if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
