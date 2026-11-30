@@ -1004,6 +1004,8 @@
     monthlyBills(month){
       const c=this.game.career,entries=c.state.ledger.filter(l=>Math.floor(l.day/(30*1440))===month);
       const expenses=entries.filter(l=>l.amount<0),lines=expenses.map(l=>time(l.day,true)+' · '+l.label+' · '+money(-l.amount));
+      const income=entries.filter(l=>l.amount>0 && l.kind!=='opening').reduce((sum,l)=>sum+l.amount,0),out=expenses.reduce((sum,l)=>sum-l.amount,0);
+      lines.unshift('Business income '+money(income)+' · Outgoing '+money(out)+' · Net '+money(income-out));
       const current=Math.floor(c.day.index/30),actions=[button('Back to Ledger',()=>this.phone('ledger'))];
       if(month>0)actions.push(button('Previous month',()=>this.monthlyBills(month-1)));
       if(month<current)actions.push(button('Next month',()=>this.monthlyBills(month+1)));
