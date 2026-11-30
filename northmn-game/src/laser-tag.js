@@ -12,7 +12,8 @@
     { name:'Frankie', outfit:'cardigan', x:5.6, z:-10.6, pace:1.13, phase:5.3, shirt:'#35647a', hair:'#664a61', trim:'#9bf5e4', style:'bob' },
   ];
 
-  const barriers=[[-3,-4],[3,-7],[-1,-10]];
+  const layouts=[[[-3,-4],[3,-7],[-1,-10]],[[2,-3],[-4,-7],[4,-12],[-2,2]],[[-4,-3],[2,-6],[-1,-9],[5,-13],[4,1]]];
+  let barriers=layouts[0];
   const behindCover=(x,z,pad=0)=>barriers.some(([cx,cz])=>Math.abs(cx-x)<.85+pad && Math.abs(cz-z)<.34+pad);
 
   function arenaMesh() {
@@ -102,7 +103,8 @@
   }
 
   class LaserTag {
-    constructor(renderer,sound) {
+    constructor(renderer,sound,arenaIndex=0) {
+      barriers=layouts[clamp(Math.floor(arenaIndex)||0,0,layouts.length-1)];
       this.renderer = renderer;
       this.sound = sound;
       this.arena = renderer.upload(arenaMesh());

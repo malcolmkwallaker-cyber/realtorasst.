@@ -457,7 +457,7 @@
       byId('tag-fire').lastChild.textContent=snow?' Jump':' Fire';
       byId('tag-score').textContent=snow?'0 / 4 landings':'0 / 5 tagged';
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !this.comfort.steady)this.canvas.animate([{filter:'saturate(.75)'},{filter:'saturate(1.12)'},{filter:'none'}],{duration:440});
-      this.tag = slalom?new ND.SnowSlalom(this.renderer,this.sound,difficulty):snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
+      this.tag = slalom?new ND.SnowSlalom(this.renderer,this.sound,difficulty):snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound,this.arenaIndex||0);
       this.frameDirty = true;
       byId('toast').hidden = true;
       byId('rain').hidden = true;

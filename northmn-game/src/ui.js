@@ -2761,7 +2761,10 @@
     }
 
     tagInvite() {
+      const g=this.game,names=['North Desk','Ore Dock','North Shore'],limit=Math.min(2,g.career.rankIndex);
+      if((g.arenaIndex||0)>limit)g.arenaIndex=0;
       const actions = [
+        ...names.slice(0,limit+1).map((name,i)=>button((i===(g.arenaIndex||0)?'✓ ':'')+'Arena · '+name,()=>{g.arenaIndex=i;this.tagInvite();})),
         button('Start match',() => this.game.startTag(),true),
         button('Back to work',() => this.close()),
       ];
