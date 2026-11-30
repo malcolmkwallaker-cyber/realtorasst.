@@ -444,6 +444,10 @@
           const goal=career.savingsGoal;
           if(goal)html+='<p>'+(goal.met?'Savings goal reached · ':'Savings goal · ')+money(state.cash)+' of '+money(goal.target)+'</p><progress aria-label="Savings goal" max="'+goal.target+'" value="'+Math.max(0,state.cash)+'"></progress>';
           actions.push(button(goal?'Change savings goal':'Set a savings goal',()=>this.savingsTarget()));
+          if(career.owns('fuel-pass')){
+            const visits=state.ledger.filter(l=>l.kind==='delivery' && l.amount===0 && Math.floor(l.day/(1440*30))===Math.floor(career.day.index/30)).length;
+            html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
+          }
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');

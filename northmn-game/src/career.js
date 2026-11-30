@@ -605,6 +605,7 @@
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
+        {id:'fuel-pass',name:'Monthly fuel-delivery pass',price:30,detail:'$30 a month waives the $7 delivery fee. Five deliveries would otherwise cost $35.'},
         {id:'mentor',name:'Retain a negotiation mentor',price:200,detail:'$200 today and every 30-day billing period. One additional specific price consultation per buyer file.'},
         {id:'showing-assistant',name:'Hire Sam, showing assistant',price:600,detail:'$85 weekly salary. Sam can handle an overlapping showing while you or Liz work another file.'},
         {id:'assistant',name:'Transaction coordinator',price:1100,detail:'$110 weekly salary. Cut inspection paperwork by up to ten minutes.'},
@@ -627,7 +628,7 @@
       return true;
     }
 
-    get deliveryFee(){return 7;}
+    get deliveryFee(){return this.owns('fuel-pass')?0:7;}
 
     get fuelCost() {
       return Math.ceil((100-this.state.tank)*.48*(this.perk.fuelFactor??1));
@@ -744,6 +745,7 @@
         if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
+        if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
         if(this.day.index%90===0 && this.taxReserve>0){
