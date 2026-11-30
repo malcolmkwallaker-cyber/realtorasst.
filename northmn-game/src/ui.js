@@ -432,8 +432,8 @@
       const finish = () => this.close();
       if(step===0 && this.game.started)this.game.brokerGuide=true;
       const actions = step===tutorial.length-1 ?
-        [button('Start workday',finish,true),button('Skip tutorial',finish)] :
-        [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',finish)];
+        [button('Start workday',finish,true),button('Skip tutorial',()=>{this.game.brokerGuide=false;finish();})] :
+        [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',()=>{this.game.brokerGuide=false;finish();})];
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a walkthrough',()=>this.game.startPractice()));
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a negotiation',()=>this.game.practiceOffer()));
       if (step>0) actions.push(button('Back',() => this.tutorial(step-1)));
@@ -3343,6 +3343,7 @@
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
         button('Replay first-day tutorial',() => this.tutorial(0)),
+        ...(g.brokerGuide?[button('Skip guided tour',()=>{g.brokerGuide=false;this.close();})]:[]),
         button('Tips log',()=>this.tipLog()),
         button('Playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
