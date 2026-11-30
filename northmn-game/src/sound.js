@@ -28,6 +28,7 @@
     constructor() {
       this.enabled = true;
       this.volume=.7;
+      try{this.quietOffice=localStorage.getItem('north-desk-quiet-office')==='1';}catch{}
       try {const v=localStorage.getItem('north-desk-volume');if(v!==null && Number.isFinite(+v))this.volume=ND.clamp(+v,0,1);} catch {}
       try { this.musicEnabled = localStorage.getItem('north-desk-music')!=='off'; }
       catch { this.musicEnabled = true; }

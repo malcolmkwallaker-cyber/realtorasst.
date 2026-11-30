@@ -3126,6 +3126,7 @@
           this.dialog('Sound volume',['Choose a level to hear the confirmation chime.'],[0,.25,.5,.75,1].map(v=>button(Math.round(v*100)+'%',()=>{g.sound.setVolume(v);g.sound.progress('booking');this.pause();})));
         }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
+        button('Quiet office · '+(g.sound.quietOffice?'On':'Off'),()=>{g.sound.quietOffice=!g.sound.quietOffice;try{localStorage.setItem('north-desk-quiet-office',g.sound.quietOffice?'1':'0');}catch{}this.pause();}),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
