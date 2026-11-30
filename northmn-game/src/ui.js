@@ -1526,6 +1526,9 @@
       for(const [topic,answer] of [['Ask about your work',person.title+' · '+person.line],['Ask about the active file',f.guidance],['Ask about the town',g.world.features[f.id].town+' · '+g.world.features[f.id].road.segment.name]])actions.push(button(topic,()=>this.dialog(person.name,[answer],[button('Continue conversation',()=>this.person(id,onPhone,advise))],real)));
       const visitToday=career.state.ledger.some(l=>l.kind==='staff-checkin' && l.person===real && l.date===career.day.index);
       if(!visitToday)actions.push(button('Catch up with '+person.short,()=>{if(!career.state.ledger.some(l=>l.kind==='staff-checkin' && l.person===real && l.date===career.day.index))career.state.ledger.push({kind:'staff-checkin',person:real,date:career.day.index,rapport:1,label:'Caught up with '+person.name,day:career.state.minute,amount:0});g.changed(career.relationship(real)+' · '+person.name);this.person(id,onPhone,advise);}));
+      if(['liz','scotty'].includes(real) && !career.state.ledger.some(l=>l.kind==='staff-gift' && l.person===real && l.date===career.day.index))actions.push(button('Bring '+(real==='liz'?'coffee':'a donut')+' · $5',()=>{
+        if(career.state.cash<5){this.notice('You need $5.');return;}career.state.cash-=5;career.state.ledger.push({kind:'staff-gift',person:real,rapport:2,date:career.day.index,label:'Gift for '+person.name,amount:-5,day:career.state.minute});g.changed(person.short+' appreciated the gift.');this.phone('team');
+      }));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
