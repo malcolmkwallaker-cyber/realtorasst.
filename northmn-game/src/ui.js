@@ -927,8 +927,8 @@
       actions.push(button('Post SOLD photo to office feed',()=>{
         const state=g.career.state,photoId='sold-'+s.totalClosed;
         if(state.ledger.some(l=>l.kind==='office-post' && l.item===photoId)){this.notice('Your SOLD photo is already posted.');return;}
-        state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,amount:0,day:state.minute});
-        g.changed('Posted to the North Desk feed');this.phone('inbox');
+        state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,followers:10,amount:0,day:state.minute});
+        g.changed('Posted to the North Desk feed · +10 local followers');this.phone('inbox');
       }));
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
