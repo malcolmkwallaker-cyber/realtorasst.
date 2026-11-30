@@ -1685,6 +1685,12 @@
         this.chaseReach=Math.min(eye.reach,previous+(eye.reach-previous)*(1-Math.exp(-dt*6)));
         const t=this.chaseReach/Math.max(.001,eye.reach);
         eye.x=p.x+(eye.x-p.x)*t;eye.z=p.z+(eye.z-p.z)*t;
+        const oldEye=this.chaseEye;
+        if(oldEye && distance(oldEye,eye)<3 && (!this.reducedMotion)){
+          const k=1-Math.exp(-dt*18),x=mix(oldEye.x,eye.x,k),z=mix(oldEye.z,eye.z,k);
+          if(this.world.interiorAt(x,z)===this.world.interiorAt(p.x,p.z) && this.world.clearPath(p,{x,z},.31)){eye.x=x;eye.z=z;}
+        }
+        this.chaseEye={x:eye.x,z:eye.z};
         const room=this.world.interiorAt(eye.x,eye.z);
         const settle=this.reducedMotion?0:Math.exp(-Math.max(0,this.seconds-(this.exitedAt??-Infinity))*6);
         const height=room?(this.world.level?this.world.levelFloor():room.y)+1.99:Math.max(ground+2.65+settle*.28,this.world.height(eye.x,eye.z)+1.7);
