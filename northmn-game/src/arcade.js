@@ -344,6 +344,7 @@
     draw(camera, career, car, seconds, carView) {
       for(const scene of this.fieldScenes||[]){
         if(Math.hypot(camera.eye[0]-scene.x,camera.eye[2]-scene.z)>48)continue;
+        if(scene.kind==='festival' && ND.marketSeason(career.day.index)!=='winter' || scene.kind==='booth' && career.day.index%7!==5)continue;
         let z=scene.z,yaw=0;
         if(scene.kind==='float'){
           const date=new Date(Date.UTC(2026,10,23+career.day.index));

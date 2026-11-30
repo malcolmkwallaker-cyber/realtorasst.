@@ -66,6 +66,19 @@
       else for(const z of [-.9,0,.9]){m.ellipsoid(0,1.18,z,.36,.45,.36,ND.color('#476e49'));m.ellipsoid(0,1.55,z,.24,.39,.24,ND.color('#4b8055'));}
       g.arcade.fieldScenes.push({kind:'float',theme,x:parade.x,z:parade.z,mesh:g.renderer.upload(m)});
     }
+    for(const [id,kind] of [['ice-festival','festival'],['farmers-market','booth']]){
+      const stop=g.arcade.stops[id],road=g.geo.nearest(stop.x,stop.z,100);
+      const offset=road?road.segment.width/2+3:4,yaw=road?.heading||0,origin={x:stop.x+Math.cos(yaw)*offset,z:stop.z+Math.sin(yaw)*offset};
+      const m=new ND.Mesh(),wood=ND.color('#826849');m.box(-1.3,.65,-.6,2.6,.15,1.2,wood);
+      for(const x of [-1.16,1.16])for(const z of [-.50,.5])m.box(x,0,z,.09,2.05,.09,wood);
+      m.box(-1.46,2.06,-.75,2.92,.12,1.5,ND.color(kind==='booth'?'#66815a':'#96584a'));
+      if(kind==='festival'){
+        m.box(2,0,-.7,1.2,.23,1.4,ND.color('#b9dceb'));
+        m.ellipsoid(2.6,.60,0,.46,.41,.67,ND.color('#91c9dd'));m.ellipsoid(2.6,.98,-.40,.22,.35,.24,ND.color('#b9e3ed'));m.ellipsoid(2.6,1.02,-.71,.08,.06,.17,ND.color('#a3d4e3'));
+        for(let i=0;i<4;i++)m.ellipsoid(-.6+i*.32,.91,-.1,.10,.14,.10,ND.color('#ab5143'));
+      }else for(let i=0;i<9;i++)m.ellipsoid(-.82+(i%5)*.35,.91,-.2+Math.floor(i/5)*.40,.15,.11,.15,ND.color(i%2?'#dbaf52':'#ac5d47'));
+      Object.assign(stop,origin);g.arcade.fieldScenes.push({kind,x:origin.x,z:origin.z,mesh:g.renderer.upload(m)});
+    }
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
