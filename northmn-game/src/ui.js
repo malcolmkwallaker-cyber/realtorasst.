@@ -484,7 +484,7 @@
           html+='<p>Projected net worth · '+money(state.cash+career.stockMarket().reduce((v,s)=>v+s.count*s.price,0)+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           const owed=state.ledger.filter(l=>l.kind==='commission-advance').reduce((n,l)=>n+(l.remaining||0),0);
           if(owed)html+='<p>Commission advance outstanding · '+money(owed)+' including fees.</p>';
-          for(const line of state.ledger.filter(l=>l.kind==='client-referral' && !l.thanked && ND.files.some(f=>f.id===l.source)).slice(-4))actions.push(button('Thank '+line.from+' for referral · $200',()=>{
+          for(const line of state.ledger.filter(l=>l.kind==='client-referral' && !l.thanked && ND.files.some(f=>f.id===l.source)).slice(-4))actions.push(button('Thank '+line.from+' for referral · $200 · 40% second introduction',()=>{
             const sent=career.thankReferrer(line);g.changed(sent?'Referral thank-you recorded in the Ledger.':'You need $200 to send this thank-you.');this.phone('ledger');
           }));
           const advance=career.advanceQuote();

@@ -525,6 +525,10 @@
     thankReferrer(line){
       if(!this.state.ledger.includes(line) || line.kind!=='client-referral' || !files.some(f=>f.id===line.source) || line.thanked || this.state.cash<200)return false;
       line.thanked=true;this.state.cash-=200;
+      if(ND.rng(this.state.seed^Math.floor(line.day)^this.state.ledger.indexOf(line))()<.4){
+        this.state.ledger.push({kind:'client-referral',source:'repeat',from:line.from,label:'Second introduction from '+line.from,amount:0,day:this.state.minute});
+        this.trustUpdates.push(line.from+' sent a second introduction after your thank-you.');
+      }
       this.state.ledger.push({kind:'referral-fee',label:'Referral thank-you · '+line.from,amount:-200,day:this.state.minute});return true;
     }
 
