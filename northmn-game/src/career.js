@@ -458,6 +458,10 @@
       const s = this.state;
       for (const file of files) {
         const r = s.files[file.id];
+        if(!r.poach && !this.slowWeek && this.day.index%7===3 && ['booked','tour','offer','counter','inspection'].includes(r.stage)){
+          r.poach={at:s.minute,status:'open',agent:ND.splitPine[(this.day.index+files.indexOf(file))%3].name};
+          this.trustUpdates.push(r.poach.agent+' from Split Pine called '+file.client+'. Open the Deal tab to respond.');
+        }
         if(r.disclosure==='summary' && r.complaintAt && s.minute>=r.complaintAt){
           delete r.complaintAt;r.disclosure='complaint';this.trust(-10,'A client complaint followed an incomplete inspection disclosure.',r);
           s.cash-=200;s.ledger.push({kind:'disclosure-complaint',label:file.client+' · incomplete report complaint',amount:-200,day:s.minute});
