@@ -491,7 +491,10 @@
           case 'KeyR': this.toggleCruise(); break;
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
-          case 'KeyM': this.ui.map(); break;
+          case 'KeyM':
+            if(this.tourRoute()){this.compactPlan=!this.compactPlan;this.updateHUD(true);this.frameDirty=true;}
+            else this.ui.map();
+            break;
           case 'KeyQ': if(!this.driving)this.faceObservation(); break;
           case 'KeyC': this.toggleView(); break;
         }
@@ -1602,7 +1605,7 @@
         if(this.driving && !this.reducedMotion)townLabel.animate([{opacity:.55},{opacity:1}],{duration:620,easing:'ease-out'});
       }
       byId('hud').dataset.touring=c.record.stage==='tour'?'yes':'no';
-      byId('hud').classList.toggle('tour-plan',!!guide);
+      byId('hud').classList.toggle('tour-plan',!!guide && !this.compactPlan);
       byId('hud-street').textContent = this.labelForRoad;
       byId('hud-clock').textContent = time(c.state.minute,true)+' · '+
         (!this.driving && this.world.inside(p.x,p.z) ? 'Indoors' : this.weather.label);
