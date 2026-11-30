@@ -1517,6 +1517,8 @@
       r.unlocked = true;
       this.day.showings++;
       const style=this.state.ledger.findLast(l=>l.kind==='equipped-style');
+      const calm=this.state.ledger.findLast(l=>l.kind==='bird' && !l.claimed);
+      if(calm){for(const l of this.state.ledger)if(l.kind==='bird')l.claimed=true;this.trust(1,'A quiet birdwatching outing helped you welcome the client.');}
       if(style?.item==='style-suit' && !this.state.ledger.some(l=>l.kind==='suit-bonus')){this.trust(1,'A sharp suit made a good first impression.');this.state.ledger.push({kind:'suit-bonus',label:'Suit showing bonus',day:this.state.minute,amount:0});}
       if(this.owns('espresso')){r.clientMood='Comfortable';this.trust(1,'Fresh office coffee put the client at ease.');}
       if (r.showingAlert===CHECKED_IN_ON_TIME || (!checkedIn(r) && this.state.minute<=r.showAt+8)) this.trust(7,'You met the client on time.');
