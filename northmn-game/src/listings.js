@@ -120,6 +120,8 @@
   ND.propertySurveys["Foreclosure"]=[["Winterization tag","The bank’s winterization tag predates a failed pressure test.","The bank file includes a verified pressure test."],["Supply condition","The disclosed freeze split has an improvised patch.","A licensed repair is documented in the bank file."],["Vacancy damage","Unrepaired storm damage has allowed water through the sill.","The vacant property is dry on inspection."]];
   ND.buyerBriefs={'cedar-court':{title:'First-time buyer',detail:'Walk me through the lender ceiling and the inspection contingency.'}};
   ND.buyerBriefs["northgate"]={"title":"Relocating family","detail":"We need to move before the school term. Which district serves this property?","days":14};
+  ND.buyerBriefs["garden-lot"]={"title":"Downsizer","detail":"I want to build on one level. Leaving the house where we raised our family is the hard part."};
+  ND.buyerBriefs["virginia-birch"]={"title":"Downsizer","detail":"One-level living matters. Can you find someone who will care for our old garden?"};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
