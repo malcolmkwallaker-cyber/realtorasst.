@@ -507,7 +507,8 @@
         const campaign=s.ledger.findLast(l=>l.kind==='monthly-bill' && l.item==='ads' && l.month===Math.floor(this.day.index/30));
         const reviews=s.ledger.filter(l=>l.kind==='client-review'),avg=reviews.length?reviews.reduce((n,l)=>n+l.stars,0)/reviews.length:3;
         const quality=ND.clamp(1+Math.floor(-(campaign?.amount||0)/125)+(avg>=4?1:avg<2?-1:0),1,5);
-        s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50,quality };
+        s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50+(waiting?.intakeTrust||0),quality };
+        if(waiting?.intakeTrust)this.trustUpdates.push(file.client+' · +'+waiting.intakeTrust+' starting trust from the reception introduction.');
         this.newLeads.push(file);
       }
     }
@@ -1170,7 +1171,7 @@
 
     acceptWalkIn(){
       const person=this.walkIn;if(!person)return false;person.accepted=true;
-      this.state.ledger.push({kind:'client-referral',label:'Walk-in prospect · '+person.name,from:person.name,source:'reception',amount:0,day:this.state.minute});this.addTime(5);return true;
+      this.state.ledger.push({kind:'client-referral',label:'Walk-in prospect · '+person.name,from:person.name,source:'reception',intakeTrust:person.fromRival?4:2,amount:0,day:this.state.minute});this.addTime(5);return true;
     }
 
     get townFavorite(){
