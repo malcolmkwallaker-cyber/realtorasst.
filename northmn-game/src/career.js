@@ -763,6 +763,7 @@
         this.state.minute=(day.index+1)*DAY-1;
         this.checkShowings(this.state.minute);
         this.refreshDeals();
+        this.awardDailyGoals();
         const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
           .reduce((sum,line)=>sum+line.amount,0);
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
@@ -1428,6 +1429,14 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    awardDailyGoals(){
+      const day=this.day;
+      if(day.goalsPaid || !this.dailyGoals(day).every(g=>g.count===g.target))return false;
+      day.goalsPaid=true;this.state.cash+=50;
+      this.state.ledger.push({kind:'daily-goals',label:'Three daily goals · streak point',amount:50,day:this.state.minute});
+      this.trustUpdates.push('All three daily goals complete · +$50 and one streak point.');return true;
     }
 
     dailyGoals(day=this.day){

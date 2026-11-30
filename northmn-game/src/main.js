@@ -301,6 +301,7 @@
     }
 
     changed(message,cue) {
+      this.career.awardDailyGoals();
       if(this.career.awardSavingsGoal()){
         message=(message?message+' ':'')+'Savings goal reached! $50 added to your cash.';
         this.sound.celebrate?.();
