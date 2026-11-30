@@ -2103,6 +2103,7 @@
         return;
       }
       const miles = selected.route.meters * ND.MILES;
+      const foot=g.pedestrianRoute();
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       const file=ND.files.find(f=>f.id===selected.id);
       const cover=ND.listingPhotos[g.gps.id]?.[0];
@@ -2114,6 +2115,9 @@
         '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · $6</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
+      if(foot){
+        const preview=document.createElement('button');preview.textContent=this.showFootRoute?'Show driving route':'Preview walking route';preview.className='small';preview.onclick=()=>{this.showFootRoute=!this.showFootRoute;this.mapRoute();this.drawMap();};el.append(preview);
+      }
       const record=g.career.state.files[selected.id];
       const visit=record && ({booked:record.showAt,inspection:record.inspectAt})[record.stage];
       if (Number.isFinite(visit) && visit>g.career.state.minute) {
@@ -2132,7 +2136,9 @@
       if (this.panel !== 'map' || !this.mapPose) return;
       const g = this.game;
       const canvas=byId('regional-map');
-      g.maps.draw(canvas,g.mapView({...this.mapPose,previewCenter:this.centerPreview}));
+      const view=g.mapView({...this.mapPose,previewCenter:this.centerPreview});
+      if(this.showFootRoute && g.gps){view.route=g.pedestrianRoute()||view.route;view.driving=false;}
+      g.maps.draw(canvas,view);
       const property=g.world.features[g.gps?.id],cover=ND.listingPhotos[g.gps?.id]?.[0];
       let thumb=canvas.parentElement.querySelector('.map-pin-photo');
       if(!property || !cover){thumb?.remove();return;}

@@ -1467,6 +1467,25 @@
       }
     }
 
+    pedestrianRoute(){
+      const selected=this.gps,p=this.player;
+      if(!selected)return null;
+      if(this.walkPreview?.id===selected.id && distance(this.walkPreview.start,p)<4)return this.walkPreview;
+      const route=this.geo.route(p,selected.target);if(!route)return null;
+      const site=this.world.features[selected.id],destination=site?ND.toWorld(site,0,-site.d/2-2.8):selected.target;
+      const path=[{x:p.x,z:p.z}];
+      for(let i=1;i<route.path.length;i++){
+        const a=route.path[i-1],b=route.path[i],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+        if(d<.5)continue;
+        const road=this.geo.nearest((a.x+b.x)/2,(a.z+b.z)/2,35);
+        const shoulder=(road?.segment.width||7)/2+1.25,steps=Math.ceil(d/8);
+        for(let j=0;j<=steps;j++){const t=j/steps;path.push({x:a.x+dx*t-dz/d*shoulder,z:a.z+dz*t+dx/d*shoulder});}
+      }
+      path.push(destination);
+      const meters=path.reduce((sum,q,i)=>sum+(i?distance(q,path[i-1]):0),0);
+      this.walkPreview={id:selected.id,start:{x:p.x,z:p.z},path,meters,target:destination};return this.walkPreview;
+    }
+
     clearRoute() {
       this.gps = null;
       this.save();
