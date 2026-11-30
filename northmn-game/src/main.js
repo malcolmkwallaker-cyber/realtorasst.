@@ -488,7 +488,7 @@
         const prize=passed===6?({Easy:25,Medium:50,Expert:100}[difficulty]||25):0,c=this.career;
         c.state.ledger.push({kind:'slalom-record',agent:c.state.agent,score:passed,label:'Snow course result',amount:0,day:c.state.minute});
         if(passed){c.roadCoins(passed,'Snow slalom gates');c.state.ledger.push({kind:'arcade-tickets',label:'Snow slalom tickets',tickets:passed,amount:0,day:c.state.minute});}
-        if(passed===6 && difficulty==='Expert' && !c.state.ledger.some(l=>l.kind==='slalom-champion'))c.state.ledger.push({kind:'slalom-champion',label:'Snow course champion',amount:0,day:c.state.minute});
+        if(passed===6 && difficulty==='Expert' && !c.state.ledger.some(l=>l.kind==='slalom-champion'))c.state.ledger.push({kind:'slalom-champion',label:'Snow course champion',amount:0,day:c.state.minute},{kind:'upgrade',item:'snow-tires',label:'Champion snow tires',amount:0,day:c.state.minute});
         if(prize){c.state.cash+=prize;c.state.ledger.push({kind:'slalom',label:'Snow slalom · '+difficulty,item:passed,amount:prize,day:c.state.minute});}
         this.changed();this.ui.dialog('Snow slalom result',[passed+' of 6 gates · '+passed+' road coins · '+money(prize)+' prize.'],[button('Race again',()=>this.startTag(true,true,difficulty),true),button('Back to work',()=>this.ui.close())]);
       }else if (showResult && snow)this.ui.courseResult(hops);
@@ -1014,7 +1014,7 @@
       const brake = key('Space') || !usable;
       const plowed=this.weather.snow && road && this.world.plowed?.has(road.segment.a) && this.world.plowed?.has(road.segment.b);
       const surfaceGrip=paved?1:.84;
-      const grip = surfaceGrip*(1-(this.weather.snow?(plowed?.12:.48):this.weather.label==='Rain'?.25:0)*this.rain);
+      const grip = surfaceGrip*(1-(this.weather.snow?(this.career.owns('snow-tires')?.08:plowed?.12:.48):this.weather.label==='Rain'?.25:0)*this.rain);
       this.surfaceGrip=grip;
       const surface=this.weather.snow?'snow':this.weather.label==='Rain'?'rain':'dry';
       if(surface!==this.lastSurface && surface!=='dry')this.ui.notice(surface==='snow'?'Snow ahead · allow extra room to stop.':'Rain ahead · wet pavement reduces grip.');this.lastSurface=surface;
