@@ -559,7 +559,9 @@
       const deals=this.state.ledger.filter(l=>l.kind==='moving-day');
       const average=deals.length?deals.reduce((n,l)=>n+l.trust,0)/deals.length:50;
       const referrals=this.state.ledger.filter(l=>l.kind==='client-referral').length;
-      return ND.clamp(Math.round(average*.8+10+Math.min(10,referrals)+this.anniversaryScore+Math.min(12,this.state.ledger.filter(l=>l.kind==='gala-gift').length*3)),0,100);
+      const year=Math.floor(this.day.index/360);
+      const holiday=this.state.ledger.some(l=>l.kind==='holiday-mail' && l.year===year-1)?3:0;
+      return ND.clamp(Math.round(holiday+average*.8+10+Math.min(10,referrals)+this.anniversaryScore+Math.min(12,this.state.ledger.filter(l=>l.kind==='gala-gift').length*3)),0,100);
     }
 
     get anniversaryScore(){
