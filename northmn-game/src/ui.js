@@ -1741,7 +1741,13 @@
         form.onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
       }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
-      const inspected=f.notes.find(n=>n[3] && n[0]!=='roof')||f.notes.at(-1);
+      const defects=f.notes.filter(note=>note[3]);
+      for(const note of defects)actions.push(button('Riley · show me '+note[1],()=>{
+        r.inspectionFocus=note[0];this.close();const site=g.world.features[f.id],target=g.walkPoints(site)[note[0]];
+        g.world.fixtureLook={key:note[0],point:target,until:g.seconds+7};g.save();g.frameDirty=true;
+        this.visitorLine(g.world.visitor||ND.visitors.inspector,note[2]);
+      }));
+      const inspected=f.notes.find(n=>n[0]===r.inspectionFocus) || f.notes.find(n=>n[3] && n[0]!=='roof')||f.notes.at(-1);
       const tips={ramble:'Follow the downspout to its discharge point before blaming the foundation.',cabin:'Compare the well record with the well head you can see.',range:'Check whether each patch of new flashing sheds water toward the gutter.',hoyt:'Compare the thermostat response with the last service record.',duluth:'Walk the uphill side to see where meltwater goes.'};
       const copies=[f.report,'Riley’s tip · '+tips[f.id],'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {

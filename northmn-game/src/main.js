@@ -1380,7 +1380,7 @@
     }
 
     inspectionPoint(lot) {
-      const note = this.career.file.notes.find((item)=>item[3] && item[0]!=='roof');
+      const note = this.career.file.notes.find(item=>item[0]===this.career.record.inspectionFocus) || this.career.file.notes.find((item)=>item[3] && item[0]!=='roof');
       return this.walkPoints(lot)[note?.[0] || 'rear'];
     }
 

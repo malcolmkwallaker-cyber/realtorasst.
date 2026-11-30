@@ -1894,7 +1894,7 @@
       if (stage==='tour' || (stage==='inspection' && career.record.inspectionWalk && indoor)) {
         const points=this.walkPoints(lot);
         const next=stage==='tour' ? file.notes.find(n=>!career.record.notes.includes(n[0])) :
-          file.notes.find(n=>n[3] && n[0]!=='roof') || ['rear'];
+          file.notes.find(n=>n[0]===career.record.inspectionFocus) || file.notes.find(n=>n[3] && n[0]!=='roof') || ['rear'];
         if (!next) return;
         const station=!visitor.leading && stage==='tour' && indoor && !next[3]?'living':next[0];
         if (visitor.station!==station) {
