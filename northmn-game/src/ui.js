@@ -257,6 +257,10 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='reporter-jo'){
+        const deal=c.state.ledger.findLast(l=>l.kind==='moving-day' && l.price>=500000 && !l.interviewed);
+        if(deal)actions.push(button('Interview about '+deal.client,()=>this.dialog(person.name,['What made the deal work?'],['Inspection evidence','Patient negotiations'].map(reason=>button(reason,()=>this.dialog(person.name,['What should other buyers take away?'],['Check the comps','Keep the contingency'].map(lesson=>button(lesson,()=>{deal.interviewed=true;c.state.ledger.push({kind:'press-clipping',label:'A conversation about '+deal.client,body:reason+'. '+lesson+'.',amount:0,day:c.state.minute});g.changed('Interview printed.');this.close();}))))))));
+      }
       if(person.id==='office-broker' && c.record.trust<40)actions.push(button('Discuss the broker’s concern',()=>this.dialog(person.name,['Your client’s trust is '+c.record.trust+'. Let’s agree on a way back.'],[button('Review the recovery plan',()=>this.brokerRecovery())])));
       if(person.id==='office-broker' && c.file.id==='ramble' && c.record.stage==='lead' && !c.totalClosed)actions.push(button('Accept Mara’s first file',()=>this.acceptFile()));
       if(person.id==='office-broker')actions.push(button('Weekly broker check-in',()=>this.brokerCheckIn(person)));
