@@ -210,6 +210,7 @@ h1 {
 }
 h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 .title-description { margin: 19px 0 27px; font-size: clamp(.95rem, 1.3vw, 1.23rem); color: #e1e3d4; }
+.title-extras{flex-basis:100%}.title-extras summary{cursor:pointer;color:#e1dfce}.title-extras>small{display:block;margin-block:.4rem}.title-extras button{margin:.2rem}.title-screen{overflow-y:auto}
 .start-options { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .start-options button, .window button, .window select, .window input {
   border: 1px solid #87988a6b;
