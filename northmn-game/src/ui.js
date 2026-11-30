@@ -458,6 +458,10 @@
             html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
           }
           actions.push(button('Northland paper market',()=>this.stockMarket()));
+          const reserve=career.fundBalance('rainy-day');
+          html+='<p>Rainy-day fund · '+money(reserve)+' held for lean weeks.</p>';
+          if(state.cash>=100)actions.push(button('Set aside $100 for a rainy day',()=>{career.transferFund('rainy-day',100);g.changed();this.phone('ledger');}));
+          if(reserve>0)actions.push(button('Draw from reserve · '+money(Math.min(100,reserve)),()=>{career.transferFund('rainy-day',-Math.min(100,reserve));g.changed();this.phone('ledger');}));
           const invested=career.fundBalance('investment');
           html+='<p>Investment balance · '+money(invested)+' · 5% game interest each month.</p>';
           if(invested>0)actions.push(button('Withdraw investment · '+money(invested),()=>{career.transferFund('investment',-invested);g.changed();this.phone('ledger');}));
