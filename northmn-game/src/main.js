@@ -142,7 +142,7 @@
       let parkingRecovered = false;
       if (saved && this.validPoint(saved.player) && this.validPoint(saved.car)) {
         Object.assign(this.player,{ x:saved.player.x,z:saved.player.z,
-          yaw:saved.player.yaw,pitch:clamp(saved.player.pitch??0,-.50,.50) });
+          yaw:saved.player.yaw,pitch:clamp(saved.player.pitch??0,-.96,1.02) });
         this.car = { x:saved.car.x,z:saved.car.z,yaw:saved.car.yaw,speed:0 };
         this.driving = !!saved.driving;
         if (this.driving) {
@@ -666,7 +666,7 @@
         p.pitch = clamp(p.pitch - dy*.00067,-.36,.32);
       } else {
         p.yaw += dx*yawPerPixel;
-        p.pitch = clamp(p.pitch - dy*.00068,-.50,.50);
+        p.pitch = clamp(p.pitch - dy*.00102,-.96,1.02);
       }
     }
 
