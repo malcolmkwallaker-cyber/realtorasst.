@@ -534,6 +534,7 @@
           g.changed('You confirmed the appointment, ID and settlement paperwork. +2 trust.');this.phone('inbox');
         }));
       }
+      if(tab==='inbox' && career.day.index%30>=27)html+='<p class="day-brief">Office rent · $500 due in '+(30-career.day.index%30)+' days.</p>';
       if(tab==='inbox' && career.state.minute%1440<540 && !career.day.morningPrep) html+='<p class="day-brief">Before 9 AM · Open Ledger for today’s client preparation.</p>';
       const hint = this.firstOpen('phone') ? '<p class="day-brief">Use Inbox to pick a client, Deal to book or negotiate, Team to call, and Ledger to check earnings.</p>' : '';
       if(tab==='inbox' && career.event.id==='snow'){

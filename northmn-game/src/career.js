@@ -722,6 +722,8 @@
         this.state.day=makeDay(day.index+1,this.state.seed);
         if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         else this.monthlyBill('apartment','Apartment rent',800);
+        this.monthlyBill('office','Office rent',500);
+        if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
         if(this.owns('outdoor-sign') && this.day.index%7===0)this.state.ledger.push({kind:'client-referral',label:'Walk-in from roadside sign',from:'North Desk roadside sign',source:'office',amount:0,day:this.day.index*DAY+480});
       }
       this.state.minute=minute;
