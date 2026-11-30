@@ -1901,7 +1901,12 @@
     careerStats(){
       const c=this.game.career,s=c.careerStats();
       const lines=[ND.careerRanks[c.rankIndex].title+' · '+s.closed+' closings · '+money(s.volume)+' sold.','Average final trust · '+(s.trust===null?'No recorded closings':s.trust+'/100'),'Best recorded sale · '+(s.best?s.best.client+' · '+money(s.best.price):'No recorded sale price yet'),'Longest closing streak · '+s.longest+' consecutive days with a closing.'];
-      this.dialog('Career statistics',lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
+      this.dialog('Career statistics',lines,[button('Save career card',()=>{
+        const card=document.createElement('canvas');card.width=960;card.height=520;
+        const ctx=card.getContext('2d');ctx.fillStyle='#17382f';ctx.fillRect(0,0,960,520);ctx.fillStyle='#ebc894';ctx.font='26px system-ui';ctx.fillText('PEMBERTON  /  NORTH DESK',52,72);ctx.font='bold 48px Georgia';ctx.fillStyle='#fbf4e5';ctx.fillText(ND.agents[c.state.agent].name,52,150);
+        ctx.font='25px system-ui';lines.forEach((line,i)=>ctx.fillText(line,52,233+i*51,854));
+        const a=document.createElement('a');a.download='North-Desk-career.png';a.href=card.toDataURL('image/png');a.click();this.notice('Career card saved.');
+      }),button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     brokerOffice(){
