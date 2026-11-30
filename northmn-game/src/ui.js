@@ -2240,6 +2240,11 @@
         selected.scenicOption=alternative && alternative.meters>selected.preferred?.meters*1.015?alternative:null;
       }
       if(selected.scenicOption){const choice=document.createElement('button');choice.className='small';choice.textContent=selected.scenic?'Use fastest route':'Double-coin scenic route · '+(selected.scenicOption.meters*ND.MILES).toFixed(1)+' mi';choice.onclick=()=>{selected.scenic=!selected.scenic;selected.route=selected.scenic?selected.scenicOption:selected.preferred;g.walkPreview=null;this.mapRoute();this.drawMap();};el.append(choice);}
+      if(g.world.townStops[selected.id]){
+        const list=document.createElement('p'),town=selected.id;
+        const local=ND.files.filter(f=>g.world.features[f.id]?.town===town && !['lost','closed'].includes(g.career.state.files[f.id]?.stage));
+        list.textContent=local.length?'Listings in '+town+' · '+local.map(f=>g.world.features[f.id].name).join(', '):'No active listings in '+town+' today.';el.append(list);
+      }
       const record=g.career.state.files[selected.id];
       const visit=record && ({booked:record.showAt,inspection:record.inspectAt})[record.stage];
       if (Number.isFinite(visit) && visit>g.career.state.minute) {
