@@ -259,9 +259,10 @@
     talkToVisitor(person) {
       const c=this.game.career;
       const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));
+      const introduction=c.file.id==='ramble' && !c.file.gen?'Emily told me you walked a basement with her in muddy boots. I wanted someone who would look under the nice paint.':null;
       const line=c.record.stage==='tour' && next?'We’ve logged '+c.record.notes.length+' of '+c.file.notes.length+'. Let’s check '+next[1].toLowerCase()+'.':c.record.stage==='offer'?'We have the walkthrough notes. Let’s compare the sales and talk price.':
         c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
-      this.dialog(person.name,[line],[
+      this.dialog(person.name,[line,...(introduction?[introduction]:[])],[
         button('Back to the property',() => this.close(),true),
         ...[['What matters to you?',c.clientPriority()],['What have we recorded?',c.record.notes.length+' observations are on file.'],['Where are we headed?',c.goal?.title||c.file.guidance]].map(([q,a])=>button(q,()=>this.dialog(person.name,[a],[button('Back to conversation',()=>this.talkToVisitor(person))],person.id))),
         ...(person.id==='inspector'?[button('How did you become an inspector?',()=>this.dialog('Riley Morgan',['I started helping my uncle repair miners’ cottages. A patch of fresh paint once hid a soaked rim joist. That house is why I follow water back to the source.'],[button('Back to Riley',()=>this.talkToVisitor(person))],person.id))]:[]),
