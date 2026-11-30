@@ -238,6 +238,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
   color: #d1d8c9;
   font-size: .69rem;
 }
+#next-feature{font-size:.78rem;line-height:1.3;text-wrap:balance}
 .title-footer > span:first-child { font-weight: 650; letter-spacing: .12em; }
 .title-footer > span > span {padding:0 .32em;color:#c3c9b4}
 
