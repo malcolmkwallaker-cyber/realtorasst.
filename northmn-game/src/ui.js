@@ -1694,6 +1694,12 @@
       this.activityImage('shack');
     }
 
+    soldWall(){
+      const gallery=this.game.career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.item.startsWith('sold-'));
+      const cards=gallery.slice().reverse().map(photo=>'<figure class="listing-cover">'+(photo.photo?.startsWith('data:image/jpeg;base64,')?'<img src="'+escape(photo.photo)+'" alt="'+escape(photo.label)+'">':'')+'<figcaption>'+escape(photo.label)+'</figcaption></figure>');
+      const actions=[button('Back to work',()=>this.close())];this.show('North Desk SOLD wall','dialog',(cards.join('')||'<p>Your first portrait is being developed.</p>')+this.actions(actions));this.listen(actions);
+    }
+
     referralBoard() {
       const g=this.game,files=ND.files.map(f=>({f,r:g.career.state.files[f.id]}));
       const group=r=>r.stage==='lost'||r.stage==='closed'?2:r.stage==='lead'?0:1;
