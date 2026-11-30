@@ -1114,7 +1114,9 @@
           '</strong><small>'+(logged?(markedRisk?'⚑ Flagged for inspection':'✓ Logged as routine'):'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
       }).join('');
       const report=record.inspection?'<section class="inspector-paper"><strong>Inspector’s report</strong><p>'+escape(record.inspection)+'</p></section>':'';
-      this.show('Inspection notebook','notebook',html+report+tools);this.listen(actions);
+      const outdoors=file.notes.find(note=>note[0]==='roof' && !record.notes.includes(note[0]));
+      const exitTip=outdoors?'<p>Outside observation · '+escape(outdoors[1])+'. Take the front door to the marked viewing spot in the yard.</p>':'';
+      this.show('Inspection notebook','notebook',exitTip+html+report+tools);this.listen(actions);
     }
 
     fieldSheet(id,key) {
