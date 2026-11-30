@@ -1590,6 +1590,13 @@
             offset-=len;from=to;
           }
           if(guide.note[0]==='roof'){
+            if(this.interiorAt(guide.start.x,guide.start.z)===guide.site){
+              const point=ND.toWorld(guide.site,0,-guide.site.d/2+.23);
+              mesh.at(point.x-guide.start.x,.02,point.z-guide.start.z,guide.site.yaw,()=>{
+                for(const side of [-.57,.57])mesh.box(side-.024,0,0,.048,2.05,.055,tint,M.lamp);
+                mesh.box(-.59,2.03,0,1.18,.05,.055,tint,M.lamp);
+              });
+            }
             const yard=guide.target;
             for(let i=0;i<16;i++){
               const angle=i*Math.PI/8,x=yard.x+.80*Math.sin(angle),z=yard.z+.80*Math.cos(angle);
