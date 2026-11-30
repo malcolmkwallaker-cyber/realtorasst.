@@ -1164,7 +1164,10 @@
             const vx=(cross.node.x-corner.x)/cross.length,vz=(cross.node.z-corner.z)/cross.length;
             const x=corner.x+ux*(width+3)+vx*(width+3),z=corner.z+uz*(width+3)+vz*(width+3);
             if (this.geo.wet(x,z) || this.exclusion(x,z,1)) continue;
-            mesh.at(x,this.geo.height(x,z),z,s.heading-Math.PI/2,()=>Models.streetMarker(mesh,s.name,cross.name));
+            mesh.at(x,this.geo.height(x,z),z,s.heading-Math.PI/2,()=>{
+              Models.streetMarker(mesh,s.name,cross.name);
+              if(s.type===2){mesh.round(0,1.38,0,.29,.29,.075,color('#b14035'),M.paint,8);mesh.box(-.16,1.45,-.19,.32,.034,.015,white);}
+            });
             boxes.push({x,z,yaw:s.heading-Math.PI/2,w:.12,d:.12,kind:'street sign',name:s.name,cross:cross.name});
             const onRoad=(alongDist,across)=>{
               const px=corner.x+ux*alongDist-uz*across,pz=corner.z+uz*alongDist+ux*across;

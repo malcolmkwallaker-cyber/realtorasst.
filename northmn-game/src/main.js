@@ -892,6 +892,17 @@
       const steering = clamp(Number(key('KeyD')||key('ArrowRight'))-Number(key('KeyA')||key('ArrowLeft'))+(this.padAxes?.steer||0),-1,1);
       const road = this.geo.nearest(car.x,car.z,13);
       const paved = road && road.distance < road.segment.width/2+1.2;
+      this.roadLimit=paved?[65,55,30,20][road.segment.type]:15;
+      if(paved && road.segment.type===2){
+        const junction=[road.segment.a,road.segment.b].find(n=>n.edges.length>=3 && distance(n,car)<8);
+        if(junction){
+          if(this.stopNode!==junction){this.stopNode=junction;this.stoppedForNode=false;this.finedNode=false;}
+          if(Math.abs(car.speed)<.5)this.stoppedForNode=true;
+          if(!this.stoppedForNode && !this.finedNode && distance(junction,car)<2.5 && Math.abs(car.speed)>2 && ['booked','tour'].includes(this.career.record.stage)){
+            this.finedNode=true;const state=this.career.state;state.cash-=10;state.ledger.push({kind:'stop-fine',label:'Missed stop with client',amount:-10,day:state.minute});this.ui.notice('Missed residential stop · $10 fine.');
+          }
+        }else this.stopNode=null;
+      }
       const limit = paved ? [topSpeed,topSpeed,18,9][road.segment.type] : 9.1;
       const coffee = this.career.state.arcade.coffee>0 ? 1.28 : 1;
       const usable = this.career.state.tank > 0;
@@ -1969,7 +1980,7 @@
       gauge.style.setProperty('--tank',Math.max(0,Math.min(100,c.state.tank))+'%');
       gauge.classList.toggle('reserve',c.state.tank<=20);
       gauge.setAttribute('aria-label','Fuel '+Math.round(c.state.tank)+' percent. Reserve at 20 percent.');
-      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · '+Math.floor(c.state.tank/c.tripFuel(1))+' mi left · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
+      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · Limit '+(this.roadLimit||30)+' MPH · '+Math.floor(c.state.tank/c.tripFuel(1))+' mi left · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('cruise').textContent=this.car.cruise?'Cruise '+Math.round(this.car.cruise*milesPerHour)+' MPH · Cancel':'Set cruise';
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
