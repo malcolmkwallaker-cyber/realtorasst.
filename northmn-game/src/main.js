@@ -285,6 +285,7 @@
     syncDoors() {
       this.world.showingSite=this.career.record.stage==='booked'?this.career.file.id:null;
       this.world.hasReferralBoard=this.career.rankIndex>=1;
+      this.world.brokerOffice=this.career.rankIndex>=4;
       const office=this.world.features.office;
       if(this.career.owns('assistant') && !this.world.coordinator){
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
@@ -1441,6 +1442,7 @@
         if(station)objective(station,3.5,s.id==='cabin'?'Close by the fireplace':'Use the kitchen closing table',()=>this.ui.closingTable('liz'));
       }
       if (inOffice) {
+        if(!talkOnly && this.world.brokerOffice)add(ND.toWorld(o,o.w/2-1.2,o.d/2-1.3),3,'Open your broker office',()=>this.ui.brokerOffice());
         if(!talkOnly && c.owns('meeting-room'))add(ND.toWorld(o,4.8,o.d/2-1.25),2.6,'Hold weekly team meeting',()=>{
           const week=Math.floor(c.day.index/7),state=c.state;
           if(state.ledger.some(l=>l.kind==='team-meeting' && l.week===week)){this.ui.notice('This week’s meeting is complete.');return;}

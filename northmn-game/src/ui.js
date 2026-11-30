@@ -1895,6 +1895,11 @@
       this.activityImage('shack');
     }
 
+    brokerOffice(){
+      if(this.game.career.rankIndex<4)return;
+      this.dialog('Your broker office',['Review the office pipeline, assign the next file or settle a closing.'],[button('Files and assignments',()=>this.phone('inbox')),button('Settlement desk',()=>this.desk()),button('Office accounts',()=>this.phone('ledger'))]);
+    }
+
     experienceBar(){
       const c=this.game.career,rank=ND.careerRanks[c.rankIndex],next=ND.careerRanks[c.rankIndex+1];
       return '<p class="career-experience"><label>'+escape(rank.title+(next?' → '+next.title:' · Highest rank'))+'<progress aria-label="Career rank progress" max="100" value="'+c.rankProgress+'"></progress></label><small>'+c.rankProgress+'%'+(next?' · '+c.totalClosed+' / '+next.closings+' closings · '+money(c.state.volume||0)+' / '+money(next.volume)+' sold':'')+'</small></p>';

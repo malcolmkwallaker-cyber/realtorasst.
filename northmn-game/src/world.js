@@ -2162,6 +2162,10 @@
       }
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
+      if(this.brokerOffice && Math.hypot(player.x-office.x,player.z-office.z)<20){
+        if(!this.brokerDeskMesh){const m=new Mesh();m.box(-.85,.74,-.40,1.70,.10,.76,color('#715237'),M.oak);for(const x of [-.77,.59])m.box(x,0,-.34,.17,.74,.57,color('#5a4638'),M.oak);m.box(.17,.84,-.28,.43,.31,.05,color('#465f60'),M.glass);m.box(-.53,.85,.12,.30,.13,.035,color('#d7b96c'),M.paint);this.brokerDeskMesh=render.upload(m);}
+        const pos=toWorld(office,office.w/2-1.2,office.d/2-1.3);render.draw(this.brokerDeskMesh,pos.x,office.y,pos.z,office.yaw);
+      }
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
         this.boardChips??=new Map();
         this.boardStages.forEach((stage,i)=>{

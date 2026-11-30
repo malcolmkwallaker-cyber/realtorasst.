@@ -256,8 +256,8 @@
     {title:'Rookie',closings:0,volume:0,unlock:'Grand Rapids main office'},
     {title:'Associate',closings:1,volume:150000,unlock:'Regional referral board and the Nashwauk partner desk',town:'Nashwauk'},
     {title:'Senior Agent',closings:3,volume:500000,unlock:'Premium referral book · $650,000–$850,000 leads in Coleraine and Duluth'},
-    {title:'Lead Agent',closings:5,volume:1250000,unlock:'Preferred agent status · accept files by phone and work from the Tower partner desk',town:'Tower'},
-    {title:'Broker',closings:8,volume:2000000,unlock:'Mobile closing desk · clear title and sign from your phone'},
+    {title:'Lead Agent',closings:5,volume:1250000,unlock:'Lead a showing team · Sam covers a second appointment, accept files by phone and use the Tower desk',town:'Tower'},
+    {title:'Broker',closings:8,volume:2000000,unlock:'Broker office and mobile closing desk · clear title, handle settlement and assign files'},
   ];
 
   function makeDeal(id, gen, seed, premium=false) {
@@ -963,7 +963,7 @@
 
     get coveringAgent() {
       const fallback=this.state.agent==='liz'?'malcolm':'liz';
-      if(this.owns('showing-assistant') && !this.showingConflict(this.record.showAt,'showing-assistant'))return 'showing-assistant';
+      if((this.owns('showing-assistant') || this.rankIndex>=3) && !this.showingConflict(this.record.showAt,'showing-assistant'))return 'showing-assistant';
       return fallback;
     }
 
