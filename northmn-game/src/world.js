@@ -168,7 +168,11 @@
         mesh.at(at.x,this.grade(at.x,at.z),at.z,site.yaw,() => Models.yardSign(mesh));
         return { site, mesh:renderer.upload(mesh) };
       });
-      this.fixedMeshes = this.makeFeatures();
+      const homes=Object.values(this.features);
+      for(const site of homes)this.registerBuilding(site);
+      this.fixedMeshes=this.makeFeatures([this.features.office]);
+      this.waitingHomes=new Set(homes.filter(site=>site!==this.features.office));
+      requestAnimationFrame(()=>this.streamHomesWhenIdle());
       this.marketMeshes=new Set();
       for(const home of ND.marketHomes){
         const town=geo.towns.find(place=>place.name===home.town);
@@ -464,15 +468,75 @@
       });
     }
 
+    buildWaitingHome(site) {
+      if(this.waitingHomes.delete(site))this.fixedMeshes.push(...this.makeFeatures([site],false));
+    }
+
+    streamHomesWhenIdle() {
+      if(!this.waitingHomes.size)return;
+      const load=()=>{
+        const site=this.waitingHomes.values().next().value;
+        if(site)this.buildWaitingHome(site);
+        this.streamHomesWhenIdle();
+      };
+      if(window.requestIdleCallback)requestIdleCallback(load,{timeout:1500});
+      else setTimeout(load,100);
+    }
+
     prepareMarketBlocks(x,z){
+      for(const site of this.waitingHomes)if(Math.hypot(x-site.x,z-site.z)<850)this.buildWaitingHome(site);
       for(const home of ND.marketHomes){
         const site=this.features[home.id];
         if(this.marketMeshes.has(site.id) || Math.hypot(x-site.x,z-site.z)>230)continue;
+        this.registerBuilding(site);
         this.fixedMeshes.push(...this.makeFeatures([site],false));
         this.doors.push({site,pivot:toWorld(site,1.06,-site.d/2+.035),openSince:null,mesh:this.renderer.upload(Models.lockedDoor(site))});
         const mark=toWorld(site,-site.w*.35,-site.d/2-3),mesh=new Mesh();
         mesh.at(mark.x,this.grade(mark.x,mark.z),mark.z,site.yaw,()=>Models.yardSign(mesh));
         this.soldSigns.push({site,mesh:this.renderer.upload(mesh)});this.marketMeshes.add(site.id);
+      }
+    }
+
+    registerBuilding(lot) {
+      const nearDoor = lot.type === 'office' ? 1.62 : 2.12;
+      const wallSize = (lot.w - nearDoor) / 2;
+      for (const side of [-1, 1]) {
+        this.obstacle(lot, side * (lot.w / 2 - .11), 0, .22, lot.d);
+        this.obstacle(lot, side * (nearDoor / 2 + wallSize / 2), -lot.d / 2 + .09, wallSize, .21);
+        const partition = lot.type === 'office' ? 4.6 : lot.w / 2 - 1.42-side*lot.hallX;
+        this.obstacle(lot, side * (lot.w / 2 - partition / 2 - .14), lot.type === 'office' ? 1.26 : lot.partitionZ,
+          partition, .17);
+      }
+      this.obstacle(lot, 0, lot.d / 2 - .1, lot.w, .21);
+      if (lot.type === 'office') this.obstacle(lot,1.57,-lot.d/2-.08,1.49,.13);
+      else this.obstacle(lot, nearDoor / 2 - .026, -lot.d / 2 + nearDoor * .46, .055, nearDoor * .92);
+      if (lot.type === 'office') {
+        this.obstacle(lot, 3.72, -1.93, 2.50, .93);
+        for (const [x,z] of [[3.75,-1.15],[-3.62,-1.31],...[-1.15,.12,1.23].flatMap(x=>[[x,2.29],[x,4.11]])]) {
+          this.obstacle(lot,x,z,.50,.50);
+        }
+        this.obstacle(lot, -.1, 3.2, 3.34, 1.22);
+        this.obstacle(lot, -3.6, -2.05, 2.1, .76);
+        const {z,end} = lot.porch;
+        for (const x of [-2.1,2.1]) this.obstacle(lot,x,z+.18,2.10,.17);
+        for (const side of [z+.29,z+1.72]) {
+          this.obstacle(lot,(3.35+end)/2,side,end-3.35,.13);
+        }
+        this.obstacle(lot,-5.70,-lot.d/2-1.0,3.20,1.40);
+      } else {
+        this.obstacle(lot, -lot.w / 2 + 1.57, -lot.d / 2 + 1.18, 2.63, .82);
+        this.obstacle(lot,-lot.w/2+.43,-lot.d/2+1.89,.32,.32);
+        this.obstacle(lot,lot.w/2-.58,-lot.d/2+2.77,.62,.64);
+        this.obstacle(lot,lot.w/2-3.35,-lot.d/2+.55,.8,.64);
+        this.obstacle(lot, lot.w / 2 - 1.49, -lot.d / 2 + .5, 2.61, .64);
+        this.obstacle(lot, lot.w / 2 - 2.38, -1.11, 1.37, .84);
+        this.obstacle(lot,lot.w/2-.63,-lot.d/2+1.58,.54,.54);
+        if(lot.id==='cabin')this.obstacle(lot,.83,-lot.d/2+.56,.45,.46);
+        const bathX=lot.w/2-2.38, bathZ=lot.d/2-2.32;
+        this.obstacle(lot,bathX+.05,bathZ+1.035,.10,2.07);
+        this.obstacle(lot,bathX+1.67,bathZ+.05,.96,.10);
+        this.obstacle(lot,bathX+.65,bathZ+1.77,.91,.51);
+        this.obstacle(lot,bathX+1.60,bathZ+1.66,.53,.71);
       }
     }
 
@@ -489,46 +553,6 @@
             summary.box(3.25,.98,-1.72,.59,.37,.052,color('#52605a'));
           }else summary.box(-lot.w/2+.25,0,-lot.d/2+.76,2.63,.76,.81,color('#aab09f'),M.cloth);
         });
-        const nearDoor = lot.type === 'office' ? 1.62 : 2.12;
-        const wallSize = (lot.w - nearDoor) / 2;
-        for (const side of [-1, 1]) {
-          this.obstacle(lot, side * (lot.w / 2 - .11), 0, .22, lot.d);
-          this.obstacle(lot, side * (nearDoor / 2 + wallSize / 2), -lot.d / 2 + .09, wallSize, .21);
-          const partition = lot.type === 'office' ? 4.6 : lot.w / 2 - 1.42-side*lot.hallX;
-          this.obstacle(lot, side * (lot.w / 2 - partition / 2 - .14), lot.type === 'office' ? 1.26 : lot.partitionZ,
-            partition, .17);
-        }
-        this.obstacle(lot, 0, lot.d / 2 - .1, lot.w, .21);
-        if (lot.type === 'office') this.obstacle(lot,1.57,-lot.d/2-.08,1.49,.13);
-        else this.obstacle(lot, nearDoor / 2 - .026, -lot.d / 2 + nearDoor * .46, .055, nearDoor * .92);
-        if (lot.type === 'office') {
-          this.obstacle(lot, 3.72, -1.93, 2.50, .93);
-          for (const [x,z] of [[3.75,-1.15],[-3.62,-1.31],...[-1.15,.12,1.23].flatMap(x=>[[x,2.29],[x,4.11]])]) {
-            this.obstacle(lot,x,z,.50,.50);
-          }
-          this.obstacle(lot, -.1, 3.2, 3.34, 1.22);
-          this.obstacle(lot, -3.6, -2.05, 2.1, .76);
-          const {z,end} = lot.porch;
-          for (const x of [-2.1,2.1]) this.obstacle(lot,x,z+.18,2.10,.17);
-          for (const side of [z+.29,z+1.72]) {
-            this.obstacle(lot,(3.35+end)/2,side,end-3.35,.13);
-          }
-          this.obstacle(lot,-5.70,-lot.d/2-1.0,3.20,1.40);
-        } else {
-          this.obstacle(lot, -lot.w / 2 + 1.57, -lot.d / 2 + 1.18, 2.63, .82);
-          this.obstacle(lot,-lot.w/2+.43,-lot.d/2+1.89,.32,.32);
-          this.obstacle(lot,lot.w/2-.58,-lot.d/2+2.77,.62,.64);
-          this.obstacle(lot,lot.w/2-3.35,-lot.d/2+.55,.8,.64);
-          this.obstacle(lot, lot.w / 2 - 1.49, -lot.d / 2 + .5, 2.61, .64);
-          this.obstacle(lot, lot.w / 2 - 2.38, -1.11, 1.37, .84);
-          this.obstacle(lot,lot.w/2-.63,-lot.d/2+1.58,.54,.54);
-          if(lot.id==='cabin')this.obstacle(lot,.83,-lot.d/2+.56,.45,.46);
-          const bathX=lot.w/2-2.38, bathZ=lot.d/2-2.32;
-          this.obstacle(lot,bathX+.05,bathZ+1.035,.10,2.07);
-          this.obstacle(lot,bathX+1.67,bathZ+.05,.96,.10);
-          this.obstacle(lot,bathX+.65,bathZ+1.77,.91,.51);
-          this.obstacle(lot,bathX+1.60,bathZ+1.66,.53,.71);
-        }
         if(lot.id!=='office')mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>{
           const z=-lot.d/2;
           mesh.floor(-.54,.045,z-.71,1.08,.55,color('#8e704d'),M.cloth);
