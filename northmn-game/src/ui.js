@@ -516,6 +516,7 @@
               const bought=career.purchase(item.id);g.changed(bought?item.name+' purchased.':'Insufficient funds.');this.phone('ledger');
             }));
           }
+          actions.push(button('Monthly marketing budget · '+money(career.marketingBudget),()=>this.marketingPlan()));
           const waiting=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched);
           html+='<p>Social audience · '+career.followers+' followers. '+waiting.length+' referrals waiting for a matching listing. Every 100 followers bring one lead per week. Current forecast: '+Math.floor(career.followers/100)+' weekly leads.</p>';
           actions.push(button('Local social ad · $100',()=>{
@@ -1974,6 +1975,14 @@
     experienceBar(){
       const c=this.game.career,rank=ND.careerRanks[c.rankIndex],next=ND.careerRanks[c.rankIndex+1];
       return '<p class="career-experience"><label>'+escape(rank.title+(next?' → '+next.title:' · Highest rank'))+'<progress aria-label="Career rank progress" max="100" value="'+c.rankProgress+'"></progress></label><small>'+c.rankProgress+'%'+(next?' · '+c.totalClosed+' / '+next.closings+' closings · '+money(c.state.volume||0)+' / '+money(next.volume)+' sold':'')+'</small></p>';
+    }
+
+    marketingPlan(){
+      const g=this.game,c=g.career;
+      this.show('Monthly marketing budget','dialog','<form id="ad-budget"><label>Budget per 30-day month<input type="range" name="budget" min="0" max="500" step="25" value="'+c.marketingBudget+'"></label><p id="ad-forecast" aria-live="polite"></p><button>Save monthly budget</button></form>');
+      const form=this.content.querySelector('form'),input=form.elements.budget,output=form.querySelector('p');
+      const preview=()=>{output.textContent=money(input.valueAsNumber)+' per month.';};input.oninput=preview;preview();
+      form.onsubmit=e=>{e.preventDefault();c.setMarketingBudget(input.valueAsNumber);g.changed();this.phone('ledger');};
     }
 
     savingsTarget(){

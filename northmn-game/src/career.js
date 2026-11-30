@@ -568,6 +568,13 @@
       return this.state.ledger.reduce((sum,line)=>sum+(Number(line.followers)||0),0);
     }
 
+    get marketingBudget(){return this.state.ledger.findLast(l=>l.kind==='ad-budget')?.budget||0;}
+
+    setMarketingBudget(amount){
+      if(!Number.isInteger(amount) || amount<0 || amount>500 || amount===this.marketingBudget)return false;
+      this.state.ledger.push({kind:'ad-budget',label:'Monthly marketing budget · '+money(amount),budget:amount,amount:0,day:this.state.minute});return true;
+    }
+
     socialCampaign(){
       if(this.state.cash<100)return false;
       this.state.cash-=100;
@@ -837,6 +844,7 @@
           this.trustUpdates.push('Debt-free badge earned. Your two original loans now save $450 each month.');
         }
         if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
+        this.monthlyBill('ads','Monthly marketing campaign',this.marketingBudget);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
         if(this.day.index%90===0 && this.taxReserve>0){
