@@ -74,9 +74,10 @@
     }
 
     detailTip(id,text){
-      if(!this.firstOpen('tip-'+id))return;
+      let dismissed={};try{dismissed=JSON.parse(localStorage.getItem('north-desk-dismissed-tips')||'{}')||{};}catch{}
+      if(dismissed[id] || !this.firstOpen('tip-'+id))return;
       const box=document.createElement('aside'),dismiss=document.createElement('button');
-      box.className='day-brief';dismiss.type='button';dismiss.textContent='Dismiss tip';dismiss.onclick=()=>box.remove();
+      box.className='day-brief';dismiss.type='button';dismiss.textContent='Dismiss tip';dismiss.onclick=()=>{dismissed[id]=text;try{localStorage.setItem('north-desk-dismissed-tips',JSON.stringify(dismissed));}catch{}box.remove();};
       box.append(document.createTextNode(text+' '),dismiss);this.content.prepend(box);
     }
 
