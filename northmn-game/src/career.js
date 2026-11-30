@@ -627,6 +627,8 @@
       return true;
     }
 
+    get deliveryFee(){return 7;}
+
     get fuelCost() {
       return Math.ceil((100-this.state.tank)*.48*(this.perk.fuelFactor??1));
     }
@@ -1518,11 +1520,12 @@
 
     refill(station=false) {
       if(this.state.tank>=100)return 0;
-      const cost = this.fuelCost+(station?0:7);
+      const fuel=this.fuelCost,delivery=station?0:this.deliveryFee,cost=fuel+delivery;
       if (cost <= 0 || cost > this.state.cash) return 0;
       this.state.cash -= cost;
       this.state.tank = 100;
-      this.state.ledger.push({ label:'SUV fuel', amount:-cost, day:this.state.minute });
+      this.state.ledger.push({label:'SUV fuel',amount:-fuel,day:this.state.minute});
+      if(!station)this.state.ledger.push({kind:'delivery',label:'Roadside fuel delivery',amount:-delivery,day:this.state.minute});
       this.addTime(8);
       return cost;
     }

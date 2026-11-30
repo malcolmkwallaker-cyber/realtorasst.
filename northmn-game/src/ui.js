@@ -515,7 +515,7 @@
           }),button('Back',()=>this.phone('ledger'))])));
           if (state.tank<=0)actions.push(button('Request tow truck · $25 · 30 min',()=>g.requestTow()));
           if (state.tank<=25)actions.push(button('Route to fuel station',()=>g.setGPS('office-fuel',true)));
-          if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost+7),() => this.refuel()));
+          if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost+career.deliveryFee),() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);
           break;
@@ -1307,8 +1307,8 @@
     refuel(station=false) {
       const g = this.game;
       if(station && Math.hypot(g.car.x-g.arcade.pump.x,g.car.z-g.arcade.pump.z)>8){this.notice('Park your SUV beside the pump first.');return;}
-      const cost = g.career.fuelCost+(station?0:7);
-      this.dialog('SUV fuel', [(station?'At the pump, a fill costs ':'A local service can refuel the parked SUV for ')+money(cost)+(station?' with free pump service.':' including $7 delivery.')+' Allow eight minutes for the stop.'],[
+      const cost = g.career.fuelCost+(station?0:g.career.deliveryFee);
+      this.dialog('SUV fuel', [(station?'At the pump, a fill costs ':'A local service can refuel the parked SUV for ')+money(cost)+(station?' with free pump service.': ' including '+money(g.career.deliveryFee)+' delivery.')+' Allow eight minutes for the stop.'],[
         button('Pay '+money(cost),() => {
           const spent = g.career.refill(station);
           if (!spent) this.notice('There isn’t enough cash for fuel.');
