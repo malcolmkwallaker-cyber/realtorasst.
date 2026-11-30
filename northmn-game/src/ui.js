@@ -2818,7 +2818,7 @@
     }
     composePost(){
       const g=this.game,c=g.career,photos=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo && !c.state.ledger.some(p=>p.kind==='social-post' && p.item===l.item));
-      this.dialog('Choose a photo',photos.length?['Choose an unpublished photo from your scrapbook.']:['Photograph a listing or a town to make your first post.'],[...photos.map(photo=>button(photo.label,()=>this.dialog('Choose a caption',[photo.label],['A closer look at '+photo.label,'An ordinary day up north','What would you like to see next?'].map((caption,i)=>button(caption,()=>{c.state.ledger.push({kind:'social-post',item:photo.item,label:caption,amount:0,day:c.state.minute});g.changed('Posted to your in-game feed.');this.phone('inbox');}))))),button('Back to Team',()=>this.phone('team'))]);
+      this.dialog('Choose a photo',photos.length?['Choose an unpublished photo from your scrapbook.']:['Photograph a listing or a town to make your first post.'],[...photos.map(photo=>button(photo.label,()=>this.dialog('Choose a caption',[photo.label],['A closer look at '+photo.label,'An ordinary day up north','What would you like to see next?'].map((caption,i)=>button(caption,()=>{c.state.ledger.push({kind:'social-post',item:photo.item,label:caption,likes:[18,6,12][i],followers:[6,2,4][i],amount:0,day:c.state.minute});g.changed([18,6,12][i]+' local likes · '+[6,2,4][i]+' new followers. Every 100 followers bring a weekly inquiry.');this.phone('inbox');}))))),button('Back to Team',()=>this.phone('team'))]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
