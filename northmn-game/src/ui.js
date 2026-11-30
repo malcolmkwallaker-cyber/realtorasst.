@@ -992,7 +992,9 @@
       }));
       if(f.side!=='seller' && ['lead','schedule','booked','tour'].includes(r.stage))extra+='<p>Client priority · '+escape(career.clientPriority())+'</p>';
       if(['lead','schedule','booked','tour'].includes(r.stage))actions.push(button('Defect difficulty · '+(g.comfort.defects||'Standard'),()=>{
-        this.dialog('Defect difficulty',['Easy identifies concern types, Standard preserves the full clue, and Hard asks you to take a closer look.'],['Easy','Standard','Hard'].map(mode=>button(mode,()=>{g.comfort.defects=mode;g.saveComfort();this.phone('deal');})));
+        this.dialog('Defect difficulty',['Easy identifies concern types, Standard preserves the full clue, and Hard asks you to take a closer look.'],['Easy','Standard','Hard'].map(mode=>button(mode,()=>{g.comfort.defects=mode;
+          try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
+          this.phone('deal');})));
       }));
       if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
         const levels=['Standard','Tough','Cutthroat'];
