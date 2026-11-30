@@ -116,10 +116,11 @@
 
     trap(event) {
       if (!this.panel || event.key !== 'Tab') return;
-      const targets = Array.from(this.window.querySelectorAll('button:not(:disabled), input, select, a[href]'))
+      const targets = Array.from(this.window.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]'))
         .filter((target) => target.getClientRects().length);
       const first = targets[0];
       const last = targets[targets.length - 1];
+      if(!targets.includes(document.activeElement)){event.preventDefault();(event.shiftKey?last:first)?.focus();return;}
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last?.focus();
