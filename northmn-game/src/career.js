@@ -1868,6 +1868,7 @@
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;
       this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,price:r.price,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
+      if(f.season==='fall')this.state.ledger.push({kind:'campfire-party',label:'Campfire at '+f.client+'’s cabin',site:f.id,client:f.client,day:this.state.minute,amount:0});
       if(f.season==='summer')this.state.ledger.push({kind:'dock-party',label:f.client+' invited the office to a dock party',site:f.id,client:f.client,day:this.state.minute,amount:0});
       const stars=ND.clamp(Math.ceil(r.trust/20),1,5);
       this.state.ledger.push({kind:'client-review',label:f.client+' reviewed North Desk',client:f.client,site:f.id,stars,trust:r.trust,day:this.state.minute,amount:0});

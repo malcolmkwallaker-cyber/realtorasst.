@@ -2206,6 +2206,10 @@
       if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
         const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};
         render.draw(this.actor(host.id,0,host,'',seconds),pt.x,this.height(pt.x,pt.z),pt.z,event.site.yaw+.56);
+        if(event.kind==='campfire'){
+          if(!this.campMesh){const m=new Mesh();m.round(0,.02,0,.40,.38,.13,color('#66676a'),M.granite,10);m.round(0,.15,0,.23,.04,.40,color('#e8913e'),M.lamp,7);this.campMesh=render.upload(m);}
+          render.draw(this.campMesh,pt.x+.75,this.height(pt.x,pt.z),pt.z,event.site.yaw);
+        }
         if(event.kind==='cookout'){
           if(!this.grillMesh){const m=new Mesh();for(const x of [-.21,.21])m.box(x,0,-.12,.04,.68,.04,color('#626b69'));m.round(0,.60,0,.30,.26,.20,color('#333f41'),M.paint,9);m.box(-.17,.80,-.13,.34,.04,.24,color('#a97c58'));this.grillMesh=render.upload(m);}
           render.draw(this.grillMesh,pt.x+.64,this.height(pt.x,pt.z),pt.z,event.site.yaw);
