@@ -1565,6 +1565,12 @@
       }),button('Call back later',()=>this.phone('deal'))]);
     }
 
+    scoutRival(){
+      const g=this.game,c=g.career,stop=g.world.rivalOpenHouse;if(!stop)return;
+      const agent=c.rivalListing(stop.site);
+      this.dialog('Split Pine open house',[agent.name+' welcomes you across the street. “'+agent.line+'”'],[button('Return to the street',()=>this.close())]);
+    }
+
     recoveryPitch(){
       const g=this.game,c=g.career;
       this.dialog('Win back '+c.file.client,['You have one follow-up. A $100 mailing includes fresh comparable sales and a second tour.','The client’s last trust score gives you a '+Math.round(c.recoveryChance*100)+'% chance to win back the file.'],[button('Pitch a second tour and send the comparison',()=>{

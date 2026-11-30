@@ -292,6 +292,14 @@
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
         this.world.coordinator={...ND.agents.liz,...point,id:'coordinator',name:'Casey Reed',title:'Transaction coordinator',shirt:'#667485',y:office.y,steps:0,yaw:office.yaw};
       }else if(!this.career.owns('assistant'))this.world.coordinator=null;
+      const listed=ND.files.find(f=>this.career.rivalListing(f.id)),week=Math.floor(this.career.day.index/7);
+      if(listed && this.world.rivalOpenHouse?.week!==week){
+        const lot=this.world.features[listed.id],road=lot.road;
+        const opposite={x:2*road.x-lot.threshold.x,z:2*road.z-lot.threshold.z};
+        const point=this.world.standingSpot(opposite,[])||opposite;
+        this.world.rivalOpenHouse={...point,yaw:lot.yaw+Math.PI,id:'split-open-house',label:'Split Pine open house',town:lot.town,site:lot.id,week};
+        this.arcade.stops['split-open-house']=this.world.rivalOpenHouse;
+      }
       this.world.boardStages=ND.files.map(file=>this.career.state.files[file.id].stage);
       for (const file of ND.files) {
         if (this.career.state.files[file.id].unlocked && (!this.world.showingSite || this.world.showingSite===file.id)) this.world.unlocked.add(file.id);
@@ -1429,6 +1437,7 @@
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
       if(inOffice && this.world.coordinator)add(this.world.coordinator,2.7,'Review paperwork with Casey',()=>this.ui.dialog('Casey Reed · transaction coordinator',[c.file.client+'’s file is on my desk.','Inspection paperwork takes '+c.inspectionMinutes+' minutes with me handling the addendum.'],[]),true);
+      if(!talkOnly && this.world.rivalOpenHouse)add(this.world.rivalOpenHouse,4,'Scout Split Pine open house',()=>this.ui.scoutRival());
       const overlook=this.arcade.stops['hibbing-overlook'];
       if(!talkOnly && overlook)add(overlook,12,'Photograph the Iron Range overlook',()=>this.scenicPhoto({id:overlook.id,name:'Iron Range overlook'}));
       const bridge=this.world.townStops['Aerial Lift Bridge'];
