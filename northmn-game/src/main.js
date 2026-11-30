@@ -1194,7 +1194,9 @@
       const target=this.walkPoints(site)[note[0]],old=this.tourPath;
       if(old?.site===site && old.note===note && distance(p,old.start)<.8)return old;
       const start={x:p.x,z:p.z},pass=(x,z)=>this.canWalk(x,z);
-      const path=this.world.walkingRoute(site,start,target,.92,pass);
+      const outsideRoof=note[0]==='roof' && !this.world.interiorAt(p.x,p.z);
+      const walkable=outsideRoof?(x,z)=>pass(x,z) && !this.world.interiorAt(x,z):pass;
+      const path=this.world.walkingRoute(site,start,target,.92,walkable);
       this.tourPath={site,note,target,start,path};
       return this.tourPath;
     }
