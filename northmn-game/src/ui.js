@@ -2996,6 +2996,7 @@
         'Active preset · '+g.renderer.qualityLabel+' · '+(g.sceneFps?Math.round(g.sceneFps)+' FPS in the scene':'Measuring once play starts')+'.',
         g.lockUnavailable?'Mouse look: drag anywhere on the scene. A full-width drag turns 180° at the default sensitivity.':'Mouse look: click the scene to capture your mouse, then press Escape to release it.',
         'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
+        'Sound design · North Desk. Original Web Audio score, synthesized character voices and location effects.',
         'Natural lighting follows the game clock. Golden hour gives you a warm late-afternoon look while the workday clock keeps its own time.',
       ],[
         button('Auto-detect graphics',()=>{
