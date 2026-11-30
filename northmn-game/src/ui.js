@@ -1756,7 +1756,9 @@
 
     seasonHall(){
       const c=this.game.career,history=c.state.ledger.filter(l=>l.kind==='season-final');
-      this.dialog('Northland hall of fame',history.map(s=>'Season '+s.season+' · '+s.winner+' · North Desk '+s.board.office.closings+' vs. Split Pine '+s.board.pines.closings+' closings.'),[button('Back to work',()=>this.close())]);
+      const best=history.slice().sort((a,b)=>b.board.office.closings-a.board.office.closings || b.board.office.volume-a.board.office.volume)[0];
+      const top=best?['Personal best · Season '+best.season+' · '+best.board.office.closings+' closings · '+money(best.board.office.volume)+' sold.']:[];
+      this.dialog('Northland hall of fame',top.concat(history.map(s=>'Season '+s.season+' · '+s.winner+' · North Desk '+s.board.office.closings+' vs. Split Pine '+s.board.pines.closings+' closings.')),[button('Back to work',()=>this.close())]);
     }
 
     teamTalk(){
