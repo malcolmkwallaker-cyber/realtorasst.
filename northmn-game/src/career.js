@@ -1192,7 +1192,7 @@
       const left={...(state.deals[source.id]||{gen:0}),file:structuredClone(source),visitor:structuredClone(visitors[source.id])};
       const right={...(state.deals[id]||{gen:0}),file:structuredClone(target),visitor:structuredClone(visitors[id])};
       const sourcePriority=this.clientPriority(source),targetPriority=this.clientPriority(target);
-      for(const key of ['client','limit','intake']){const tmp=left.file[key];left.file[key]=right.file[key];right.file[key]=tmp;}
+      for(const key of ['client','limit','intake','brief','loan']){const tmp=left.file[key];left.file[key]=right.file[key];right.file[key]=tmp;}
       [left.visitor,right.visitor]=[right.visitor,left.visitor];
       state.deals[source.id]=left;state.deals[id]=right;state.files[id].priority=sourcePriority;state.files[source.id].priority=targetPriority;
       applyDeal(source.id,left);applyDeal(id,right);state.active=id;return true;
