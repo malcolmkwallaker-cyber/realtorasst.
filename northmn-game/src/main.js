@@ -34,7 +34,7 @@
       this.started = false;
       this.driving = false;
       this.driveCamera = 0;
-      this.walkCamera = 1;
+      this.walkCamera=[0,1,2].includes(this.comfort.walkView)?this.comfort.walkView:1;
       this.closeWalkView=false;
       this.last = 0;
       this.hudAt = 0;
@@ -674,7 +674,8 @@
       if (this.driving) this.driveCamera = (this.driveCamera + 1) % 2;
       else {
         this.walkCamera=this.tourRoute()?(this.walkCamera===1?0:this.walkCamera===0?2:1):(this.walkCamera===1?0:1);
-        this.closeWalkView=false;
+        this.closeWalkView=false;this.comfort.walkView=this.walkCamera;
+        try{localStorage.setItem('north-desk-view-options',JSON.stringify(this.comfort));}catch{}
       }
       this.player.pitch = this.driving || this.walkCamera ? -.08 : 0;
       this.cameraY = null;
