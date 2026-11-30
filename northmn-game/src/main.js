@@ -715,8 +715,8 @@
       const pixels=sampler.getImageData(0,0,20,12).data,palette=[];
       for(let i=0;i<pixels.length;i+=4)palette.push((pixels[i]<<16)+(pixels[i+1]<<8)+pixels[i+2]);
       const s=this.career.state;
-      s.ledger.push({palette,kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:25,amount:0,day:s.minute});
-      this.sound.progress('observation');this.changed(spot.name+' · +25 local followers');
+      s.ledger.push({palette,kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:spot.closing?0:25,amount:0,day:s.minute});
+      this.sound.progress('observation');this.changed(spot.name+(spot.closing?' · portrait added to the office':' · +25 local followers'));
     }
 
     savePhoto(){
@@ -1341,6 +1341,7 @@
       this.world.settlementScene={from:representative,buyer:{...handoff.client,signing:false},until:this.seconds+5};
       this.world.fileMotion={start:this.seconds,from:representative,to:{...handoff.client},keys:true};
       this.soldPhotoView={client:{...handoff.client},start:this.seconds};this.frameDirty=true;
+      this.pendingScenicPhoto={id:'sold-'+this.career.totalClosed,name:'SOLD · '+receipt.client,closing:true};
       this.world.handoff=null;this.clearRoute();this.changed();
       this.ui.celebrate(receipt);
     }
@@ -2556,7 +2557,7 @@
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);
         this.visitorTag(camera);
-        if(this.pendingScenicPhoto)this.finishScenicPhoto();
+        if(this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion))this.finishScenicPhoto();
         if(this.pendingPhoto)this.savePhoto();
       }
       requestAnimationFrame((t) => this.loop(t));

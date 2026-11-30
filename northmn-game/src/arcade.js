@@ -315,7 +315,7 @@
       }
       const desk=this.world.features.office;
       if(Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<15){
-        const photos=career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240);
+        const photos=career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240).slice(-21);
         this.photoFrames??=new WeakMap();
         for(const [index,photo] of photos.entries()){
           let art=this.photoFrames.get(photo);
@@ -327,8 +327,9 @@
             }
             art=renderer.upload(mesh);this.photoFrames.set(photo,art);
           }
-          const at=toWorld(desk,-1.1+index*1.1,-desk.d/2+.15);
-          renderer.draw(art,at.x,desk.y+1.9,at.z,desk.yaw);
+          const column=index%7,row=Math.floor(index/7)%3;
+          const at=toWorld(desk,-desk.w/2+1.1+column,-desk.d/2+.15);
+          renderer.draw(art,at.x,desk.y+1.03+row*.6,at.z,desk.yaw);
         }
       }
       if(career.owns('arcade-plant') && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<24){
