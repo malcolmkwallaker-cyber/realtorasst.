@@ -242,7 +242,9 @@
 
     neighbor(person){
       const site=person.lot;
-      this.dialog(person.name+' · neighbor',['I live near '+site.road.segment.name+'. What would you like to know?'],[button('Ask about the block',()=>{this.dialog(person.name,['The neighborhood changes with the season. Check the shared spaces and the approach after snow.'],[button('Back to the street',()=>this.close())]);}),button('Back to the street',()=>this.close())]);
+      this.dialog(person.name+' · neighbor',['I live near '+site.road.segment.name+'. What would you like to know?'],[button('Ask about the block',()=>{const g=this.game,c=g.career,message=site.road.segment.width>=9?'Traffic gets louder near '+site.road.segment.name+' at the end of the workday.':site.type==='cabin'?'Check the shared access lane after the snowplow goes through.':'Watch where meltwater runs from the curb by the entrance.';
+          if(c.file.id===site.id && !c.record.neighborTip){c.record.neighborTip=message;g.changed('Neighbor tip saved.');}
+          this.dialog(person.name,[message],[button('Back to the street',()=>this.close())]);}),button('Back to the street',()=>this.close())]);
     }
 
     talkToVisitor(person) {
@@ -1090,6 +1092,7 @@
         })));
       }));
       if(!['lost','closed'].includes(r.stage))actions.push(button('Gift guide · '+f.client,()=>this.dialog('Closing gift guide',[career.clientPriority()+' · '+career.giftPreference()+' is a good match. A matched gift earns +3 trust at closing.'],[button('Back to file',()=>this.phone('deal'))])));
+      if(r.neighborTip)extra+='<p>Neighbor’s tip · '+escape(r.neighborTip)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
