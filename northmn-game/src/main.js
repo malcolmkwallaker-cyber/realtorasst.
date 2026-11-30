@@ -105,7 +105,7 @@
       byId('choose-agent').hidden = false;
       byId('choose-agent').querySelector('strong').textContent = ND.agents[this.choice].name;
       byId('title-graphics').hidden = false;
-      byId('daily-challenge').hidden = false;
+      byId('daily-challenge').hidden = false;byId('title-guide').hidden=false;
       this.graphicsLabel();
     }
 
@@ -470,6 +470,7 @@
       byId('resume-game').onclick = () => this.start(true);
       byId('choose-agent').onclick = () => this.ui.choose();
       byId('daily-challenge').onclick = () => this.ui.dailyChallenge();
+      byId('title-guide').onclick=()=>this.ui.firstDayFilm();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
       byId('wait-appointment').onclick=()=>{

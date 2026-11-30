@@ -332,6 +332,7 @@ html.large-text{font-size:125%}.large-text .window{max-height:93dvh}.large-text 
 #overlay.phone,#overlay.phone .window{transition:none;animation:none}
 .phone-shortcuts{display:block;margin-top:1rem;color:#c9d7ce}
 .window[data-panel=pause] .actions button:first-child{min-height:2.8rem;font-size:1.04rem}
+.how-to-film{margin:0 0 1rem;overflow:hidden}.how-to-film img{width:100%;max-height:48vh;object-fit:cover}.how-to-film figcaption{padding:.6rem 0}@media(prefers-reduced-motion:no-preference){.how-to-film img{animation:film-entry 4.5s ease-out both}}@keyframes film-entry{from{opacity:.7;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
 @keyframes tour-clue-pulse {50% {outline:3px solid #ffe8a7;box-shadow:0 0 12px #ffc651}}
 @media(prefers-reduced-motion:no-preference){.next-clue {animation:tour-clue-pulse 1.8s ease-in-out infinite}}
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}

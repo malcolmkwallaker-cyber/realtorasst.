@@ -310,6 +310,15 @@
       this.dialog('Start a new career', ['Starting over replaces the North Desk save in this browser.'],actions);
     }
 
+    firstDayFilm(i=0){
+      clearTimeout(this.filmTimer);
+      const frames=[['office','desk','Accept Mara’s file at the office desk.'],['office','cockpit','Book a showing on the phone and follow the road to the property.'],['range','front','Start at the front door. Walk to each observation and record what you see.'],['office','closing','Compare the offer, attend the inspection and hand over the keys.']];
+      const [site,key,line]=frames[i],pic=ND.listingPhotos[site].find(img=>img.id===key)||ND.listingPhotos[site][0];
+      const actions=[button('Close walkthrough',()=>this.close()),button(i===frames.length-1?'Replay':'Next',()=>this.firstDayFilm((i+1)%frames.length),true)];
+      this.show('How to play','how-to','<figure class="how-to-film"><img src="'+pic.src+'" alt="'+escape(pic.name)+'"><figcaption>'+escape(line)+'</figcaption></figure>'+this.actions(actions));this.listen(actions);
+      if(i<frames.length-1 && !this.game.comfort.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches)this.filmTimer=setTimeout(()=>{if(this.panel==='how-to')this.firstDayFilm(i+1);},4500);
+    }
+
     tutorial(step = 0) {
       const [title,copies] = tutorial[step];
       const finish = () => this.close();
