@@ -897,7 +897,9 @@
       ],[
         button('Close file',() => {
           const reason = fromInspection ? 'The buyer withdrew under the inspection contingency.' : 'You closed this file during negotiations.';
+          const comeback=!fromInspection && g.career.file.side!=='seller' && ND.rng(g.career.state.seed ^ g.career.file.list ^ Math.floor(g.career.state.minute))()<.42;
           g.career.loseDeal(reason,fromInspection?0:-3);
+          if(comeback)g.career.record.returnAt=g.career.nextWorkday;
           g.clearRoute();
           g.changed(reason);
           this.phone('deal');
