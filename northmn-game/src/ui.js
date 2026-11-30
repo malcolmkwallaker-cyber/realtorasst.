@@ -1968,6 +1968,7 @@
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Resume game',() => this.close(),true),
+        button('Free camera',()=>g.openPhoto()),
         button('Keyboard controls',()=>this.controls()),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),

@@ -504,6 +504,10 @@
       window.addEventListener('pointerdown',event=>{this.lastActivity=this.seconds;if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
         const code=this.actionFor(event.code);
+        if(this.photo){
+          if(code==='Escape'){event.preventDefault();this.closePhoto();return;}
+          if(tagMovement.has(code) || ['Space','ShiftLeft','ShiftRight'].includes(code)){event.preventDefault();this.keys.add(code);}return;
+        }
         if(this.rebinding && this.ui.panel==='controls'){
           event.preventDefault();if(!event.repeat)this.bindControl(event.code);return;
         }
@@ -669,12 +673,33 @@
       });
     }
 
+    openPhoto(){
+      if(!this.started || this.tag || this.transit)return;
+      this.ui.close();const view=this.displayedCamera||this.camera(.01),[x,y,z]=view.eye,[dx,dy,dz]=view.forward;
+      this.photo={x,y,z,yaw:Math.atan2(dx,-dz),pitch:Math.asin(clamp(dy,-1,1))};this.autoTour=null;this.keys.clear();
+      document.body.classList.add('photo-view');byId('photo-help').hidden=false;this.canvas.focus();this.frameDirty=true;
+    }
+    closePhoto(){
+      this.photo=null;this.keys.clear();document.body.classList.remove('photo-view');byId('photo-help').hidden=true;this.frameDirty=true;
+      if(document.pointerLockElement===this.canvas)document.exitPointerLock();
+    }
+    photoCamera(dt,aspect){
+      const p=this.photo,key=c=>Number(this.keys.has(c));
+      p.yaw+=(key('ArrowRight')-key('ArrowLeft'))*dt*1.5;
+      p.pitch=clamp(p.pitch+(key('ArrowUp')-key('ArrowDown'))*dt,-1.45,1.45);
+      const f=key('KeyW')-key('KeyS'),side=key('KeyD')-key('KeyA'),step=dt*4;
+      const x=p.x+(Math.sin(p.yaw)*f+Math.cos(p.yaw)*side)*step,z=p.z+(-Math.cos(p.yaw)*f+Math.sin(p.yaw)*side)*step;
+      if(distance(this.player,{x,z})<55){p.x=x;p.z=z;}
+      const floor=this.world.height(p.x,p.z);p.y=clamp(p.y+(key('Space')-Math.max(key('ShiftLeft'),key('ShiftRight')))*step,floor+.25,floor+22);
+      return ND.frame([p.x,p.y,p.z],p.yaw,p.pitch,aspect,(this.comfort.viewAngle??75)*Math.PI/180);
+    }
+
     playing() {
-      return this.started && !this.ui.panel && !this.transit && !this.crossing && !this.tag && !document.hidden;
+      return this.started && !this.photo && !this.ui.panel && !this.transit && !this.crossing && !this.tag && !document.hidden;
     }
 
     canLook() {
-      return this.playing() || (this.tag && !this.ui.panel && !document.hidden);
+      return !!this.photo || this.playing() || (this.tag && !this.ui.panel && !document.hidden);
     }
 
     captureLook() {
@@ -719,6 +744,7 @@
       this.lastActivity=this.seconds;
       const gain=Math.pow(1.28,(this.comfort.sensitivity||5)-5);
       dx*=gain;dy*=gain*(this.comfort.invertY?-1:1);
+      if(this.photo){this.photo.yaw+=dx*yawPerPixel;this.photo.pitch=clamp(this.photo.pitch-dy*.0015,-1.45,1.45);this.frameDirty=true;return;}
       if (this.tag) {
         this.tag.look(dx,dy);
         return;
@@ -1709,6 +1735,7 @@
 
     camera(dt) {
       const aspect = this.renderer.resize();
+      if(this.photo)return this.photoCamera(dt,aspect);
       const lens=(extra=0)=>clamp((this.comfort.viewAngle??75)*Math.PI/180+extra,Math.PI/3,Math.PI/2);
       this.reducedMotion=this.comfort.reduceMotion || this.comfort.steady || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const p = this.player;
