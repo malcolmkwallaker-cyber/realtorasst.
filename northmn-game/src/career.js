@@ -1152,8 +1152,10 @@
       const f=this.file,r=this.record;
       if(!f.flip || r.stage!=='closed' || f.side==='seller' || !r.renovationSurvey?.every(Boolean) || r.renovationSurvey.length!==3)return false;
       const deal=this.state.deals[f.id],price=r.price,trust=r.trust;
-      deal.file.side='seller';deal.file.acquiredAt=price;deal.file.list=Math.round(price*1.08/500)*500;
-      deal.file.low=price;deal.file.high=Math.round(price*1.16/500)*500;
+      const renovations=(r.renovationChoices||[]).reduce((gain,scope,i)=>gain+scope*[.008,.021,.013][i],0);
+      deal.file.side='seller';deal.file.acquiredAt=price;deal.file.renovationGain=Math.round(price*renovations);
+      deal.file.list=Math.round((price*1.04+deal.file.renovationGain)/500)*500;
+      deal.file.low=price;deal.file.high=Math.round((deal.file.list+price*.05)/500)*500;
       deal.file.reserve=price;deal.file.limit=deal.file.high;
       deal.file.intake=f.client+' is ready to list the renovated property. Review the repairs and set an asking price.';
       deal.visitor.title='Seller';deal.visitor.greeting='We have the keys. Help us get ready to list.';

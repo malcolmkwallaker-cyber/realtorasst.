@@ -998,6 +998,7 @@
         this.dialog('Renovation walkthrough',['Visit and verify the three rooms before relisting.'],['Living room finish','Kitchen fixtures','Back room repairs'].map((s,i)=>button((r.renovationSurvey?.[i]?'✓ ':'')+s,()=>visit(i))));
       }));
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length===3)actions.push(button('List the investor’s renovated fixer',()=>{if(career.relistFlip())g.changed('Second commission file opened for the resale.');this.phone('deal');}));
+      if(f.renovationGain!==undefined)extra+='<p>Purchased for '+money(f.acquiredAt)+' · Estimated added value from selected renovations '+money(f.renovationGain)+' · Current asking price '+money(f.list)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=f.limit*1.10);
