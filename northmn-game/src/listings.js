@@ -144,6 +144,12 @@
   ND.buyerBriefs['north-pier']={title:'Private appointment',detail:'Please keep my name off the public showing board until we meet.'};
   ND.buyerBriefs['virginia-arch']={title:'Demanding client',detail:'Please check in regularly. I want an update even when nothing has changed.'};
   ND.giftMenu=[{name:'Northland coffee',price:25},{name:'Garden tools',price:55},{name:'Lake map print',price:80},{name:'Workshop kit',price:100}];
+  ND.areaProfile=site=>{
+    const school=ND.nearestSchool(site),wide=site.road.segment.width>=9;
+    const access=school?Math.max(1,Math.min(5,5-Math.floor(school.miles))):1;
+    const safety=site.setback>=8?4:wide?2:3,walk=wide?2:site.town==='Duluth'?5:4;
+    return {school,access,safety,walk};
+  };
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   const bySeason={"spring":["Garden beds","Greenhouse bungalow","Orchard corner"],"summer":["Birch dock","Swimmers’ cove","Summer landing"],"fall":["Hunting camp","Tamarack retreat","Maple trail cabin"],"winter":["Ski trail cottage","Snowshoe bungalow","Winter hearth"]};
   for(const [season,names] of Object.entries(bySeason)){
