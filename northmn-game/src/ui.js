@@ -2233,7 +2233,7 @@
         const alternative=g.geo.route(g.driving?g.car:g.player,selected.target,true);
         selected.scenicOption=alternative && alternative.meters>selected.preferred?.meters*1.015?alternative:null;
       }
-      if(selected.scenicOption){const choice=document.createElement('button');choice.className='small';choice.textContent=selected.scenic?'Use fastest route':'Use scenic route · '+(selected.scenicOption.meters*ND.MILES).toFixed(1)+' mi';choice.onclick=()=>{selected.scenic=!selected.scenic;selected.route=selected.scenic?selected.scenicOption:selected.preferred;g.walkPreview=null;this.mapRoute();this.drawMap();};el.append(choice);}
+      if(selected.scenicOption){const choice=document.createElement('button');choice.className='small';choice.textContent=selected.scenic?'Use fastest route':'Double-coin scenic route · '+(selected.scenicOption.meters*ND.MILES).toFixed(1)+' mi';choice.onclick=()=>{selected.scenic=!selected.scenic;selected.route=selected.scenic?selected.scenicOption:selected.preferred;g.walkPreview=null;this.mapRoute();this.drawMap();};el.append(choice);}
       const record=g.career.state.files[selected.id];
       const visit=record && ({booked:record.showAt,inspection:record.inspectAt})[record.stage];
       if (Number.isFinite(visit) && visit>g.career.state.minute) {

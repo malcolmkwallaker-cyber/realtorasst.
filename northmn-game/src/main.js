@@ -951,7 +951,7 @@
           car.x = x;
           car.z = z;
           moved = true;
-          this.career.drive(move);
+          this.career.drive(move,false,!!this.gps?.scenic);
           if(paved && road.segment.name){
             this.roadMileage??=new Map();const meters=(this.roadMileage.get(road.segment.name)||0)+move;this.roadMileage.set(road.segment.name,meters);
             if(meters>(this.roadMileage.get(this.world.favoriteRoad)||0) || !this.world.favoriteRoad)this.world.favoriteRoad=road.segment.name;
@@ -1735,7 +1735,7 @@
       if (!this.gps || this.transit) return;
       const walkMinutes=this.driving?0:Math.ceil(distance(this.player,this.car)/84);
       const { target } = this.gps;
-      const route = this.geo.route(this.car,target);
+      const route = this.geo.route(this.car,target,!!this.gps.scenic);
       if (!route) { this.ui.notice('The GPS could not find a route from your SUV.'); return; }
       const miles = route.meters * ND.MILES;
       const fare=this.career.travelFee(miles);
@@ -2339,7 +2339,7 @@
           }
         }
         if (this.gps && distance(this.player,this.routeAt)>130) {
-          const route = this.geo.route(this.player,this.gps.target);
+          const route = this.geo.route(this.player,this.gps.target,!!this.gps.scenic);
           if (route) this.gps.route=route;
           this.routeAt={x:this.player.x,z:this.player.z};
         }

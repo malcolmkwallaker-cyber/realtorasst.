@@ -1135,13 +1135,13 @@
       return true;
     }
 
-    drive(meters, assisted = false) {
+    drive(meters, assisted = false, scenic = false) {
       const miles = meters * ND.MILES;
       if(!assisted && miles>0){
         let entry=this.state.ledger.find(l=>l.kind==='manual-odometer');
         if(!entry){entry={kind:'manual-odometer',miles:0,amount:0,label:'Manual driving mileage',day:this.state.minute};this.state.ledger.push(entry);}
         const before=Math.floor(entry.miles);entry.miles+=miles;
-        const gained=Math.floor(entry.miles)-before;if(gained)this.roadCoins(gained*(this.sunsetDrive?2:1),this.sunsetDrive?'Sunset mileage · double road coins':'Mileage road coins');
+        const gained=Math.floor(entry.miles)-before;if(gained)this.roadCoins(gained*(this.sunsetDrive || scenic?2:1),scenic?'Scenic mileage · double road coins':this.sunsetDrive?'Sunset mileage · double road coins':'Mileage road coins');
       }
       this.state.mileage += miles;
       this.day.miles += miles;
