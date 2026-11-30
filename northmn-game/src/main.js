@@ -870,6 +870,16 @@
       return (Math.abs(px)>1.23 || Math.abs(pz)>2.51) && this.world.allowed(x,z,.30,false);
     }
 
+    requestTow(){
+      const c=this.career,target=this.arcade.pump;
+      if(c.state.tank>0 || this.transit)return;
+      if(c.state.cash<25){this.ui.notice('Towing costs $25.');return;}
+      this.travelTo({...target,label:'Grand Rapids fuel station'},this.geo.nearest(target.x,target.z,35),{
+        mode:'NORTHLAND TOWING',detail:'Tow truck · $25 · 30 game minutes',duration:1500,
+        advance:()=>{c.state.cash-=25;c.state.ledger.push({kind:'tow',label:'Tow truck to fuel station',amount:-25,day:c.state.minute});c.addTime(30);}
+      });
+    }
+
     toggleCruise() {
       if(this.driving){this.car.cruise=this.car.cruise?0:Math.max(4.47,this.car.speed);this.updateHUD(true);}
     }
@@ -939,7 +949,7 @@
       }
       if (!usable && push && this.seconds > (this.warnedFuel || 0)) {
         this.warnedFuel = this.seconds+5;
-        this.ui.notice('The tank is empty. Arrange fuel delivery from your phone ledger.');
+        this.ui.notice('Out of fuel · open Phone → Ledger for a $25 tow or fuel delivery.');
       }
       if(car.speed<-.25 && this.seconds>=(this.reverseBeepAt||0)){this.sound.progress('reverse');this.reverseBeepAt=this.seconds+1.2;}
       p.x=car.x;
