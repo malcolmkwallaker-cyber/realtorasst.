@@ -41,7 +41,7 @@
       this.cloud=new ND.CareerCloud(this);
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
       try{this.comfort=JSON.parse(localStorage.getItem('north-desk-view-options')||'{}')||{};}catch{this.comfort={};}
-      document.documentElement.classList.toggle('large-text',!!this.comfort.largeText);document.body.classList.toggle('reduced-motion',!!this.comfort.reduceMotion);
+      document.body.classList.toggle('high-contrast',!!this.comfort.highContrast);document.documentElement.classList.toggle('large-text',!!this.comfort.largeText);document.body.classList.toggle('reduced-motion',!!this.comfort.reduceMotion);
       this.choice = this.saved?.career.agent || 'malcolm';
       this.started = false;
       this.driving = false;

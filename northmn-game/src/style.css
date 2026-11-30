@@ -341,7 +341,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 #objective-title { display: block; font-weight: 690; font-size: .88rem; }
 @media(prefers-reduced-motion:no-preference){#heading.facing-stop{animation:compass-stop 1.8s ease-in-out infinite}}@keyframes compass-stop{50%{color:#ffdb84;text-shadow:0 0 6px #8e631a}}
 .reduced-motion .confetti{display:none}.reduced-motion *, .reduced-motion *::after,.reduced-motion *::before{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-html.large-text{font-size:125%}.large-text #showing-when,.large-text #showing-who,.large-text .visitor-tag,.large-text .interact{font-size:max(1rem,16px)}.large-text .window{max-height:93dvh}.large-text .dialog-copy{overflow-wrap:anywhere}
+.high-contrast .window,.high-contrast .objective,.high-contrast .world-pin,.high-contrast .interact,.high-contrast .visitor-tag,.high-contrast .toast{background:#06100d;color:white;--ink:#fff;--faint:#f1ecce}.high-contrast button:focus-visible{outline:3px solid #ffe957}html.large-text{font-size:125%}.large-text #showing-when,.large-text #showing-who,.large-text .visitor-tag,.large-text .interact{font-size:max(1rem,16px)}.large-text .window{max-height:93dvh}.large-text .dialog-copy{overflow-wrap:anywhere}
 .menu-back{margin-top:.7rem}
 #overlay.phone,#overlay.phone .window{transition:none;animation:none}
 .phone-shortcuts{display:block;margin-top:1rem;color:#c9d7ce}
