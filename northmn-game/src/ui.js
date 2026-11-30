@@ -1727,7 +1727,7 @@
 
     rivalApology(call){
       const g=this.game;
-      this.dialog('Alex Reed · Split Pine',['“I pushed hard at that showing. You did the work and your client saw it. Congratulations. I owed you that call.”'],[button('Thank Alex',()=>{call.heard=true;g.changed('Alex appreciated the conversation.');this.phone('inbox');})]);
+      this.dialog('Alex Reed · Split Pine',['“I pushed hard at that showing. You did the work and your client saw it. Congratulations. I owed you that call.”'],[button('Invite Alex for coffee',()=>{call.heard=true;call.friendly=true;g.changed('Alex accepted your coffee invitation.');this.phone('inbox');}),button('Thank Alex and keep it professional',()=>{call.heard=true;call.friendly=false;g.changed('Alex appreciated the conversation.');this.phone('inbox');})]);
     }
 
     teamTalk(){
