@@ -1015,8 +1015,11 @@
       this.day.lost++;
       r.stage = 'lost';
       r.outcome = reason;
+      const ledger=this.state.ledger;
+      ledger.push({kind:'lost-listing',label:this.file.client+' · Split Pine took the listing',item:this.file.id,trust:-lost,amount:0,day:this.state.minute});
+      r.outcome+=' Split Pine took the listing.';
       r.nextAt = this.nextWorkday;
-      return { result:'walked',lost,reason };
+      return { result:'walked',lost,reason:r.outcome };
     }
 
     acceptCounter() {
