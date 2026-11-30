@@ -915,7 +915,10 @@
 
     dealStory(receipt){
       const town=this.game.world.features[receipt.id].town;
-      return receipt.client+' closed in '+town+' at '+money(receipt.price)+'. The inspection credit was '+money(receipt.credit)+'. The office earned '+money(receipt.earned)+'.';
+      const c=this.game.career,r=c.state.files[receipt.id],moves=(r.log||[]).filter(l=>l.by==='you' && l.kind!=='accept');
+      const defects=c.file.notes.filter(n=>n[3] && r.flags?.includes(n[0])).map(n=>n[1]);
+      const offer=moves.length?' We started at '+money(moves[0].amount)+' and submitted '+moves.length+' offer'+(moves.length===1?'':'s')+'.':'';
+      return receipt.client+' closed in '+town+' at '+money(receipt.price)+'.'+offer+' The walkthrough flagged '+(defects.join(' and ')||'no major defect')+'. The inspection credit was '+money(receipt.credit)+'. Final client trust was '+receipt.trust+'/100. The office earned '+money(receipt.earned)+'.';
     }
 
     celebrate(s) {
