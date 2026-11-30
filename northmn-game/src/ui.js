@@ -1078,6 +1078,7 @@
           r.closingGift=item.name;career.state.cash-=item.price;career.state.ledger.push({kind:'closing-gift',label:item.name+' for '+f.client,amount:-item.price,day:career.state.minute});g.changed('Gift reserved for the closing.');this.phone('deal');
         })));
       }));
+      if(!['lost','closed'].includes(r.stage))actions.push(button('Gift guide · '+f.client,()=>this.dialog('Closing gift guide',[career.clientPriority()+' · '+career.giftPreference()+' is a good match. A matched gift earns +3 trust at closing.'],[button('Back to file',()=>this.phone('deal'))])));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
