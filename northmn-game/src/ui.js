@@ -1559,6 +1559,9 @@
       if(r.poach?.status!=='open')return this.phone('deal');
       this.dialog('Call '+c.file.client,['“Split Pine says they can get me a better deal. Have you checked my other options?”'],[button('Review the alternatives together · 10 min',()=>{
         if(c.defendClient())g.changed('The client chose to stay with North Desk.');this.phone('deal');
+      }),button('Tell the client to take the rival’s offer · lose file',()=>{
+        if(r.poach?.status!=='open')return;r.poach.status='lost';r.stage='lost';r.outcome='The client switched to Split Pine.';r.nextAt=c.nextWorkday+4*1440;c.day.lost++;c.addTime(10);
+        c.state.ledger.push({kind:'poach-loss',label:'Client moved to Split Pine · '+c.file.client,amount:0,day:c.state.minute});g.changed(r.outcome);this.phone('deal');
       }),button('Call back later',()=>this.phone('deal'))]);
     }
 
