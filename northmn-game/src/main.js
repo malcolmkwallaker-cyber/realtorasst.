@@ -487,7 +487,7 @@
           (this.stepStarts??=new Map()).set(event.code,performance.now());
         }
         switch (event.code) {
-          case 'KeyE': this.interact(); break;
+          case 'KeyE': this.updateInteraction();this.interact(); break;
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');} break;
           case 'KeyR': this.toggleCruise(); break;
           case 'KeyT': this.nearby(true)?.play(); break;
