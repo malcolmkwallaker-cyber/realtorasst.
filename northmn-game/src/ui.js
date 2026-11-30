@@ -458,7 +458,7 @@
             html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
           }
           const pending=career.pendingPayouts();
-          html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
+          html+='<p>Projected net worth · '+money(state.cash+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
           html += '<h3>'+money(state.cash)+'</h3><p>'+career.totalClosed+' closing'+(career.totalClosed===1?'':'s')+' · '+money(state.volume||0)+' sold · '+
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
@@ -1036,7 +1036,7 @@
 
     monthlyBills(month){
       const c=this.game.career,entries=c.state.ledger.filter(l=>Math.floor(l.day/(30*1440))===month);
-      const expenses=entries.filter(l=>l.amount<0),lines=expenses.map(l=>time(l.day,true)+' · '+l.label+' · '+money(-l.amount));
+      const expenses=entries.filter(l=>l.kind!=='fund-transfer' && l.amount<0),lines=expenses.map(l=>time(l.day,true)+' · '+l.label+' · '+money(-l.amount));
       const income=entries.filter(l=>l.amount>0 && l.kind!=='opening').reduce((sum,l)=>sum+l.amount,0),out=expenses.reduce((sum,l)=>sum-l.amount,0);
       lines.unshift('Business income '+money(income)+' · Outgoing '+money(out)+' · Net '+money(income-out));
       const current=Math.floor(c.day.index/30),actions=[button('Back to Ledger',()=>this.phone('ledger'))];
@@ -1085,7 +1085,9 @@
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Reserved for quarterly taxes',money(s.withheld||0)+' · 20% of agent commission'],['Cash after payout',money(s.cashAfter)]];
       const next=ND.careerRanks[g.career.rankIndex+1];
       if(next)stats.push(['Next · '+next.title,Math.max(0,next.closings-s.totalClosed)+' more closings and '+money(Math.max(0,next.volume-s.volume))+' more volume · '+next.unlock]);
-      const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
+      const actions = [button('Keep payout in cash',() => this.close()),button('Spend on an office upgrade',()=>this.phone('ledger')),button('Invest payout · '+money(s.earned),()=>{
+        const paid=g.career.transferFund('investment',s.earned);g.changed(paid?'Payout moved to your investment account.':'Insufficient cash for this transfer.');this.phone('ledger');
+      }),button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
       actions.push(button('Post SOLD photo to office feed',()=>{
         const state=g.career.state,photoId='sold-'+s.totalClosed;
         if(state.ledger.some(l=>l.kind==='office-post' && l.item===photoId)){this.notice('Your SOLD photo is already posted.');return;}

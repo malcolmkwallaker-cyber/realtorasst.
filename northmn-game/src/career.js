@@ -1470,7 +1470,7 @@
         if(!rows.has(index))rows.set(index,{index,closed:0,volume:0,trust:0,income:0,expenses:0});
         const row=rows.get(index);
         if(line.kind==='moving-day'){row.closed++;row.volume+=line.price||0;row.trust+=line.trust||0;}
-        if(line.kind!=='opening' && Number.isFinite(line.amount)){if(line.amount>=0)row.income+=line.amount;else row.expenses-=line.amount;}
+        if(!['opening','fund-transfer'].includes(line.kind) && Number.isFinite(line.amount)){if(line.amount>=0)row.income+=line.amount;else row.expenses-=line.amount;}
       }
       return [...rows.values()].sort((a,b)=>b.closed-a.closed || b.volume-a.volume || a.index-b.index);
     }
@@ -1481,6 +1481,15 @@
       let longest=0,run=0,prior=-2;
       for(const day of dates){run=day===prior+1?run+1:1;longest=Math.max(run,longest);prior=day;}
       return {closed:this.totalClosed,volume:this.state.volume||0,trust:entries.length?Math.round(entries.reduce((sum,l)=>sum+l.trust,0)/entries.length):null,best:priced.sort((a,b)=>b.price-a.price)[0],longest};
+    }
+
+    fundBalance(fund){
+      return this.state.ledger.filter(l=>l.kind==='fund-transfer' && l.item===fund).reduce((sum,l)=>sum+(l.principal||0),0);
+    }
+
+    transferFund(fund,deposit){
+      if(!['investment','rainy-day'].includes(fund) || !Number.isSafeInteger(deposit) || !deposit || deposit>this.state.cash && deposit>0 || -deposit>this.fundBalance(fund))return false;
+      this.state.cash-=deposit;this.state.ledger.push({kind:'fund-transfer',item:fund,principal:deposit,label:fund+' · '+(deposit>0?'deposit':'withdrawal'),amount:-deposit,day:this.state.minute});return true;
     }
 
     get savingsGoal(){
