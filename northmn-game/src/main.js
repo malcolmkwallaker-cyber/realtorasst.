@@ -10,7 +10,7 @@
     ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
     ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
     KeyQ:'Look at observation',KeyT:'Team / talk to a nearby person',KeyR:'Reset camera / cruise control',KeyL:'Ledger / headlights',
-    KeyV:'Rear view while driving',KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
+    KeyV:'Rear view while driving',KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls / SUV horn'
   };
   const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
@@ -518,6 +518,13 @@
         if(tagMovement.has(code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(code))this.autoTour=null;
         if(code==='Tab' && !this.ui.panel && this.tourRoute() && (event.target===this.canvas || event.target===document.body)){
           event.preventDefault();this.cycleMarker(event.shiftKey?-1:1);return;
+        }
+        if(code==='KeyH' && this.driving && this.started && !event.repeat && !this.ui.panel && !event.metaKey && !event.ctrlKey){
+          event.preventDefault();this.sound.horn();
+          for(const person of [...this.world.people,...this.world.residents]){
+            if(distance(this.car,person)<20){person.yaw=direction(person,this.car);person.waveUntil=this.seconds+2;}
+          }
+          this.ui.notice('Horn');return;
         }
         if(code==='KeyH' && this.started && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && (!this.ui.panel || this.ui.panel==='controls')){
           event.preventDefault();if(this.ui.panel)this.ui.close();else this.ui.controls();return;
