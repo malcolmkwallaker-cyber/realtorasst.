@@ -1370,6 +1370,7 @@
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
       if(!talkOnly && c.owns('sedan'))add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
+      if(!talkOnly)add(this.arcade.hallDoor,3.1,'Enter Northland Arcade',()=>this.ui.arcadeLobby());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
       if(!talkOnly)add(this.arcade.pump,3.3,'Refuel at the pump',()=>this.ui.refuel(true));

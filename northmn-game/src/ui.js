@@ -1603,6 +1603,10 @@
       this.content.querySelector('.dialog-copy')?.prepend(pic);
     }
 
+    arcadeLobby(){
+      this.dialog('Northland Arcade',['Choose an activity. Your appointments pause while you play.'],[button('Laser tag',()=>this.tagInvite()),button('Snow slalom',()=>this.snowInvite()),button('Leave arcade',()=>this.close())]);
+    }
+
     snowInvite() {
       this.dialog('Snowbank course',['Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
         button('Drive the timed slalom',()=>this.game.startTag(true,true),true),button('Start the course',()=>this.game.startTag(true)),button('Back to the shack',()=>this.warpShack())]);

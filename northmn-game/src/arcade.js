@@ -251,7 +251,14 @@
       }
       this.drift = this.road.find((item) => item.kind==='snow');
       this.stops['snow-course']={...toWorld(shack,0,-3),yaw:shack.yaw,id:'snow-course',town:'Grand Rapids',label:'Ice shack snow driving course'};
-      this.items = [this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
+      const building=toWorld(office,-office.w*.5-9,-office.d*.5-4);
+      const hall={...building,id:'north-arcade',label:'Northland Arcade',town:'Grand Rapids',kind:'arcadeHall',yaw:office.yaw,y:world.height(building.x,building.z)};
+      const wall=new Mesh();wall.box(-2.55,0,-1.82,5.1,2.74,3.64,color('#436159'));wall.box(-.76,0,-1.846,1.52,2.0,.04,teal);wall.box(-2.6,2.68,-1.9,5.2,.2,3.8,cream);
+      wall.at(0,.65,-1.99,0,()=>ND.Models.streetMarker(wall,'ARCADE'));
+      this.meshes.arcadeHall=renderer.upload(wall);this.hall=hall;this.hallDoor=toWorld(hall,0,-2.2);
+      this.stops[hall.id]={...this.hallDoor,yaw:hall.yaw,id:hall.id,label:hall.label,town:hall.town};
+      for(const x of [-2.5,2.5])world.obstacle(hall,x,0,.1,3.6);
+      this.items = [hall,this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
     roomAt(player, career) {
@@ -288,7 +295,7 @@
         if(Math.hypot(camera.eye[0]-file.x,camera.eye[2]-file.z)<6.1)renderer.draw(this.folderOutline,file.x,desk.y+.994,file.z,desk.yaw+.18);
       }
       for (const item of this.items) {
-        const fixed = item.site || item.kind==='pump' || item.kind==='wash' || item.kind==='shack' || item.kind==='snow';
+        const fixed = item.site || item.kind==='arcadeHall' || item.kind==='pump' || item.kind==='wash' || item.kind==='shack' || item.kind==='snow';
         if (Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2]) > 95 ||
             !visibleFrom(camera,item.x,item.z,fixed?2.3:1.1) ||
             (item.id && !this.available(item,career))) continue;
