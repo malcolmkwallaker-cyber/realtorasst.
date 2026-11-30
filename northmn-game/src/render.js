@@ -368,7 +368,7 @@
         }
       }
       if (vMaterial == -4) paint = texture(uSign,vUV).rgb;
-      if (vMaterial == -7) paint = texture(uPlate,vUV).rgb;
+      if (vMaterial == -7) paint = texture(uPlate,vec2(1.0-vUV.x,vUV.y)).rgb;
       if (vMaterial == -8){
         vec3 glyph=texture(uStreetLetters,vUV).rgb;
         float oblique=1.-abs(dot(n,-dir));
@@ -801,7 +801,7 @@
       ink.fillText('MINNESOTA',128,32);
       ink.fillStyle = '#233744';
       ink.font = 'bold 49px monospace';
-      ink.fillText('ND-169',128,81);
+      ink.fillText('ND-163',128,81);
       const gl = this.gl;
       this.plate = gl.createTexture();
       gl.activeTexture(gl.TEXTURE3);
