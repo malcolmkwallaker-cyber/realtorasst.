@@ -329,7 +329,7 @@
       if (!draw) return;
       const sample=this.graphicsSample;
       if (!sample || timestamp-sample.last>5000) {
-        this.graphicsSample={start:timestamp+15000,last:timestamp,frames:0,slow:0};
+        this.graphicsSample={start:timestamp+4000,last:timestamp,frames:0,slow:0};
         return;
       }
       sample.last=timestamp;
@@ -341,7 +341,7 @@
       sample.slow=fps<24 ? sample.slow+1 : 0;
       sample.start=timestamp;
       sample.frames=0;
-      if (sample.slow<3) return;
+      if (sample.slow<2) return;
       this.graphicsAdjusted=true;
       this.setGraphics('medium',true);
       this.ui.notice('Switched to Medium graphics to keep the game moving. You can change this in Graphics.');

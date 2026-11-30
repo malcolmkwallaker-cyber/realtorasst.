@@ -662,6 +662,13 @@
       this.software = softwareRenderer(gl);
       try{const saved=localStorage.getItem('north-desk-simple-scenery');this.simpleScenery=saved===null?this.software:saved==='1';}
       catch{this.simpleScenery=this.software;}
+      try{
+        const ext=gl.getExtension('WEBGL_debug_renderer_info');
+        const id=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))+' / '+gl.getParameter(gl.VERSION);
+        const key='north-desk-display-device',previous=localStorage.getItem(key);
+        if(previous && previous!==id)this.adaptiveGraphics=true;
+        localStorage.setItem(key,id);
+      }catch{}
       this.lighting = 'natural';
       try { if (localStorage.getItem(lightingKey)==='golden') this.lighting='golden'; } catch {}
       this.land = this.program(vertex, fragment);

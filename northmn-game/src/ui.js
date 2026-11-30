@@ -1557,6 +1557,10 @@
         'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
         'Natural lighting follows the game clock. Golden hour gives you a warm late-afternoon look while the workday clock keeps its own time.',
       ],[
+        button('Auto-detect graphics',()=>{
+          g.graphicsAdjusted=false;g.graphicsSample=null;g.setGraphics('high',true);g.renderer.adaptiveGraphics=true;
+          this.close();this.notice('Measuring frame rate while you play.');
+        }),
         ...['high','medium','low'].map(value=>{
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
