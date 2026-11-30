@@ -439,7 +439,7 @@
               escape(next.unlock)+'</p>':'<p>Broker · All office upgrades earned.</p>')+
             (unlocked.length?'<p>Office upgrades</p><ul>'+unlocked.map(r=>'<li>'+escape(r.unlock)+'</li>').join('')+'</ul>':'')+'</section>';
           html+=this.experienceBar();
-          html+='<details><summary>Career rank ladder</summary><ol>'+ND.careerRanks.map((row,i)=>'<li>'+escape(row.title)+(i===tier?' · Your rank':i<tier?' · Earned':' · Locked')+'</li>').join('')+'</ol></details>';
+          html+='<details><summary>Career rank ladder</summary><ol>'+ND.careerRanks.map((row,i)=>'<li>'+escape(row.title)+(i===tier?' · Your rank':i<tier?' · Earned':' · Locked')+'<p>'+row.closings+' closings · '+money(row.volume)+' sold<br>'+escape(row.unlock)+'</p></li>').join('')+'</ol></details>';
           html+='<p><strong>'+escape(currentAgent.name+' · '+currentAgent.perk.name)+'</strong><br>'+escape(currentAgent.perk.description)+'</p>';
           for (const r of unlocked) if (r.town) actions.push(button('Route to '+r.town+' partner desk',()=>g.setGPS(r.town,true)));
           html+='<p>Ongoing career · Five opening properties, then new client files continue to arrive. Completed deals · '+career.totalClosed+'.</p>';
