@@ -2114,7 +2114,7 @@
       }
       const warning=byId('road-warning');
       const alert=this.driving && (this.world.roadWarning(this.car) ||
-        (this.arcade.snowAhead(this.car,c)?'Snowbank ahead':this.weather.snow?'Snow on the road':''));
+        (this.arcade.snowAhead(this.car,c)?'Snowbank ahead':this.weather.snow?'Snow · reduced traction and visibility':this.weather.label==='Rain'?'Rain · wet pavement and shorter sightlines':''));
       warning.hidden=!alert;warning.classList.toggle('barricade',!!alert && /stopped|closed|snowbank/i.test(alert));
       if (alert && warning.textContent!==alert) warning.textContent=alert;
       const way=guide?.path?.find(q=>distance(q,p)>.38);
