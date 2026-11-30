@@ -35,6 +35,7 @@
     }
     marker('charity-5k','charityrun','Grand Rapids charity 5K',office.lobby,'Grand Rapids');
     marker('parade','parade','Independence Day parade float',ND.toWorld(office,office.w/2+8,-office.d/2),'Grand Rapids');
+    marker('ice-festival','icefestival','Winter ice sculpture festival',g.world.townStops.Hibbing,'Hibbing');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -123,6 +124,10 @@
       const date=new Date(Date.UTC(2026,10,23+c.day.index));
       if(date.getUTCMonth()!==6 || date.getUTCDate()!==4){ui.notice('The Grand Rapids float rolls on July 4.');return;}
       ui.dialog('July Fourth parade',['The '+(c.day.floatTheme||'pine bough')+' float lines up at the office.'],[...['red canoe','loon and reeds','pine bough'].map(theme=>ND.button('Decorate with '+theme,()=>{c.day.floatTheme=theme;g.save();play(ui,stop);})),ND.button('Ride the float',()=>{if(!c.day.floatRidden){c.day.floatRidden=true;c.state.ledger.push({kind:'parade',label:'Grand Rapids Independence Day parade',standing:3,amount:0,day:c.state.minute});g.changed('The crowd waves · +3 reputation');}ui.close();}),ND.button('Leave parade',()=>ui.close())]);return;
+    }
+    if(stop.activity==='icefestival'){
+      if(ND.marketSeason(c.day.index)!=='winter'){ui.notice('The ice sculptures return in winter.');return;}
+      ui.dialog('Hibbing winter festival',['A loon carved in clear ice overlooks the cocoa stand.'],[ND.button('Get hot chocolate',()=>ui.notice('Warm cocoa from the festival volunteers.')),ND.button('Leave festival',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
