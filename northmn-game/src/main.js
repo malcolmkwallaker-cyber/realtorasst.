@@ -1011,7 +1011,7 @@
     }
 
     collectPrize(prize) {
-      const message = this.career.collectPrize(prize);
+      const message = this.career.collectPrize({...prize,id:this.arcade.pickupId(prize,this.career)});
       if (!message) return;
       this.sound.arcade(prize.kind!=='septic');
       if(prize.kind==='coin')this.arcade.sparkle={x:prize.x,z:prize.z,at:this.seconds};
@@ -1870,7 +1870,7 @@
       }));
       for(const landing of Object.values(this.world.landings))if(pose.zoom<75 || landing.id===this.gps?.id)stops.push({...landing,access:true,active:landing.id===this.gps?.id});
       if (this.gps && !this.world.features[this.gps.id] && !this.world.landings[this.gps.id]) stops.push({ ...this.gps.target,active:true });
-      return { ...pose,coinRoutes:Object.keys(this.arcade.stops).filter(id=>id.startsWith('coin-run-')).map(id=>({id,coins:this.arcade.road.filter(p=>p.kind==='coin' && p.id.startsWith(id)),remaining:this.arcade.road.filter(p=>p.kind==='coin' && p.id.startsWith(id) && !this.career.hasPrize(p.id)).length})),traffic:this.world.traffic,sun:this.renderer.sunDirection, selectedTown:this.world.features[this.gps?.id]?.town || this.gps?.target?.town || this.gps?.id, highContrast:this.comfort.contrast,officeDoor:distance(p,this.world.features.office)<110?this.world.features.office.threshold:null,player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
+      return { ...pose,coinRoutes:Object.keys(this.arcade.stops).filter(id=>id.startsWith('coin-run-')).map(id=>({id,coins:this.arcade.road.filter(p=>p.kind==='coin' && p.id.startsWith(id)),remaining:this.arcade.road.filter(p=>p.kind==='coin' && p.id.startsWith(id) && !this.career.hasPrize(this.arcade.pickupId(p,this.career))).length})),traffic:this.world.traffic,sun:this.renderer.sunDirection, selectedTown:this.world.features[this.gps?.id]?.town || this.gps?.target?.town || this.gps?.id, highContrast:this.comfort.contrast,officeDoor:distance(p,this.world.features.office)<110?this.world.features.office.threshold:null,player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
     }
 
     closingView(client,aspect,start){
@@ -2091,7 +2091,7 @@
       counter.hidden=!course;
       if (course) {
         const id=course.id.split('-coin-')[0],coins=this.arcade.road.filter(item=>item.kind==='coin' && item.id.startsWith(id+'-'));
-        const count=coins.filter(item=>c.hasPrize(item.id)).length;
+        const count=coins.filter(item=>c.hasPrize(this.arcade.pickupId(item,c))).length;
         counter.textContent='US '+id.split('-').at(-1)+' · Coins '+count+'/'+coins.length+' · '+money(count*ND.coinValue);
       }
       const boost = byId('arcade-status');

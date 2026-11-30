@@ -200,7 +200,7 @@
     pickupReceipt(prize) {
       const [glyph,label]=ND.pickupArt[prize.kind]||['◇','Pickup'];
       const items=this.game.arcade.items.filter(i=>i.kind===prize.kind && i.id);
-      const found=items.filter(i=>this.game.career.hasPrize(i.id)).length;
+      const found=items.filter(i=>this.game.career.hasPrize(this.game.arcade.pickupId(i,this.game.career))).length;
       let card=byId('pickup-receipt');
       if(!card){card=document.createElement('aside');card.id='pickup-receipt';card.setAttribute('aria-label','Latest pickup');byId('game').append(card);}
       card.replaceChildren();card.hidden=false;
@@ -452,6 +452,8 @@
             if(Math.hypot(g.player.x-g.world.features.office.parking.x,g.player.z-g.world.features.office.parking.z)>18){this.notice('Visit the office parking bay to switch vehicles.');return;}
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
+          const dailyRoute=g.arcade.featuredRoute(career);
+          if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label,()=>g.setGPS(dailyRoute.id,true)));
           actions.push(button('Route to snow course',()=>g.setGPS('snow-course',true)));
           actions.push(button('Road wallet · '+career.roadWallet+' coins',()=>this.dialog('Road wallet',['A full mile of manual driving earns a road coin. From 6 to 8 PM, miles and highway pickups pay double. Exchange 10 coins for $5.'],[button('Exchange 10 coins for $5',()=>{
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}

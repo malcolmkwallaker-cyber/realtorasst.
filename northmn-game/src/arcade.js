@@ -261,6 +261,17 @@
       this.items = [hall,this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
+    featuredRoute(career) {
+      const choices = roads.filter(road => this.stops[road.id]);
+      return choices.length ? choices[career.day.index % choices.length] : null;
+    }
+
+    pickupId(item, career) {
+      const route = this.featuredRoute(career);
+      if (item.kind !== 'coin' || !route || !item.id.startsWith(route.id + '-')) return item.id;
+      return 'daily/' + career.day.index + '/' + item.id;
+    }
+
     roomAt(player, career) {
       return this.rooms.find((item) => this.available(item,career) &&
         Math.hypot(player.x-item.x,player.z-item.z)<1.5);
@@ -272,7 +283,7 @@
 
     available(item, career) {
       if (item.kind==='septic' && ['title','sign','closed'].includes(career.state.files.cabin.stage)) return false;
-      return !career.hasPrize(item.id) && (!item.site || this.world.unlocked.has(item.site));
+      return !career.hasPrize(this.pickupId(item,career)) && (!item.site || this.world.unlocked.has(item.site));
     }
 
     snowAhead(car, career) {
