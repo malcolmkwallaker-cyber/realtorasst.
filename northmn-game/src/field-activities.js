@@ -13,6 +13,7 @@
     Object.entries(g.world.townStops).filter(([,p])=>p).slice(0,20).forEach(([town,p],i)=>{
       marker('photo-hunt-'+i,'photo','Photo hunt · '+town,p,town,{index:i});
     });
+    for(const [i,town] of ['Grand Rapids','Hibbing','Duluth','Virginia'].entries())marker('stash-'+i,'stash','Trail clue · '+town,g.world.townStops[town],town,{index:i});
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -25,6 +26,12 @@
     }
     if(stop.activity==='photo'){
       ui.dialog(stop.label,['Frame the town from this stop.'],[ND.button('Photograph the view',()=>{if(!c.state.ledger.some(l=>l.kind==='photo-discovery' && l.item===stop.id)){c.state.cash+=10;c.state.ledger.push({kind:'photo-discovery',item:stop.id,label:stop.label,amount:10,day:c.state.minute});}g.scenicPhoto({id:stop.id,name:stop.label});g.save();ui.close();}),ND.button('Back to the street',()=>ui.close())]);return;
+    }
+    if(stop.activity==='stash'){
+      const month=Math.floor(c.day.index/30),clue=['At the Rapids where the office opens.','Follow Howard Street to the Range city.','Seek the port beneath the lift bridge.','Look in the Queen City of the North.'][month%4];
+      const done=c.state.ledger.some(l=>l.kind==='treasure' && l.month===month);
+      if(stop.index!==month%4 || done){ui.notice(done?'This month’s stash is already collected.':clue);return;}
+      c.roadCoins(35,'Monthly town treasure');c.state.ledger.push({kind:'treasure',month,label:clue,amount:0,day:c.state.minute});g.changed('Found the monthly stash · +35 road coins');return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
