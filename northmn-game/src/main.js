@@ -625,6 +625,10 @@
         this.save();
       });
       let drag = null;
+      canvas.addEventListener('wheel',event=>{
+        if(!this.playing() || this.walkCamera!==1 || this.driving)return;
+        event.preventDefault();this.comfort.chaseDistance=clamp((this.comfort.chaseDistance||5.10)*Math.exp(event.deltaY*.0014),1.6,9);this.frameDirty=true;
+      },{passive:false});
       canvas.ondblclick=(event)=>{if(this.comfort.clickWalk && this.playing() && !this.driving && !this.tag){this.walkToFloor(event);if(this.autoTour)this.autoTour.running=true;}};
       canvas.oncontextmenu = (event) => event.preventDefault();
       canvas.onpointerdown = (event) => {
@@ -1809,7 +1813,7 @@
         const vehicle=distance(p,this.car)<8 ? this.car : null;
         const trace=offset=>{
           const dx=-Math.sin(yaw+offset),dz=Math.cos(yaw+offset);
-          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:5.10,vehicle,true);
+          const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:(this.comfort.chaseDistance||5.10),vehicle,true);
           return {x:p.x+dx*reach,z:p.z+dz*reach,reach,offset};
         };
         let eye=trace(0);
