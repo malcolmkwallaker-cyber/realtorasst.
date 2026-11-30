@@ -128,7 +128,7 @@
       this.window.dataset.listing=this.game.career?.file?.id||'';
       this.overlay.classList.toggle('phone',kind === 'phone');
       this.window.classList.toggle('map-window',kind === 'map');
-      this.window.classList.toggle('celebrate-window',kind === 'celebrate');
+      this.window.classList.toggle('celebrate-window',kind === 'celebrate');this.game.sound.panelScore=kind==='celebrate'?'closing':/offer|counter|negotiat/i.test(title)?'negotiation':null;if(this.game.sound.panelScore)this.game.sound.selectTrack(this.game.sound.panelScore);
       byId('window-title').textContent = title;
       this.content.innerHTML = html;
       if(this.menuTrail?.length && !Array.from(this.content.querySelectorAll('button')).some(b=>/^Back( to .*)?$/.test(b.textContent))){
@@ -156,7 +156,7 @@
       this.overlay.hidden = true;
       byId('game').classList.remove('has-panel');
       byId('hud').inert = false;
-      byId('title-screen').inert = false;
+      byId('title-screen').inert = false;this.game.sound.panelScore=null;
       if (!focus) return;
       if (this.prevFocus?.isConnected && this.prevFocus.getClientRects().length) this.prevFocus.focus({ preventScroll:true });
       else if (this.game.started) this.game.canvas.focus({ preventScroll:true });

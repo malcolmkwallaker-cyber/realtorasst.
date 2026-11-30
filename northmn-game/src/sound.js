@@ -2,9 +2,9 @@
 
 (() => {
   function fieldMusic(context,arrangement='field') {
-    const chords = arrangement==='office'?[[48,55,59,64],[50,57,60,65],[43,55,59,62],[48,55,60,67]]:arrangement==='lake'?[[50,57,65,69],[46,58,62,65],[53,60,65,69],[48,55,64,67]]:arrangement==='road'?[[43,55,62,67],[48,55,64,67],[50,57,62,65],[43,55,59,62]]:[[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
+    const chords = arrangement==='closing'?[[55,59,62,67],[48,55,64,67],[50,57,62,66],[55,59,62,67]]:arrangement==='negotiation'?[[45,52,55,59],[41,48,53,56],[44,51,56,59],[40,47,52,56]]:arrangement==='office'?[[48,55,59,64],[50,57,60,65],[43,55,59,62],[48,55,60,67]]:arrangement==='lake'?[[50,57,65,69],[46,58,62,65],[53,60,65,69],[48,55,64,67]]:arrangement==='road'?[[43,55,62,67],[48,55,64,67],[50,57,62,65],[43,55,59,62]]:[[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
     const pattern = [[0,0],[.5,2],[1,1],[1.75,3],[2.5,2],[3.25,1]];
-    const beat = arrangement==='lake'?.82:arrangement==='road'?.56:.74;
+    const beat = arrangement==='closing'?.43:arrangement==='negotiation'?.54:arrangement==='lake'?.82:arrangement==='road'?.56:.74;
     const rate = context.sampleRate;
     const buffer = context.createBuffer(1,Math.ceil(chords.length*4*beat*rate),rate);
     const samples = buffer.getChannelData(0);
@@ -319,7 +319,7 @@
         this.officeBus??=ctx.createGain();if(!this.officeRouted){this.officeBus.gain.value=.3;this.officeBus.connect(this.master);this.officeRouted=true;}
         for(let i=0;i<(ring?2:4);i++){const tone=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(ring?.19:.075);tone.type=ring?'sine':'triangle';tone.frequency.value=ring?790:115+i*13;gain.gain.setValueAtTime(.025,at);gain.gain.exponentialRampToValueAtTime(.0001,at+(ring?.13:.027));tone.connect(gain).connect(this.officeBus);tone.start(at);tone.stop(at+.18);}
       }
-      this.selectTrack(driving?(['Duluth','Canal Park','Aerial Lift Bridge'].includes(town)?'lake':'road'):'field');
+      this.selectTrack(this.panelScore || (office?'office':null) || (driving?(['Duluth','Canal Park','Aerial Lift Bridge'].includes(town)?'lake':'road'):'field'));
       const movementSpeed = Math.abs(speed);
       this.setMusicVolume(this.currentVoice || this.utterance ? .07 : driving ? .27 : .19);
       this.motor.frequency.setTargetAtTime(47+movementSpeed*2.6,now,.14);
