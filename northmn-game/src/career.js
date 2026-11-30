@@ -482,6 +482,9 @@
       }
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.moveDeadline && s.minute>r.moveDeadline && ['schedule','booked','tour','offer','counter','inspection','title','sign'].includes(r.stage)){
+          r.stage='lost';r.outcome='The relocation deadline passed.';r.nextAt=this.nextWorkday;this.day.lost++;this.trust(-3,r.outcome,r);
+        }
         if(!r.poach && !this.slowWeek && this.day.index%7===3 && ['booked','tour','offer','counter','inspection'].includes(r.stage)){
           r.poach={at:s.minute,status:'open',agent:ND.splitPine[(this.day.index+files.indexOf(file))%3].name};
           this.trustUpdates.push(r.poach.agent+' from Split Pine called '+file.client+'. Open the Deal tab to respond.');
@@ -1207,6 +1210,7 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.brief?.days)this.record.moveDeadline=this.state.minute+this.file.brief.days*DAY;
       this.record.fit=this.homeFit(this.file.id);
       if(this.file.side!=='seller')this.trustUpdates.push(this.file.client+' · '+this.record.fit+'/5 fit for '+this.clientPriority().toLowerCase()+'.');
       this.record.stage = 'schedule';
