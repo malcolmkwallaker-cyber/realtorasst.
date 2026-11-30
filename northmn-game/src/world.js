@@ -2266,6 +2266,10 @@
         if(!this.pressPage){const m=new Mesh();m.box(-.22,0,-.006,.44,.49,.026,color('#d7cda9'),M.paint);m.box(-.18,.39,.025,.36,.045,.01,color('#504338'),M.paint);for(let i=0;i<5;i++)m.box(-.18,.1+i*.047,.025,.16,.012,.01,color('#776e5d'),M.paint);m.box(.025,.11,.025,.15,.23,.015,color('#8e9185'),M.paint);this.pressPage=render.upload(m);}
         for(let i=0;i<Math.min(4,this.pressCount);i++){const pos=toWorld(office,office.w/2-2.8-i*.51,-office.d/2+.125);render.draw(this.pressPage,pos.x,office.y+1.42,pos.z,office.yaw);}
       }
+      if(this.testimonialCount && Math.hypot(player.x-office.x,player.z-office.z)<20){
+        if(!this.testimonialMesh){const m=new Mesh();m.box(-.20,0,0,.4,.23,.018,color('#e9e2c5'),M.paper);for(let i=0;i<3;i++)m.box(-.15,.05+i*.043,-.005,.22+i*.02,.008,.005,color('#677067'));this.testimonialMesh=render.upload(m);}
+        for(let i=0;i<Math.min(12,this.testimonialCount);i++){const pt=toWorld(office,-3.65+i%4*.44,office.d/2-.15);render.draw(this.testimonialMesh,pt.x,office.y+1.15+Math.floor(i/4)*.26,pt.z,office.yaw);}
+      }
       if(this.praiseCount && Math.hypot(player.x-office.x,player.z-office.z)<20){
         if(!this.praiseMesh){const m=new Mesh();m.box(-.28,0,-.03,.56,.38,.045,color('#806445'),M.oak);m.box(-.245,.032,.011,.49,.32,.01,color('#ece3cc'),M.paper);m.round(0,.12,.025,.041,.036,.025,color('#cc9d4d'),M.paint,8);this.praiseMesh=render.upload(m);}
         for(let i=0;i<Math.min(5,this.praiseCount);i++){const pt=toWorld(office,-2.6+i*.61,office.d/2-.17);render.draw(this.praiseMesh,pt.x,office.y+1.8,pt.z,office.yaw);}
