@@ -97,6 +97,7 @@
       byId('boot-progress').hidden=true;setTimeout(()=>{byId('load-tip').hidden=true;},Math.max(3000,6000-performance.now()));const loading=byId('load-status');loading.textContent='Ready · '+(performance.now()/1000).toFixed(1)+' s';loading.hidden=false;
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
+      byId('build-version').textContent='Playtest 4 · '+(location.pathname.match(/\/([a-f0-9]{7,40})\//i)?.[1]?.slice(0,8)||'self-hosted edition');
       const resume=byId('resume-game');resume.hidden=!this.saved;
       const summary=byId('resume-summary');summary.setAttribute('aria-live','polite');summary.hidden=!this.saved;
       if(this.saved){const s=this.saved.career;summary.textContent=ND.agents[s.agent].name+' · '+money(s.cash)+' cash · '+s.totalClosed+' closings · '+money(s.volume)+' sold';try{const v=localStorage.getItem('north-desk-last-saved');if(v)summary.textContent+=' · Last saved '+new Date(v).toLocaleString();}catch{}}
@@ -539,6 +540,7 @@
       byId('choose-agent').onclick = () => this.ui.choose();
       byId('daily-challenge').onclick = () => this.ui.dailyChallenge();
       byId('pass-play').onclick=()=>this.ui.passPlay();
+      byId('release-notes').onclick=()=>this.ui.releaseNotes();
       byId('title-guide').onclick=()=>this.ui.firstDayFilm();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
