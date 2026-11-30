@@ -650,6 +650,17 @@
     const h = office ? 3.11 : type === 'brick' ? 5.60 : 2.74;
     const wall = lot.wallTone ? c(lot.wallTone) : lot.id === 'range' ? [.94,.88,.78] : lot.id === 'hoyt' ? [.51,.63,.66] : office ? [.58,.64,.64] : brick ? [.97,.90,.85] : cabin ? [.86,.68,.48] : [.80,.88,.76];
     const material = brick ? M.brick : cabin ? M.cedar : M.siding;
+    if(lot.category){
+      const front=-d/2,metal=c('#434d54');
+      if(['Duplex','Townhouse','Condo'].includes(lot.category)){
+        const units=lot.category==='Duplex'?2:lot.category==='Condo'?5:3;
+        for(let unit=0;unit<units;unit++)mesh.box(1.55+unit*.25,1.14,front-.17,.20,.25,.11,metal,M.paint);
+      }else if(lot.category==='Vacant land'){
+        for(const x of [-w*.72,w*.72])for(const z of [-d*.72,d*.72]){mesh.box(x,0,z,.07,.85,.07,c('#85765e'),M.oak);mesh.box(x,.65,z,.27,.16,.04,c('#ed8648'));}
+      }else if(lot.category==='Commercial storefront'){
+        mesh.box(-w*.43,2.2,front-.9,w*.86,.18,.92,c('#597e71'),M.cloth);
+      }
+    }
     const width = office ? 1.62 : 2.12;
     const wallDepth = .21;
     const front = -d / 2;

@@ -1076,7 +1076,7 @@
         compChart='<figure class="comp-chart"><figcaption>Local comparable sales</figcaption>'+benchmarks.map(([name,value])=>'<div><span>'+name+'</span><meter min="0" max="'+ceiling+'" value="'+value+'"></meter><b>'+money(Math.round(value))+'</b></div>').join('')+'</figure>';
       }
       const html = '<div class="message"><span class="contact">'+escape(f.contact)+'</span><h3>'+escape(site.name)+
-        '</h3><p>'+escape(site.town+' · '+site.road.segment.name+' · '+f.beds)+'</p>'+photo+
+        '</h3><p>'+escape(site.town+' · '+site.road.segment.name+' · '+(f.category?f.category+' · ':'')+(f.category==='Vacant land'?'Survey office & marked parcel':f.beds))+'</p>'+photo+
         '<p>'+escape(f.intake)+'</p><small>'+f.notes.length+' walkthrough observations · about '+(f.notes.length*2)+' minutes</small></div>'+
         '<dl class="details">'+details.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+
         '</dl>'+compChart+(career.recentTrust.has(r)?'<p class="detail">'+escape(career.recentTrust.get(r))+'</p>':'')+extra+this.actions(actions);
