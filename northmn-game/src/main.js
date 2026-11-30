@@ -1951,6 +1951,14 @@
         this.world.updateWildlife(this.car,dt,this.driving);
         this.world.updateVisitor(this.career,this.player,this.driving,dt);
         this.clearObjectiveSpace(dt);
+        const leader=this.world.visitor;
+        if(leader?.leading && this.career.record.stage==='tour'){
+          const next=this.tourRoute()?.note;
+          if(next && leader.lastDirection!==next[0]){
+            leader.lastDirection=next[0];
+            this.ui.visitorLine(leader,next[0]==='roof'?'The roof is visible from the front yard. Come this way.':'This way. Let’s take a look at '+next[1].toLowerCase()+'.');
+          }
+        }
         this.showingReminders();
         const due=this.propertyAppointment(),r=this.career.record;
         if (due && this.career.state.minute>=due && r.promptedAppointment!==due && !this.ui.panel) {
