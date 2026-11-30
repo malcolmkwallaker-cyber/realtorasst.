@@ -1182,7 +1182,7 @@
           career.title();
           g.changed('Closing scheduled for '+time(r.closeAt,true)+'.');
           this.phone('deal');
-        },true)]:[]),button('Back to work',() => this.close())],speaker);
+        },true),button('Schedule one day later · more buyer preparation',()=>{if(career.title(true)){g.changed('Later closing booked for '+time(r.closeAt,true));this.phone('deal');}})]:[]),button('Back to work',() => this.close())],speaker);
       } else if (r.stage === 'sign') {
         this.closingTable(speaker);
       } else {

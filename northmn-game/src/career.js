@@ -1136,12 +1136,14 @@
       this.addTime(key==='insurance'?Math.max(1,(this.perk.titleTime??31)-20):10);return true;
     }
 
-    title() {
+    title(later=false) {
       const r = this.record;
       if (r.stage!=='title' || !['title','financing','insurance'].every(k=>r.clearance?.includes(k))) return false;
       r.stage = 'sign';
       const today = this.day.index*DAY+(this.perk.closeEarlier ? 14 : 15)*60;
       r.closeAt = this.state.minute+20 <= today ? today : this.nextWorkday+2*60;
+      if(later)r.closeAt+=DAY;
+      r.closingPreference=later?'Extra preparation day for the buyer':'Earliest available slot for the seller';
       this.day.titles++;
       return true;
     }
