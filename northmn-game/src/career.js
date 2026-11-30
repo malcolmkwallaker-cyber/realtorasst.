@@ -1216,6 +1216,7 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.brief?.title==='Contingent buyer')this.record.homeSaleDue=this.state.minute+12*DAY;
       if(this.file.loan && this.file.loan!=='Cash')this.record.preapprovalUntil=this.state.minute+30*DAY;
       if(this.file.brief?.days)this.record.moveDeadline=this.state.minute+this.file.brief.days*DAY;
       this.record.fit=this.homeFit(this.file.id);
