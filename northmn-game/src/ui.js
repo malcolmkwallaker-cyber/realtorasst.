@@ -487,6 +487,16 @@
           break;
         }
       }
+      const closing=ND.files.find(f=>{
+        const r=state.files[f.id];return r.stage==='sign' && !r.morningCall && Math.floor(r.closeAt/1440)===career.day.index && state.minute%1440<720;
+      });
+      if(tab==='inbox' && closing){
+        const record=state.files[closing.id];html+='<section class="day-brief"><strong>'+escape(closing.client)+' called before closing</strong><p>“Do I have everything for the table?”</p>'+this.actions([button('Return closing-day call',()=>{})],actions.length)+'</section>';
+        actions.push(button('Return closing-day call',()=>{
+          if(record.morningCall)return;record.morningCall=true;career.trust(2,'You reassured the client on closing morning.',record);
+          g.changed('You confirmed the appointment, ID and settlement paperwork. +2 trust.');this.phone('inbox');
+        }));
+      }
       if(tab==='inbox' && career.state.minute%1440<540 && !career.day.morningPrep) html+='<p class="day-brief">Before 9 AM · Open Ledger for today’s client preparation.</p>';
       const hint = this.firstOpen('phone') ? '<p class="day-brief">Use Inbox to pick a client, Deal to book or negotiate, Team to call, and Ledger to check earnings.</p>' : '';
       if(tab==='inbox' && career.event.id==='snow'){
