@@ -26,6 +26,10 @@
     marker('golf-eagle','golf','Eagle Ridge · 3-hole game',green||coleraine,'Coleraine');
     marker('range-lanes','bowling','Range Lanes · bowling',g.world.townStops.Hibbing,'Hibbing');
     marker('darts-office','darts','Office breakroom darts',ND.toWorld(g.world.features.office,-3.4,2.7),'Grand Rapids');
+    const office=g.world.features.office;
+    marker('coffee-order','coffee','Coffee run · office order',office.deskApproach,'Grand Rapids',{step:'order'});
+    const cafe=g.geo.nearest(office.x+145,office.z+76,250,s=>s.a.component===g.geo.network);
+    if(cafe)marker('coffee-counter','coffee','Pick up coffee',cafe,'Grand Rapids',{step:'collect'});
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -89,6 +93,15 @@
     }
     if(stop.activity==='darts'){
       sport(ui,'Three darts',score=>{c.state.ledger.push({kind:'darts',score,label:'Breakroom darts',amount:0,day:c.state.minute});g.changed();ui.dialog('Darts score',[score+' / 30 · Closest to the bullseye scores ten.'],[ND.button('Back to the office',()=>ui.close())]);});return;
+    }
+    if(stop.activity==='coffee'){
+      const r=c.day;
+      if(r.coffeeRun==='done'){ui.notice('Today’s order is complete.');return;}
+      if(stop.step==='order' && !r.coffeeRun){r.coffeeRun='ordered';r.coffeeUntil=c.state.minute+10;g.changed('Coffee order · 10 game minutes to return');g.setGPS('coffee-counter',true);return;}
+      if(r.coffeeRun && c.state.minute>r.coffeeUntil){delete r.coffeeRun;g.changed('The order expired. Start a fresh run at the office.');return;}
+      if(stop.step==='collect' && r.coffeeRun==='ordered'){r.coffeeRun='carrying';g.changed('Coffee picked up');g.setGPS('coffee-order',true);return;}
+      if(stop.step==='order' && r.coffeeRun==='carrying'){r.coffeeRun='done';c.state.ledger.push({kind:'coffee-run',label:'Office coffee delivery',morale:3,amount:0,day:c.state.minute});g.changed('Coffee delivered · +3 morale');return;}
+      ui.notice('Check your marked coffee stop.');return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
