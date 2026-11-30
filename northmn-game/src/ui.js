@@ -73,6 +73,13 @@
       return true;
     }
 
+    detailTip(id,text){
+      if(!this.firstOpen('tip-'+id))return;
+      const box=document.createElement('aside'),dismiss=document.createElement('button');
+      box.className='day-brief';dismiss.type='button';dismiss.textContent='Dismiss tip';dismiss.onclick=()=>box.remove();
+      box.append(document.createTextNode(text+' '),dismiss);this.content.prepend(box);
+    }
+
     parentView(){
       const kind=this.panel,title=byId('window-title').textContent;
       if(kind==='phone'){const tab=this.content.querySelector('[aria-current=true]')?.dataset.tab||'inbox';return ()=>this.phone(tab);}
@@ -437,6 +444,8 @@
       const bindings=Object.fromEntries(g.keyMap().map(row=>[row.code,row.binding]));
       const shortcuts=[['KeyP','Close'],['Tab','Deal'],['KeyL','Ledger'],['KeyI','Inbox'],['KeyT','Team']].map(([key,label])=>escape(bindings[key])+' '+label).join(' · ');
       this.show('Phone','phone',nav+hint+html+'<small class="phone-shortcuts">'+shortcuts+'</small>');
+      const phoneTips={deal:'Use this tab to book, review your price, and continue the active file.',team:'Pick a teammate to see their role and contact options.',ledger:'Compare your payout, trust history and spending here.'};
+      if(phoneTips[tab])this.detailTip(tab,phoneTips[tab]);
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
         item.onclick = () => this.phone(item.dataset.tab);
       });
@@ -1677,6 +1686,7 @@
       slider('walkPace','Walking pace (%)',65,135,100);
       slider('viewAngle','Field of view (degrees)',60,90,75);
       slider('sensitivity','Mouse sensitivity',1,10,5);
+      this.detailTip('graphics','Change one setting at a time and compare the live frame rate.');
       const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
       this.content.prepend(readout);
       this.graphicsPoll=setInterval(()=>{if(!readout.isConnected){clearInterval(this.graphicsPoll);return;}readout.textContent=metrics();},600);
@@ -1920,6 +1930,7 @@
       }
       actions.push(button('Back to saves',()=>this.saveSlots()));
       this.show('Cloud saves','cloud',form+'<p role="status" id="cloud-status">'+escape(cloud.state)+'</p>'+this.actions(actions));this.listen(actions);
+      this.detailTip('cloud','Keep your recovery code private. Use the separate viewer link to share a live game.');
       if(!a && location.protocol.startsWith('http'))byId('cloud-host').value=location.origin;
     }
 
