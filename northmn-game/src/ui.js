@@ -1162,6 +1162,9 @@
         g.scenicPhoto({id:'rank-'+g.career.rankIndex,name:s.promotions.at(-1).title+' promotion',closing:true});
         this.dialog('Office promotion',[g.career.role('liz')+' calls the team together.','Congratulations on earning '+s.promotions.at(-1).title+'.',s.promotions.at(-1).unlock],[button('Back to work',()=>this.close())],'liz');
       }));
+      const week=Math.floor(g.career.day.index/7),board=g.career.rivalSales(week*7,(week+1)*7);
+      stats.push(['Weekly offices after this closing','North Desk '+board.office.closings+' · '+money(board.office.volume)+' / Split Pine '+board.pines.closings+' · '+money(board.pines.volume)]);
+      actions.push(button('Live office standings',()=>this.rivalBoard()));
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
