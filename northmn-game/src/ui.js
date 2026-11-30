@@ -3169,7 +3169,7 @@
           try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.mapRoute();this.mapPlaces();
         };el.append(favorite);
         const list=document.createElement('p'),town=selected.id;
-        const local=ND.files.filter(f=>g.world.features[f.id]?.town===town && !['lost','closed'].includes(g.career.state.files[f.id]?.stage));
+        const local=ND.files.filter(f=>g.world.features[f.id]?.town===town && !['upcoming','lost','closed'].includes(g.career.state.files[f.id]?.stage));
         list.textContent=local.length?'Listings in '+town+' · '+local.map(f=>g.world.features[f.id].name).join(', '):'No active listings in '+town+' today.';el.append(list);
       }
       const record=g.career.state.files[selected.id];
