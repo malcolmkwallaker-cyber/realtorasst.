@@ -962,6 +962,10 @@
       const r = this.record;
       if (r.stage!=='offer' || f.side==='seller' || !Number.isInteger(price) || price < f.low - 40000 || price > f.limit ||
         ![0,1500,3000].includes(credit)) return { result:'invalid' };
+      if(r.competition && !r.competition.responded){
+        if(price-credit<r.competition.amount)return {result:'outbid',amount:r.competition.amount};
+        r.competition.responded=true;
+      }
       delete r.counterCredit;
       r.attempt++;
       this.day.offers++;

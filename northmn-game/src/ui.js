@@ -700,6 +700,15 @@
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
           '<option value="3000">$3,000</option></select></label>'+
           '<p class="form-error" role="status" hidden></p><div class="actions"><button class="primary" type="submit">Submit offer</button></div></form>';
+        if(r.competition && !r.competition.responded){
+          for(const [label,increment] of [['Match the competing bid',0],['Beat it by $500',500]]){
+            const value=r.competition.amount+increment;if(value>f.limit)continue;
+            actions.push(button(label+' · '+money(value),()=>{
+              const form=this.content.querySelector('#offer-form');form.elements.price.value=value;form.elements.credit.value='0';
+              form.dispatchEvent(new Event('input',{bubbles:true}));form.elements.price.focus();
+            }));
+          }
+        }
         if (career.event.id==='bidding') extra='<p class="detail">'+escape(career.event.detail)+'</p>'+extra;
         if (r.round) {
           extra += '<p class="detail">Round '+(Math.min(r.round,3)+(r.final?0:1))+' of 3. The seller is at '+money(r.counter)+
@@ -777,9 +786,9 @@
       const g = this.game;
       g.career.record.offerTerm=data.get('term');
       const result = g.career.offer(Number(data.get('price')),Number(data.get('credit')));
-      if (result.result === 'invalid') {
+      if (result.result === 'invalid' || result.result==='outbid') {
         const error = form.querySelector('.form-error');
-        error.textContent = 'Check the offer price and the buyer’s approved limit.';
+        error.textContent = result.result==='outbid'?'The seller has a competing net offer of '+money(result.amount)+'. Match it, improve it, or walk away.':'Check the offer price and the buyer’s approved limit.';
         error.hidden = false;
         return;
       }
