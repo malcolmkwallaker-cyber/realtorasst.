@@ -564,7 +564,7 @@
           if(recruited.length)html+='<p>Recruited pipeline · '+recruited.length+' unplaced referrals · '+money(recruited.reduce((v,l)=>v+l.pipeline,0))+' potential volume.</p>';
           const review=state.ledger.find(l=>l.kind==='quarter-target' && !l.discussed && l.volume<l.target*.65);
           if(review)actions.push(button('Meet the broker about last quarter',()=>{review.discussed=true;g.changed();
-            this.dialog('Quarterly broker check-in',['“We finished well short of the target. Let’s look at what was in the pipeline.”','Closed volume '+money(review.volume)+' of '+money(review.target)+'.'],[button('Review the pipeline',()=>this.phone('inbox'))],'liz');
+            this.dialog('Quarterly broker check-in',['“We finished well short of the target. Let’s look at what was in the pipeline.”','Closed volume '+money(review.volume)+' of '+money(review.target)+'.',career.sphere.length?'Call one of your past clients this week and book a second file while it matures.':'Take a second inquiry before the current inspection. Have Liz cover the earlier showing if they overlap.','This meeting has no cash or trust penalty.'],[button('Review the pipeline',()=>this.phone('inbox'))],'liz');
           }));
           const applicant=state.ledger.find(l=>l.kind==='rival-recruit' && !l.decided);
           if(applicant)actions.push(button('Interview '+ND.splitPine.find(p=>p.id===applicant.agent).name,()=>this.recruitRival(applicant)));
