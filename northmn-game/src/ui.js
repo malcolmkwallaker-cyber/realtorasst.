@@ -1816,6 +1816,19 @@
       }),button('Call back later',()=>this.phone('deal'))]);
     }
 
+    openHouseGuests(){
+      const g=this.game,c=g.career,r=c.record;
+      if(!r.ask || r.openHouse)return this.sellerRoom();
+      const guests=['Cam','Sid','Lou'],index=r.openHouseCount||0;
+      if(index>=guests.length){
+        r.openHouse=true;c.addTime(15);
+        const indication=Math.min(c.file.limit,Math.round(r.ask*.986/250)*250);r.openHouseOffer=indication;
+        if(r.stage==='market' && indication>r.incoming){r.incoming=indication;r.log.push({by:'buyer',kind:'open house',amount:indication});}
+        g.changed('Open-house visitors offered '+money(indication)+'.');this.sellerRoom();return;
+      }
+      this.dialog('Open house · visitor '+(index+1)+' of 3',[guests[index]+' is at the door.'],[button('Greet '+guests[index]+' and show the home',()=>{if((r.openHouseCount||0)!==index)return;r.openHouseCount=index+1;this.openHouseGuests();})]);
+    }
+
     stageRooms(){
       const g=this.game,c=g.career,r=c.record,rooms=['Living room','Bedroom','Kitchen'];
       if(!r.staged)return this.sellerRoom();
@@ -1833,7 +1846,7 @@
       if(!r.staged)actions.push(button('Stage the listing · $150',()=>{if(r.staged)return;if(c.state.cash<150){this.notice('Staging costs $150.');return;}
         c.state.cash-=150;c.state.ledger.push({kind:'staging',label:'Listing staging · '+c.file.client,amount:-150,day:c.state.minute});r.staged=true;r.stagingMoves=[];c.addTime(10);g.changed('Staging kit delivered.');this.stageRooms();}));
       if(r.staged && (r.stagingMoves?.length||0)<3)actions.push(button('Finish staging the rooms',()=>this.stageRooms()));
-      if(r.ask && !r.openHouse)actions.push(button('Hold open house',()=>{r.openHouse=true;c.addTime(15);g.changed('Visitors toured your listing.');this.sellerRoom();}));
+      if(r.ask && !r.openHouse)actions.push(button('Hold open house',()=>this.openHouseGuests()));
       this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Agent commission · '+(c.file.fee*.70*100).toFixed(2)+'% of sale price before any bonuses.','Staging · '+(r.staged?((r.stagingMoves||[]).filter((k,i)=>k===i).length/3*5).toFixed(1)+'% offer improvement':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
     }
 
