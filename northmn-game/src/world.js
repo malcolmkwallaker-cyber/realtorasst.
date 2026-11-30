@@ -851,6 +851,19 @@
       return this.level.site.y+(this.level.name==='Attic'?3.15:-3.15);
     }
 
+    drawCutaway(site,player,seconds){
+      const render=this.renderer,y=this.level?this.levelFloor():site.y;
+      if(!site.cutaway){
+        const m=new Mesh();m.floor(-site.w/2,0,-site.d/2,site.w,site.d,color('#a68a6b'),M.oak);
+        for(const side of [-1,1]){m.box(side*site.w/2,.01,-site.d/2,.11,.17,site.d,color('#b4b7a7'));m.box(-site.w/2,.01,side*site.d/2,site.w,.17,.11,color('#b4b7a7'));}
+        site.cutaway=render.upload(m);
+      }
+      render.draw(site.cutaway,site.x,y,site.z,site.yaw);
+      const house=this.fixedMeshes.find(m=>m.id===site.id);
+      if(!this.level && house?.interior)render.draw(house.interior);
+      render.draw(this.actor(player.agent,player.walking?1:0,ND.agents[player.agent],'',seconds),player.x,this.height(player.x,player.z),player.z,player.yaw);
+    }
+
     drawLevel(player,seconds,showPlayer){
       const {site,name}=this.level;
       this.levelMeshes??=new Map();

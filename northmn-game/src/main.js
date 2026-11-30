@@ -673,7 +673,7 @@
     toggleView() {
       if (this.driving) this.driveCamera = (this.driveCamera + 1) % 2;
       else {
-        this.walkCamera=this.walkCamera===1?0:1;
+        this.walkCamera=this.tourRoute()?(this.walkCamera===1?0:this.walkCamera===0?2:1):(this.walkCamera===1?0:1);
         this.closeWalkView=false;
       }
       this.player.pitch = this.driving || this.walkCamera ? -.08 : 0;
@@ -1638,6 +1638,11 @@
         }
         this.roofDrone=false;
       }
+      const plan=this.walkCamera===2 && !this.driving && this.tourRoute();
+      if(plan){
+        const y=this.world.level?this.world.levelFloor():plan.site.y;
+        return ND.frame([plan.site.x,y+Math.max(plan.site.w,plan.site.d)*1.24,plan.site.z],0,-Math.PI/2+.001,aspect,Math.PI/2.55);
+      }
       let ground = this.world.height(p.x,p.z);
       const eased = this.cameraY ?? ground;
       this.cameraY = mix(eased,ground,Math.min(1,dt*11));
@@ -2095,7 +2100,8 @@
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
-        if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
+        if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
+        else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
         else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
