@@ -493,6 +493,7 @@
       }
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.mystery && r.stage==='tour' && !r.revealed){r.revealed=true;this.trustUpdates.push(file.client+' is the morning host on Northland radio. They chose a private showing.');}
         const incident=r.incident;
         if(incident?.stage==='waiting' && ((incident.type==='pipe' && r.stage==='tour')||(incident.type==='cold' && r.stage==='sign' && s.minute>=Math.floor(r.closeAt/DAY)*DAY-6*60)||(incident.type==='bid' && r.stage==='offer'))){
           incident.stage='open';incident.at=s.minute;this.trustUpdates.push(file.client+' called about '+({pipe:'a burst pipe',cold:'closing worries',bid:'a competing offer'})[incident.type]+'. Open the Deal tab.');
@@ -1256,6 +1257,7 @@
       if(this.file.brief?.title==='Contingent buyer')this.record.homeSaleDue=this.state.minute+12*DAY;
       if(this.file.loan && this.file.loan!=='Cash')this.record.preapprovalUntil=this.state.minute+30*DAY;
       if(this.file.brief?.days)this.record.moveDeadline=this.state.minute+this.file.brief.days*DAY;
+      if(this.file.brief?.title==='Private appointment')this.record.mystery=true;
       this.record.fit=this.homeFit(this.file.id);
       if(this.file.side!=='seller')this.trustUpdates.push(this.file.client+' · '+this.record.fit+'/5 fit for '+this.clientPriority().toLowerCase()+'.');
       this.record.stage = 'schedule';

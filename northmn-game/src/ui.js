@@ -1066,6 +1066,7 @@
         const match=Math.min(f.limit,f.reserve+1500),delta=career.offerTrust(match,0);
         extra+='<p>Match price '+money(match)+' · Projected commission '+money(career.payout(match,r.trust,f,r).commission)+' · Contract trust '+(delta>0?'+':'')+delta+'.</p>';
       }
+      if(r.revealed)extra+='<p>Client introduction · '+escape(f.client)+', Northland morning radio host.</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
