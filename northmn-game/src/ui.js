@@ -1933,7 +1933,7 @@
     }
 
     pause() {
-      const g = this.game;
+      const g = this.game;g.clockWasActive=false;g.keys.clear();
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Back to work',() => this.close(),true),
