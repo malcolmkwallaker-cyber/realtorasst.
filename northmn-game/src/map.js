@@ -42,9 +42,10 @@
       const onScreen = (p,pad=16) => x(p.x) > -pad && x(p.x) < w+pad && z(p.z) > -pad && z(p.z) < h+pad;
       const mini = view.mini;
       if(mini && view.room) {
-        const room=view.room,scale=Math.min((w-24)/room.w,(h-24)/room.d);
+        const room=view.room,c=Math.abs(Math.cos(room.yaw)),s=Math.abs(Math.sin(room.yaw));
+        const scale=Math.min((w-32)/(room.w*c+(room.d+9)*s),(h-32)/(room.w*s+(room.d+9)*c));
         const [px,pz]=ND.local(room,view.player.x,view.player.z);
-        ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);
+        ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.rotate(room.yaw);
         ctx.fillStyle='#425650';ctx.fillRect(-room.w/2,-room.d/2,room.w,room.d);
         ctx.strokeStyle='#e6e1c6';ctx.lineWidth=2/scale;ctx.strokeRect(-room.w/2,-room.d/2,room.w,room.d);
         const hall=room.hallX||0,partition=room.id==='office'?1.26:room.partitionZ;
@@ -53,7 +54,7 @@
         ctx.fillStyle='#ffcb82';ctx.fillRect(-.67,-room.d/2-.12,1.34,.25);
         ctx.translate(px,pz);ctx.rotate(view.player.yaw-room.yaw);
         ctx.beginPath();ctx.moveTo(0,-.68);ctx.lineTo(.44,.50);ctx.lineTo(0,.30);ctx.lineTo(-.44,.50);ctx.closePath();ctx.fillStyle='#fff6d5';ctx.fill();
-        ctx.restore();ctx.fillStyle='#edf1df';ctx.font='bold 10px system-ui';ctx.fillText('Floor plan',6,11);return;
+        ctx.restore();ctx.fillStyle='#edf1df';ctx.font='bold 10px system-ui';ctx.fillText('Floor plan',6,13);ctx.fillText('↑ N',w-27,13);return;
       }
       const trace = (points, close = false) => {
         ctx.moveTo(x(points[0]),z(points[1]));
