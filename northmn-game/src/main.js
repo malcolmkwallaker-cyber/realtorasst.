@@ -427,7 +427,7 @@
       this.updateHUD(true);
       if(showResult && slalom){
         const prize=passed===6?25:0,c=this.career;
-        if(passed)c.roadCoins(passed,'Snow slalom gates');
+        if(passed){c.roadCoins(passed,'Snow slalom gates');c.state.ledger.push({kind:'arcade-tickets',label:'Snow slalom tickets',tickets:passed,amount:0,day:c.state.minute});}
         if(prize){c.state.cash+=prize;c.state.ledger.push({kind:'slalom',label:'Snow slalom · '+difficulty,item:passed,amount:prize,day:c.state.minute});}
         this.changed();this.ui.dialog('Snow slalom result',[passed+' of 6 gates · '+passed+' road coins · '+money(prize)+' prize.'],[button('Race again',()=>this.startTag(true,true,difficulty),true),button('Back to work',()=>this.ui.close())]);
       }else if (showResult && snow)this.ui.courseResult(hops);
