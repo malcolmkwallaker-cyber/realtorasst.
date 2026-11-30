@@ -3326,6 +3326,7 @@
         }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button('Quiet office · '+(g.sound.quietOffice?'On':'Off'),()=>{g.sound.quietOffice=!g.sound.quietOffice;try{localStorage.setItem('north-desk-quiet-office',g.sound.quietOffice?'1':'0');}catch{}this.pause();}),
+        button('Preview soundtrack',()=>{g.sound.open();g.sound.selectTrack('office');this.notice('North Desk · Office morning theme');}),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
