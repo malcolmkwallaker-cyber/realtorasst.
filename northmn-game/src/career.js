@@ -1487,6 +1487,23 @@
       return {closed:this.totalClosed,volume:this.state.volume||0,trust:entries.length?Math.round(entries.reduce((sum,l)=>sum+l.trust,0)/entries.length):null,best:priced.sort((a,b)=>b.price-a.price)[0],longest};
     }
 
+    stockMarket(week=Math.floor(this.day.index/7)){
+      const companies=[['mill','Range Timber',42],['marine','Pokegama Marine',28],['freight','North Shore Freight',65]];
+      return companies.map(([id,name,base],i)=>{
+        const quote=w=>Math.max(5,Math.round(base*(.78+.42*ND.rng(this.state.seed^Math.imul(w+1,2654435761)^((i+1)*317))())));
+        const count=this.state.ledger.reduce((sum,l)=>l.kind==='stock-trade' && l.item===id?sum+l.shares:sum,0);
+        return {id,name,price:quote(week),prior:week?quote(week-1):base,count};
+      });
+    }
+
+    tradeStock(id,shares){
+      if(!Number.isSafeInteger(shares) || !shares)return false;
+      const stock=this.stockMarket().find(s=>s.id===id);
+      if(!stock || stock.count+shares<0 || shares>0 && stock.price*shares>this.state.cash)return false;
+      const amount=-stock.price*shares;this.state.cash+=amount;
+      this.state.ledger.push({kind:'stock-trade',item:id,label:(shares>0?'Buy ':'Sell ')+stock.name,shares,price:stock.price,amount,day:this.state.minute});return true;
+    }
+
     fundBalance(fund){
       return this.state.ledger.filter(l=>['fund-transfer','fund-interest'].includes(l.kind) && l.item===fund).reduce((sum,l)=>sum+(l.principal||0),0);
     }

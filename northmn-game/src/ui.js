@@ -457,11 +457,12 @@
             const visits=state.ledger.filter(l=>l.kind==='delivery' && l.amount===0 && Math.floor(l.day/(1440*30))===Math.floor(career.day.index/30)).length;
             html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
           }
+          actions.push(button('Northland paper market',()=>this.stockMarket()));
           const invested=career.fundBalance('investment');
           html+='<p>Investment balance · '+money(invested)+' · 5% game interest each month.</p>';
           if(invested>0)actions.push(button('Withdraw investment · '+money(invested),()=>{career.transferFund('investment',-invested);g.changed();this.phone('ledger');}));
           const pending=career.pendingPayouts();
-          html+='<p>Projected net worth · '+money(state.cash+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
+          html+='<p>Projected net worth · '+money(state.cash+career.stockMarket().reduce((v,s)=>v+s.count*s.price,0)+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
           html += '<h3>'+money(state.cash)+'</h3><p>'+career.totalClosed+' closing'+(career.totalClosed===1?'':'s')+' · '+money(state.volume||0)+' sold · '+
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
@@ -1907,6 +1908,16 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    stockMarket(){
+      const g=this.game,c=g.career,quotes=c.stockMarket(),actions=[];
+      for(const s of quotes)for(const shares of [1,-1]){
+        if(shares<0 && !s.count)continue;
+        actions.push(button((shares>0?'Buy ':'Sell ')+s.name+' · '+money(s.price),()=>{const ok=c.tradeStock(s.id,shares);g.changed(ok?'Trade recorded.':'Insufficient cash or shares.');this.stockMarket();}));
+      }
+      actions.push(button('Hold · back to Ledger',()=>this.phone('ledger')));
+      this.dialog('Northland paper market',quotes.map(s=>s.name+' · '+money(s.price)+' per share · '+s.count+' owned.'),actions);
     }
 
     monthlyRankings(){
