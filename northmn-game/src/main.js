@@ -1374,7 +1374,15 @@
       const goal = this.goal();
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
-      const go=byId('walk-marker');go.hidden=!this.tourRoute();go.textContent=this.autoTour?'Stop walking':'Go to marker';
+      const guide=this.tourRoute(),bearing=byId('walk-bearing');
+      bearing.hidden=!guide;
+      if(guide){
+        const toward=guide.path.findLast(q=>distance(p,q)<2.4 && this.world.clearPath(p,q,.30)) || guide.path[0];
+        const octant=toward?Math.round((direction(p,toward)-p.yaw)/(Math.PI/4)):0;
+        const meters=guide.path.reduce((sum,q,i)=>sum+distance(q,i?guide.path[i-1]:p),0);
+        bearing.textContent=(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
+      }
+      const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
       const gauge=byId('speedometer').querySelector('.tank-gauge');
