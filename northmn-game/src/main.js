@@ -599,7 +599,8 @@
         this.captureLook();
       });
       window.addEventListener('pointerup',()=>{drag=null;});
-      canvas.onpointercancel = canvas.onpointerup = canvas.onlostpointercapture = () => { drag = null; };
+      canvas.onpointercancel = canvas.onpointerup = () => { drag = null; };
+      window.addEventListener('pointermove',e=>{if(drag && e.pointerType==='mouse' && !e.buttons)drag=null;});
 
       document.addEventListener('pointerlockchange',() => {
         drag = null;
