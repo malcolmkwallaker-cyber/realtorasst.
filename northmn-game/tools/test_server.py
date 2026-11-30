@@ -49,6 +49,17 @@ class MultiplayerHTTP(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_referrals(self):
+        host=self.api("POST","profile",body={})[1]["key"]
+        code=self.api("POST","invite",host,{})[1]["code"]
+        for _ in range(5):
+            guest=self.api("POST","profile",body={})[1]["key"]
+            for _ in range(2):
+                self.assertEqual(self.api("POST","invite",guest,{"accept":code})[0],200)
+        result=self.api("POST","invite",host,{})[1]
+        self.assertEqual(result["joined"],5)
+        self.assertTrue(result["badge"])
+
     def test_cross_browser_and_restart(self):
         owner = self.api("POST", "profile", body={})[1]["key"]
         other = self.api("POST", "profile", body={})[1]["key"]

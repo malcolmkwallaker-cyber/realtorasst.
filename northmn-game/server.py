@@ -32,6 +32,8 @@ def initialize(path):
             owner TEXT PRIMARY KEY, rev INTEGER NOT NULL DEFAULT 0, save TEXT,
             viewer TEXT UNIQUE, live TEXT, updated INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS invites (owner TEXT PRIMARY KEY, public_code TEXT UNIQUE NOT NULL);
+        CREATE TABLE IF NOT EXISTS joins (guest TEXT PRIMARY KEY, inviter TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS ratings (
             player TEXT NOT NULL, build TEXT NOT NULL, stars INTEGER NOT NULL, PRIMARY KEY(player,build)
         );
@@ -160,6 +162,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
         row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
         if not row:raise RequestError(403,'Unknown recovery code.')
+        if route=='/api/invite' and method=='POST':
+            body=self.payload()
+            code=secrets.token_hex(12)
+            db.execute('INSERT OR IGNORE INTO invites(owner,public_code) VALUES(?,?)',(key,code))
+            if 'accept' in body:
+                candidate=body['accept']
+                if not isinstance(candidate,str) or len(candidate)!=24:raise RequestError(400,'Invalid invitation.')
+                inviter=db.execute('SELECT owner FROM invites WHERE public_code=?',(candidate,)).fetchone()
+                if not inviter or inviter[0]==key:raise RequestError(400,'Use an invitation from another player on this host.')
+                db.execute('INSERT OR IGNORE INTO joins(guest,inviter) VALUES(?,?)',(key,inviter[0]))
+            db.commit()
+            code=db.execute('SELECT public_code FROM invites WHERE owner=?',(key,)).fetchone()[0]
+            count=db.execute('SELECT count(*) FROM joins WHERE inviter=?',(key,)).fetchone()[0]
+            return self.respond(200,{'code':code,'joined':count,'badge':count>=5})
         if route=='/api/rating' and method=='POST':
             body=self.payload();build=body.get('build','');stars=body.get('stars')
             if not isinstance(build,str) or not 1<=len(build)<=64 or type(stars) is not int or not 1<=stars<=5:

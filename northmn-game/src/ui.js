@@ -2899,7 +2899,8 @@
     async friendInvite(){
       const g=this.game,url=new URL(location.href);url.search='';url.hash='';
       if(!['https:','http:'].includes(url.protocol)){this.notice('Open the hosted game to share a playable link.');return;}
-      try{await navigator.clipboard.writeText(url.href);this.notice('Game invitation copied.');}catch{this.dialog('Game invitation',[url.href],[button('Done',()=>this.close())]);}
+      let detail='';if(g.cloud.account){try{const invite=await g.cloud.request(g.cloud.account,'invite','POST',{});url.searchParams.set('invite',invite.code);detail=' · '+invite.joined+' friends joined'+(invite.badge?' · Five friends badge':'');}catch(e){this.notice(e.message);return;}}
+      try{await navigator.clipboard.writeText(url.href);this.notice('Game invitation copied.'+detail);}catch{this.dialog('Game invitation',[url.href],[button('Done',()=>this.close())]);}
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
@@ -3409,6 +3410,7 @@
         button('Report a bug',()=>this.bugReport()),
         button('Patch notes',()=>this.releaseNotes()),
         button('Refer a friend',()=>this.friendInvite()),
+        ...(g.cloud.account && /^[a-f0-9]{24}$/.test(new URL(location.href).searchParams.get('invite')||'')?[button('Accept friend invitation on this server',async()=>{try{await g.cloud.request(g.cloud.account,'invite','POST',{accept:new URL(location.href).searchParams.get('invite')});this.notice('Invitation recorded on this game host.');}catch(e){this.notice(e.message);}})]:[]),
         button('Tips log',()=>this.tipLog()),
         button('Give playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
