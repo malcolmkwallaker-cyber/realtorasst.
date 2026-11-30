@@ -972,6 +972,7 @@
         if(price-credit<r.competition.amount)return {result:'outbid',amount:r.competition.amount};
         r.competition.responded=true;
       }
+      if(r.offerTerm==='Personal letter' && !r.letterEarned){this.trust(1,'You included your buyer’s personal note.');r.letterEarned=true;}
       delete r.counterCredit;
       r.attempt++;
       this.day.offers++;

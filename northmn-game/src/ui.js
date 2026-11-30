@@ -698,6 +698,7 @@
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
           '<label>Proposed term<select name="term"><option>Standard terms</option><option>Personal letter</option><option>Proof of funds</option><option>Quick close</option><option>Flexible closing date</option></select></label>'+
+          '<p class="detail">A personal letter costs $0 and adds 1 trust once. Proof of funds helps an investor. A quick or flexible closing makes a relocating seller more willing to move on price.</p>'+
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
           '<option value="3000">$3,000</option></select></label>'+
           '<p class="form-error" role="status" hidden></p><div class="actions"><button class="primary" type="submit">Submit offer</button></div></form>';
