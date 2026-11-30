@@ -445,6 +445,7 @@
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}
             state.cash+=5;state.ledger.push({label:'Road coin exchange',amount:5,day:state.minute});g.changed('Road coins exchanged');this.phone('ledger');
           }),button('Back',()=>this.phone('ledger'))])));
+          if (state.tank<=25)actions.push(button('Route to fuel station',()=>g.setGPS('office-fuel',true)));
           if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost+7),() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);

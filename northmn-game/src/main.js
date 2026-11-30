@@ -933,6 +933,10 @@
           }
         }
       }
+      if(this.career.state.tank>25)this.fuelAlert=false;
+      if(this.career.state.tank<=25 && this.career.state.tank>0 && !this.fuelAlert){
+        this.fuelAlert=true;this.ui.notice('Fuel at or below 25% · open Phone → Ledger for the station or delivery.',6000);
+      }
       if (!usable && push && this.seconds > (this.warnedFuel || 0)) {
         this.warnedFuel = this.seconds+5;
         this.ui.notice('The tank is empty. Arrange fuel delivery from your phone ledger.');
