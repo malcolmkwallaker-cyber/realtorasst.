@@ -649,6 +649,12 @@
       const oldZ = p.z;
       if (dx && this.canWalk(p.x+dx,p.z)) p.x += dx;
       if (dz && this.canWalk(p.x,p.z+dz)) p.z += dz;
+      const visitor=this.world.visitor;
+      if(visitor && Math.hypot(p.x-visitor.x,p.z-visitor.z)<.65 && (dx || dz)){
+        const length=Math.hypot(dx,dz),side=Math.sign(dx*(p.z-visitor.z)-dz*(p.x-visitor.x))||1;
+        const x=p.x-dz/length*side*dt*.58,z=p.z+dx/length*side*dt*.58;
+        if(this.canWalk(x,z)){p.x=x;p.z=z;}
+      }
       const moved = Math.hypot(p.x-oldX,p.z-oldZ);
       p.walking = moved>.0001;
       p.walkVelocity=dt?moved/dt:0;
