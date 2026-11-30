@@ -416,6 +416,12 @@
 
     attach() {
       const canvas = this.canvas;
+      byId('minimap').oncontextmenu=event=>{
+        const plan=byId('minimap'),m=plan.planTransform,guide=this.tourRoute();if(!guide || !m)return;
+        event.preventDefault();const box=plan.getBoundingClientRect();
+        this.planPing={x:m.x+(event.clientX-box.left-box.width/2)/m.scale,z:m.z+(event.clientY-box.top-box.height/2)/m.scale,site:guide.site.id,level:this.world.level?.name};
+        this.frameDirty=true;
+      };
       byId('minimap').addEventListener('wheel',event=>{
         if(!this.tourRoute())return;
         event.preventDefault();this.planZoom=clamp((this.planZoom||1)*Math.exp(-event.deltaY*.002),.72,2.5);this.frameDirty=true;
@@ -2024,7 +2030,7 @@
             if(this.footprints.length>96)this.footprints.shift();
           }
           const layer=this.world.level,room=layer?{...tourGuide.site,w:6,d:6,partitionZ:-100}:tourGuide.site;
-          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room,footprints:this.footprints.filter(f=>f.level===layer?.name),parkedCar:!layer && !this.world.interiorAt(p.x,p.z)?this.car:null,furniture:layer?[]:this.world.mapFurniture(room),planZoom:this.planZoom||1,level:layer?.name,player:p,observations:layer?[]:observations});
+          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room,ping:this.planPing?.level===layer?.name?this.planPing:null,footprints:this.footprints.filter(f=>f.level===layer?.name),parkedCar:!layer && !this.world.interiorAt(p.x,p.z)?this.car:null,furniture:layer?[]:this.world.mapFurniture(room),planZoom:this.planZoom||1,level:layer?.name,player:p,observations:layer?[]:observations});
         }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);

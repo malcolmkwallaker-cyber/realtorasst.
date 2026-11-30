@@ -44,6 +44,7 @@
       if(mini && view.room) {
         const room=view.room,c=Math.abs(Math.cos(room.yaw)),s=Math.abs(Math.sin(room.yaw));
         const scale=(view.planZoom||1)*Math.min((w-32)/(room.w*c+(room.d+9)*s),(h-32)/(room.w*s+(room.d+9)*c));
+        canvas.planTransform={x:room.x,z:room.z,scale,width:w,height:h};
         const [px,pz]=ND.local(room,view.player.x,view.player.z);
         ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.rotate(room.yaw);
         ctx.fillStyle='#425650';ctx.fillRect(-room.w/2,-room.d/2,room.w,room.d);
@@ -74,6 +75,10 @@
           ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);
           if(stop.flagged){ctx.fillStyle='#cb5447';ctx.fillRect(5,-12,1.8,9);ctx.beginPath();ctx.moveTo(6,-12);ctx.lineTo(13,-10);ctx.lineTo(6,-8);ctx.fill();}
           ctx.restore();
+        }
+        if(view.ping){
+          const [x,z]=ND.local(room,view.ping.x,view.ping.z);ctx.save();ctx.translate(x,z);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
+          ctx.fillStyle='#83d4e1';ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(-5,-6);ctx.lineTo(0,-10);ctx.lineTo(5,-6);ctx.closePath();ctx.fill();ctx.restore();
         }
         if(view.parkedCar){
           const [cx,cz]=ND.local(room,view.parkedCar.x,view.parkedCar.z);
