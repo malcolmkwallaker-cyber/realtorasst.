@@ -14,8 +14,8 @@
           const t=(performance.now()-cast)/1000;
           if(t<bite || t>bite+3.5){ui.dialog('The fish slipped away',[t<bite?'You reeled in before the bite.':'The bite passed.'],[ND.button('Cast again',()=>play(ui,stop)),ND.button('Leave the shore',()=>ui.close())]);return;}
           const species=fish[Math.floor(Math.random()*fish.length)],length=8+Math.round(Math.random()*26);
-          c.state.ledger.push({kind:'fish-catch',fish:species,length,label:species,amount:0,day:c.state.minute});
-          g.changed('Caught a '+length+' inch '+species+'.');ui.dialog('Landed the fish',[length+' in · '+species],[ND.button('Cast again',()=>play(ui,stop)),ND.button('Leave the shore',()=>ui.close())]);
+          const prize=2+Math.floor(length/6);c.state.cash+=prize;c.state.ledger.push({kind:'fish-catch',fish:species,length,label:species,amount:prize,day:c.state.minute});g.pendingScenicPhoto={id:'fish-'+species+'-'+Math.floor(c.state.minute),name:species+' · '+length+' inches',evidence:false};g.frameDirty=true;
+          g.changed('Caught a '+length+' inch '+species+'.');ui.dialog('Landed the fish',[length+' in · '+species+' · '+ND.money(prize)+' prize'],[ND.button('Cast again',()=>play(ui,stop)),ND.button('Leave the shore',()=>ui.close())]);
         }),ND.button('Put away the rod',()=>ui.close())]);
         const copy=ui.content.querySelector('.dialog-copy p');setTimeout(()=>{if(copy?.isConnected){copy.textContent='The float dips. Reel in now!';g.sound.progress('reach');}},bite*1000);
       }),ND.button('Back to work',()=>ui.close())]);
