@@ -385,7 +385,7 @@
             const stage = showing?.state==='attended'?'Checked in':showing?.state==='missed' ? 'Missed · Rebook' : showing?.state==='late' ? 'Showing late' :
               showing?.state==='covered' ? career.role(r.coveredBy)+' covering' :
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
-            return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
+            return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+(r.quality?' · '+r.quality+'/5 stars':'')+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
           for(const move of state.ledger.filter(l=>l.kind==='moving-day' && state.minute>=l.day+365*1440)){
             html+='<article class="day-brief"><strong>One year later · '+escape(move.client)+'</strong><p>'+escape(move.trust>=75?'“A year in, this place still feels like home.”':'“We settled in. I wish we had talked through some of those repairs.”')+'</p></article>';

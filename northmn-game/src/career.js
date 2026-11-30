@@ -495,7 +495,9 @@
           next.contact=waiting.from+' · past client referral';next.intake=waiting.from+' recommended North Desk. '+next.intake;
         }
         applyDeal(file.id,s.deals[file.id]);
-        s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50 };
+        const campaign=s.ledger.findLast(l=>l.kind==='monthly-bill' && l.item==='ads' && l.month===Math.floor(this.day.index/30));
+        const quality=Math.min(5,1+Math.floor(-(campaign?.amount||0)/125));
+        s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50,quality };
         this.newLeads.push(file);
       }
     }
