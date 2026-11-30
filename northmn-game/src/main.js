@@ -1214,7 +1214,8 @@
       const outsideRoof=note[0]==='roof' && !this.world.interiorAt(p.x,p.z);
       const walkable=outsideRoof?(x,z)=>pass(x,z) && !this.world.interiorAt(x,z):pass;
       const path=this.world.walkingRoute(site,start,target,.92,walkable);
-      this.tourPath={site,note,target,start,path};
+      const meters=path.reduce((sum,q,i)=>sum+distance(q,i?path[i-1]:start),0)+(path.length?distance(path.at(-1),target):distance(start,target));
+      this.tourPath={site,note,target,start,path,meters};
       return this.tourPath;
     }
 
@@ -1472,7 +1473,7 @@
       if(guide){
         const toward=guide.path.findLast(q=>distance(p,q)<2.4 && this.world.clearPath(p,q,.30)) || guide.path[0];
         const octant=toward?Math.round((direction(p,toward)-p.yaw)/(Math.PI/4)):0;
-        const meters=guide.path.reduce((sum,q,i)=>sum+distance(q,i?guide.path[i-1]:p),0);
+        const meters=Math.max(0,guide.meters+(guide.path.length?distance(p,guide.path[0])-distance(guide.start,guide.path[0]):0));
         const number=c.file.notes.indexOf(guide.note)+1;
         byId('objective-title').textContent='Walkthrough · '+c.record.notes.length+' of '+c.file.notes.length+' logged';
         bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
