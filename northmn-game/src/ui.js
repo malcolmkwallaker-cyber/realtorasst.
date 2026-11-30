@@ -795,6 +795,12 @@
         },level===career.negotiationDifficulty)));
       }));
       if (['offer','counter'].includes(r.stage)) actions.push(button('Walk away · −3 trust',() => this.withdrawDeal()));
+      if(r.stage==='lost' && !seller && !r.backup && !r.backupActivated){
+        actions.push(button('Register a backup offer',()=>{
+          if(r.stage!=='lost' || r.backup)return;r.backup=true;r.backupAt=career.nextWorkday+60;r.nextAt=r.backupAt+1440;
+          g.changed('Backup registered · check your phone tomorrow');this.phone('deal');
+        }));
+      }
       if (r.stage === 'inspection') {
         extra = '<p>Contract at '+money(r.price)+'. Meet the inspector at the property '+time(r.inspectAt,true)+'.</p>';
         if (!r.inspectionBriefed) actions.push(button('Brief the inspector',() => this.briefInspector()));

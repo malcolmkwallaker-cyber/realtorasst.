@@ -426,6 +426,12 @@
       const s = this.state;
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.stage==='lost' && r.backup && s.minute>=r.backupAt){
+          r.backup=false;
+          if(ND.rng(s.seed^file.list^Math.floor(r.backupAt))()<.55){
+            r.backupActivated=true;r.returnAt=s.minute;
+          }
+        }
         if(r.stage==='lost' && Number.isFinite(r.returnAt) && s.minute>=r.returnAt){
           delete r.returnAt;delete r.decisionAt;delete r.competition;
           const last=r.sellerAsk||file.list;
