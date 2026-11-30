@@ -431,6 +431,9 @@
         case 'team':
           html = '<div class="rows">'+g.world.people.filter((p) => p.id !== career.state.agent)
             .map((p) => this.row(p.id,p.name,p.title,p.town)).join('')+'</div>';
+          for(const person of career.sphere.filter(l=>l.cardYear!==Math.floor(career.day.index/360)))actions.push(button('Birthday card to '+person.client+' · $5',()=>{
+            const sent=career.sendBirthdayCard(person.client);g.changed(sent?'Card sent to '+person.client+'.':'You need $5 for a card.');this.phone('team');
+          }));
           for(const person of career.sphere.filter(l=>l.lastCallWeek!==Math.floor(career.day.index/7)))actions.push(button('Check in with '+person.client+' · 10 min · '+Math.round(ND.clamp((person.trust||50)/125-.15,.1,.65)*100)+'% referral',()=>{
             const referred=career.pastClientCall(person.client);g.changed(referred?person.client+' introduced a friend.':'Client check-in logged.');this.phone('team');
           }));

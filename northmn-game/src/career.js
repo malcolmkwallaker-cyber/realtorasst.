@@ -1567,6 +1567,15 @@
       return [...rows.values()].sort((a,b)=>b.closed-a.closed || b.volume-a.volume || a.index-b.index);
     }
 
+    sendBirthdayCard(client){
+      const contact=this.sphere.find(l=>l.client===client),year=Math.floor(this.day.index/360);
+      if(!contact || contact.cardYear===year || this.state.cash<5)return false;
+      contact.cardYear=year;this.state.cash-=5;
+      this.state.ledger.push({kind:'birthday-card',label:'Birthday card · '+client,amount:-5,day:this.state.minute});
+      if(ND.rng(this.state.seed^Math.floor(contact.day)^Math.imul(year+1,6733))()<.35)this.state.ledger.push({kind:'client-referral',label:'Birthday card referral',from:client,source:contact.site,amount:0,day:this.state.minute});
+      return true;
+    }
+
     pastClientCall(client){
       const contact=this.sphere.find(l=>l.client===client),week=Math.floor(this.day.index/7);
       if(!contact || contact.lastCallWeek===week)return null;
