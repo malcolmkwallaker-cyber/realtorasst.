@@ -959,12 +959,19 @@
       return Object.values(this.world.features).find(lot=>distance(lot,this.player)<Math.max(lot.w,lot.d)+9);
     }
 
+    unstuckFee(site=this.unstuckSite()){
+      return site && this.career.state.ledger.some(l=>l.kind==='front-door-rescue' && l.item===site.id)?25:0;
+    }
+
     unstuck(){
       const lot=this.unstuckSite();if(!lot)return;
       if(this.world.level)this.changeLevel(lot,null);
       const target=ND.toWorld(lot,0,-lot.d/2-(lot.id==='office'?4.2:3.15));
       const spot=this.world.standingSpot(target,[this.car],0,p=>this.canWalk(p.x,p.z) && !this.world.interiorAt(p.x,p.z));
       if(!spot){this.ui.notice('The front approach is blocked. Move the SUV, then try again.');return;}
+      const fee=this.unstuckFee(lot),s=this.career.state;
+      if(s.cash<fee){this.ui.notice('A return to this front door costs '+money(fee)+'.');return;}
+      s.cash-=fee;s.ledger.push({kind:'front-door-rescue',item:lot.id,label:'Front door assistance · '+lot.name,day:s.minute,amount:-fee});
       this.autoTour=null;this.ui.close();this.transitionDoor(spot,direction(spot,lot.threshold));
     }
 
