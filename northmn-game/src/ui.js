@@ -1069,7 +1069,7 @@
       if(r.revealed)extra+='<p>Client introduction · '+escape(f.client)+', Northland morning radio host.</p>';
       if(Number.isFinite(r.lastClientUpdate)){
         const patience=Math.max(0,100-Math.floor((career.state.minute-r.lastClientUpdate)/15));
-        extra+='<p>Client patience · '+patience+' / 100</p>';
+        extra+='<label>Client patience · '+patience+'/100 <meter min="0" max="100" value="'+patience+'"></meter></label><p>One point drains every 15 game minutes without an update.</p>';
         actions.push(button('Call with a progress update · 3 min',()=>{career.addTime(3);r.lastClientUpdate=career.state.minute;g.changed('The client appreciates the update.');this.phone('deal');}));
       }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
