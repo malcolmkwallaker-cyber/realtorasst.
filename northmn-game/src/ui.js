@@ -409,6 +409,11 @@
           if(career.day.index%7===5 && !career.day.sideShift)actions.push(button('Work the rest of Saturday · $100 · return Sunday',()=>{
             if(career.weekendShift())g.changed('Saturday open house complete · $100 earned.');this.phone('inbox');
           }));
+          const sprint=career.salesSprint();
+          if(sprint.ongoing){
+            html+='<p class="day-brief"><strong>Sales sprint · Day '+(career.day.index-sprint.start+1)+' of 3</strong><br>North Desk '+sprint.home+' · Split Pine '+sprint.away+'</p>';
+            actions.push(button('Open sales sprint board',()=>this.rivalBoard()));
+          }
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
           const week=Math.floor(career.day.index/7);
           const weeklyClosed=state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===week).length;
