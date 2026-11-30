@@ -306,8 +306,8 @@
       storyActor('mentor-brad','Brad Halvorsen','Office mentor',ND.agents.scotty,lobby,-4.7,.35,'Tell me what you know about the seller, the repair allowance and your buyer’s ceiling.');
       this.world.testimonialCount=this.career.state.ledger.filter(l=>l.kind==='testimonial').length;
       this.world.praiseCount=this.career.state.ledger.filter(l=>l.kind==='broker-praise').length;
-      this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
-      this.world.trophyCount=this.career.state.ledger.filter(l=>['office-month','season-trophy'].includes(l.kind) && l.winner==='North Desk').length;
+      this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length+Number(this.career.owns('arcade-poster'));
+      this.world.trophyCount=this.career.state.ledger.filter(l=>['office-month','season-trophy'].includes(l.kind) && l.winner==='North Desk').length+Number(this.career.owns('arcade-trophy'));
       const office=this.world.features.office;
       if(this.career.owns('assistant') && !this.world.coordinator){
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
