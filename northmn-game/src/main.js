@@ -109,10 +109,11 @@
 
     start(resume,challengeSave) {
       this.world.handoff=null;
-      const saved = this.challenge ? challengeSave : (resume && this.saved ? this.saved : null);
+      const saved = this.challenge || this.officeSession ? challengeSave : (resume && this.saved ? this.saved : null);
       const agent=this.challenge?'malcolm':this.choice;
       this.setupScene(saved?.career.agent || agent);
       this.career = new ND.Career(agent,saved?.career,this.challenge?.seed);
+      this.career.assignedFile=this.officeSession?.file;
       this.started = true;
       this.sound.open();
       this.driving = false;
@@ -163,8 +164,10 @@
       if (!resume) this.ui.tutorial();
     }
 
-    quitToTitle() {
-      this.save();this.ui.close(false);this.keys.clear();this.sound.quiet();
+    async quitToTitle() {
+      this.save();
+      if(this.officeSession){try{await this.officeSession.drain();}catch(e){this.ui.notice(e.message);return;}this.officeSession=null;}
+      this.ui.close(false);this.keys.clear();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
       this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.saved=ND.restore();
       byId('hud').hidden=true;byId('title-screen').hidden=false;
@@ -223,6 +226,7 @@
         driving:this.driving,
         destination:this.gps?.id || null,
       };
+      if(this.officeSession){this.officeSession.save(data);return;}
       if(this.challenge){
         try{localStorage.setItem(this.challenge.key,JSON.stringify({day:this.challenge.day,data}));}catch{this.ui.notice('Challenge save could not be written.');}
         return;

@@ -303,6 +303,7 @@
             '<label>Status <select id="inbox-filter">'+['All','Open','Booked','Closed'].map(v=>'<option '+(v===this.inboxFilter?'selected':'')+'>'+v+'</option>').join('')+'</select></label> '+
             '<label>Sort <select id="inbox-sort">'+['Office order','Next appointment','Client name'].map(v=>'<option '+(v===this.inboxSort?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
             '<div class="rows">'+ND.files.filter(f=>{
+              if(career.assignedFile && f.id!==career.assignedFile)return false;
               const s=career.state.files[f.id].stage;
               return !this.inboxFilter || this.inboxFilter==='All' || (this.inboxFilter==='Closed'?s==='closed':this.inboxFilter==='Booked'?s==='booked':!['closed','lost'].includes(s));
             }).sort((a,b)=>{
@@ -329,6 +330,7 @@
             .map((p) => this.row(p.id,p.name,p.title,p.town)).join('')+'</div>';
           break;
         case 'ledger': {
+          if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
           const opening = state.ledger.find((line)=>line.kind==='opening');
@@ -1702,6 +1704,48 @@
       };
     }
 
+    async officeBoard(){
+      const g=this.game,cloud=g.cloud,account=cloud.account;
+      if(!account)return this.cloudSaves();
+      const api=(path,method,body)=>cloud.request(account,'office/'+path,method,body);
+      this.show('Two-player office','coop','<p role="status">Loading the office…</p>');
+      try{
+        if(g.officeSession)await g.officeSession.drain();
+        const board=await api('board');
+        if(this.panel!=='coop')return;
+        const actions=[];
+        const act=(label,fn)=>button(label,async()=>{try{await fn();}catch(e){this.notice(e.message);}});
+        const inviteKey='north-desk-office-invite:'+account.key.slice(0,12);
+        let html='';
+        if(!board.joined){
+          html='<p>Start a shared office from a copy of your career, or join your partner. Each of you can play a different file at the same time.</p><label>Your office name <input id="office-name" maxlength="32"></label><label>Partner invitation <input id="office-invite" autocomplete="off"></label>';
+          actions.push(act('Create office from my career',async()=>{const result=await api('create','POST',{name:byId('office-name').value,save:g.saved});localStorage.setItem(inviteKey,result.invite);await this.officeBoard();}),
+            act('Join partner',async()=>{await api('join','POST',{name:byId('office-name').value,invite:byId('office-invite').value.trim()});await this.officeBoard();}));
+        }else{
+          const invite=localStorage.getItem(inviteKey);
+          html='<p>'+money(board.cash)+' office cash · '+board.closings+' closings · '+money(board.volume)+' sold</p><ul>'+board.people.map(p=>'<li>'+escape(p.name)+' · '+escape(g.world.features[p.file]?.name||'At the desk')+'</li>').join('')+'</ul>';
+          if(invite && board.people.length<2)html+='<label>Partner invitation <input readonly value="'+escape(invite)+'"></label>';
+          for(const [file,stage] of Object.entries(board.files)){
+            if(board.people.some(p=>p.file===file) && file!==board.assigned)continue;
+            actions.push(act('Work '+g.world.features[file].name+' · '+(ND.status[stage]||stage),async()=>{
+              if(g.officeSession)await g.officeSession.drain();
+              const claim=await api('take','POST',{file});
+              g.officeSession=new ND.OfficeFileSession(cloud,file,claim.revision);
+              g.start(true,claim.save);
+            }));
+          }
+          if(board.assigned)actions.push(act('Hand back my file',async()=>{
+            if(g.officeSession){g.save();await g.officeSession.drain();}
+            await api('release','POST',{});if(g.officeSession){g.officeSession=null;g.saved=ND.restore();g.start(true);}
+            await this.officeBoard();
+          }));
+          html+='<h3>Office ledger</h3><ol>'+board.events.map(e=>'<li>'+escape(e.who)+' · '+escape(e.detail)+'</li>').join('')+'</ol>';
+        }
+        actions.push(button('Back',()=>g.officeSession?this.pause():this.cloudSaves()));
+        this.show('Two-player office','coop',html+this.actions(actions));this.listen(actions);
+      }catch(e){this.dialog('Office connection',[e.message],[button('Retry',()=>this.officeBoard()),button('Back',()=>this.close())]);}
+    }
+
     cloudSaves(){
       const g=this.game,cloud=g.cloud,a=cloud.account;
       const actions=[];
@@ -1710,6 +1754,7 @@
       if(a){
         actions.push(button('Copy recovery code',run(async()=>{await navigator.clipboard.writeText(a.key);this.notice('Recovery code copied.');})),
           button('Load server save',()=>this.dialog('Load the server career?',['This replaces the active local career. Manual save slots are kept.'],[button('Load server career',run(()=>cloud.load())),button('Cancel',()=>this.cloudSaves())])),
+          button('Two-player office',()=>this.officeBoard()),
           button('Disconnect this browser',run(()=>cloud.disconnect())));
         actions.push(button(a.viewer?'Stop spectator sharing':'Start spectator sharing',run(()=>cloud.share(!a.viewer))));
         if(a.viewer)actions.push(button('Copy read-only spectator link',run(async()=>{await navigator.clipboard.writeText(a.endpoint+'/watch.html#'+a.viewer);this.notice('Viewer link copied.');})));
@@ -1766,7 +1811,8 @@
         button('New career',() => this.newCareer()),
       ];
 
-      if(g.challenge){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
+      if(g.officeSession)actions.push(button('Co-op office ledger · '+g.officeSession.status,()=>this.officeBoard()));
+      if(g.challenge || g.officeSession){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
           ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Hold Shift to run at double pace. Space brakes the SUV.'],

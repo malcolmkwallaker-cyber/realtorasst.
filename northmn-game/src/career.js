@@ -597,6 +597,7 @@
     }
 
     select(id) {
+      if (this.assignedFile && id!==this.assignedFile)return;
       if (files.some((f) => f.id === id)) this.state.active = id;
     }
 

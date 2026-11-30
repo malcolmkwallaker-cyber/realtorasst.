@@ -98,5 +98,37 @@
       }finally{this.busy=false;if(this.account!==account && this.pending)this.flush();}
     }
   }
+  class OfficeFileSession{
+    constructor(cloud,file,revision){
+      this.cloud=cloud;this.account=cloud.account;this.file=file;this.revision=revision;
+      this.status='Synced';this.pending=null;this.inFlight=null;
+      this.draftKey='north-desk-office-draft:'+this.account.endpoint+':'+this.account.key.slice(0,12)+':'+file;
+    }
+    save(data){
+      this.pending=JSON.stringify(data);
+      try{localStorage.setItem(this.draftKey,this.pending);}catch{}
+      if(!this.inFlight && !this.conflict)this.flush().catch(()=>{});
+    }
+    async drain(){
+      while(this.pending || this.inFlight){
+        if(this.conflict)throw Error(this.status);
+        await (this.inFlight||this.flush());
+      }
+    }
+    flush(){
+      if(this.inFlight)return this.inFlight;
+      const data=this.pending;
+      if(!data)return Promise.resolve();
+      this.pending=null;this.status='Syncing';
+      this.inFlight=this.cloud.request(this.account,'office/save','PUT',{revision:this.revision,save:JSON.parse(data)}).then(result=>{
+        this.revision=result.revision;this.status='Synced';
+        if(!this.pending)try{localStorage.removeItem(this.draftKey);}catch{}
+      }).catch(e=>{
+        this.pending??=data;this.conflict=e.status===409;this.status=e.message;throw e;
+      }).finally(()=>{this.inFlight=null;});
+      return this.inFlight;
+    }
+  }
+  ND.OfficeFileSession=OfficeFileSession;
   ND.CareerCloud=CareerCloud;
 })();

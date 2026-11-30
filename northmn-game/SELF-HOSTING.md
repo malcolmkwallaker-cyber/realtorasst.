@@ -16,6 +16,10 @@ Open **Pause → Career saves → Cloud saves**. Connect with a blank recovery c
 
 Select **Start spectator sharing** to create a separate viewer link. The spectator sees a low-resolution game frame and deal status, updated about every four seconds during play. **Stop spectator sharing** revokes the link. A viewer code cannot read the full save or submit changes. If you lose the owner recovery code, you can continue from a browser that already holds it.
 
+## Play a two-player office
+
+Each player connects with their own recovery code. In Cloud saves, the first player selects **Two-player office**, enters a name and creates the office from a copy of their career. The other player uses the partner invitation to join. Choose a different file on each browser. Completed observations, stage changes and closings appear with the player’s name on the co-op office ledger. The board combines cash and volume, and an assigned file is reserved until handed back. Open **Phone → Ledger → Co-op office ledger** to refresh or switch assignments. Both players keep their original solo careers.
+
 ## Back up a running server
 
 Use the SQLite backup API to include current transactions.
