@@ -463,6 +463,7 @@
           for(const person of career.sphere.filter(l=>l.lastCallWeek!==Math.floor(career.day.index/7)))actions.push(button('Check in with '+person.client+' · 10 min · '+Math.round(ND.clamp((person.trust||50)/125-.15,.1,.65)*100)+'% referral',()=>{
             const referred=career.pastClientCall(person.client);g.changed(referred?person.client+' introduced a friend.':'Client check-in logged.');this.phone('team');
           }));
+          actions.push(button('Buy team lunch · $100 · +6 morale',()=>this.teamLunch()));
           html+='<p>Team morale · '+career.teamMorale+'/100 · 75+ earns 5% extra positive client trust <progress aria-label="Team morale" max="100" value="'+career.teamMorale+'"></progress></p>';
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
@@ -1703,6 +1704,14 @@
       }
       const shout=best?'Trust shout-out · '+best.client+' · '+best.line:'The broker invites everyone to bring a client success to next Monday’s meeting.';
       this.dialog('Monday team briefing',[shout,'Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
+    }
+
+    teamLunch(){
+      const g=this.game,c=g.career;
+      if(c.day.teamLunch || c.state.cash<100){this.notice('One team lunch per day, $100 required.');return;}
+      c.day.teamLunch=true;c.state.cash-=100;
+      c.state.ledger.push({kind:'team-lunch',label:'Team lunch',morale:6,amount:-100,day:c.state.minute});
+      c.addTime(30);g.changed('Team lunch · +6 morale.');this.phone('team');
     }
 
     teamTalk(){
