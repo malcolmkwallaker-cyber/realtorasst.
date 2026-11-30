@@ -1549,6 +1549,13 @@
       this.show('Camera views','graphics-preview',html+this.actions(back));this.listen(back);
     }
 
+    controls() {
+      const rows=this.game.keyMap().map(row=>'<li><kbd>'+escape(row.binding)+'</kbd><span>'+escape(row.action)+'</span></li>').join('');
+      const actions=[button('Resume game',()=>this.close(),true)];
+      this.show('Controls','controls','<ul class="control-list">'+rows+'<li><kbd>Escape</kbd><span>Release mouse, close a window or pause</span></li></ul>'+this.actions(actions));
+      this.listen(actions);
+    }
+
     touchPreview() {
       const left=document.body.classList.contains('left-handed');
       const actions=[button(left?'Use right-handed layout':'Use left-handed layout',()=>{
@@ -1895,6 +1902,7 @@
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Back to work',() => this.close(),true),
+        button('Keyboard controls',()=>this.controls()),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),
         button('Sound volume · '+Math.round(g.sound.volume*100)+'%',()=>{

@@ -5,6 +5,14 @@
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
     'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
+  const keyActions = {
+    KeyW:'Move forward / accelerate',KeyS:'Move back / brake',KeyA:'Step left / steer left',KeyD:'Step right / steer right',
+    ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
+    ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
+    KeyQ:'Look at observation',KeyT:'Talk',KeyR:'Reset camera / cruise control',KeyL:'Headlights',
+    KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Next observation',KeyH:'Controls'
+  };
+  const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -418,6 +426,8 @@
       else if (showResult)this.ui.tagResult(tagged,rivals.length);
     }
 
+    keyMap(){return Object.entries(keyActions).map(([code,action])=>({code,action,binding:keyName(code)}));}
+
     attach() {
       const canvas = this.canvas;
       byId('minimap').oncontextmenu=event=>{
@@ -474,6 +484,9 @@
         if(tagMovement.has(event.code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(event.code))this.autoTour=null;
         if(event.code==='Tab' && !this.ui.panel && this.tourRoute() && (event.target===this.canvas || event.target===document.body)){
           event.preventDefault();this.cycleMarker(event.shiftKey?-1:1);return;
+        }
+        if(event.code==='KeyH' && this.started && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && (!this.ui.panel || this.ui.panel==='controls')){
+          event.preventDefault();if(this.ui.panel)this.ui.close();else this.ui.controls();return;
         }
         this.ui.trap(event);
         if (event.code === 'Escape') {
