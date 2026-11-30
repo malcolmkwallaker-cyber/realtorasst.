@@ -655,8 +655,8 @@
       return eventForDay(report);
     }
 
-    weather(nearLake) {
-      const hour = this.state.minute%DAY/60;
+    weather(nearLake,minute=this.state.minute) {
+      const hour = minute%DAY/60;
       const event = this.event.id;
       if (event==='snow' && hour<12) return { label:'Snow flurries', intensity:hour<10.5?.67:.39, snow:true };
       if (event==='rain' && hour>=12) return { label:'Rain',intensity:.71 };
