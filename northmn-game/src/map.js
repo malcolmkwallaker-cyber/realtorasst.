@@ -69,6 +69,11 @@
           ctx.lineWidth=stop.active?2.5:1;ctx.strokeStyle=stop.active?'white':'#142e28';ctx.stroke();
           ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);ctx.restore();
         }
+        if(view.parkedCar){
+          const [cx,cz]=ND.local(room,view.parkedCar.x,view.parkedCar.z);
+          ctx.save();ctx.translate(Math.max(-room.w/2,Math.min(room.w/2,cx)),Math.max(-room.d/2-3,Math.min(room.d/2+2,cz)));ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
+          ctx.fillStyle='#81dad6';ctx.fillRect(-7,-4,14,8);ctx.fillStyle='#163e42';ctx.fillRect(-3,-3,5,3);ctx.restore();
+        }
         ctx.translate(px,pz);ctx.rotate(view.player.yaw-room.yaw);
         ctx.beginPath();ctx.arc(0,0,4/scale,0,Math.PI*2);ctx.fillStyle='#62cfda';ctx.fill();ctx.strokeStyle='#173f42';ctx.lineWidth=1.5/scale;ctx.stroke();
         ctx.beginPath();ctx.moveTo(0,-.68);ctx.lineTo(.44,.50);ctx.lineTo(0,.30);ctx.lineTo(-.44,.50);ctx.closePath();ctx.fillStyle='#fff6d5';ctx.fill();
