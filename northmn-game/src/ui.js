@@ -70,7 +70,7 @@
     }
 
     show(title, kind, html) {
-      this.game.keys.clear();
+      this.game.keys.clear();this.game.rebinding=null;
       this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();
       byId('visitor-caption').hidden = true;
@@ -1550,10 +1550,11 @@
     }
 
     controls() {
-      const rows=this.game.keyMap().map(row=>'<li><kbd>'+escape(row.binding)+'</kbd><span>'+escape(row.action)+'</span></li>').join('');
+      const rows=this.game.keyMap().map(row=>'<li><button data-bind="'+row.code+'" aria-label="Change '+escape(row.action)+' binding">'+escape(row.binding)+'</button><span>'+escape(row.action)+'</span></li>').join('');
       const actions=[button('Resume game',()=>this.close(),true)];
       this.show('Controls','controls','<ul class="control-list">'+rows+'<li><kbd>Escape</kbd><span>Release mouse, close a window or pause</span></li></ul>'+this.actions(actions));
       this.listen(actions);
+      this.content.querySelectorAll('[data-bind]').forEach(field=>field.onclick=()=>{this.game.rebinding=field.dataset.bind;field.textContent='Press a key (Escape cancels)';});
     }
 
     touchPreview() {

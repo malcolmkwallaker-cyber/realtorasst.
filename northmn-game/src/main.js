@@ -426,7 +426,26 @@
       else if (showResult)this.ui.tagResult(tagged,rivals.length);
     }
 
-    keyMap(){return Object.entries(keyActions).map(([code,action])=>({code,action,binding:keyName(code)}));}
+    keyMap(){return Object.entries(keyActions).map(([code,action])=>({code,action,binding:keyName(this.comfort.bindings?.[code]||code)}));}
+
+    actionFor(physical){
+      const entry=Object.keys(keyActions).find(key=>(this.comfort.bindings?.[key]||key)===physical);
+      return entry || (keyActions[physical]?'Unassigned':physical);
+    }
+
+    bindControl(physical){
+      const target=this.rebinding;
+      if(physical!=='Escape'){
+        if(!/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Shift(Left|Right)|Space|Tab|Bracket(Left|Right)|Comma|Period|Slash|Minus|Equal)$/.test(physical)){
+          this.ui.notice('Choose a letter, number, arrow, Shift, Space, Tab or punctuation key.');return;
+        }
+        const map=this.comfort.bindings??={},previous=map[target]||target,conflict=this.actionFor(physical);
+        if(conflict!==target && keyActions[conflict])map[conflict]=previous;
+        map[target]=physical;
+        try{localStorage.setItem('north-desk-view-options',JSON.stringify(this.comfort));}catch{}
+      }
+      this.rebinding=null;this.ui.controls();
+    }
 
     attach() {
       const canvas = this.canvas;
@@ -480,16 +499,20 @@
       }
       window.addEventListener('pointerdown',event=>{this.lastActivity=this.seconds;if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
+        const code=this.actionFor(event.code);
+        if(this.rebinding && this.ui.panel==='controls'){
+          event.preventDefault();if(!event.repeat)this.bindControl(event.code);return;
+        }
         this.lastActivity=this.seconds;
-        if(tagMovement.has(event.code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(event.code))this.autoTour=null;
-        if(event.code==='Tab' && !this.ui.panel && this.tourRoute() && (event.target===this.canvas || event.target===document.body)){
+        if(tagMovement.has(code) || ['ShiftLeft','ShiftRight','Escape','KeyE','KeyP','KeyM'].includes(code))this.autoTour=null;
+        if(code==='Tab' && !this.ui.panel && this.tourRoute() && (event.target===this.canvas || event.target===document.body)){
           event.preventDefault();this.cycleMarker(event.shiftKey?-1:1);return;
         }
-        if(event.code==='KeyH' && this.started && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && (!this.ui.panel || this.ui.panel==='controls')){
+        if(code==='KeyH' && this.started && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && (!this.ui.panel || this.ui.panel==='controls')){
           event.preventDefault();if(this.ui.panel)this.ui.close();else this.ui.controls();return;
         }
         this.ui.trap(event);
-        if (event.code === 'Escape') {
+        if (code === 'Escape') {
           if (event.repeat || this.transit || this.crossing) return;
           if (document.pointerLockElement===canvas) { document.exitPointerLock(); return; }
           if (this.ui.panel) this.ui.close();
@@ -499,33 +522,33 @@
         }
         if (this.tag) {
           if (this.ui.panel || event.altKey || event.metaKey || event.ctrlKey) return;
-          if (tagMovement.has(event.code)) {
+          if (tagMovement.has(code)) {
             event.preventDefault();
-            this.keys.add(event.code);
-          } else if (event.code === 'KeyF' || (event.code === 'Space' && event.target.tagName !== 'BUTTON')) {
+            this.keys.add(code);
+          } else if (code === 'KeyF' || (code === 'Space' && event.target.tagName !== 'BUTTON')) {
             event.preventDefault();
             if (!event.repeat) this.tag.fire();
           }
           return;
         }
         if (!this.started || this.transit || this.crossing || event.altKey || event.metaKey || event.ctrlKey ||
-          !controls.has(event.code) || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
-        if (event.code === 'Space' && event.target.tagName === 'BUTTON' && !this.driving) return;
+          !controls.has(code) || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
+        if (code === 'Space' && event.target.tagName === 'BUTTON' && !this.driving) return;
         if (this.ui.panel) {
-          if ((event.code === 'KeyP' && this.ui.panel === 'phone') || (event.code === 'KeyM' && this.ui.panel === 'map')) {
+          if ((code === 'KeyP' && this.ui.panel === 'phone') || (code === 'KeyM' && this.ui.panel === 'map')) {
             event.preventDefault();
             if (!event.repeat) this.ui.close();
           }
           return;
         }
         event.preventDefault();
-        this.keys.add(event.code);
+        this.keys.add(code);
         if (event.repeat) return;
-        if (this.driving && ['KeyW','ArrowUp'].includes(event.code)) this.throttleStarted=performance.now();
-        if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(event.code)) {
-          (this.stepStarts??=new Map()).set(event.code,performance.now());
+        if (this.driving && ['KeyW','ArrowUp'].includes(code)) this.throttleStarted=performance.now();
+        if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(code)) {
+          (this.stepStarts??=new Map()).set(code,performance.now());
         }
-        switch (event.code) {
+        switch (code) {
           case 'KeyE': {
             const choice=this.updateInteraction();
             if(this.comfort.holdInspect && choice?.label.startsWith('Inspect ')){
@@ -553,18 +576,19 @@
         }
       });
       window.addEventListener('keyup',(event) => {
-        this.keys.delete(event.code);
-        if(this.playing() && this.driving && ['KeyW','ArrowUp'].includes(event.code) && Number.isFinite(this.throttleStarted)){
+        const code=this.actionFor(event.code);
+        this.keys.delete(code);
+        if(this.playing() && this.driving && ['KeyW','ArrowUp'].includes(code) && Number.isFinite(this.throttleStarted)){
           const remaining=.16-(performance.now()-this.throttleStarted)/1000;
           this.throttleStarted=null;
-          if(remaining>0 && this.car.speed<3){this.keys.add(event.code);this.moveCar(remaining);this.keys.delete(event.code);}
+          if(remaining>0 && this.car.speed<3){this.keys.add(code);this.moveCar(remaining);this.keys.delete(code);}
         }
-        if(event.code==='KeyE')this.cancelHold();
-        if (this.playing() && !this.driving && this.stepStarts?.has(event.code)) {
-          const elapsed=(performance.now()-this.stepStarts.get(event.code))/1000;
+        if(code==='KeyE')this.cancelHold();
+        if (this.playing() && !this.driving && this.stepStarts?.has(code)) {
+          const elapsed=(performance.now()-this.stepStarts.get(code))/1000;
           const remaining=Math.max(0,.13-elapsed);
-          this.stepStarts.delete(event.code);
-          if (remaining) {this.keys.add(event.code);this.moveFoot(remaining);this.keys.delete(event.code);}
+          this.stepStarts.delete(code);
+          if (remaining) {this.keys.add(code);this.moveFoot(remaining);this.keys.delete(code);}
         }
       });
       window.addEventListener('blur',() => { this.autoTour=null;this.keys.clear();this.stepStarts?.clear();this.turnVelocity=0;this.save(); });
