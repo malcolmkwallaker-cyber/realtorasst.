@@ -290,8 +290,8 @@
       this.setMusicVolume(this.currentVoice || this.utterance ? .07 : driving ? .27 : .19);
       this.motor.frequency.setTargetAtTime(47+movementSpeed*2.6,now,.14);
       this.engine.gain.setTargetAtTime(moving && driving ? .095 + movementSpeed*.0017 : 0,now,.17);
-      this.weather.frequency.setTargetAtTime(240 + rain*2800 + (driving?movementSpeed*24:0),now,.21);
-      this.rustle.gain.setTargetAtTime(moving ? (indoors?.018:.083) + rain*.11 + (driving?movementSpeed*.005:0) : .004,now,.20);
+      this.weather.frequency.setTargetAtTime(indoors?290:240+rain*2800+(driving?movementSpeed*24:0),now,.21);
+      this.rustle.gain.setTargetAtTime(indoors?.011+(moving?.007:0):moving?.083+rain*.11+(driving?movementSpeed*.005:0):.004,now,.20);
       const step = Math.floor(stride / Math.PI);
       if (moving && !driving && step !== this.lastStep) this.step(paved,surface);
       this.lastStep = step;
