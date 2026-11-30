@@ -148,7 +148,7 @@
       this.renderer = renderer;
       this.tiles = new Map();
       this.backdrops = new Map();
-      this.obstacles = new Grid(CHUNK);
+      this.obstacles = new Grid(8);
       this.paving = new Grid(CHUNK);
       this.features = Object.fromEntries(sites.map((site) => [site.id, this.makeSite(site)]));
       this.propertyIndex=new Grid(CHUNK);
@@ -998,7 +998,7 @@
       for (let i=Math.floor((x-margin)/CHUNK);i<=Math.floor((x+margin)/CHUNK);i++) {
         for (let j=Math.floor((z-margin)/CHUNK);j<=Math.floor((z+margin)/CHUNK);j++) {
           const tile = this.tiles.get(ND.key(i,j));
-          if (tile?.boxes.some((box) => contains(box,x,z,radius))) return true;
+          if (tile && (radius<=1.4?tile.collisionCells.at(x,z):tile.boxes).some((box) => contains(box,x,z,radius))) return true;
         }
       }
       return false;
@@ -1518,7 +1518,9 @@
         }
         mesh.data=sorted;
       }
-      const tile = { ix,iz,boxes,batches,mesh:this.renderer.upload(mesh) };
+      const collisionCells=new Grid(12);
+      for(const box of boxes){const reach=Math.hypot(box.w,box.d)/2+2;collisionCells.add(box,box.x-reach,box.z-reach,box.x+reach,box.z+reach);}
+      const tile = { ix,iz,boxes,batches,collisionCells,mesh:this.renderer.upload(mesh) };
       this.tiles.set(id,tile);
       return tile;
     }
