@@ -28,6 +28,12 @@ A separate browser run verified the tax reserve reminder, quarterly remittance w
 
 A fresh Chrome career with seed 857 booked three contested appointments across two weeks. The test answered the timed client pitches, won two showings and lost the third file. It spent $100 on a recovery campaign after checking the displayed odds. During day four it opened the client’s rival call, reviewed the alternatives and kept the client. The simulated market recorded four Split Pine closings worth $1,060,000 over the fourteen days; the weekly board changed. The harness advanced the calendar and positioned the agent at each appointment. This scenario tested rivalry rather than closing those three contracts.
 
+## Weekly listings and replay
+
+A Chrome check started three careers with different seeds. It accepted all five opening files in each career, recorded each buyer, parcel and defect signature, and found fifteen different combinations. Each regression run also played Mara through the inspection credit.
+
+A second Chrome check loaded a version 1 career with no weekly listing records, advanced a fresh career to week two, and found three new listings. After advancing the test career's rank and calendar, the market exposed 25 different mapped parcels. Duluth, Tower and Virginia supplied five each. Nine specialty surveys produced three observations with two defects each. The test materialized a listing on Canal Street, checked its working door and opened the client file. Starter residences are fictional properties on mapped roads.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
