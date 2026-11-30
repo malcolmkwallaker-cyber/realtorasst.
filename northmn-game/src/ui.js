@@ -2865,6 +2865,17 @@
     careerCard(){
       const c=this.game.career;return ['North Desk scorecard · '+ND.agents[c.state.agent].name,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+'/100 current client trust',ND.careerRanks[c.rankIndex].title].join(' · ');
     }
+    passPlay(){
+      const g=this.game;let p;try{p=JSON.parse(localStorage.getItem('north-desk-pass-play'));}catch{}
+      if(!p || !Array.isArray(p.players) || p.players.length!==2 || ![0,1].includes(p.turn))p={players:[null,null],turn:0};
+      this.dialog('Pass and play',['Two local careers. Finish a workday to hand the keyboard to the other player.'],[button('Play as Player '+(p.turn+1),()=>{g.passGame=p;this.passHandOff();}),button('Back to title',()=>this.close())]);
+    }
+    passHandOff(){
+      const g=this.game,p=g.passGame,snapshot=p.players[p.turn];try{localStorage.setItem('north-desk-pass-play',JSON.stringify(p));}catch{}
+      this.dialog('Pass to Player '+(p.turn+1),['Hand over the controls when ready.'],[button('Start my turn',()=>{
+        g.choice=snapshot?.career.agent||(p.turn?'bethany':'malcolm');g.start(!!snapshot,snapshot);
+      })]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
@@ -3133,7 +3144,7 @@
       copies.push(tomorrow.length?'Tomorrow · '+tomorrow.map(a=>time(a.at)+' · '+a.name+' · '+a.stage).join(' / '):'Tomorrow has no booked appointments.');
       if (pending.length) copies.push('Any uncovered showings that expire before then will be missed. '+pending.map((file)=>file.client).join(', ')+'.');
       this.dialog('End workday',copies,[
-        button('Finish today',() => this.dailyReport(g.endWorkday(),true),true),
+        button('Finish today',() => {const report=g.endWorkday();if(g.passGame){g.save();g.passGame.turn=1-g.passGame.turn;this.passHandOff();}else this.dailyReport(report,true);},true),
         button('Keep working',() => this.pause()),
       ]);
     }

@@ -147,7 +147,7 @@
     start(resume,challengeSave) {
       this.lastActivity=this.seconds;
       this.world.handoff=null;this.world.level=null;this.footprints=[];this.tourPath=null;this.autoTour=null;
-      const saved = this.challenge || this.officeSession ? challengeSave : (resume && this.saved ? this.saved : null);
+      const saved = this.challenge || this.officeSession || this.passGame ? challengeSave : (resume && this.saved ? this.saved : null);
       const agent=this.challenge?'malcolm':this.choice;
       this.setupScene(saved?.career.agent || agent);
       this.career = new ND.Career(agent,saved?.career,this.challenge?.seed);
@@ -210,7 +210,7 @@
       this.ui.close(false);this.keys.clear();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
       this.world.level=null;
-      this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.practice=false;this.saved=ND.restore();
+      this.passGame=null;this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.practice=false;this.saved=ND.restore();
       byId('hud').hidden=true;byId('title-screen').hidden=false;
       byId('world-pin').hidden=true;byId('visitor-tag').hidden=true;byId('visitor-caption').hidden=true;
       for(const tag of this.nameTags.values())tag.hidden=true;
@@ -268,6 +268,7 @@
         driving:this.driving,
         destination:this.gps?.id || null,
       };
+      if(this.passGame){const p=this.passGame;p.players[p.turn]=data;try{localStorage.setItem('north-desk-pass-play',JSON.stringify(p));}catch{this.ui.notice('Pass-and-play save could not be written.');}return;}
       if(this.officeSession){this.officeSession.save(data);return;}
       if(this.challenge){
         try{localStorage.setItem(this.challenge.key,JSON.stringify({day:this.challenge.day,data}));}catch{this.ui.notice('Challenge save could not be written.');}
@@ -537,6 +538,7 @@
       byId('resume-game').onclick = () => this.start(true);
       byId('choose-agent').onclick = () => this.ui.choose();
       byId('daily-challenge').onclick = () => this.ui.dailyChallenge();
+      byId('pass-play').onclick=()=>this.ui.passPlay();
       byId('title-guide').onclick=()=>this.ui.firstDayFilm();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
