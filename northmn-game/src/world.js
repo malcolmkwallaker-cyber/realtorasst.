@@ -2395,7 +2395,10 @@
       const render = this.renderer;
       const chair=this.deskChair;if(visible(chair.x,chair.z,1.5))render.draw(chair.mesh,chair.x,chair.y,chair.z,chair.yaw);
       const people=[...this.people];
-      if(this.visitor)people.push(this.visitor);
+      if(this.visitor){
+        people.push(this.visitor);
+        if(this.visitor.seated && visible(this.visitor.x,this.visitor.z,1.5))render.draw(chair.mesh,this.visitor.x,this.visitor.y,this.visitor.z,this.visitor.yaw);
+      }
       if(this.rival)people.push(this.rival);
       for (const person of people) {
         if(this.fewPeople && person!==this.visitor && person!==this.rival && Math.hypot(person.x-player.x,person.z-player.z)>18)continue;
