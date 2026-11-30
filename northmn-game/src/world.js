@@ -2539,7 +2539,7 @@
         const waiting=person===this.visitor && !person.walking && !person.indoor && d>3.3 && Math.sin(seconds*.39+person.z*.13)>.76;
         const door=this.doorGaze,spoken=this.spoken,replyAge=spoken?.id===person.id?seconds-spoken.start:Infinity;
         const departure=person===this.visitor && replyAge>1.4 && replyAge<3 && this.exitLook?this.features[person.site]?.entry:null;
-        const gaze=departure || cue || (person===this.visitor && door?.id===person.site && seconds<door.until?door.point:null) || (listens?speaker:waiting?this.features[person.site]?.parking:null);
+        const gaze=this.dialogSpeaker===person.id?player:departure || cue || (person===this.visitor && door?.id===person.site && seconds<door.until?door.point:null) || (listens?speaker:waiting?this.features[person.site]?.parking:null);
         const facing = gaze ? Math.atan2(gaze.x-person.x,person.z-gaze.z) : !person.walking && d<4.5 && !(person.id==='gene' && person.leg===1) ?
           Math.atan2(player.x-person.x,person.z-player.z) : person.yaw+(!person.walking && !this.dialogSpeaker ? .14*Math.sin(seconds*(.46+.093*Math.abs(Math.sin(person.x)))+person.x)*Math.max(0,Math.sin(seconds*.22+person.z)):0);
         const cycle=Math.sin(seconds*.37+person.z);
