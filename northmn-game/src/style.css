@@ -328,6 +328,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 @keyframes tour-clue-pulse {50% {outline:3px solid #ffe8a7;box-shadow:0 0 12px #ffc651}}
 @media(prefers-reduced-motion:no-preference){.next-clue {animation:tour-clue-pulse 1.8s ease-in-out infinite}}
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}
+.run-status{position:absolute;right:1rem;bottom:5rem;background:#142c27e8;padding:.4rem .65rem;border-radius:.35rem;font-size:.8rem;pointer-events:none}.run-status meter{width:4rem;accent-color:#a6cf9a}
 .observation-label {position:absolute;transform:translate(-50%,-50%);background:#20352de8;color:#f9e4ad;border:1px solid #ac9c73;border-radius:4px;padding:3px 6px;font-size:.68rem;pointer-events:none}
 #walk-marker {pointer-events:auto;margin-top:5px;padding:4px 10px}
 #objective-detail { display: block; margin-top: 3px; color: #deded0; font-size: .74rem; line-height: 1.32; }

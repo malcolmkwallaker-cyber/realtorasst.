@@ -651,6 +651,7 @@
       if (dz && this.canWalk(p.x,p.z+dz)) p.z += dz;
       const moved = Math.hypot(p.x-oldX,p.z-oldZ);
       p.walking = moved>.0001;
+      p.walkVelocity=dt?moved/dt:0;
       p.stride += moved * (run ? 4.8 : 5.5);
       p.bob = mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
@@ -1223,7 +1224,7 @@
         p.yaw=Math.atan2(dx,-dz);p.x=x;p.z=z;moved+=step;budget-=step;
         if(step>=d)route.index++;
       }
-      p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
+      p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
         this.autoTour=null;
         if(route.note?.[0]==='roof')this.faceObservation(route);
@@ -1527,6 +1528,7 @@
       const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('run-status').hidden=this.driving || (!p.running && (this.stamina??100)>=99.9);
       byId('stamina').value=this.stamina??100;
+      byId('foot-speed').textContent=p.running?Math.round((p.walkVelocity||0)*milesPerHour)+' MPH ·':'';
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
       const gauge=byId('speedometer').querySelector('.tank-gauge');
