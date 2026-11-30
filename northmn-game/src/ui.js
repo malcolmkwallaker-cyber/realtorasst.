@@ -249,7 +249,7 @@
     }
 
     familyCall(milestone){
-      const g=this.game,c=g.career;this.dialog('A call from home',['How is the new job going? '+(milestone?'We heard about closing number '+milestone+'.':'Tell us about your first client.')],[button('Tell them about work',()=>{c.state.ledger.push({kind:'family-call',milestone,label:'Call from home',amount:0,day:c.state.minute});g.changed('Family call recorded.');this.phone('team');})]);
+      const g=this.game,c=g.career;this.dialog('A call from home',['How is the new job going? '+(milestone?'We heard about closing number '+milestone+'.':'Tell us about your first client.')],['Celebrate a win together','Talk through a hard day'].map((choice,i)=>button(choice,()=>{c.state.ledger.push({kind:'family-call',milestone,morale:i?2:3,label:choice,amount:0,day:c.state.minute});g.changed('Your family is rooting for you.');this.phone('team');})));
     }
 
     brokerRecovery(){
