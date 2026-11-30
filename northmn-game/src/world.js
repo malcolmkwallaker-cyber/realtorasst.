@@ -2515,9 +2515,15 @@
         const base=this.height(car.x,car.z)+.055;
         if(this.carClean && !this.cleanSUV)this.cleanSUV=render.upload(Models.suv(color('#688d7a')));
         if(this.bluePaint && !this.blueSUV)this.blueSUV=render.upload(Models.suv(color('#365f78')));
+        if(this.activeVehicle==='truck' && !this.pickup){
+          const mesh=Models.suv(color('#945640'),true);
+          mesh.box(-.87,.77,1.3,1.74,.10,1.15,color('#443e38'));
+          for(const x of [-.90,.79])mesh.box(x,.83,1.28,.11,.4,1.22,color('#945640'));
+          mesh.box(-.9,.83,2.41,1.8,.4,.10,color('#945640'));this.pickup=render.upload(mesh);
+        }
         if(this.activeVehicle==='new-suv' && !this.hybrid)this.hybrid=render.upload(Models.suv(color('#adbac0')));
         if(this.activeVehicle==='sedan' && !this.sedan)this.sedan=render.upload(Models.suv(color('#647a89'),true));
-        render.draw(this.activeVehicle==='new-suv'?this.hybrid:this.activeVehicle==='sedan'?this.sedan:this.bluePaint?this.blueSUV:this.carClean?this.cleanSUV:this.suv,car.x,base,car.z,car.yaw);
+        render.draw(this.activeVehicle==='truck'?this.pickup:this.activeVehicle==='new-suv'?this.hybrid:this.activeVehicle==='sedan'?this.sedan:this.bluePaint?this.blueSUV:this.carClean?this.cleanSUV:this.suv,car.x,base,car.z,car.yaw);
         if(this.visualDamage){
           if(!this.damageMarks){
             const marks=new Mesh(),dark=color('#413f3a');for(let j=0;j<4;j++)Models.beam(marks,[.988,.66-j*.03,.26+j*.06],[.994,.52-j*.03,.62+j*.06],.014,dark);

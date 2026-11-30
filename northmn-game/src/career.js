@@ -503,6 +503,15 @@
       return this.state.ledger.reduce((sum,line)=>sum+(Number(line.followers)||0),0);
     }
 
+    requestRural(){
+      const f=this.file,r=this.record;
+      if(!this.owns('truck') || f.id!=='cabin' || r.stage!=='lead' || r.rural)return false;
+      const gen=(this.state.deals[f.id]?.gen||0)+1,deal=makeDeal(f.id,gen,this.state.seed);
+      deal.file.contact='Range pickup · rough-driveway referral';
+      deal.file.intake+=' The long, rutted gravel access needs a field visit with the truck.';
+      this.state.deals[f.id]=deal;applyDeal(f.id,deal);r.rural=true;return true;
+    }
+
     get canRequestPremium() {
       return (this.rankIndex>=2 || this.owns('marketing') || this.followers>=25 || this.anniversaryScore>=6) && ['cabin','duluth'].includes(this.file.id) &&
         this.record.stage==='lead' && !this.file.contact.endsWith(' · premium referral');

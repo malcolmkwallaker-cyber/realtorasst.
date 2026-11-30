@@ -885,6 +885,7 @@
       if(r.secondFinding)details.push(['Independent inspection',r.secondFinding]);
       if(photos.length)extra+=photos.map(p=>'<figure class="listing-cover"><img alt="Inspection evidence" src="'+escape(p.photo)+'"><figcaption>'+escape(p.label)+'</figcaption></figure>').join('');
       if(r.clientMood)details.push(['Client mood',r.clientMood]);
+      if(career.owns('truck') && f.id==='cabin' && r.stage==='lead' && !r.rural)actions.push(button('Request rural truck-access listing',()=>{if(career.requestRural()){g.changed('Rural file received');this.phone('deal');}}));
       if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
       let compChart='';
