@@ -1088,11 +1088,13 @@
       return true;
     }
 
+    get brokerTrust(){return ND.clamp(50+this.state.ledger.reduce((n,l)=>n+(l.brokerTrust||0),0),0,100);}
+
     officeTalk(risky){
       const week=Math.floor(this.day.index/7),ledger=this.state.ledger;
       if(ledger.some(l=>l.kind==='locker-talk' && l.week===week))return null;
       const success=!risky || ND.rng(this.state.seed^Math.imul(week+1,76561))()>=.4;
-      ledger.push({kind:'locker-talk',label:risky?'Rival trash talk':'Positive team pep talk',week,success,risky,morale:success?(risky?4:1):-2,amount:0,day:this.state.minute});
+      ledger.push({kind:'locker-talk',label:risky?'Rival trash talk':'Positive team pep talk',week,success,risky,brokerTrust:success?0:-5,morale:success?(risky?4:1):-2,amount:0,day:this.state.minute});
       return success;
     }
 

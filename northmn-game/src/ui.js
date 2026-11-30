@@ -1549,7 +1549,7 @@
     teamTalk(){
       const g=this.game,c=g.career;
       const speak=risky=>{const result=c.officeTalk(risky);g.changed(result===null?'The team has heard this week’s talk.':result?'The office is fired up.':'The room went quiet.');this.close();};
-      this.dialog('Talk to the team',['Give the office a little encouragement, or take a shot at Split Pine. A risky joke has a 40% chance to backfire.'],[button('Give a pep talk',()=>speak(false)),button('Try some trash talk',()=>speak(true)),button('Leave it',()=>this.close())]);
+      this.dialog('Talk to the team',['Give the office a little encouragement, or take a shot at Split Pine. A risky joke has a 40% chance to backfire and costs 5 broker trust if it does. Current broker trust: '+c.brokerTrust+'/100.'],[button('Give a pep talk',()=>speak(false)),button('Try some trash talk',()=>speak(true)),button('Leave it',()=>this.close())]);
     }
 
     rivalIntel(){
