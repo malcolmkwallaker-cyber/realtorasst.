@@ -1464,6 +1464,7 @@
       }
       if (inOffice) {
         if(!talkOnly)add(ND.toWorld(o,-2.5,2.4),2.8,'Talk to the team about Split Pine',()=>this.ui.teamTalk());
+        if(!talkOnly && this.world.pressCount)add(ND.toWorld(o,o.w/2-2.8,-o.d/2+.5),2.7,'Read the office newspaper clippings',()=>this.ui.pressWall());
         if(!talkOnly && this.world.brokerOffice)add(ND.toWorld(o,o.w/2-1.2,o.d/2-1.3),3,'Open your broker office',()=>this.ui.brokerOffice());
         if(!talkOnly && c.owns('meeting-room'))add(ND.toWorld(o,4.8,o.d/2-1.25),2.6,'Hold weekly team meeting',()=>{
           const week=Math.floor(c.day.index/7),state=c.state;

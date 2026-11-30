@@ -549,6 +549,7 @@
           if(war)for(const p of career.sphere)actions.push(button('Request verified review · '+p.client,()=>{g.changed(career.solicitReview(p)?'Verified review added.':'This client already responded.');this.phone('ledger');}));
           const disputed=state.ledger.find(l=>l.kind==='disputed-review' && !l.response);
           if(disputed)actions.push(button('Respond to disputed review',()=>this.disputedReview(disputed)));
+          if(g.world.pressCount)actions.push(button('Read office clippings',()=>this.pressWall()));
           const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);
           if(recruited.length)html+='<p>Recruited pipeline · '+recruited.length+' unplaced referrals · '+money(recruited.reduce((v,l)=>v+l.pipeline,0))+' potential volume.</p>';
           const applicant=state.ledger.find(l=>l.kind==='rival-recruit' && !l.decided);
@@ -1627,6 +1628,11 @@
       });
       const theme=['formal tailoring','lake-blue blazers','North Desk work jackets'][Math.floor(c.day.index/30)%3];
       this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish. Visit four marked volunteer stops in ten minutes. The game clock continues while you move.','Today’s fashion theme: '+theme+'.'],[fashion,button(c.day.pledges?'View today’s result':'Start pledge route',()=>{if(!g.startFundraiser())this.notice('Today’s total: '+money(c.day.pledges?.dollars||0));}),button('Back to Inbox',()=>this.phone('inbox'))]);
+    }
+
+    pressWall(){
+      const entries=this.game.career.state.ledger.filter(l=>l.kind==='press-clipping').reverse();
+      this.dialog('North Desk press wall',entries.map(e=>e.label+' · '+e.body),[button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     teamTalk(){
