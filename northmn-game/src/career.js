@@ -1442,6 +1442,10 @@
       if(day.goalsPaid || !this.dailyGoals(day).every(g=>g.count===g.target))return false;
       day.goalsPaid=true;this.state.cash+=50;
       this.state.ledger.push({kind:'daily-goals',label:'Three daily goals · streak point',amount:50,day:this.state.minute});
+      if(this.goalStreak>0 && this.goalStreak%7===0){
+        this.state.cash+=250;this.state.ledger.push({kind:'streak-badge',label:'Seven-day streak badge',amount:250,day:this.state.minute});
+        this.trustUpdates.push('Seven-day goal streak badge · $250!');
+      }
       this.trustUpdates.push('All three daily goals complete · +$50 and one streak point.');return true;
     }
 
