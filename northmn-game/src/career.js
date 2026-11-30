@@ -1463,6 +1463,18 @@
       return sets[day.index%sets.length].map(([key,target,label])=>({label,target,count:Math.max(0,Math.min(target,Math.floor(day[key]||0)))}));
     }
 
+    monthlyRecords(){
+      const rows=new Map();
+      for(const line of this.state.ledger){
+        const index=Math.floor(line.day/(30*DAY));
+        if(!rows.has(index))rows.set(index,{index,closed:0,volume:0,trust:0,income:0,expenses:0});
+        const row=rows.get(index);
+        if(line.kind==='moving-day'){row.closed++;row.volume+=line.price||0;row.trust+=line.trust||0;}
+        if(line.kind!=='opening' && Number.isFinite(line.amount)){if(line.amount>=0)row.income+=line.amount;else row.expenses-=line.amount;}
+      }
+      return [...rows.values()].sort((a,b)=>b.closed-a.closed || b.volume-a.volume || a.index-b.index);
+    }
+
     careerStats(){
       const entries=this.state.ledger.filter(l=>l.kind==='moving-day'),priced=entries.filter(l=>Number.isFinite(l.price));
       const dates=[...new Set(entries.map(l=>Math.floor(l.day/DAY)))].sort((a,b)=>a-b);

@@ -503,6 +503,7 @@
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
           if(state.ledger.some(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===Math.floor(career.day.index/7)) && !state.ledger.some(l=>l.kind==='weekly-closing' && l.week===Math.floor(career.day.index/7)))actions.push(button('Collect weekly closing goal · $200',()=>{career.settleWeeklyGoal();g.changed();this.phone('ledger');}));
+          actions.push(button('Personal monthly leaderboard',()=>this.monthlyRankings()));
           actions.push(button('Career statistics',()=>this.careerStats()));
           actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
           actions.push(button('Monthly bills',()=>this.monthlyBills(Math.floor(career.day.index/30))));
@@ -1901,6 +1902,11 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    monthlyRankings(){
+      const c=this.game.career,rows=c.monthlyRecords();
+      this.dialog('Personal monthly leaderboard',rows.map((row,i)=>(i+1)+'. Month '+(row.index+1)+' · '+row.closed+' closings · '+money(row.volume)+' in recorded sales.'),[button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     careerStats(){
