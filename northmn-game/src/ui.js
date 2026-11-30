@@ -1097,6 +1097,11 @@
           g.footprints=[];g.selectedMarker=null;g.planZoom=1;g.tourPath=null;
           this.close();
           g.changed(c.file.side === 'seller' ? 'Lockbox open. Review the home for the listing.' : 'Lockbox open. Walk the house with the buyer.');
+          const buyer=g.world.visitor;
+          if(buyer){
+            g.world.fileMotion={start:g.seconds,from:{x:buyer.x,z:buyer.z},to:g.player,keys:true,pocket:true};
+          }
+          c.trust(1,'The buyer handed you the showing key.');g.save();
           g.enterBuilding(site);
           const visitor = ND.visitors[c.file.id];
           this.visitorLine(visitor,visitor.greeting);
