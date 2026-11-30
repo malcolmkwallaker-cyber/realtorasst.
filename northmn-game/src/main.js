@@ -1430,7 +1430,9 @@
       if(!route.floor && (this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0]))){
         this.autoTour=null;return false;
       }
-      let budget=this.walkSpeed()*(route.running?2:1)*dt,moved=0;
+      const endsAt=route.path[route.path.length-1],nearStop=!route.floor && endsAt?distance(p,endsAt):Infinity;
+      const ease=clamp(.40+nearStop*.43,.40,1);
+      let budget=this.walkSpeed()*(route.running?2:1)*ease*dt,moved=0;
       while(route.index<route.path.length && budget>.0001){
         const next=route.path[route.index],dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);
         if(d<.003){route.index++;continue;}
