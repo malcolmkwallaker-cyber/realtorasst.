@@ -498,7 +498,7 @@
           if (remaining) {this.keys.add(event.code);this.moveFoot(remaining);this.keys.delete(event.code);}
         }
       });
-      window.addEventListener('blur',() => { this.autoTour=null;this.keys.clear(); this.save(); });
+      window.addEventListener('blur',() => { this.autoTour=null;this.keys.clear();this.stepStarts?.clear();this.turnVelocity=0;this.save(); });
       window.addEventListener('pagehide',() => this.save());
       document.addEventListener('visibilitychange',() => {
         this.clockWasActive=false;
