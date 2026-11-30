@@ -1834,7 +1834,7 @@
         c.state.cash-=150;c.state.ledger.push({kind:'staging',label:'Listing staging · '+c.file.client,amount:-150,day:c.state.minute});r.staged=true;r.stagingMoves=[];c.addTime(10);g.changed('Staging kit delivered.');this.stageRooms();}));
       if(r.staged && (r.stagingMoves?.length||0)<3)actions.push(button('Finish staging the rooms',()=>this.stageRooms()));
       if(r.ask && !r.openHouse)actions.push(button('Hold open house',()=>{r.openHouse=true;c.addTime(15);g.changed('Visitors toured your listing.');this.sellerRoom();}));
-      this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Agent commission · '+(c.file.fee*.70*100).toFixed(2)+'% of sale price before any bonuses.','Staging · '+(r.staged?'Prepared':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
+      this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Agent commission · '+(c.file.fee*.70*100).toFixed(2)+'% of sale price before any bonuses.','Staging · '+(r.staged?((r.stagingMoves||[]).filter((k,i)=>k===i).length/3*5).toFixed(1)+'% offer improvement':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
     }
 
     scoutRival(){

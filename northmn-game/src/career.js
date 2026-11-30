@@ -1460,6 +1460,8 @@
         r.incoming=Math.min(f.limit,step(price-2000+competition+bump));
       }
       const now = this.state.minute;
+      const staging=(r.stagingMoves||[]).filter((choice,i)=>choice===i).length;
+      if(staging)r.incoming=Math.min(Math.round(f.limit*(1+staging/60)),step(r.incoming*(1+staging/60)));
       const at = now+31+Math.ceil(expectedDelay*pace);
       r.offerAt = at%DAY >= 18*60 || Math.floor(at/DAY)>this.day.index ? this.nextWorkday+60 : at;
       r.buyerCosts = 1500;
