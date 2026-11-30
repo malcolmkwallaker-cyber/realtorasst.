@@ -1968,7 +1968,7 @@
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Resume game',() => this.close(),true),
-        button('Photo mode · free camera',()=>g.openPhoto()),
+        button('Photo mode · free camera',()=>this.dialog('Frame a photo',['The workday pauses. Move with WASD, aim with arrows or mouse, and rise or lower with Space or Shift. F12 saves a PNG.'],[button('Open camera',()=>g.openPhoto(),true),button('Back',()=>this.pause())])),
         button('Keyboard controls',()=>this.controls()),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),

@@ -334,7 +334,7 @@ html.large-text{font-size:125%}.large-text .window{max-height:93dvh}.large-text 
 .window[data-panel=pause] .actions button:first-child{min-height:2.8rem;font-size:1.04rem}
 .how-to-film{margin:0 0 1rem;overflow:hidden}.how-to-film img{width:100%;max-height:48vh;object-fit:cover}.how-to-film figcaption{padding:.6rem 0}@media(prefers-reduced-motion:no-preference){.how-to-film img{animation:film-entry 4.5s ease-out both}}@keyframes film-entry{from{opacity:.7;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
 #player-outline{position:absolute;z-index:1;pointer-events:none;aspect-ratio:1/3.2;border-radius:42% 42% 30% 30%;border:1.5px solid #f7e8c2b0;transform:translateX(-50%);background:#fff8d20c}
-body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud{visibility:hidden}#photo-help{position:absolute;z-index:9;bottom:1rem;left:50%;transform:translateX(-50%);padding:.3rem .65rem;border-radius:.4rem;background:#152721df;color:white;font-size:.83rem;pointer-events:none}
+body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud,body.photo-view #toast,body.photo-view #visitor-caption{visibility:hidden}#photo-help{position:absolute;z-index:9;bottom:1rem;left:50%;transform:translateX(-50%);padding:.3rem .65rem;border-radius:.4rem;background:#152721df;color:white;font-size:.83rem;pointer-events:none}
 @keyframes tour-clue-pulse {50% {outline:3px solid #ffe8a7;box-shadow:0 0 12px #ffc651}}
 @media(prefers-reduced-motion:no-preference){.next-clue {animation:tour-clue-pulse 1.8s ease-in-out infinite}}
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}
