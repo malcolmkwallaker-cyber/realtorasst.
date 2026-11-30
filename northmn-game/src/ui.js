@@ -1014,6 +1014,10 @@
         this.dialog('Property service sheet',['Fictional listing service · '+available+' Mbps download. '+(f.workspace===false?'Shared living space only.':'Space is available for a dedicated desk.')],[button('Save service details to file',()=>{if(!r.serviceReviewed){r.serviceReviewed=true;if(f.brief?.title==='Remote worker')career.trust(2,'Verified the workspace and broadband speed.');g.changed();}this.phone('deal');})]);
       }));
       if(f.seasonFactor)extra+='<p>Seasonal quote · '+Math.round(f.seasonFactor*100)+'% of base price. A flexible closing adds seven days.</p>';
+      if(f.brief?.title==='Local business owner'){
+        extra+='<p>Use verification · '+(r.zoning?'Simulation permit reviewed for live-work use.':'Confirm the permitted use with the simulated city desk.')+'</p>';
+        if(!r.zoning)actions.push(button('Call city planning · verify live-work use · 10 min',()=>{if(!r.zoning){r.zoning=true;career.addTime(10);g.changed('Simulated city file confirms the live-work use.');}this.phone('deal');}));
+      }
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];

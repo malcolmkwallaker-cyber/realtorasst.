@@ -1781,6 +1781,7 @@
     checkClosingFile(key){
       const r=this.record;
       if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
+      if(key==='title' && this.file.brief?.title==='Local business owner' && !r.zoning)return false;
       if(key==='financing' && (this.file.brief?.loan==='VA' && this.record.vaSteps?.length!==3 || !this.appraisal().cleared))return false;
       r.clearance??=[];
       if(r.clearance.includes(key))return false;
