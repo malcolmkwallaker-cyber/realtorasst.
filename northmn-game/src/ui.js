@@ -2017,7 +2017,7 @@
     characterBook(){
       const c=this.game.career,people=c.state.ledger.filter(l=>l.kind==='met-person');
       const back=[button('Back to Team',()=>this.phone('team'))];
-      this.show('People you’ve met','dialog',people.map(p=>'<article class="day-brief">'+(ND.portraits[p.person]?'<img class="headshot" alt="" src="'+ND.portraits[p.person]+'">':'')+'<strong>'+escape(p.name)+'</strong><p>'+escape(p.bio)+'</p></article>').join('')+(people.length?'':'<p>Talk to a colleague or meet a client to start the directory.</p>')+this.actions(back));this.listen(back);
+      this.show('People you’ve met','dialog',people.map(p=>'<article class="day-brief">'+(ND.portraits[p.person]?'<img class="headshot" alt="" src="'+ND.portraits[p.person]+'">':'')+'<strong>'+escape(p.name)+'</strong><p>'+escape(p.bio)+' · Relationship '+c.rapport(p.person)+'</p></article>').join('')+(people.length?'':'<p>Talk to a colleague or meet a client to start the directory.</p>')+this.actions(back));this.listen(back);
     }
 
     storyBook(){

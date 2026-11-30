@@ -566,9 +566,10 @@
       }
     }
 
+    rapport(id){return this.state.ledger.filter(l=>l.person===id).reduce((v,l)=>v+(l.rapport||0),0);}
     meetPerson(person){
       if(!person?.id || this.state.ledger.some(l=>l.kind==='met-person' && l.person===person.id))return;
-      this.state.ledger.push({kind:'met-person',person:person.id,name:person.name,bio:person.title||'Northland resident',day:this.state.minute,amount:0});
+      this.state.ledger.push({kind:'met-person',rapport:1,person:person.id,name:person.name,bio:person.title||'Northland resident',day:this.state.minute,amount:0});
     }
 
     get chapters(){
