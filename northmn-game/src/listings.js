@@ -158,8 +158,14 @@
     const group=Object.keys(bySeason).indexOf(season);
     names.forEach((name,i)=>catalog.push([season+'-'+i,name,['Grand Rapids','Hibbing','Coleraine'][i],season==='summer'||season==='fall'?'cabin':'ramble',(group-1.5)*810+1650,1300+i*415+group*190]));
   }
+  ND.validatePack=rows=>{
+    if(!Array.isArray(rows)||rows.length>24)throw Error('Use an array with at most 24 properties.');
+    const ids=new Set();return rows.map(p=>{if(!p || !/^mod-[a-z0-9-]{1,40}$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||!['Grand Rapids','Hibbing','Coleraine','Duluth','Tower','Virginia'].includes(p.town)||!['ramble','range','cabin','hoyt','duluth'].includes(p.baseId)||![p.dx,p.dz].every(v=>Number.isFinite(v)&&Math.abs(v)<=3500)||(p.client!==undefined&&(typeof p.client!=='string'||p.client.length>60)))throw Error('Check listing names, unique IDs, town, house base and offsets within 3,500 m.');ids.add(p.id);return {id:p.id,name:p.name.trim(),town:p.town,baseId:p.baseId,dx:p.dx,dz:p.dz,client:p.client?.trim()};});
+  };
+  let userHomes=[];try{userHomes=ND.validatePack(JSON.parse(localStorage.getItem('north-desk-custom-pack')||'[]'));}catch{}
+  for(const h of userHomes)catalog.push([h.id,h.name,h.town,h.baseId,h.dx,h.dz]);
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
-    id,name,town,baseId,dx,dz,index,season:Object.keys(bySeason).find(s=>id.startsWith(s+'-')),week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
+    id,name,town,baseId,dx,dz,index,customClient:userHomes.find(h=>h.id===id)?.client,season:Object.keys(bySeason).find(s=>id.startsWith(s+'-')),week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
     oneLevel:['ramble','hoyt','cabin'].includes(baseId),internet:[25,100,250,500,1000][index%5],workspace:index%4!==0,category:kinds[id]||({range:"Fixer",cabin:"Cabin",duluth:"Hillside house"})[baseId]||"Detached house",
     type:['home','brick','cabin'][index%3],w:9.5+(index%4)*.55,d:8.8+(index%3)*.5,
     wallTone:['#d1c0a9','#b1937c','#a8aba0','#c3ae95','#9facaf'][index%5],

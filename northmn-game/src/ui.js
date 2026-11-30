@@ -591,6 +591,7 @@
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
+          actions.push(button('Custom listing data',()=>this.customListings()));
           actions.push(button('Share career score',async()=>{const card=this.careerCard();try{await navigator.clipboard.writeText(card);this.notice('Career score copied.');}catch{this.dialog('Copy career score',[card],[button('Back to Ledger',()=>this.phone('ledger'))]);}}));
           actions.push(button('Weekly reports',()=>this.weeklyReports()));
           actions.push(button('Today’s recap',()=>{const net=state.ledger.filter(l=>!['opening','travel-time'].includes(l.kind) && Math.floor(l.day/1440)===career.day.index).reduce((n,l)=>n+(l.amount||0),0);this.dailyReport({...career.day,worked:true,net},false);}));
@@ -2875,6 +2876,10 @@
       this.dialog('Pass to Player '+(p.turn+1),['Hand over the controls when ready.',...p.players.map((save,i)=>'Player '+(i+1)+' · '+(save?.career.totalClosed||0)+' closed · '+money(save?.career.volume||0)+' sold · '+money(save?.career.cash??1650)+' cash')],[button('Start my turn',()=>{
         g.choice=snapshot?.career.agent||(p.turn?'bethany':'malcolm');g.start(!!snapshot,snapshot);
       })]);
+    }
+    customListings(){
+      const actions=[button('Back to Ledger',()=>this.phone('ledger'))];this.show('Custom listing data','dialog','<label>Import a JSON property pack <input id="custom-pack" type="file" accept=".json,application/json"></label><p>Each row needs id, name, town, baseId, dx and dz. An optional client names the buyer. New parcels appear on the next load.</p>'+this.actions(actions));this.listen(actions);
+      byId('custom-pack').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>64000)throw Error('Use a pack under 64 KB.');const added=ND.validatePack(JSON.parse(await file.text())),old=ND.validatePack(JSON.parse(localStorage.getItem('north-desk-custom-pack')||'[]'));const byId=new Map([...old,...added].map(v=>[v.id,v]));const full=ND.validatePack([...byId.values()]);localStorage.setItem('north-desk-custom-pack',JSON.stringify(full));this.notice('Saved '+added.length+' listings. Reload to visit the new parcels.');}catch(err){this.notice(err.message);}};
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
