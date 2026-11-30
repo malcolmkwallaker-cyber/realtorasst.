@@ -1211,6 +1211,7 @@
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Commission advance repaid',money(s.repaid||0)],['Reserved for quarterly taxes',money(s.withheld||0)+' · 20% of agent commission'],['Cash after payout',money(s.cashAfter)]];
       const next=ND.careerRanks[g.career.rankIndex+1];
+      if(g.career.record.joint){stats.push(['Joint closing','Alex Reed and North Desk shared the brokerage commission 50/50.']);g.world.jointCelebration={end:g.seconds+8,point:{...g.player},site};}
       if(next)stats.push(['Next · '+next.title,Math.max(0,next.closings-s.totalClosed)+' more closings and '+money(Math.max(0,next.volume-s.volume))+' more volume · '+next.unlock]);
       const actions = [button('Keep payout in cash',() => this.close()),button('Spend on an office upgrade',()=>this.phone('ledger')),button('Invest payout · '+money(s.earned),()=>{
         const paid=g.career.transferFund('investment',s.earned);g.changed(paid?'Payout moved to your investment account.':'Insufficient cash for this transfer.');this.phone('ledger');
