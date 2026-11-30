@@ -1163,6 +1163,15 @@
         const sampled=pool[Math.floor(roll()*pool.length)];if(major && sampled[4])reports.push(sampled[4]);
         return [key,...sampled.slice(0,4)];
       });
+      const typed=ND.propertySurveys[f.category];
+      if(typed){
+        deal.file.notes=['living','kitchen','rear'].map((key,i)=>{
+          const [label,bad,normal]=typed[i],major=defects.has(key);
+          return [key,label,major?bad:normal,major,major?'Document it and ask for a specialist review.':'The records and site condition agree.'];
+        });
+        if(deal.file.notes.filter(n=>n[3]).length<2){const n=deal.file.notes.find(n=>!n[3]),i=deal.file.notes.indexOf(n);n[2]=typed[i][1];n[3]=true;n[4]='Document it and ask for a specialist review.';}
+        reports.length=0;reports.push(...deal.file.notes.filter(n=>n[3]).map(n=>n[2]));
+      }
       const subtle=deal.file.notes.find(n=>n[3] && /crack|water|moist|stain/i.test(n[1]+' '+n[2]));
       if(subtle && roll()<.5){subtle[2]=/crack/i.test(subtle[2])?'A hairline crack is visible at the corner. Compare both sides of the opening before deciding.':'In the side light, a faint tide line is visible above the trim.';subtle[5]='subtle';}
       const alternatives=[[/water mark/ig,'tide line'],[/dark stain/ig,'discolored patch'],[/cracks/ig,'fissures'],[/There’s a /g,'There is a '],[/worn/ig,'weathered'],[/near the /ig,'beside the '],[/missing/ig,'absent']];

@@ -27,6 +27,93 @@
     ["virginia-west","West Range bungalow","Virginia","range",360,740],
     ["virginia-pond","Pondside cottage","Virginia","cabin",735,-705]
   ];
+  ND.propertySurveys={
+  "Duplex": [
+    [
+      "Shared entrance",
+      "A split door closer leaves the common entry unlatched.",
+      "Both unit entry doors latch independently."
+    ],
+    [
+      "Separate meters",
+      "The utility diagram shows both furnaces on a single unallocated meter.",
+      "The utility diagram labels both units separately."
+    ],
+    [
+      "Fire separation",
+      "A service penetration in the shared separation lacks a firestop.",
+      "The common wall penetrations have documented firestopping."
+    ]
+  ],
+  "Townhouse": [
+    [
+      "Party wall",
+      "A long crack crosses an attached party-wall return.",
+      "The common-wall joint is intact."
+    ],
+    [
+      "Association systems",
+      "The water branch has no documented isolation valve for this unit.",
+      "The association diagram shows the unit shutoff."
+    ],
+    [
+      "Common drainage",
+      "The shared downspout discharges at the adjoining foundation.",
+      "The shared drain discharges downhill."
+    ]
+  ],
+  "Condo": [
+    [
+      "Common entry",
+      "The common entry buzzer fails to release for a visitor.",
+      "The common entry and buzzer operate."
+    ],
+    [
+      "Riser isolation",
+      "A shared riser valve leaks where it enters the service chase.",
+      "The unit shutoff has its annual service tag."
+    ],
+    [
+      "Association reserve",
+      "The reserve study lists an unfunded roof assessment.",
+      "The reserve report includes the next roof cycle."
+    ]
+  ],
+  "Vacant land": [
+    [
+      "Boundary survey",
+      "The survey in the site office shows a fence across the parcel line.",
+      "The posted boundary pins agree with the survey."
+    ],
+    [
+      "Utilities plan",
+      "The signed utility drawing omits the service easement for the proposed pad.",
+      "The utility route has written access."
+    ],
+    [
+      "Access and soils",
+      "The soil report identifies seasonal saturation in the planned building area.",
+      "The access and soil reports agree on a dry building envelope."
+    ]
+  ],
+  "Commercial storefront": [
+    [
+      "Accessible entry",
+      "The entrance threshold has a raised lip at the customer door.",
+      "The customer entrance has a level transition."
+    ],
+    [
+      "Electrical capacity",
+      "The service schedule omits a dedicated circuit for the proposed tenant equipment.",
+      "The tenant equipment fits within the documented service."
+    ],
+    [
+      "Loading access",
+      "The recorded loading easement ends before the rear service door.",
+      "The signed plan grants access all the way to the service door."
+    ]
+  ]
+};
   const kinds={'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
