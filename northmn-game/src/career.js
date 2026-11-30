@@ -876,6 +876,12 @@
           this.state.ledger.push({kind:'client-referral',label:'Community gala referral',from:'Northland community volunteers',source:'gala',amount:0,day:this.day.index*DAY+480});
           this.trustUpdates.push('A gala volunteer sent you a referral for the new month.');
         }
+        if(this.day.index%30===10){
+          const sprint=this.salesSprint(this.day.index-1),won=sprint.home>sprint.away;
+          const prize=won?200:0;this.state.cash+=prize;
+          this.state.ledger.push({kind:'sprint-result',label:'Monthly sprint · '+(won?'North Desk wins':sprint.home===sprint.away?'Tie':'Split Pine wins'),won,home:sprint.home,away:sprint.away,amount:prize,day:this.day.index*DAY});
+          this.trustUpdates.push(won?'North Desk won the sprint. $200 and a pizza party!':'The sales sprint ended '+sprint.home+' to '+sprint.away+'.');
+        }
         if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
         if(this.day.index%7===0){
           for(const [id,name,salary] of [['assistant','Transaction coordinator',110],['showing-assistant','Showing assistant',85]]){

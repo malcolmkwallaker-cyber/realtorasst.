@@ -513,6 +513,11 @@
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
             (record ? '<div class="rows">'+record+'</div>' : '<p class="detail">Earn your first fee by closing a transaction.</p>');
           actions.push(button('Meet Split Pine',()=>this.dialog('Split Pine Realty',ND.splitPine.map(p=>p.name+' · '+p.title+'. “'+p.line+'”'),[button('Back to Ledger',()=>this.phone('ledger'))])));
+          const pizza=state.ledger.find(l=>l.kind==='sprint-result' && l.won && !l.party);
+          if(pizza)actions.push(button('Join the sprint pizza party',()=>{
+            pizza.party=true;g.world.meetingUntil=g.seconds+8;g.sound.applause();g.changed();
+            this.dialog('North Desk pizza party',['The team sets out hot pizza and reads the winning score: '+pizza.home+' to '+pizza.away+'.','Your $200 winner’s bonus has been deposited.'],[button('Back to work',()=>this.close())],'scotty');
+          }));
           const awards=state.ledger.filter(l=>l.kind==='office-month' && l.winner==='North Desk' && !l.presented);
           if(awards.length)actions.push(button('Attend office trophy presentation',()=>{
             const award=awards[0];award.presented=true;this.close();const office=g.world.features.office;
