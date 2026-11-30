@@ -805,6 +805,7 @@
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
         this.monthlyBill('vehicle','SUV loan payment',Math.min(300,this.loanBalance('vehicle')));
+        this.monthlyBill('licence','Licence classes loan payment',Math.min(150,this.loanBalance('licence')));
         if(this.loanBalance('vehicle')===0 && !this.state.ledger.some(l=>l.kind==='car-payoff')){
           this.state.ledger.push({kind:'car-payoff',label:'SUV paid in full · title received',amount:0,day:this.day.index*DAY});
           this.trustUpdates.push('You own the SUV outright! Monthly cash flow improves by $300.');
