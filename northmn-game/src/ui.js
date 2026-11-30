@@ -1601,6 +1601,7 @@
           try{localStorage.setItem('north-desk-simple-scenery',g.renderer.simpleScenery?'1':'0');}catch{}
           g.world.refreshQuality(g.player.x,g.player.z);g.frameDirty=true;this.graphics();
         }),
+        button('Trackpad sensitivity preset',()=>{g.comfort.sensitivity=7;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.graphics();}),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
         ...(g.started?[button('Change camera · '+(g.driving?(g.driveCamera?'Cockpit':'Chase'):(g.walkCamera===2?'Floor plan':g.walkCamera?'Chase':'First person')),()=>{g.toggleView();this.graphics();})]:[]),
