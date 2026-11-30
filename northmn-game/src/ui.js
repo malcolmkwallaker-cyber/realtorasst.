@@ -769,6 +769,10 @@
         actions.push(button('Accept '+money(r.counter),() => this.acceptCounter(),true),
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
+      if(!seller && ['offer','counter'].includes(r.stage))actions.push(button('Read the room · 5 min',()=>{
+        career.addTime(5);g.changed();
+        this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is listening for an offer that fits their priorities.'],[button('Back to negotiation',()=>this.phone('deal'))]);
+      }));
       if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
         const levels=['Standard','Tough','Cutthroat'];
         this.dialog('Seller difficulty',['Standard uses normal concessions. Tough sellers concede less and set an earlier deadline. Cutthroat also brings a competing agent.'],levels.map(level=>button(level,()=>{
