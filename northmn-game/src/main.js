@@ -298,6 +298,7 @@
       storyActor('office-broker','Lee Anders','North Desk broker',ND.agents.gaige,lobby,3.5,3.0,'My door is open. Let’s look at your files together.');
       if(this.career.totalClosed>=1)storyActor('trainee-kim','Kim Reed','Junior agent',ND.agents.kaila,lobby,4.75,2.52,'I have my first buyer file. What should I check before I book the showing?');
       storyActor('mentor-brad','Brad Halvorsen','Office mentor',ND.agents.scotty,lobby,-4.7,.35,'Tell me what you know about the seller, the repair allowance and your buyer’s ceiling.');
+      this.world.praiseCount=this.career.state.ledger.filter(l=>l.kind==='broker-praise').length;
       this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
       this.world.trophyCount=this.career.state.ledger.filter(l=>['office-month','season-trophy'].includes(l.kind) && l.winner==='North Desk').length;
       const office=this.world.features.office;
