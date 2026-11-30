@@ -2036,7 +2036,13 @@
       let wallBump;
       for (const person of this.people) {
         person.walking=false;
-        person.routine=this.scheduleFor(person,Math.floor(minute/60)%24);
+        const routine=this.scheduleFor(person,Math.floor(minute/60)%24);
+        if(person.routine && person.routine!==routine && person.base==='rapids' && !person.seated && !['liz','gene','bridger'].includes(person.id)){
+          const office=this.features.office,old={x:person.x,z:person.z},dest=toWorld(office,routine==='Coffee break'?-4.85:routine==='Team room'?2.55:-1.1,routine==='Coffee break'?2.6:routine==='Team room'?3.4:-.72);
+          const target=this.standingSpot(dest,this.people.filter(p=>p!==person));
+          if(target){const door=toWorld(office,0,1.3);person.path=this.clearPath(old,target,.23)?[target,old]:[door,target,door,old];person.leg=0;person.dwell=.25;}
+        }
+        person.routine=routine;
         const separation=Math.hypot(player.x-person.x,player.z-person.z);
         const door=separation<3.2 && !person.seated && !person.yieldTo && this.interiorAt(person.x,person.z);
         if(door && Math.hypot(person.x-door.threshold.x,person.z-door.threshold.z)<2){
