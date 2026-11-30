@@ -1254,7 +1254,7 @@
       this.show('Settlement statement','dialog','<p>Contract price '+money(r.price)+'. The signed paperwork shows '+
         money(r.credit)+' in total seller credits. Compare each line with the signed paperwork.</p>'+
         '<form id="closing-statement" class="offer-form"><label><input type="checkbox" required> Contract price '+money(r.price)+'</label>'+
-        '<label><input type="checkbox" required> Seller credits '+money(r.credit)+'</label>'+
+        '<label><input type="checkbox" required> Seller credits '+money(r.credit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</label>'+
         '<label><input type="checkbox" required> Net before other fees '+money(r.price-r.credit)+'</label>'+
         '<p class="form-error" role="status" hidden></p><div class="actions"><button type="submit" class="primary">Verify statement</button></div></form>'+
         this.actions(actions));
