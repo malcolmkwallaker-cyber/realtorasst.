@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Biggest fish',()=>{const catches=state.ledger.filter(l=>l.kind==='fish-catch').sort((a,b)=>b.length-a.length);this.dialog('Pokegama catch board',catches.length?catches.slice(0,10).map(l=>l.fish+' · '+l.length+' in · '+money(l.amount)):['No catch recorded. Visit the Pokegama landing.'],[button('Back to Team',()=>this.phone('team'))]);}));
           actions.push(button('Northland field activities',()=>this.fieldGuide()));
           if(state.ledger.some(l=>l.kind==='family-drawing'))actions.push(button('Open the drawing from home',()=>this.dialog('A drawing from home',['Your child drew the office with a green roof, two enormous windows and a smiling agent by the door.'],[button('Back to Team',()=>this.phone('team'))])));
           if(career.totalClosed && !state.ledger.some(l=>l.kind==='home-toast' && l.milestone===career.totalClosed))actions.push(button('Celebrate at home with your partner',()=>this.homeToast()));
