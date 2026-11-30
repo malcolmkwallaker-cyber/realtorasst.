@@ -546,6 +546,11 @@
             '<dl><dt>Proposed price</dt><dd class="'+(previous && amount && Number(amount)!==previous.amount?'changed-term':'')+'">'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd class="'+(previous && credit!==(previous.credit||0)?'changed-term':'')+'">'+money(credit)+'</dd><dt>Earnest money</dt><dd>To be agreed</dd>'+
             '<dt>Your projected commission</dt><dd>'+(amount?money(career.payout(Number(amount),trust+delta).commission):'—')+'</dd><dt>Predicted trust if accepted</dt><dd>'+(amount?(delta>0?'+':'')+delta:'—')+'</dd><dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount))+' − '+money(credit)+' = '+money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>'+
             (previous && amount?'<p class="offer-difference">Net change '+(Number(amount)-credit>=previous.amount-(previous.credit||0)?'↑ ':'↓ ')+money(Math.abs(Number(amount)-credit-previous.amount+(previous.credit||0)))+'</p>':'');
+          if(amount && Number(amount)>=f.limit*.98){
+            const warning=document.createElement('p');warning.className='detail';
+            warning.textContent=Number(amount)>f.limit?'Over lender approval. Reduce the offer to submit.':'Within 2% of lender approval. Check that your buyer has room for costs.';
+            preview.append(warning);
+          }
         };form.prepend(preview);form.addEventListener('input',redraw);redraw();
       }
       const listing = this.content.querySelector('#listing-form');
