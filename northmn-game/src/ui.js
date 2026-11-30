@@ -987,7 +987,15 @@
         career.addTime(5);g.changed();
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
-      if(f.flip && !seller && r.stage==='closed')actions.push(button('List the investor’s renovated fixer',()=>{if(career.relistFlip())g.changed('Second commission file opened for the resale.');this.phone('deal');}));
+      if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
+        const visit=(index)=>{
+          const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
+          if(!spot || Math.hypot(g.player.x-spot.x,g.player.z-spot.z)>4.5){this.notice('Visit the '+['living room','kitchen','back room'][index]+' at the fixer, then confirm the work on your phone.');return;}
+          (r.renovationSurvey||=[])[index]=true;g.changed('Renovation work recorded.');this.phone('deal');
+        };
+        this.dialog('Renovation walkthrough',['Visit and verify the three rooms before relisting.'],['Living room finish','Kitchen fixtures','Back room repairs'].map((s,i)=>button((r.renovationSurvey?.[i]?'✓ ':'')+s,()=>visit(i))));
+      }));
+      if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length===3)actions.push(button('List the investor’s renovated fixer',()=>{if(career.relistFlip())g.changed('Second commission file opened for the resale.');this.phone('deal');}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=f.limit*1.10);

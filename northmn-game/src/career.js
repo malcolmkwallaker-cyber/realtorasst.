@@ -1150,7 +1150,7 @@
 
     relistFlip(){
       const f=this.file,r=this.record;
-      if(!f.flip || r.stage!=='closed' || f.side==='seller')return false;
+      if(!f.flip || r.stage!=='closed' || f.side==='seller' || !r.renovationSurvey?.every(Boolean) || r.renovationSurvey.length!==3)return false;
       const deal=this.state.deals[f.id],price=r.price,trust=r.trust;
       deal.file.side='seller';deal.file.acquiredAt=price;deal.file.list=Math.round(price*1.08/500)*500;
       deal.file.low=price;deal.file.high=Math.round(price*1.16/500)*500;
