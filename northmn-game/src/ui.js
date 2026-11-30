@@ -539,6 +539,8 @@
           html+='<p class="day-brief"><strong>'+(career.day.index%7===0?'Monday goal':'Weekly goal')+'</strong><br>Close one deal · '+Math.min(1,weeklyClosed)+'/1 · $200. Collect in the Ledger or at day-end.</p>';
           html+='<details open><summary>Today’s three goals · '+career.goalStreak+' day streak</summary><ul>'+career.dailyGoals().map(goal=>'<li>'+escape(goal.label)+' · '+goal.count+'/'+goal.target+'</li>').join('')+'</ul></details>';
           html+=this.experienceBar();
+          const nextBuy=career.officeShop.find(item=>!career.owns(item.id));if(nextBuy)html+='<p class="day-brief">Office goal · '+escape(nextBuy.name)+' · '+money(nextBuy.price)+' · Open Ledger to shop.</p>';
+          html+='<p class="detail">Split Pine competes for appointments. Watch the regional board. A seller can walk after three unsuccessful rounds.</p>';
           html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
           break;
         case 'deal': {
@@ -1572,7 +1574,7 @@
         caption.textContent='Northland tour complete · Grand Rapids to Duluth';postcard.append(image,caption);page.after(postcard);
       }
       this.listen(actions);
-      g.sound.celebrate?.();if(g.sound.enabled && g.sound.volume>0 && globalThis.speechSynthesis && typeof SpeechSynthesisUtterance!=='undefined'){const paid=new SpeechSynthesisUtterance('Payout '+money(s.net??s.payout??(s.commission+s.bonus)));paid.volume=g.sound.volume;speechSynthesis.speak(paid);}
+      g.sound.celebrate?.();if(g.sound.enabled && g.sound.volume>0 && globalThis.speechSynthesis && typeof SpeechSynthesisUtterance!=='undefined'){const paid=new SpeechSynthesisUtterance('Payout '+money(s.earned));paid.volume=g.sound.volume;speechSynthesis.speak(paid);}
       if (reduce) return;
       const begin = performance.now();
       const canvas = this.content.querySelector('.confetti');
