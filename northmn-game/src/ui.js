@@ -884,6 +884,7 @@
       const photos=career.state.ledger.filter(l=>l.kind==='inspection-photo' && l.item.startsWith('evidence-'+career.visitorKey()+'-'));
       if(r.secondFinding)details.push(['Independent inspection',r.secondFinding]);
       if(photos.length)extra+=photos.map(p=>'<figure class="listing-cover"><img alt="Inspection evidence" src="'+escape(p.photo)+'"><figcaption>'+escape(p.label)+'</figcaption></figure>').join('');
+      if(r.clientMood)details.push(['Client mood',r.clientMood]);
       if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
       let compChart='';

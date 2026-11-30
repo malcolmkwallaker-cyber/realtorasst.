@@ -559,7 +559,7 @@
 
     get officeShop(){
       return [
-        ['espresso','Office coffee machine',325,'Espresso and takeaway cups.'],
+        ['espresso','Office coffee machine',325,'Coffee for each showing. The client arrives comfortable and gains 1 trust.'],
         ['gallery','SOLD gallery',450,'Mount an oak photo display.'],
         ['outdoor-sign','Roadside office sign',800,'A second sign faces approaching traffic.'],
         ['meeting-room','Conference space',1800,'Fit a meeting table and chairs.'],
@@ -913,6 +913,7 @@
       r.stage = 'tour';
       r.unlocked = true;
       this.day.showings++;
+      if(this.owns('espresso')){r.clientMood='Comfortable';this.trust(1,'Fresh office coffee put the client at ease.');}
       if (r.showingAlert===CHECKED_IN_ON_TIME || (!checkedIn(r) && this.state.minute<=r.showAt+8)) this.trust(7,'You met the client on time.');
       return true;
     }
