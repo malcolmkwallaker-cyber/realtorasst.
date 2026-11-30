@@ -127,7 +127,8 @@
     }
     if(stop.activity==='icefestival'){
       if(ND.marketSeason(c.day.index)!=='winter'){ui.notice('The ice sculptures return in winter.');return;}
-      ui.dialog('Hibbing winter festival',['A loon carved in clear ice overlooks the cocoa stand.'],[ND.button('Get hot chocolate',()=>ui.notice('Warm cocoa from the festival volunteers.')),ND.button('Leave festival',()=>ui.close())]);return;
+      ui.dialog('Hibbing winter festival',['A loon carved in clear ice overlooks the cocoa stand.'],[ND.button('Get hot chocolate',()=>ui.notice('Warm cocoa from the festival volunteers.')),...['Ice sculptor','Cocoa vendor','Skate instructor'].map(person=>ND.button('Meet the '+person.toLowerCase(),()=>{
+        const year=new Date(Date.UTC(2026,10,23+c.day.index)).getUTCFullYear();if(c.state.ledger.some(l=>l.kind==='client-referral' && l.from===person && l.year===year)){ui.notice('Already introduced.');return;}c.state.ledger.push({kind:'client-referral',year,from:person,label:'Winter festival inquiry',amount:0,day:c.state.minute});g.changed(person+' joined your referral queue.');})),ND.button('Leave festival',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
