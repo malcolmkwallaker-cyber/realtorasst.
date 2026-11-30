@@ -250,6 +250,7 @@
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
+      this.stops['snow-course']={...toWorld(shack,0,-3),yaw:shack.yaw,id:'snow-course',town:'Grand Rapids',label:'Ice shack snow driving course'};
       this.items = [this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
