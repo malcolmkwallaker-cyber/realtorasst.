@@ -3386,7 +3386,7 @@
         ...(g.brokerGuide?[button('Skip guided tour',()=>{g.brokerGuide=false;this.close();})]:[]),
         ...(g.career.rankIndex===ND.careerRanks.length-1 && !g.challenge && !g.officeSession?[button('New career plus',()=>this.newCareerPlus())]:[]),
         button('Tips log',()=>this.tipLog()),
-        button('Playtest feedback',()=>this.feedback()),
+        button('Give playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
         button('Save and quit to title',()=>g.quitToTitle()),
         button('New career',() => this.newCareer()),
