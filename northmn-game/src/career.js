@@ -317,7 +317,7 @@
       ...structuredClone(base),
       contact: base.contact.split(' · ')[0]+' · '+(seller ? pick(['seller referral','past client referral']) :
         pick(['buyer referral','open house lead','website inquiry','past client referral'])),
-      client, list, low, high, limit, reserve,
+      client, list, low, high, limit:ND.buyerBriefs[id]?.title==='Single parent'?Math.min(limit,reserve+1750):limit, reserve,
       repair: step(list*range(.007,.018),50),
       fee: pick([.021,.0225,.023,.024,.025]),
       intake: seller ?
