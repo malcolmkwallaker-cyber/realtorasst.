@@ -426,6 +426,7 @@
         if(!this.tourRoute())return;
         event.preventDefault();this.planZoom=clamp((this.planZoom||1)*Math.exp(-event.deltaY*.002),.72,2.5);this.frameDirty=true;
       },{passive:false});
+      byId('walk-car').onclick=()=>this.walkToCar();
       byId('unstuck-offer').onclick=()=>this.unstuck();
       byId('walk-marker').onclick=()=>this.startMarkerWalk();
       byId('roof-drone').onclick=()=>{this.roofDrone=!this.roofDrone;this.frameDirty=true;this.updateHUD(true);this.canvas.focus();};
@@ -1664,6 +1665,8 @@
         byId('objective-title').textContent='Walkthrough · '+c.record.notes.length+' of '+c.file.notes.length+' logged';
         bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
       }
+      const siteHere=this.unstuckSite();
+      byId('walk-car').hidden=!siteHere || siteHere.id==='office' || !!room || distance(p,this.car)>45 || distance(p,this.car)<3;
       const rescue=byId('unstuck-offer');
       if(!guide || !this.idleSpot || distance(p,this.idleSpot)>.30)this.idleSpot={x:p.x,z:p.z,at:this.seconds};
       rescue.hidden=!guide || this.seconds-this.idleSpot.at<10;
