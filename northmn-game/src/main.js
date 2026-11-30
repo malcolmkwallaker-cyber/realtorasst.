@@ -1371,6 +1371,10 @@
         if(route.trip){
           const c=this.career,s=c.state,key=c.visitorKey()+':'+route.trip;
           if(!s.ledger.some(l=>l.kind==='walking-fitness' && l.item===key)){s.ledger.push({kind:'walking-fitness',item:key,label:'Fitness credit · walked to '+route.trip,amount:0,day:s.minute});this.stamina=100;}
+          const r=s.files[route.trip];
+          if(r?.stage==='booked' && s.active===route.trip && s.minute<=r.showAt+8 && !s.ledger.some(l=>l.kind==='walking-arrival' && l.item===key)){
+            c.trust(1,'Arrived on foot and on time.');s.ledger.push({kind:'walking-arrival',item:key,label:'On-time walking arrival',amount:0,day:s.minute});
+          }
           this.changed('Arrived on foot · fitness credit earned');
         }
         if(route.viaStairs){this.changeLevel(route.site,null);this.startMarkerWalk();return;}
@@ -1507,7 +1511,7 @@
         const exit=this.world.walkingRoute(lot,p,outside,.36,(x,z)=>this.canWalk(x,z));
         path=[...exit,...path];
       }
-      this.ui.close();this.world.level=null;
+      this.ui.close();if(this.world.level)this.changeLevel(this.world.level.site,null);
       this.autoTour={floor:true,trip:foot.id,path,index:0,target:foot.target,site:this.world.features[foot.id]};
     }
 
