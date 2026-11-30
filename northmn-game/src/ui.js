@@ -1097,6 +1097,13 @@
       if(next && !g.career.state.ledger.some(l=>l.kind==='skipped-note' && l.item===g.career.visitorKey())){
         actions.push(button('Skip '+next[1]+' · −3 trust',()=>{if(g.career.skipObservation(next[0])){this.close();g.changed('Skipped '+next[1]+' · −3 trust');}}));
       }
+      if(next)actions.push(button('Move to '+next[1]+' · −2 trust',()=>{
+        const route=g.tourRoute();if(!route)return;
+        const room=next[0]==='roof'?undefined:route.site;
+        const spot=g.world.standingSpot(route.target,[],0,p=>g.world.interiorAt(p.x,p.z)===room && g.canWalk(p.x,p.z) && g.world.clearPath(p,route.target,.10));
+        if(!spot){this.notice('There is no clear standing place here.');return;}
+        g.autoTour=null;this.close();Object.assign(g.player,spot);g.cameraY=null;g.career.trust(-2,'Used assistance to reach an observation.');g.changed('Moved to '+next[1]);
+      }));
       const tools=this.actions(actions);
       const html=file.notes.map(note=>{
         const [key,title]=note,logged=record.notes.includes(key),markedRisk=logged && record.flags?.includes(key);
