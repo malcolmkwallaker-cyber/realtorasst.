@@ -605,8 +605,8 @@
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
-        {id:'showing-assistant',name:'Hire Sam, showing assistant',price:600,detail:'Sam can handle an overlapping showing while you or Liz work another file.'},
-        {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
+        {id:'showing-assistant',name:'Hire Sam, showing assistant',price:600,detail:'$85 weekly salary. Sam can handle an overlapping showing while you or Liz work another file.'},
+        {id:'assistant',name:'Transaction coordinator',price:1100,detail:'$110 weekly salary. Cut inspection paperwork by up to ten minutes.'},
         {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals now and attract $650,000–$850,000 returning leads two days sooner in Coleraine and Duluth.'}];
     }
     owns(id) { return this.state.ledger.some(line=>line.kind==='upgrade' && line.item===id); }
@@ -749,6 +749,10 @@
         }
         if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
         if(this.day.index%7===0){
+          for(const [id,name,salary] of [['assistant','Transaction coordinator',110],['showing-assistant','Showing assistant',85]]){
+            if(!this.owns(id))continue;
+            this.state.cash-=salary;this.state.ledger.push({kind:'payroll',item:id,label:name+' weekly salary',amount:-salary,day:this.day.index*DAY});
+          }
           const leads=Math.floor(this.followers/100);
           for(let i=0;i<leads;i++)this.state.ledger.push({kind:'client-referral',label:'Weekly social inquiry',from:'North Desk social audience',source:'social',amount:0,day:this.day.index*DAY+480});
         }
