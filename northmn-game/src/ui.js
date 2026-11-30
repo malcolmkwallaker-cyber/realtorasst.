@@ -537,6 +537,7 @@
           }));
           if(state.ledger.some(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===Math.floor(career.day.index/7)) && !state.ledger.some(l=>l.kind==='weekly-closing' && l.week===Math.floor(career.day.index/7)))actions.push(button('Collect weekly closing goal · $200',()=>{career.settleWeeklyGoal();g.changed();this.phone('ledger');}));
           actions.push(button('Personal monthly leaderboard',()=>this.monthlyRankings()));
+          html+='<p>Sphere of influence · '+career.sphere.length+' past clients who can refer.</p>';
           actions.push(button('Career statistics',()=>this.careerStats()));
           actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
           actions.push(button('Monthly bills',()=>this.monthlyBills(Math.floor(career.day.index/30))));
