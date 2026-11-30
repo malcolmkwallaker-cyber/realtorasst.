@@ -549,6 +549,7 @@
           (this.stepStarts??=new Map()).set(code,performance.now());
         }
         switch (code) {
+          case 'ShiftLeft': case 'ShiftRight': if(this.comfort.toggleSprint && !this.driving)this.sprintLatched=!this.sprintLatched;break;
           case 'KeyE': {
             const choice=this.updateInteraction();
             if(this.comfort.holdInspect && choice?.label.startsWith('Inspect ')){
@@ -753,7 +754,7 @@
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
       const d = Math.max(1,Math.hypot(right,forward));
-      const wantsRun=Boolean(key('ShiftLeft') || key('ShiftRight') || this.padAxes?.run)!==Boolean(this.comfort.alwaysRun);
+      const wantsRun=Boolean((this.comfort.toggleSprint?this.sprintLatched:(key('ShiftLeft') || key('ShiftRight'))) || this.padAxes?.run)!==Boolean(this.comfort.alwaysRun);
       const indoors=!!this.world.interiorAt(p.x,p.z);
       this.stamina??=100;
       const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
