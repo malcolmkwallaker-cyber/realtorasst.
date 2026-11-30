@@ -217,7 +217,7 @@
         return {...pt,yaw:lot.yaw,model:i%this.trafficModels.length};
       });
       this.residents=Object.values(this.features).filter(l=>l.id!=='office').map((lot,i)=>({
-        ...ND.agents[['parker','kaila','matt','adam','tania'][i]],id:'neighbor-'+i,name:['Robin','Alex','Drew','Jo','Lou'][i],short:'neighbor',
+        ...ND.agents[['parker','kaila','matt','adam','tania'][i%5]],id:'neighbor-'+i,name:['Robin','Alex','Drew','Jo','Lou'][i%5]+' '+['Fox','Bell','Meyer','Shaw','Pike','Reed','Hale','Dahl','Kline'][Math.floor(i/5)%9],short:'neighbor',
         lot,yaw:lot.yaw,walking:true,steps:0
       }));
       this.truckMesh=renderer.upload(Models.loggingTruck());

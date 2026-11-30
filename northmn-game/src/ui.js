@@ -240,6 +240,11 @@
       this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
     }
 
+    neighbor(person){
+      const site=person.lot;
+      this.dialog(person.name+' · neighbor',['I live near '+site.road.segment.name+'. What would you like to know?'],[button('Ask about the block',()=>{this.dialog(person.name,['The neighborhood changes with the season. Check the shared spaces and the approach after snow.'],[button('Back to the street',()=>this.close())]);}),button('Back to the street',()=>this.close())]);
+    }
+
     talkToVisitor(person) {
       const c=this.game.career;
       const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));

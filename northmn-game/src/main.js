@@ -1552,6 +1552,7 @@
         else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
       if(this.world.rival){const rival=this.world.rival;add(rival,2.6,'Talk to '+rival.short+' · Split Pine',()=>this.ui.dialog(rival.name+' · Split Pine',[rival.line],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);}
+      for(const neighbor of this.world.residents)if(Number.isFinite(neighbor.x))add(neighbor,3,'Talk to neighbor '+neighbor.name,()=>this.ui.neighbor(neighbor),true);
       const visitor = this.world.visitor;
       if (visitor) add(visitor,1.85,'Talk to '+visitor.name,() => this.ui.talkToVisitor(visitor),true);
       picks.sort((a,b)=>a.d-b.d);
