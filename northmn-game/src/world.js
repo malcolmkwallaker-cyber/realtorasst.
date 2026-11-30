@@ -2149,6 +2149,9 @@
         };
         const yielding=ahead(player) || (player.signal && m(car,player)<15 && Math.abs(Math.atan2(Math.sin(car.yaw-player.yaw),Math.cos(car.yaw-player.yaw)))<1.4);
         if (yielding && !car.yielding && car.speed>2) this.trafficHorn?.();
+        const opposing=Math.sin(player.yaw)*hx-Math.cos(player.yaw)*hz<-.35;
+        const givingRoom=yielding && opposing && m(car,player)<14;
+        car.pullAside=(car.pullAside||0)+(Number(givingRoom)*1.35-(car.pullAside||0))*(1-Math.exp(-dt*(givingRoom?2:.6)));
         car.yielding=yielding;
         const gap = !yielding && !this.traffic.some((other) => car !== other && ahead(other));
         const junction=car.type===2 && car.to.edges?.length>=3;
@@ -2161,7 +2164,7 @@
         car.speed=gap && !stopped?car.speed+(target-car.speed)*Math.min(1,dt*1.5):Math.max(0,car.speed-dt*12);
         car.t += car.speed*dt;
         const along = Math.min(length,car.t);
-        const offset = [3.5,2.3,1.75][car.type];
+        const offset = [3.5,2.3,1.75][car.type]+car.pullAside;
         car.x = car.from.x + hx*along - hz*offset;
         car.z = car.from.z + hz*along + hx*offset;
         car.yaw = Math.atan2(hx,-hz);
