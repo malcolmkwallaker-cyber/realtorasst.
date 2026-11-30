@@ -810,6 +810,10 @@
           this.state.ledger.push({kind:'car-payoff',label:'SUV paid in full · title received',amount:0,day:this.day.index*DAY});
           this.trustUpdates.push('You own the SUV outright! Monthly cash flow improves by $300.');
         }
+        if(!this.loanBalance('licence') && !this.loanBalance('vehicle') && !this.state.ledger.some(l=>l.kind==='debt-free')){
+          this.state.ledger.push({kind:'debt-free',label:'Debt-free badge · both original loans paid',amount:0,day:this.day.index*DAY});
+          this.trustUpdates.push('Debt-free badge earned. Your two original loans now save $450 each month.');
+        }
         if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
