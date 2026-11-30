@@ -2057,7 +2057,12 @@
         const streetSegment=next.nextRoad && this.geo.nearest(next.nextRoad.x,next.nextRoad.z,12)?.segment;
         const street=streetSegment?.name;
         this.turnGuide=next.nextRoad?{...next.nextRoad,yaw:direction(this.car,next.nextRoad)+(next.branch||0)}:null;
-        byId('nav-step').textContent=next.instruction+(street?' · '+street:'');
+        const instruction=next.instruction+(street?' · '+street:'');
+        byId('nav-step').textContent=instruction;
+        const key=next.nextRoad?Math.round(next.nextRoad.x)+','+Math.round(next.nextRoad.z):null;
+        if(this.driving && key && key!==this.lastSpokenTurn && this.sound.enabled && !this.comfort.muteGPS && globalThis.speechSynthesis && !speechSynthesis.speaking){
+          this.lastSpokenTurn=key;const voice=new SpeechSynthesisUtterance(instruction);voice.volume=this.sound.volume;voice.rate=1;speechSynthesis.speak(voice);
+        }
       }
       const warning=byId('road-warning');
       const alert=this.driving && (this.world.roadWarning(this.car) ||
