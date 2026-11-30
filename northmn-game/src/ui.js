@@ -1748,6 +1748,13 @@
       if(!c.state.ledger.some(l=>l.item===evidenceId))actions.push(button('Photograph this condition · +$500 evidence',()=>{
         this.close();g.scenicPhoto({id:evidenceId,name:f.client+' · '+(f.notes.find(n=>n[0]===currentFocus)?.[1]||currentFocus),evidence:true});
       }));
+      if(!r.secondOpinion)actions.push(button('Commission a second opinion · $150',()=>{
+        if(c.state.cash<150){this.notice('A second opinion costs $150.');return;}
+        if(r.secondOpinion)return;c.state.cash-=150;r.secondOpinion=true;c.addTime(20);
+        c.state.ledger.push({kind:'second-opinion',label:'Independent inspection',day:c.state.minute,amount:-150});
+        r.secondFinding='A specialist found an additional exterior moisture concern.';
+        g.changed('Second report added to the file');this.inspection();
+      }));
       const defects=f.notes.filter(note=>note[3]);
       for(const note of defects)actions.push(button('Riley · show me '+note[1],()=>{
         r.inspectionFocus=note[0];this.close();const site=g.world.features[f.id],target=g.walkPoints(site)[note[0]];
@@ -1760,6 +1767,7 @@
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
+      if(r.secondFinding)copies.push('Second opinion · '+r.secondFinding);
       if (r.arcadeSeptic) copies.push('The contractor confirmed the failed septic report and included the work in the estimate.');
       if (f.side==='seller' && credit<f.repair) copies.push('Your seller has authorized up to '+money(credit)+' for this repair.');
       if (f.side!=='seller' && credit) {
