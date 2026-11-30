@@ -1629,6 +1629,7 @@
         input.addEventListener('input',()=>{g.comfort[key]=Number(input.value);out.textContent=input.value;g.frameDirty=true;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}});
         wrap.append(document.createTextNode(label+' '),input,out);this.content.prepend(wrap);
       };
+      slider('walkPace','Walking pace (%)',65,135,100);
       slider('sensitivity','Mouse sensitivity',1,10,5);
       const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
       this.content.prepend(readout);

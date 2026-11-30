@@ -747,7 +747,7 @@
       this.padButtons=pressed;
     }
 
-    walkSpeed(){return 3.65*1.5;}
+    walkSpeed(){return 3.65*1.5*(this.comfort.walkPace??100)/100;}
 
     moveFoot(dt) {
       if(this.followTour(dt))return;
