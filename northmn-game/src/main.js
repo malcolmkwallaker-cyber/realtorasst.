@@ -1825,7 +1825,8 @@
         const back = this.world.cameraDistance(p.x,p.z,-fx,-fz,7.65+(this.comfort.fixedLens||this.reducedMotion?0:Math.min(2.4,Math.abs(this.car.speed)*.083)));
         const x = p.x-fx*back;
         const z = p.z-fz*back;
-        const y = Math.max(this.world.height(x,z)+1.6,ground+3.62);
+        const roofClearance=back<2.85?ground+3.75+(2.85-back)*.30:ground+3.62;
+        const y = Math.max(this.world.height(x,z)+1.6,roofClearance);
         return ND.frame([x,y,z],yaw,-.22+pitch*.49,aspect,lens(speedFov*.25));
       }
       if (this.driving) {
