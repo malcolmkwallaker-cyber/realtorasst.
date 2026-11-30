@@ -536,6 +536,8 @@
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
           if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · '+(career.isChampion?'Reigning title holder · weekly premium referral.':'Title held by Split Pine. A new challenge arrives next month.')+'</p>';
+          const disputed=state.ledger.find(l=>l.kind==='disputed-review' && !l.response);
+          if(disputed)actions.push(button('Respond to disputed review',()=>this.disputedReview(disputed)));
           const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);
           if(recruited.length)html+='<p>Recruited pipeline · '+recruited.length+' unplaced referrals · '+money(recruited.reduce((v,l)=>v+l.pipeline,0))+' potential volume.</p>';
           const applicant=state.ledger.find(l=>l.kind==='rival-recruit' && !l.decided);
@@ -1570,6 +1572,12 @@
           error.hidden = false;
         }
       };
+    }
+
+    disputedReview(review){
+      const g=this.game,c=g.career;if(review.response)return;
+      const reply=answer=>{if(review.response)return;review.response=answer;c.addTime(5);g.changed(answer==='report'?'Published records submitted for review.':'Review left unanswered.');this.phone('ledger');};
+      this.dialog('A disputed public review',['The account describes a showing that does not appear in your appointment log. Reference the date and send your records, or leave it unanswered.'],[button('Report with showing records',()=>reply('report')),button('Leave unanswered',()=>reply('ignore'))]);
     }
 
     recruitRival(applicant){

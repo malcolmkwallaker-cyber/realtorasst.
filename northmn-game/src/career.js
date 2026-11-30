@@ -876,6 +876,7 @@
           this.state.ledger.push({kind:'client-referral',label:'Community gala referral',from:'Northland community volunteers',source:'gala',amount:0,day:this.day.index*DAY+480});
           this.trustUpdates.push('A gala volunteer sent you a referral for the new month.');
         }
+        if(this.day.index%30===12)this.state.ledger.push({kind:'disputed-review',label:'Disputed review from Split Pine',amount:0,day:this.day.index*DAY});
         if(this.day.index%30===15 && !this.state.ledger.some(l=>l.kind==='rival-recruit' && l.signed)){
           const candidate=ND.splitPine[(1+Math.floor(this.day.index/30))%3];
           this.state.ledger.push({kind:'rival-recruit',label:'Confidential recruiting inquiry · '+candidate.name,agent:candidate.id,amount:0,day:this.day.index*DAY});
