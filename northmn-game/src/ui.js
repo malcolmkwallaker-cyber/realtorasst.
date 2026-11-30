@@ -323,7 +323,7 @@
       const [title,copies] = tutorial[step];
       const finish = () => this.close();
       const actions = step===tutorial.length-1 ?
-        [button('Start workday',finish,true)] :
+        [button('Start workday',finish,true),button('Skip tutorial',finish)] :
         [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',finish)];
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a walkthrough',()=>this.game.startPractice()));
       if (step>0) actions.push(button('Back',() => this.tutorial(step-1)));
