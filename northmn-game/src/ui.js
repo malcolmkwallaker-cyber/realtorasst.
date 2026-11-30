@@ -1043,6 +1043,7 @@
         career.advanceTo(due);r.preapprovalUntil=due+30*1440;r.loanReady=true;g.changed('Approval renewed for thirty game days.');this.phone('deal');
       }));
       if(r.homeSaleDue)extra+='<p>Existing-home sale contingency · '+(r.homeSold?'Released':Math.max(0,Math.ceil((r.homeSaleDue-career.state.minute)/1440))+' days remaining')+' · '+time(r.homeSaleDue,true)+'</p>';
+      if(r.homeSaleDue && !r.homeSold && !['lost','closed'].includes(r.stage))actions.push(button('Confirm the existing-home sale · 15 min',()=>{if(!r.homeSold){career.addTime(15);if(r.stage!=='lost'){r.homeSold=true;g.changed('Listing agent confirmed the signed sale and released the contingency.');}}this.phone('deal');}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));

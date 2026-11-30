@@ -488,6 +488,9 @@
       }
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.homeSaleDue && !r.homeSold && s.minute>r.homeSaleDue && !['lost','closed','lead'].includes(r.stage)){
+          r.stage='lost';r.outcome='The buyer could not release the home-sale contingency in time.';r.nextAt=this.nextWorkday;this.day.lost++;this.trust(-2,r.outcome,r);
+        }
         if(r.moveDeadline && s.minute>r.moveDeadline && ['schedule','booked','tour','offer','counter','inspection','title','sign'].includes(r.stage)){
           r.stage='lost';r.outcome='The relocation deadline passed.';r.nextAt=this.nextWorkday;this.day.lost++;this.trust(-3,r.outcome,r);
         }
@@ -1786,6 +1789,7 @@
     checkClosingFile(key){
       const r=this.record;
       if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
+      if(key==='title' && r.homeSaleDue && !r.homeSold)return false;
       if(key==='financing' && this.file.loan && !r.loanReady)return false;
       if(key==='title' && this.file.brief?.title==='Local business owner' && !r.zoning)return false;
       if(key==='financing' && (this.file.brief?.loan==='VA' && this.record.vaSteps?.length!==3 || !this.appraisal().cleared))return false;
