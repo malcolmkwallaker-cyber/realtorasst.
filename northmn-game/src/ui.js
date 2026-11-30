@@ -1633,10 +1633,12 @@
       this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish. Visit four marked volunteer stops in ten minutes. The game clock continues while you move.','Today’s fashion theme: '+theme+'.'],[fashion,button(c.day.pledges?'View today’s result':'Start pledge route',()=>{if(!g.startFundraiser())this.notice('Today’s total: '+money(c.day.pledges?.dollars||0));}),button('Back to Inbox',()=>this.phone('inbox'))]);
     }
 
-    filmSpot(){
+    filmSpot(shots=[]){
       const g=this.game,c=g.career;
       if(c.totalClosed<10 || c.state.ledger.some(l=>l.kind==='tv-spot'))return this.phone('inbox');
-      const spot={kind:'tv-spot',label:'North Desk television debut',shots:['Meet the agent','Tour the home','Hand over the keys'],duration:30,amount:0,day:c.state.minute};
+      const options=[['Open on Pokegama Lake','Open at the front desk'],['Follow the inspection','Tour a lake cabin'],['Hand over the keys','Introduce the full team']];
+      if(shots.length<3){this.dialog('Direct scene '+(shots.length+1)+' of 3',['Choose the next ten-second shot.'],options[shots.length].map(s=>button(s,()=>this.filmSpot([...shots,s]))));return;}
+      const spot={kind:'tv-spot',label:'North Desk television debut',shots,duration:30,amount:0,day:c.state.minute};
       c.state.ledger.push(spot);g.changed();this.playSpot(spot);
     }
 
