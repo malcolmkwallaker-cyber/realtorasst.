@@ -252,7 +252,8 @@
       this.dialog(person.name,['I saw your client looking around. How much can they spend?'],[button('Keep their budget private',()=>this.neighborReply(person,true)),button('Give the neighborhood a number',()=>this.neighborReply(person,false))]);
     }
     neighborReply(person,privateAnswer){
-      const g=this.game;
+      const g=this.game,c=g.career;
+      if(!privateAnswer && c.file.id===person.lot.id && !c.record.budgetGossip && !['closed','lost','lead','upcoming'].includes(c.record.stage)){c.record.budgetGossip=true;c.trust(-3,'The neighbor repeated your client’s private budget.');g.changed();}
       this.dialog(person.name,[privateAnswer?'Fair enough. Give them my welcome.':'That number will get around the block.'],[button('Back to the street',()=>this.close())]);
     }
     talkToVisitor(person) {
