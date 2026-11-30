@@ -589,7 +589,7 @@
 
     get shop() {
       const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
-      const home=[{id:'starter-home',name:'Starter home down payment',price:4500,detail:'Own and visit a small Grand Rapids home.'},...(this.owns('starter-home')?[{id:'home-furniture',name:'Starter home furnishings',price:800,detail:'Add a sofa, a rug and a reading table at home.'}]:[])];
+      const home=[{id:'starter-home',name:'Starter home down payment',price:4500,detail:'Move into a Grand Rapids home. Mortgage is $650 every 30-day game month.'},...(this.owns('starter-home')?[{id:'home-furniture',name:'Starter home furnishings',price:800,detail:'Add a sofa, a rug and a reading table at home.'}]:[])];
       const clothing=[{id:'style-suit',name:'Sharp suit',price:240,detail:'A tailored charcoal suit. Wear it to your next showing for +1 trust.'},{id:'style-blazer',name:'Lake blazer',price:165,detail:'A navy blazer with bright lapels.'},{id:'style-jacket',name:'Branded jacket',price:115,detail:'North Desk green work jacket.'}];
       return [...this.officeShop,...gallery,...clothing,...home,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...this.fleet.filter(v=>v.price && (v.id!=='sedan' || this.totalClosed>=10)).map(v=>({...v,detail:'Base fuel cost $'+(.36*.48*v.rate).toFixed(2)+' per mile.'})),
@@ -720,6 +720,7 @@
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
         if (this.state.recaps.length>21) this.state.recaps.shift();
         this.state.day=makeDay(day.index+1,this.state.seed);
+        if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         if(this.owns('outdoor-sign') && this.day.index%7===0)this.state.ledger.push({kind:'client-referral',label:'Walk-in from roadside sign',from:'North Desk roadside sign',source:'office',amount:0,day:this.day.index*DAY+480});
       }
       this.state.minute=minute;
@@ -1345,6 +1346,13 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    monthlyBill(item,label,amount){
+      const day=this.day.index;if(day===0 || day%30!==0 || amount<=0)return;
+      const state=this.state,month=day/30;
+      if(state.ledger.some(line=>line.kind==='monthly-bill' && line.item===item && line.month===month))return;
+      state.cash-=amount;state.ledger.push({kind:'monthly-bill',item,label,month,amount:-amount,day:day*DAY});
     }
 
     mileageReport() {
