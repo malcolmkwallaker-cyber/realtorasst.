@@ -1769,7 +1769,16 @@
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
-      if(r.secondFinding)copies.push('Second opinion · '+r.secondFinding);
+      if(r.secondFinding){
+        copies.push('Second opinion · '+r.secondFinding);
+        if(!r.disclosure){
+          actions.unshift(button('Share full report and proceed as-is · +3 trust, no repair credit',()=>{
+            r.disclosure='full';c.trust(3,'You shared the independent report before moving forward.');resolve('as-is');
+          }),button('Share the summary only · possible complaint',()=>{
+            if(r.disclosure)return;r.disclosure='summary';r.complaintAt=c.nextWorkday+60;g.changed('Summary delivered. Full independent finding is still in the file.');this.inspection();
+          }));
+        }
+      }
       if (r.arcadeSeptic) copies.push('The contractor confirmed the failed septic report and included the work in the estimate.');
       if (f.side==='seller' && credit<f.repair) copies.push('Your seller has authorized up to '+money(credit)+' for this repair.');
       if (f.side!=='seller' && credit) {
