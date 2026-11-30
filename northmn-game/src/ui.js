@@ -816,6 +816,9 @@
       }
       const bindings=Object.fromEntries(g.keyMap().map(row=>[row.code,row.binding]));
       const shortcuts=[['KeyP','Close'],['Tab','Deal'],['KeyL','Ledger'],['KeyI','Inbox'],['KeyT','Team']].map(([key,label])=>escape(bindings[key])+' '+label).join(' · ');
+      const linked=new Set(Array.from(html.matchAll(/data-dialog="(\d+)"/g),m=>Number(m[1])));
+      const available=actions.map((action,index)=>linked.has(index)?'':'<button type="button" data-dialog="'+index+'">'+escape(action.label)+'</button>').join('');
+      if(available)html+='<div class="actions">'+available+'</div>';
       this.show('Phone','phone',nav+hint+html+'<small class="phone-shortcuts">'+shortcuts+'</small>');
       const phoneTips={deal:'Use this tab to book, review your price, and continue the active file.',team:'Pick a teammate to see their role and contact options.',ledger:'Compare your payout, trust history and spending here.'};
       if(phoneTips[tab])this.detailTip(tab,phoneTips[tab]);
