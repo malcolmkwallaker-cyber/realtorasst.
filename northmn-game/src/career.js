@@ -1107,6 +1107,7 @@
       const agreed = partial?decision:decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
       this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
       r.credit += agreed;
+      r.inspectionCredit=agreed;
       r.inspection = agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
       this.trust(agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
         agreed ? 'You secured a documented repair credit.' : credit && this.file.side!=='seller' ? 'The buyer took on the repair cost.' : 'You resolved the inspection terms.');

@@ -759,6 +759,7 @@
       }
       if (r.stage === 'title') {
         extra = '<p>'+escape(r.inspection)+'. Bring the inspection addendum and signed contract back to the office.</p>';
+        extra+='<dl class="details"><div><dt>Contract price</dt><dd>'+money(r.price)+'</dd></div><div><dt>Inspection credit</dt><dd>'+(Number.isFinite(r.inspectionCredit)?money(r.inspectionCredit):'Included in total credits')+'</dd></div><div><dt>Total contracted credits</dt><dd>'+money(r.credit)+'</dd></div></dl>';
         actions.push(navigate('office','Route to office'));
       }
       if (r.stage === 'sign') {
