@@ -921,6 +921,18 @@
       if (update) this.changed(recovered ? 'SUV moved to a clear spot.' : '');
     }
 
+    walkToCar(){
+      if(this.driving || this.world.interiorAt(this.player.x,this.player.z))return;
+      this.ui.close();
+      const target=this.findExit(this.car,this.player);
+      if(!target){this.ui.notice('The SUV has no clear approach.');return;}
+      const site=this.unstuckSite()||{...this.player,w:30,d:30,yaw:0};
+      if(distance(this.player,target)>45){this.returnToCar();return;}
+      const path=this.world.walkingRoute(site,this.player,target,.35,(x,z)=>this.canWalk(x,z));
+      if(!path.length){this.ui.notice(distance(target,this.player)<1?'Press E to enter the SUV.':'The direct approach is blocked. Follow the SUV icon.');return;}
+      this.autoTour={floor:true,site,target,path,index:0};
+    }
+
     returnToCar() {
       if (this.driving) return;
       const walk = distance(this.player,this.car);

@@ -1885,6 +1885,7 @@
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
+        ...(!g.driving && !g.world.interiorAt(g.player.x,g.player.z)?[button('Walk back to parked SUV',()=>g.walkToCar())]:[]),
         button('Tanya’s laser tag',() => this.tagInvite()),
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
