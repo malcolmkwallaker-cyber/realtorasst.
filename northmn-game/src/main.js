@@ -444,6 +444,7 @@
 
     startTag(snow=false,slalom=false,difficulty='Easy') {
       if (!this.started || this.transit || this.tag) return;
+      if(snow && ND.marketSeason(this.career.day.index)!=='winter'){this.ui.snowInvite();return;}
       this.save();
       this.ui.close(false);
       this.keys.clear();
