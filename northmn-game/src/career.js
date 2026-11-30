@@ -1110,7 +1110,9 @@
       let message;
       switch (kind) {
         case 'coin': {
-          this.roadCoins(this.sunsetDrive?2:1,this.sunsetDrive?'Sunset highway pickup · double coins':'Highway coin pickup');
+          const dates=new Set(s.ledger.filter(l=>l.kind==='daily-run').map(l=>Math.floor(l.day/DAY)));let streak=0;
+          for(let d=this.day.index-1;dates.has(d);d--)streak++;
+          this.roadCoins((this.sunsetDrive?2:1)*(streak>=3?2:1),streak>=3?'Three-day highway streak · double coins':this.sunsetDrive?'Sunset highway pickup · double coins':'Highway coin pickup');
           s.cash += COIN_VALUE;
           const today = s.ledger.find((line) => line.kind==='arcade-coins' && Math.floor(line.day/DAY)===this.day.index);
           if (today) today.amount += COIN_VALUE;
