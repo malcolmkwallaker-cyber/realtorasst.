@@ -347,15 +347,21 @@
       }
       const desk=this.world.features.office;
       if(Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<15){
-        const photos=career.state.ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240).slice(-(career.owns('gallery-2')?21:career.owns('gallery')?12:6));
-        this.photoFrames??=new WeakMap();
-        for(const [index,photo] of photos.entries()){
+        const ledger=career.state.ledger;
+        this.photoFrames??=new Map();
+        if(this.galleryLedger!==ledger || this.galleryLength!==ledger.length){
+          this.galleryLedger=ledger;this.galleryLength=ledger.length;
+          this.galleryPhotos=ledger.filter(l=>l.kind==='scenic-photo' && l.palette?.length===240).slice(-(career.owns('gallery-2')?21:career.owns('gallery')?12:6));
+          for(const [photo,art] of this.photoFrames)if(!this.galleryPhotos.includes(photo)){renderer.release(art);this.photoFrames.delete(photo);}
+        }
+        for(const [index,photo] of this.galleryPhotos.entries()){
           let art=this.photoFrames.get(photo);
           if(!art){
             const mesh=new Mesh();mesh.box(-.44,-.27,0,.88,.54,.06,teal);
             for(let i=0;i<240;i++){
               const rgb=photo.palette[i],tone=color('#'+rgb.toString(16).padStart(6,'0'));
-              mesh.box(-.4+i%20*.04,.24-(1+Math.floor(i/20))*.04,.061,.0405,.0405,.003,tone);
+              const x=-.4+i%20*.04,y=.24-(1+Math.floor(i/20))*.04;
+              mesh.quad([x,y,.065],[x+.0405,y,.065],[x+.0405,y+.0405,.065],[x,y+.0405,.065],tone);
             }
             art=renderer.upload(mesh);this.photoFrames.set(photo,art);
           }
