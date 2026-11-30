@@ -844,6 +844,8 @@
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       if(r.backupActivated)details.push(['Backup offer','Activated · 10% rescue commission bonus']);
+      const photos=career.state.ledger.filter(l=>l.kind==='inspection-photo' && l.item.startsWith('evidence-'+career.visitorKey()+'-'));
+      if(photos.length)extra+=photos.map(p=>'<figure class="listing-cover"><img alt="Inspection evidence" src="'+escape(p.photo)+'"><figcaption>'+escape(p.label)+'</figcaption></figure>').join('');
       if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
       let compChart='';
@@ -1741,6 +1743,11 @@
         form.onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
       }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
+      const currentFocus=r.inspectionFocus||f.notes.find(n=>n[3] && n[0]!=='roof')?.[0]||'rear';
+      const evidenceId='evidence-'+c.visitorKey()+'-'+currentFocus;
+      if(!c.state.ledger.some(l=>l.item===evidenceId))actions.push(button('Photograph this condition',()=>{
+        this.close();g.scenicPhoto({id:evidenceId,name:f.client+' · '+(f.notes.find(n=>n[0]===currentFocus)?.[1]||currentFocus),evidence:true});
+      }));
       const defects=f.notes.filter(note=>note[3]);
       for(const note of defects)actions.push(button('Riley · show me '+note[1],()=>{
         r.inspectionFocus=note[0];this.close();const site=g.world.features[f.id],target=g.walkPoints(site)[note[0]];

@@ -710,7 +710,7 @@
     }
 
     scenicPhoto(spot) {
-      if(this.career.state.ledger.some(l=>l.kind==='scenic-photo' && l.item===spot.id)){
+      if(this.career.state.ledger.some(l=>l.item===spot.id && ['inspection-photo','scenic-photo'].includes(l.kind))){
         this.ui.notice('This photo is already in your collection.');return;
       }
       this.pendingScenicPhoto=spot;this.frameDirty=true;
@@ -725,8 +725,8 @@
       const pixels=sampler.getImageData(0,0,20,12).data,palette=[];
       for(let i=0;i<pixels.length;i+=4)palette.push((pixels[i]<<16)+(pixels[i+1]<<8)+pixels[i+2]);
       const s=this.career.state;
-      s.ledger.push({palette,kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:spot.closing?0:25,amount:0,day:s.minute});
-      this.sound.progress('observation');this.changed(spot.name+(spot.closing?' · portrait added to the office':' · +25 local followers'));
+      s.ledger.push({palette:spot.evidence?undefined:palette,kind:spot.evidence?'inspection-photo':'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:spot.closing||spot.evidence?0:25,amount:0,day:s.minute});
+      this.sound.progress('observation');this.changed(spot.name+(spot.evidence?' · evidence added to client file':spot.closing?' · portrait added to the office':' · +25 local followers'));
     }
 
     savePhoto(){
