@@ -1665,7 +1665,7 @@
 
     challengeCard(){
       const g=this.game,c=g.career;
-      return ['North Desk · '+g.challenge.day,c.rank.title,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+' trust'].join(' | ');
+      return ['North Desk · '+g.challenge.day,ND.careerRanks[c.rankIndex].title,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+' trust'].join(' | ');
     }
 
     challengeBoard(){
