@@ -1568,7 +1568,11 @@
     scoutRival(){
       const g=this.game,c=g.career,stop=g.world.rivalOpenHouse;if(!stop)return;
       const agent=c.rivalListing(stop.site);
-      this.dialog('Split Pine open house',[agent.name+' welcomes you across the street. “'+agent.line+'”'],[button('Return to the street',()=>this.close())]);
+      const listing=ND.files.find(f=>f.id===stop.site),asked=listing.list;
+      if(!c.state.ledger.some(l=>l.kind==='rival-scout' && l.week===stop.week)){
+        c.state.ledger.push({kind:'rival-scout',label:'Scouted '+agent.name,week:stop.week,site:stop.site,price:asked,amount:0,day:c.state.minute});g.changed();
+      }
+      this.dialog('Split Pine open house',[agent.name+' welcomes you across the street. “'+agent.line+'”','Asking '+money(asked)+' · '+listing.guidance],[button('Return to the street',()=>this.close())]);
     }
 
     recoveryPitch(){
