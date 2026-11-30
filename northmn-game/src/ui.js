@@ -415,6 +415,8 @@
             actions.push(button('Open sales sprint board',()=>this.rivalBoard()));
           }
           if(career.fundraiserDay)actions.push(button('Northland community fundraiser',()=>this.fundraiser()));
+          const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
+          if(radio)actions.push(button('Join local radio interview',()=>this.radioShow(radio)));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
           const week=Math.floor(career.day.index/7);
           const weeklyClosed=state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===week).length;
@@ -1628,6 +1630,20 @@
       });
       const theme=['formal tailoring','lake-blue blazers','North Desk work jackets'][Math.floor(c.day.index/30)%3];
       this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish. Visit four marked volunteer stops in ten minutes. The game clock continues while you move.','Today’s fashion theme: '+theme+'.'],[fashion,button(c.day.pledges?'View today’s result':'Start pledge route',()=>{if(!g.startFundraiser())this.notice('Today’s total: '+money(c.day.pledges?.dollars||0));}),button('Back to Inbox',()=>this.phone('inbox'))]);
+    }
+
+    radioShow(invite){
+      const g=this.game,c=g.career,index=invite.answers.length;
+      const script=[
+        ['What brought your client to the Northland?','Talk about the buyer’s priorities','Read out private financial details'],
+        ['How did you approach the inspection?','Explain what the inspection uncovered','Promise houses never need repairs'],
+        ['What would you tell a first-time buyer?','Budget for the things the photos miss','Tell everyone to bid above asking']
+      ];
+      if(index>=script.length)return this.phone('inbox');
+      this.dialog('Northland radio · '+(index+1)+' of 3',[script[index][0]],[1,2].map(choice=>button(script[index][choice],()=>{
+        if(invite.answers.length!==index)return;invite.answers.push(choice);g.changed();
+        if(index<2)this.radioShow(invite);else this.dialog('Off the air',['The station thanks you for joining the morning program.'],[button('Return to Inbox',()=>this.phone('inbox'))]);
+      })));
     }
 
     pressWall(){
