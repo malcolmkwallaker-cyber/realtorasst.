@@ -1527,7 +1527,7 @@
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
         else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
-      if(this.world.rival)add(this.world.rival,2.4,'Talk to Alex · Split Pine',()=>this.ui.dialog('Alex Reed · Split Pine',['Our slots crossed. Check the showing board in Ledger to recover a contested appointment.'],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);
+      if(this.world.rival){const rival=this.world.rival;add(rival,2.6,'Talk to '+rival.short+' · Split Pine',()=>this.ui.dialog(rival.name+' · Split Pine',[rival.line],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);}
       const visitor = this.world.visitor;
       if (visitor) add(visitor,1.85,'Talk to '+visitor.name,() => this.ui.talkToVisitor(visitor),true);
       picks.sort((a,b)=>a.d-b.d);
