@@ -168,11 +168,11 @@
       tick.buffer = this.noise;
       tick.playbackRate.value = .83+Math.random()*.39;
       filter.type='lowpass';
-      filter.frequency.value=({wood:835,tile:1480,carpet:325,gravel:1040})[surface] || (paved?710:410);
+      filter.frequency.value=({wood:835,tile:1480,carpet:325,gravel:1040,grass:410,pavement:710})[surface] || (paved?710:410);
       tick.connect(filter).connect(gain).connect(this.master);
       const now = ctx.currentTime;
-      gain.gain.setValueAtTime(.19, now);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
+      gain.gain.setValueAtTime(surface==='carpet'?.12:surface==='gravel'?.23:.19, now);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+(surface==='tile'?.19:surface==='grass'?.085:.16));
       tick.start(now,Math.random()*.8,.18);
     }
 

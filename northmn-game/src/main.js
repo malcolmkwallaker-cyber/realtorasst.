@@ -802,7 +802,7 @@
 
     footSurface(){
       const p=this.player,room=this.world.interiorAt(p.x,p.z);
-      if(!room)return this.geo.nearest(p.x,p.z,6.6) && !this.geo.nearest(p.x,p.z,4.4)?'gravel':'ground';
+      if(!room){const road=this.geo.nearest(p.x,p.z,12);if(!road)return 'grass';return road.distance<=road.segment.width/2?'pavement':road.distance<=road.segment.width/2+2?'gravel':'grass';}
       const [x,z]=ND.local(room,p.x,p.z);
       if(room.type==='office')return 'carpet';
       if(z>room.partitionZ)return 'carpet';
