@@ -769,6 +769,14 @@
         actions.push(button('Accept '+money(r.counter),() => this.acceptCounter(),true),
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
+      if(!seller && ['offer','counter'].includes(r.stage)){
+        const remaining=3-career.state.ledger.filter(l=>l.kind==='mentor-hint').length;
+        if(remaining>0)actions.push(button('Call mentor · '+remaining+' career hints left',()=>{
+          if(career.state.ledger.filter(l=>l.kind==='mentor-hint').length>=3)return;
+          career.state.ledger.push({kind:'mentor-hint',label:'Negotiation coaching · '+f.client,day:career.state.minute,amount:0});
+          g.changed();this.dialog('Call with your mentor',[career.moodReason,'Keep the buyer within approval and compare your next bid with last round’s seller net.'],[button('Back to negotiation',()=>this.phone('deal'))]);
+        }));
+      }
       if(!seller && ['offer','counter'].includes(r.stage) && !r.coffeeMeeting)actions.push(button('Bring coffee · $5 · +6 seller mood',()=>{
         if(r.coffeeMeeting || !['offer','counter'].includes(r.stage))return;
         if(career.state.cash<5){this.notice('Coffee costs $5.');return;}
