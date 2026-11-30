@@ -1694,7 +1694,10 @@
       Object.assign(g.player,office.deskApproach,{yaw:office.yaw});g.world.warm(g.player.x,g.player.z);
       g.world.fullMeeting=true;g.world.meetingUntil=g.seconds+8;g.frameDirty=true;
       const upcoming=ND.files.flatMap(f=>{const r=c.state.files[f.id],at=({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage];return at>=c.state.minute?[f.client+' · '+time(at,true)]:[];});
-      this.dialog('Monday team briefing',['Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
+      const events=c.state.recaps.filter(d=>Math.floor(d.index/7)===week-1).flatMap(d=>d.trustLog||[]);
+      const best=events.filter(e=>e.line.startsWith('+')).sort((a,b)=>parseInt(b.line,10)-parseInt(a.line,10))[0];
+      const shout=best?'Trust shout-out · '+best.client+' · '+best.line:'The broker invites everyone to bring a client success to next Monday’s meeting.';
+      this.dialog('Monday team briefing',[shout,'Last week · North Desk '+board.office.closings+' closings · Split Pine '+board.pines.closings+'.',...upcoming.length?upcoming:['No appointments booked yet. Pick a file and reserve the first showing.']],[button('View Inbox',()=>this.phone('inbox'))],'liz');
     }
 
     teamTalk(){
