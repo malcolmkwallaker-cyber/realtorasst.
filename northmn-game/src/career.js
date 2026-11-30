@@ -953,6 +953,13 @@
       return { result:'countered',incoming:r.incoming };
     }
 
+    get negotiationDifficulty(){return this.state.ledger.findLast(l=>l.kind==='difficulty')?.item||'Standard';}
+
+    setDifficulty(level){
+      if(!['Standard','Tough','Cutthroat'].includes(level)||this.record.round || level===this.negotiationDifficulty)return;
+      this.state.ledger.push({kind:'difficulty',label:'Negotiation difficulty',item:level,amount:0,day:this.state.minute});
+    }
+
     get sellerStyle() {
       const personalities=['Firm','Sentimental','Investor','Flexible','Relocating'];
       return personalities[(files.indexOf(this.file)+(this.state.deals[this.file.id]?.gen||0))%personalities.length];

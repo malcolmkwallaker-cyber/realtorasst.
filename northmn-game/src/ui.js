@@ -766,6 +766,12 @@
         actions.push(button('Accept '+money(r.counter),() => this.acceptCounter(),true),
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
+      if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
+        const levels=['Standard','Tough','Cutthroat'];
+        this.dialog('Seller difficulty',['Standard uses normal concessions. Tough sellers concede less and set an earlier deadline. Cutthroat also brings a competing agent.'],levels.map(level=>button(level,()=>{
+          career.setDifficulty(level);g.changed('Negotiation difficulty · '+level);this.phone('deal');
+        },level===career.negotiationDifficulty)));
+      }));
       if (['offer','counter'].includes(r.stage)) actions.push(button('Walk away',() => this.withdrawDeal()));
       if (r.stage === 'inspection') {
         extra = '<p>Contract at '+money(r.price)+'. Meet the inspector at the property '+time(r.inspectAt,true)+'.</p>';
