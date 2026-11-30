@@ -114,7 +114,8 @@
       this.rivals = rivals.map((rival,slot) => ({
         ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),dim:renderer.upload(rivalMesh({...rival,slot},true)),
       }));
-      this.pickups=[{kind:'Shield',x:-2.1,z:3.2}];
+      const spots=[[-2.1,3.2],[4,4.1],[-6.6,-1.3],[1.1,-12.1]],spot=spots[Math.floor(Math.random()*spots.length)];
+      this.pickups=[{kind:'Shield',x:spot[0],z:spot[1]}];
       this.rings=[];
       for(let stage=0;stage<5;stage++){
         const ring=new Mesh(),radius=.20+stage*.062;
