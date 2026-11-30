@@ -2749,7 +2749,8 @@
 
     fieldGuide(){
       const g=this.game,stops=Object.values(g.arcade.stops).filter(s=>s.kind==='field-activity');
-      this.dialog('Northland field activities',['Visit the marked site to start an activity.'],stops.map(s=>button(s.label+' · '+s.town,()=>{if(Math.hypot(g.player.x-s.x,g.player.z-s.z)<=7)ND.fieldActivities.play(this,s);else g.setGPS(s.id,true);})).concat(button('Back to Team',()=>this.phone('team'))));
+      const route=g.career.day.index%2?'coin-run-53':'coin-run-169',coins=g.arcade.road.filter(p=>p.kind==='coin' && p.id.startsWith(route)),remaining=coins.filter(p=>!g.career.hasPrize(g.arcade.pickupId(p,g.career))).length;
+      this.dialog('Northland field activities',['Visit the marked site to start an activity.','Daily highway run · '+remaining+'/'+coins.length+' coins remain.'],[button('Map today’s coin run',()=>g.setGPS(route,true)),...stops.map(s=>button(s.label+' · '+s.town,()=>{if(Math.hypot(g.player.x-s.x,g.player.z-s.z)<=7)ND.fieldActivities.play(this,s);else g.setGPS(s.id,true);})),button('Back to Team',()=>this.phone('team'))]);
     }
     arcadeLobby(){
       const g=this.game,c=g.career,s=c.state,day=c.day.index;
