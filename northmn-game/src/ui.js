@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Collections',()=>{const rows=state.ledger,unique=(kind,key)=>new Set(rows.filter(l=>l.kind===kind).map(l=>l[key])).size;this.dialog('Collections',[career.roadWallet+' road coins',unique('fish-catch','fish')+'/10 fish species',unique('bird','species')+'/15 bird species',unique('scenic-photo','item')+' photographs',unique('plush','toy')+'/10 plush toys',new Set(rows.filter(l=>l.badge).map(l=>l.badge)).size+' badges'],[button('Open photo scrapbook',()=>this.scrapbook()),button('Back to Team',()=>this.phone('team'))]);}));
           actions.push(button('Compose a photo post',()=>this.composePost()));
           actions.push(button('Record a 30-second video tour',()=>this.videoTour()));
           actions.push(button('Listing photo shoot',()=>this.listingShoot()));
