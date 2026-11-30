@@ -1240,6 +1240,11 @@
       return { prepared:r.inspectionPrepared, reason:note[4] };
     }
 
+    get inspectionMinutes(){
+      const normal=Math.max(7,(this.perk.inspectionTime??28)-(this.event.id==='contractor'?9:0));
+      return this.owns('assistant')?Math.max(1,normal-10):normal;
+    }
+
     inspection(decision) {
       const r = this.record;
       const partial=Number.isInteger(decision) && decision>0 && decision<=Math.min(this.repairCredit,r.inspectionOffer||this.repairCredit);
@@ -1257,7 +1262,7 @@
       if(repair && !credit)return null;
       if(repair){r.repairRounds=(r.repairRounds||0)+1;this.addTime(12);}
       const agreed = partial?decision:decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
-      this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
+      this.addTime(this.inspectionMinutes);
       r.credit += agreed;
       r.inspectionCredit=agreed;
       r.inspection = repair?'Seller signed a written repair agreement':agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';

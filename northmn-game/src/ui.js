@@ -1845,7 +1845,7 @@
       }));
       const inspected=f.notes.find(n=>n[0]===r.inspectionFocus) || f.notes.find(n=>n[3] && n[0]!=='roof')||f.notes.at(-1);
       const tips={ramble:'Follow the downspout to its discharge point before blaming the foundation.',cabin:'Compare the well record with the well head you can see.',range:'Check whether each patch of new flashing sheds water toward the gutter.',hoyt:'Compare the thermostat response with the last service record.',duluth:'Walk the uphill side to see where meltwater goes.'};
-      const copies=[f.report,'Riley’s tip · '+tips[f.id],'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
+      const copies=[f.report,'Paperwork · '+c.inspectionMinutes+' minutes.'+(c.owns('assistant')?' Your transaction coordinator prepares the addendum.':' Hiring a transaction coordinator costs $1,100 and saves up to ten minutes per inspection.'),'Riley’s tip · '+tips[f.id],'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
