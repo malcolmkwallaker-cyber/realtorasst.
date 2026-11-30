@@ -673,7 +673,8 @@
     toggleView() {
       if (this.driving) this.driveCamera = (this.driveCamera + 1) % 2;
       else {
-        this.closeWalkView=!this.closeWalkView;
+        this.walkCamera=this.walkCamera===1?0:1;
+        this.closeWalkView=false;
       }
       this.player.pitch = this.driving || this.walkCamera ? -.08 : 0;
       this.cameraY = null;
