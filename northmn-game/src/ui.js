@@ -2163,6 +2163,9 @@
         if(moves.length!==i)return;moves.push(k);
         g.changed(k===i?'Furniture fits the room.':'Furniture placed.');this.stageRooms();
       })));
+      const drop=document.createElement('div');drop.className='day-brief';drop.textContent='Drop furniture in the '+rooms[i].toLowerCase();drop.ondragover=e=>e.preventDefault();
+      const picks=[...this.content.querySelectorAll('.actions [data-dialog]')];picks.forEach((b,k)=>{b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',String(k));});
+      drop.ondrop=e=>{e.preventDefault();const key=e.dataTransfer.getData('text/plain');if(/^[012]$/.test(key))picks[Number(key)]?.click();};this.content.querySelector('.dialog-copy').append(drop);
     }
 
     sellerRoom(){
