@@ -2117,6 +2117,10 @@
       const p = this.player;
       this.world.placeBridger(c.bridgerVisit);
       const goal = this.goal();
+      const pay=c.payout(c.record.price||c.record.counter||c.file.list);
+      let dealGauge=byId('trust-payout');
+      if(!dealGauge){dealGauge=document.createElement('small');dealGauge.id='trust-payout';byId('objective-detail').after(dealGauge);}
+      dealGauge.hidden=['closed','lost'].includes(c.record.stage);if(!dealGauge.hidden)dealGauge.textContent='Trust '+c.record.trust+' / 100 · Estimated payout '+money(pay.commission+pay.bonus);
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
       const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
