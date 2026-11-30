@@ -1120,8 +1120,26 @@
     travelFee(miles){return miles<10?6:miles<=30?10:15;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
+    get roadWallet(){
+      return this.state.ledger.reduce((n,line)=>n+(line.kind==='road-wallet'?(line.coins||0):0),0);
+    }
+
+    roadCoins(count,label){
+      if(!count || this.roadWallet+count<0)return false;
+      const s=this.state,last=s.ledger[s.ledger.length-1];
+      if(last?.kind==='road-wallet' && last.label===label && Math.floor(last.day/DAY)===this.day.index)last.coins+=count;
+      else s.ledger.push({kind:'road-wallet',label,coins:count,amount:0,day:s.minute});
+      return true;
+    }
+
     drive(meters, assisted = false) {
       const miles = meters * ND.MILES;
+      if(!assisted && miles>0){
+        let entry=this.state.ledger.find(l=>l.kind==='manual-odometer');
+        if(!entry){entry={kind:'manual-odometer',miles:0,amount:0,label:'Manual driving mileage',day:this.state.minute};this.state.ledger.push(entry);}
+        const before=Math.floor(entry.miles);entry.miles+=miles;
+        const gained=Math.floor(entry.miles)-before;if(gained)this.roadCoins(gained,'Mileage road coins');
+      }
       this.state.mileage += miles;
       this.day.miles += miles;
       this.state.tank = Math.max(0,this.state.tank - this.tripFuel(miles));
