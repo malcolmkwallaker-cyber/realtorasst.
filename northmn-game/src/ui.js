@@ -1033,7 +1033,7 @@
       if(f.renovationGain!==undefined)extra+='<p>Purchased for '+money(f.acquiredAt)+' · Estimated added value from selected renovations '+money(f.renovationGain)+' · Current asking price '+money(f.list)+'</p>';
       if(f.loan && !seller){
         const steps={Cash:'Verify funds',Conventional:'Review conventional approval',FHA:'Review FHA appraisal conditions',VA:'Verify VA financing documentation'};
-        extra+='<p>Financing · '+escape(f.loan)+' · '+(r.loanReady?'Verified':'Verification needed')+'</p>';
+        extra+='<p>Financing · '+escape(f.loan)+' · '+({Cash:7,Conventional:30,FHA:45,VA:35})[f.loan]+' game days from contract to closing · '+(r.loanReady?'Verified':'Verification needed')+'</p>';
         if(!r.loanReady)actions.push(button(steps[f.loan],()=>{if(!r.loanReady){r.loanReady=true;career.addTime(10);g.changed(steps[f.loan]+' · complete');}this.phone('deal');}));
       }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));

@@ -1697,6 +1697,7 @@
       r.price = price;
       r.credit = credit;
       r.stage = 'inspection';
+      if(f.loan){r.contractAt=this.state.minute;r.loanDays=({Cash:7,Conventional:30,FHA:45,VA:35})[f.loan];}
       r.inspectAt = this.nextWorkday+2*60;
       if(f.side!=='seller')r.remorseAt=this.nextWorkday;
       const points = this.offerTrust(price,credit);
@@ -1800,6 +1801,7 @@
       r.stage = 'sign';
       const today = this.day.index*DAY+(this.perk.closeEarlier ? 14 : 15)*60;
       r.closeAt = this.state.minute+20 <= today ? today : this.nextWorkday+2*60;
+      if(r.loanDays)r.closeAt=Math.max(r.closeAt,(Math.floor(r.contractAt/DAY)+r.loanDays)*DAY+15*60);
       if(later)r.closeAt+=this.file.brief?.title==='Snowbird'?7*DAY:DAY;
       r.closingPreference=later?'Extra preparation day for the buyer':'Earliest available slot for the seller';
       this.day.titles++;
