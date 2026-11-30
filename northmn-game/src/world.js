@@ -2575,6 +2575,9 @@
           else if(seconds<person.waveUntil)gesture='wave';
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
           else if(person.id==='bridger' && cycle<-.46)gesture='watch';
+          else if(person.routine==='Coffee break' || person.routine==='Lunch break')gesture=cycle>.12?'sip':'watch';
+          else if(person.routine==='Afternoon paperwork' && cycle>0)gesture=cycle>.6?'keys':'file';
+          else if(person.routine==='Morning files' && cycle<-.48)gesture='watch';
           else if(person.id==='coordinator')gesture=cycle>0?'file':'sketch';
           else if(person.id==='liz' || person.id==='inspector')gesture='file';
           else if(person===this.visitor && !person.indoor && this.renderer.snowCover>.2 && cycle<0)gesture='cold';

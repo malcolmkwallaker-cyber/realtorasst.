@@ -1289,6 +1289,8 @@
         const shoulder=[side*torso,1.25*h,-.012];
         const poses={
           sign:[[torso+.07,.992,-.079],[.091+stroke,.827,-.239]],
+          sip:[[torso+.08,1.11,-.06],[.09,1.43,-.16]],
+          keys:[[torso+.04,1.02,-.12],[.12,1.02,-.27]],
           sketch:[[torso+.03,1.095,-.16],[-.055,1.116,-.27]],
           phone:[[torso+.046,1.015,-.058],[.16,1.19,-.22]],
           call:[[torso+.105,1.204,-.042],[.133,1.527,-.037]],
@@ -1312,6 +1314,7 @@
           mesh.box(-.126,1.04*h,-.247,.244,.159,.006,c('#e0dac6'),M.paper);
           mesh.ellipsoid(.122,1.118*h,-.249,.024,.045,.018,skin,M.skin,6,4);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
         if(side===1 && gesture==='sign')mesh.box(.085+stroke,.805*h,-.27,.014,.087,.016,steel);
+        if(side===1 && gesture==='sip')mesh.round(p[0],p[1]*h-.035,p[2]-.015,.047,.049,.09,c('#c9bea0'),M.paint,7);
         if(side===1 && gesture==='sketch'){mesh.box(-.13,1.075*h,-.297,.244,.013,.169,c('#e5dec8'),M.paper);mesh.box(-.061,1.090*h,-.28,.103,.003,.011,c('#846e51'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
