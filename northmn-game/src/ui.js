@@ -2863,7 +2863,7 @@
       }),button('Keep Broker career',()=>this.pause())]);
     }
     careerCard(){
-      const c=this.game.career;return ['North Desk · '+ND.agents[c.state.agent].name,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+'/100 current client trust',ND.careerRanks[c.rankIndex].title].join(' · ');
+      const c=this.game.career;return ['North Desk scorecard · '+ND.agents[c.state.agent].name,c.totalClosed+' closings',money(c.state.volume)+' sold',c.record.trust+'/100 current client trust',ND.careerRanks[c.rankIndex].title].join(' · ');
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
