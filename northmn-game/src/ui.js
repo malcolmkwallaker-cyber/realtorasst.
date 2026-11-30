@@ -246,6 +246,11 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='trainee-kim' && c.rankIndex>=3){
+        const assignment=c.state.ledger.findLast(l=>l.kind==='trainee-file' && !l.finished);
+        if(!assignment)actions.push(button('Assign Kim a mentored deal',()=>{c.state.ledger.push({kind:'trainee-file',label:'Kim’s mentored buyer',step:0,price:225000,amount:0,day:c.state.minute});g.changed('Kim accepted the file.');this.storyPerson(person);}));
+        else actions.push(button(['Review Kim’s intake','Debrief the showing','Review Kim’s offer','Close Kim’s file'][assignment.step],()=>{if(assignment.finished)return;assignment.step++;c.addTime(10);if(assignment.step===4)assignment.finished=true;g.changed(assignment.finished?'Kim closed the mentored file.':'Kim has the next assignment.');this.storyPerson(person);}));
+      }
       if(person.id==='trainee-kim' && !c.state.ledger.some(l=>l.kind==='junior-advice' && l.date===c.day.index))actions.push(button('Coach Kim on the first file',()=>this.dialog(person.name,['What comes before a showing?'],['Check approval and the buyer’s needs','Start with the largest listing'].map((answer,i)=>button(answer,()=>{c.state.ledger.push({kind:'junior-advice',date:c.day.index,brokerTrust:i?0:2,amount:0,day:c.state.minute,label:answer});g.changed(i?'Kim asks to revisit the file.':'Kim has a plan · +2 broker trust');this.close();})))));
       if(person.id==='ortiz-child'){
         for(const [key,question,answer] of [['lane','Can we get here in winter?','The shared lane has a maintenance agreement.'],['well','Where does the water come from?','The cabin uses a private well.']])if(!c.record.familyAnswers?.includes(key))actions.push(button(question,()=>this.dialog('Alexis Ortiz',[question],[button(answer,()=>{if(!c.record.familyAnswers?.includes(key)){(c.record.familyAnswers||=[]).push(key);c.trust(1,'Answered the family’s cabin question.');g.changed();}this.close();}),button('Let’s check before I answer',()=>this.close())])));
