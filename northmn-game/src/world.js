@@ -1660,6 +1660,15 @@
       return this.evidenceMeshes.get(cacheKey);
     }
 
+    contactShadow(player){
+      if(!this.footShadow){
+        const shadow=new Mesh();
+        shadow.ellipsoid(0,.005,0,.24,.005,.17,color('#67685d'),M.shade,12,3);
+        this.footShadow=this.renderer.upload(shadow);
+      }
+      this.renderer.draw(this.footShadow,player.x,this.height(player.x,player.z)+.009,player.z,player.yaw);
+    }
+
     drawPlayerRing(guide,p,seconds,reduced){
       if(!guide)return;
       if(!this.playerRing){
@@ -2478,6 +2487,7 @@
       }
       if (showPlayer) {
         const pose = this.stridePose(player,player.stride,seconds);
+        this.contactShadow(player);
         render.draw(this.actor(player.agent,pose,ND.agents[player.agent],player.running?'run':'',seconds),player.x,this.height(player.x,player.z)+player.bob,player.z,player.yaw);
       }
     }
