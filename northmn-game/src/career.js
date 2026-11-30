@@ -723,6 +723,12 @@
         if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
+        if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
+        if(this.day.index%90===0 && this.taxReserve>0){
+          const paid=this.taxReserve;
+          this.state.ledger.push({kind:'tax-payment',label:'Quarterly taxes paid from reserve · '+money(paid),reserved:paid,amount:0,day:this.day.index*DAY});
+          this.trustUpdates.push('Quarterly taxes paid from your reserve: '+money(paid)+'.');
+        }
         if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
         if(this.owns('outdoor-sign') && this.day.index%7===0)this.state.ledger.push({kind:'client-referral',label:'Walk-in from roadside sign',from:'North Desk roadside sign',source:'office',amount:0,day:this.day.index*DAY+480});
       }
@@ -1351,6 +1357,10 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    get taxReserve(){
+      return this.state.ledger.reduce((balance,line)=>line.kind==='tax-hold'?balance-line.amount:line.kind==='tax-payment'?balance-(line.reserved||0):balance,0);
     }
 
     monthlyBill(item,label,amount){

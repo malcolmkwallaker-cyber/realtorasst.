@@ -440,6 +440,7 @@
           for (const r of unlocked) if (r.town) actions.push(button('Route to '+r.town+' partner desk',()=>g.setGPS(r.town,true)));
           html+='<p>Ongoing career · Five opening properties, then new client files continue to arrive. Completed deals · '+career.totalClosed+'.</p>';
           html+='<p class="detail">Housing · '+(career.owns('starter-home')?'$650 mortgage':'$800 apartment rent')+' due on day 1 of each 30-day month.</p>';
+          html+='<p>Tax reserve · '+money(career.taxReserve)+' set aside. Next quarterly payment in '+(90-career.day.index%90)+' days.</p>';
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
