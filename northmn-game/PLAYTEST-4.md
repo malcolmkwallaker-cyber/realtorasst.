@@ -18,6 +18,12 @@ A fresh career booked Mara’s Grand Rapids showing. From the office parking bay
 
 A fresh Chrome career accepted Mara’s file, booked and drove to the showing, walked to all three conditions, agreed an offer, drove to the inspection and secured the $2,100 credit. It drove back to the office, confirmed title, financing and insurance, checked the settlement, completed the three signatures and exchanged keys. The Ledger recorded one closing, 2.12 driven miles and zero fast-travel charges. The test used simulated steering, throttle and brake inputs, normal collision checking and the appointment wait buttons. All three driving legs finished without a stall in the final run. An earlier run stopped behind traffic because the test driver advanced vehicle movement without advancing all wildlife timers. The test now advances both.
 
+## Thirty-day economy
+
+The Chrome test started with the $1,650 float, played Mara through her inspection, then advanced the cleared file to settlement to isolate a month of cash flows. The payout was $4,116 commission plus $353 trust bonus, with $823 reserved. The agent bought $650 tires and paid $17, $24 and $17 for fuel, including one delivery. Rent and loan bills totaled $1,750. After the weekly closing bonus and other posted activity, the cash Ledger reconciled exactly at $3,076 on day 30. A fresh career working only Saturday open houses ended with $300. A separate staffed office paid the coordinator and showing assistant $780 over four weekly payrolls. These scenarios cover three budgets. Thirty days without income can still produce unpaid obligations.
+
+A separate browser run verified the tax reserve reminder, quarterly remittance without a second cash debit, the savings milestone and its one-time bonus, a marketing inquiry, a free subscribed delivery and the 20% lakefront commission premium. It opened the coordinator's office and checked that a purchased pair of paddles appeared in the cabin view.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
