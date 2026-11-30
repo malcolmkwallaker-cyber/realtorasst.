@@ -1130,6 +1130,14 @@
       entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
+    weeklyMileage() {
+      const period = Math.floor(this.day.index/7)-1;
+      if(period<0)return null;
+      const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
+      const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
+      return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
     mileageReport() {
       const days = new Map();
       const row = day => {

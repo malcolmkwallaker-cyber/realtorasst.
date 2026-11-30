@@ -454,7 +454,16 @@
           }));
           actions.push(button('Mileage log',()=>{
             const lines=career.mileageReport().map(d=>'Day '+(d.day+1)+' · '+d.miles.toFixed(1)+' mi · Fuel '+money(d.fuel)+' · Travel fees '+money(d.fees));
-            this.dialog('Daily mileage and expenses',lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
+            const options=[button('Back to Ledger',()=>this.phone('ledger'))],week=career.weeklyMileage();
+            if(week){
+              lines.unshift('Week '+(week.period+1)+' · '+week.miles.toFixed(1)+' miles · Office mileage allowance '+money(week.amount)+(week.paid?' (paid)':''));
+              if(week.amount && !week.paid)options.unshift(button('Claim '+money(week.amount)+' mileage allowance',()=>{
+                const report=career.weeklyMileage();if(!report || report.paid || !report.amount)return;
+                state.cash+=report.amount;state.ledger.push({kind:'mileage-allowance',label:'Weekly office mileage allowance',amount:report.amount,week:report.period,day:state.minute});
+                g.changed('Mileage allowance paid');this.phone('ledger');
+              }));
+            }
+            this.dialog('Daily mileage and expenses',lines,options);
           }));
           const dailyRoute=g.arcade.featuredRoute(career);
           if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label+' · $25 for all six',()=>g.setGPS(dailyRoute.id,true)));
