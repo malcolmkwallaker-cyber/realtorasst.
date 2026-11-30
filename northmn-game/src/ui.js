@@ -1203,6 +1203,7 @@
         extra+='<p>Broker recovery · '+r.recovery.length+'/3</p>';
         if(r.recovery.length<3)actions.push(button(steps[r.recovery.length]+' · 5 min',()=>{const index=r.recovery.length;if(index>=3)return;r.recovery.push(steps[index]);career.addTime(5);career.trust(2,steps[index]);g.changed();this.phone('deal');}));
       }
+      if(f.brief?.title==='Old teacher' && r.stage==='tour' && !r.reunion)actions.push(button('Remember the old classroom · +3 trust',()=>{if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>20){this.notice('Meet at the house.');return;}r.reunion=true;career.trust(3,'A former teacher remembered your kindness.');g.changed();this.dialog(f.client,['I still have that hand-drawn floor plan from your school project. Look at you now.'],[button('Back to the showing',()=>this.close())]);}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
