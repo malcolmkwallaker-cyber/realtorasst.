@@ -573,8 +573,8 @@
             break;
           case 'KeyF': {
             const v=this.world.visitor;
+            if(!this.driving)this.faceObservation();
             if(v && distance(this.player,v)<3 && this.career.record.stage==='tour')this.ui.clientLead(v);
-            else if(!this.driving)this.faceObservation();
             break;
           }
           case 'KeyQ': if(!this.driving)this.faceObservation(); break;
