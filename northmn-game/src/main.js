@@ -406,6 +406,7 @@
         if(!this.tourRoute())return;
         event.preventDefault();this.planZoom=clamp((this.planZoom||1)*Math.exp(-event.deltaY*.002),.72,2.5);this.frameDirty=true;
       },{passive:false});
+      byId('unstuck-offer').onclick=()=>this.unstuck();
       byId('walk-marker').onclick=()=>this.startMarkerWalk();
       byId('roof-drone').onclick=()=>{this.roofDrone=!this.roofDrone;this.frameDirty=true;this.updateHUD(true);this.canvas.focus();};
       byId('start-game').onclick = () => this.ui.newCareer();
@@ -1603,6 +1604,10 @@
         byId('objective-title').textContent='Walkthrough · '+c.record.notes.length+' of '+c.file.notes.length+' logged';
         bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
       }
+      const rescue=byId('unstuck-offer');
+      if(!guide || !this.idleSpot || distance(p,this.idleSpot)>.30)this.idleSpot={x:p.x,z:p.z,at:this.seconds};
+      rescue.hidden=!guide || this.seconds-this.idleSpot.at<10;
+      if(!rescue.hidden)rescue.textContent='Stuck? Front door · '+(this.unstuckFee()?money(this.unstuckFee()):'Free');
       const drone=byId('roof-drone');
       drone.hidden=!(guide?.note[0]==='roof' && distance(p,guide.target)<=5 && !this.world.interiorAt(p.x,p.z));
       drone.textContent=this.roofDrone?'Land roof drone':'Roof drone';drone.setAttribute('aria-pressed',String(!!this.roofDrone));
