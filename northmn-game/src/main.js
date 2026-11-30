@@ -871,7 +871,7 @@
     }
 
     toggleCruise() {
-      if(this.driving)this.car.cruise=this.car.cruise?0:Math.max(10,this.car.speed);
+      if(this.driving){this.car.cruise=this.car.cruise?0:Math.max(4.47,this.car.speed);this.updateHUD(true);}
     }
 
     moveCar(dt) {
@@ -894,6 +894,10 @@
       const acceleration = throttle*(previousSpeed*push<-.4?12:thrust)*grip*(push>0?coffee:1);
       car.speed += brake ? -Math.sign(car.speed)*Math.min(Math.abs(car.speed),dt*17*grip) :
         throttle ? acceleration*dt : car.cruise?0:-car.speed*Math.min(1,dt*.18);
+      if(car.cruise && !push && !brake){
+        const target=Math.min(limit,car.cruise);
+        car.speed=previousSpeed+clamp(target-previousSpeed,-dt*8,dt*thrust*grip);
+      }
       car.speed = clamp(car.speed,-7.4,Math.min(topSpeed,Math.max(limit*coffee,previousSpeed-dt*6)));
       car.braking=brake || push<0 || (car.speed>2 && push===0 && !car.cruise);
       car.steer=mix(car.steer||0,steering,1-Math.exp(-dt*12));
