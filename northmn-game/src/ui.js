@@ -1247,6 +1247,10 @@
         if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){g.setGPS(site.id,true);return;}r.placedSign=true;g.world.freshSign={site,start:g.seconds};career.state.cash+=15;career.state.ledger.push({kind:'placed-sign',label:site.name+' yard sign',site:f.id,amount:15,day:career.state.minute});g.changed('For-sale sign installed · $15');this.close();
       }));
       if(r.stage==='booked')extra+='<p>Showing file · Lockbox code '+String(1000+Math.abs(f.list+site.houseNumber*17)%9000)+'</p>';
+      if(f.category==='Vacant land' && !r.keyFound)actions.push(button('Search for the survey office key',()=>{
+        if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>20){g.setGPS(site.id,true);return;}
+        this.keyHunt();
+      }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
@@ -2207,6 +2211,10 @@
       requestAnimationFrame(tick);
     }
 
+    keyHunt(){
+      const g=this.game,c=g.career,r=c.record;if(r.keyFound)return;
+      this.dialog('Missing site key',['A note points to a holder at the gate.'],[button('Check the gate post',()=>{r.keyFound=true;g.changed('Found the spare site key.');this.close();})]);
+    }
     wrongCode(){this.game.career.addTime(1);this.game.sound.arcade(false);this.game.changed('Incorrect lockbox code · 1 game minute.');}
     lockbox() {
       const g = this.game;
