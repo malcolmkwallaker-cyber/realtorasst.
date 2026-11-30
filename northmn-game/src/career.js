@@ -1081,7 +1081,9 @@
       if (change) {
         const file = files.find((item)=>this.state.files[item.id]===record);
         const line = (change>0?'+':'−')+Math.abs(change)+' trust · '+reason;
-        (this.day.trustLog??=[]).push({minute:this.state.minute,client:file.client,line});
+        const event={minute:this.state.minute,client:file.client,line,total:record.trust};
+        (this.day.trustLog??=[]).push(event);
+        this.state.ledger.push({kind:'trust-history',item:file.id,...event,label:reason,amount:0,day:this.state.minute});
         this.trustUpdates.push(file.client+' · '+line);
         this.recentTrust.set(record,line);
       }
