@@ -1613,6 +1613,13 @@
         button(golden?'Golden hour · Active':'Golden hour',() => { g.setLighting('golden'); this.graphics(); }),
         button('Done',() => this.close()),
       ]);
+      const slider=(key,label,min,max,fallback)=>{
+        const wrap=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+        input.type='range';input.min=min;input.max=max;input.value=g.comfort[key]??fallback;out.textContent=input.value;
+        input.addEventListener('input',()=>{g.comfort[key]=Number(input.value);out.textContent=input.value;g.frameDirty=true;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}});
+        wrap.append(document.createTextNode(label+' '),input,out);this.content.prepend(wrap);
+      };
+      slider('sensitivity','Mouse sensitivity',1,10,5);
       const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
       this.content.prepend(readout);
       this.graphicsPoll=setInterval(()=>{if(!readout.isConnected){clearInterval(this.graphicsPoll);return;}readout.textContent=metrics();},600);
