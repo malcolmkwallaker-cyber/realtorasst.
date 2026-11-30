@@ -630,6 +630,7 @@
       const forward = Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'));
       const right = key('KeyD')-key('KeyA');
       this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
+      if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
       const d = Math.hypot(right,forward) || 1;
       const wantsRun=key('ShiftLeft') || key('ShiftRight');
