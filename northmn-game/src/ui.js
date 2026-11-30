@@ -120,7 +120,7 @@
         if(old>=0)this.menuTrail.splice(old);
         else if(open)(this.menuTrail??=[]).push({open,id});
       }
-      this.game.clockWasActive=false;this.game.clearMovement();this.game.rebinding=null;
+      this.game.frameDirty=true;this.game.clockWasActive=false;this.game.clearMovement();this.game.rebinding=null;
       this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();
       byId('visitor-caption').hidden = true;

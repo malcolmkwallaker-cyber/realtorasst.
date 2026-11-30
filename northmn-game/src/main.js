@@ -2616,15 +2616,12 @@
       if(pledge && pledge.index<4 && pledge.left>0 && this.playing()){
         pledge.left=Math.max(0,pledge.left-dt);if(!pledge.left)this.changed('Fundraiser ended · '+money(pledge.dollars)+' pledged.');
       }
-      this.seconds+=dt*(closingSlow?.55:1);
+      const animateScene=!this.ui.panel || this.ui.panel==='celebrate';
+      if(animateScene)this.seconds+=dt*(closingSlow?.55:1);
       const exchange=this.world.fileMotion;
       if(exchange && (this.seconds-exchange.start>1.2 || this.reducedMotion))this.world.fileMotion=null;
-      const speaker=this.world.dialogSpeaker;
-      const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
-      const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
       const photoReady=this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion);
-      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.ui.monitorPause || this.world.fileMotion) && timestamp+.5>=this.nextDraw);
-      this.lastDialogPhone=phonePose;
+      const draw=this.frameDirty || photoReady || ((animateScene || this.ui.graphicsOpen || this.ui.monitorPause) && timestamp+.5>=this.nextDraw);
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
         const rate = this.renderer.low ? (this.started?30:16) :
