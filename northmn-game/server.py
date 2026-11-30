@@ -13,6 +13,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit, parse_qs
 import mimetypes
+from team_office import initialize_offices, team_request
 
 ROOT = Path(__file__).resolve().parent
 MAX_BODY = 2 * 1024 * 1024
@@ -37,6 +38,7 @@ def initialize(path):
             PRIMARY KEY(day,owner)
         );
         """)
+        initialize_offices(db)
         db.commit()
 
 
@@ -145,6 +147,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
         row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
         if not row:raise RequestError(403,'Unknown recovery code.')
+        if route.startswith('/api/office/'):
+            return team_request(self,db,key,route.rsplit('/',1)[-1],method,RequestError)
         if (method,route)==('GET','/api/save'):
             return self.respond(200,{'revision':row[0],'save':json.loads(row[1]) if row[1] else None})
         if (method,route)==('PUT','/api/save'):

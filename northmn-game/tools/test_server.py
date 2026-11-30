@@ -4,12 +4,14 @@ import datetime
 import importlib.util
 import json
 import tempfile
+import sys
 import threading
 import unittest
 from http.client import HTTPConnection
 from pathlib import Path
 
 module_path = Path(__file__).resolve().parents[1] / "server.py"
+sys.path.insert(0, str(module_path.parent))
 spec = importlib.util.spec_from_file_location("northdesk_server", module_path)
 server = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(server)
