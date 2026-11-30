@@ -2228,7 +2228,11 @@
         timed.onclick=()=>g.assistedDrive(true);
         byId('assist-gps').after(timed);
       }
-      byId('follow-gps').onclick = () => this.close();
+      byId('follow-gps').onclick = () => {
+        this.close();
+        if(!g.driving){if(g.world.level)g.changeLevel(g.world.level.site,null);g.enterCar();}
+        g.frameDirty=true;g.ui.notice('Manual drive · hold W to accelerate, use A and D to steer.');
+      };
       byId('assist-gps').onclick=()=>g.assistedDrive();
       byId('zoom-stop').onclick = () => { this.mapPose = { x:selected.target.x,z:selected.target.z,zoom:8 }; this.drawMap(); };
       byId('clear-route').onclick = () => { g.clearRoute(); this.mapPlaces(); this.mapRoute(); this.drawMap(); };
