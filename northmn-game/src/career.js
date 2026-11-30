@@ -1133,7 +1133,10 @@
 
     resolveContest(pitch){
       const r=this.record,x=r.contest;if(r.stage!=='booked' || x?.status!=='open')return null;
-      const won=pitch===x.need;x.status=won?'won':'lost';
+      const week=Math.floor(this.day.index/7);
+      const researched=pitch==='intel-'+this.rivalWeakness.key && this.state.ledger.some(l=>l.kind==='intel' && l.week===week);
+      const won=pitch===x.need || researched;x.status=won?'won':'lost';
+      if(researched)this.trust(2,'Your research addressed Split Pine’s weak spot.');
       const scores=this.state.rivalScores??={office:0,pines:0};scores[won?'office':'pines']++;
       this.state.ledger.push({kind:'rival-contest',label:(won?'Won':'Lost')+' showing · '+this.file.client,site:this.file.id,rival:ND.splitPine[x.index].name,won,amount:0,day:this.state.minute});
       if(won){

@@ -1599,6 +1599,7 @@
       if(x?.status!=='open')return this.lockbox();
       const needs={condition:'Which inspection would tell me what I am buying?',timing:'I need to move before my lease expires.',price:'My biggest worry is paying above the comps.'};
       const pitches=[['condition','Walk the condition report'],['timing','Compare move-in dates'],['price','Show comparable sales']];
+      if(c.state.ledger.some(l=>l.kind==='intel' && l.week===Math.floor(c.day.index/7)))pitches.push(['intel-'+c.rivalWeakness.key,'Use researched weakness · '+c.rivalWeakness.label+' · +2 trust']);
       this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch. Win: +10 client trust, $75 and a 10% commission premium at closing. Losing costs the file and 5 trust.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
         const won=c.resolveContest(key);if(won===null)return;g.changed(won?'The client chose North Desk.':'The client chose Split Pine.');if(won)this.lockbox();else this.phone('deal');
       })));
