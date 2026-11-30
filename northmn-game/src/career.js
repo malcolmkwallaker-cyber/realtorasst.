@@ -1390,7 +1390,7 @@
         r.inspectionOffer = Math.max(1,Math.round(credit*.5));
         this.addTime(12);
         this.trust(-3,'The request lacked evidence for the full credit.');
-        return { counter:r.inspectionOffer };
+        return r.stage==='lost'?{lost:true}:{counter:r.inspectionOffer};
       }
       const repair=decision==='repair';
       if(repair && !credit)return null;
@@ -1400,9 +1400,10 @@
       r.credit += agreed;
       r.inspectionCredit=agreed;
       r.inspection = repair?'Seller signed a written repair agreement':agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
-      this.trust(repair?5:agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
+      if(r.disclosure!=='full')this.trust(repair?5:agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
         repair?'You secured a written repair commitment.':agreed ? 'You secured a documented repair credit.' : credit && this.file.side!=='seller' ? 'The buyer took on the repair cost.' : 'You resolved the inspection terms.');
       this.day.inspections++;
+      if(r.stage==='lost')return {lost:true};
       r.stage = 'title';
       return { agreed };
     }

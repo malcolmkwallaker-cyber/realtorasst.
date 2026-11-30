@@ -1878,6 +1878,7 @@
       const resolve = (decision) => {
         const result = c.inspection(decision);
         if (!result) return;
+        if(result.lost){g.changed(r.outcome);this.phone('deal');return;}
         if (result.counter) {
           g.changed('The seller offered '+money(result.counter)+' toward the repair.');
           this.inspection();
