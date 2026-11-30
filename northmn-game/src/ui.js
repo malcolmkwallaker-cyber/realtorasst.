@@ -1742,7 +1742,8 @@
       }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
       const inspected=f.notes.find(n=>n[3] && n[0]!=='roof')||f.notes.at(-1);
-      const copies=[f.report,'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
+      const tips={ramble:'Follow the downspout to its discharge point before blaming the foundation.',cabin:'Compare the well record with the well head you can see.',range:'Check whether each patch of new flashing sheds water toward the gutter.',hoyt:'Compare the thermostat response with the last service record.',duluth:'Walk the uphill side to see where meltwater goes.'};
+      const copies=[f.report,'Riley’s tip · '+tips[f.id],'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
