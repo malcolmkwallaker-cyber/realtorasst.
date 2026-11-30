@@ -243,6 +243,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='mentor-brad')actions.push(button('Ask about '+c.file.client,()=>{const lead=c.file,stage=c.record.stage;this.dialog('Brad · '+lead.client,[stage==='offer'||stage==='counter'?'Try '+money(c.mentorPrice())+' with no requested costs. Compare that net with the active counter.':stage==='tour'?'Walk '+(lead.notes.find(n=>!c.record.notes.includes(n[0]))?.[1]||'the front walk')+' and document what you find.':lead.guidance],[button('Back to work',()=>this.close())],person.id);}));
       this.dialog(person.name,[person.title,person.line],actions.concat(button('Back to work',()=>this.close())),person.id);
     }
 
