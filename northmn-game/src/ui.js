@@ -431,6 +431,7 @@
         case 'team':
           html = '<div class="rows">'+g.world.people.filter((p) => p.id !== career.state.agent)
             .map((p) => this.row(p.id,p.name,p.title,p.town)).join('')+'</div>';
+          html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
           if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
