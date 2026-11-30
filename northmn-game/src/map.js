@@ -157,6 +157,15 @@
         ctx.strokeStyle=[palette.highway,palette.secondary,palette.local,palette.local][type];
         ctx.stroke();
       }
+      if(!mini && view.traffic){
+        ctx.save();ctx.lineWidth=4;ctx.lineCap='round';
+        for(const vehicle of view.traffic){
+          if(!vehicle.from || !vehicle.to || !onScreen(vehicle,40))continue;
+          ctx.strokeStyle=vehicle.speed<2?'#e28773':vehicle.speed<7?'#edca77':'#81cbb5';
+          ctx.beginPath();ctx.moveTo(x(vehicle.from.x),z(vehicle.from.z));ctx.lineTo(x(vehicle.to.x),z(vehicle.to.z));ctx.stroke();
+        }
+        ctx.restore();
+      }
       if (view.route?.path.length) {
         const path=view.route.path,actor=view.driving?view.car:view.player;
         let closest=1,t=0,distance=Infinity;
