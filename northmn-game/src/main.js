@@ -1928,6 +1928,7 @@
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(tourGuide);
+        this.world.drawPlayerRing(tourGuide,p,this.seconds,this.reducedMotion);
         this.labelObservations(this.world.level?null:tourGuide,camera);
         if(tourGuide){
           const points=this.walkPoints(tourGuide.site),record=this.career.record;

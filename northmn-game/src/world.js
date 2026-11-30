@@ -1612,6 +1612,18 @@
       return this.evidenceMeshes.get(cacheKey);
     }
 
+    drawPlayerRing(guide,p,seconds,reduced){
+      if(!guide)return;
+      if(!this.playerRing){
+        const mesh=new Mesh();
+        for(let i=0;i<16;i++){
+          const a=i*Math.PI/8;mesh.at(Math.sin(a)*.46,0,Math.cos(a)*.46,-a,()=>mesh.floor(-.075,0,-.021,.15,.042,color('#80cfc0'),M.lamp));
+        }
+        this.playerRing=this.renderer.upload(mesh);
+      }
+      this.renderer.draw(this.playerRing,p.x,this.height(p.x,p.z)+.042,p.z,reduced?0:seconds*.42);
+    }
+
     drawTourPath(guide) {
       if(this.floorRoute!==guide){
         if(this.floorMesh)this.renderer.release(this.floorMesh);
