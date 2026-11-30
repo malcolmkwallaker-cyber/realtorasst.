@@ -779,6 +779,16 @@
       const details = [[ 'List price', money(seller?(r.ask||f.list):f.list) ],['Comparable sales',money(f.low)+'–'+money(f.high)]];
       if(['offer','counter'].includes(r.stage) && r.competition && !r.competition.responded)details.push(['Competing offer',money(r.competition.amount)+' · '+Math.max(0,Math.ceil(r.competition.until-career.state.minute))+' game minutes to respond']);
       if(['offer','counter'].includes(r.stage) && Number.isFinite(r.decisionAt))details.push(['Seller decision deadline',time(r.decisionAt,true)]);
+      if(['offer','counter'].includes(r.stage) && !r.compReviewed){
+        actions.push(button('Review a suggested comparison',()=>{
+          const options=[['Recent similar home, same neighborhood',false],['Commercial building sold with a business',true],['Similar home with one extra bedroom',false]];
+          this.dialog('Which sale would you exclude?',options.map(([name])=>name),options.map(([name,correct])=>button(name,()=>{
+            if(r.compReviewed)return;r.compReviewed=true;
+            if(correct)career.trust(2,'You kept the business sale out of the home valuation.');
+            g.changed(correct?'Commercial income and equipment distort this comparison. +2 trust.':'The commercial sale included business value.');this.phone('deal');
+          })));
+        }));
+      }
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       let compChart='';
