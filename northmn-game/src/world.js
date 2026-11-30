@@ -179,6 +179,11 @@
       this.landmarks=this.makeLandmarks();
       this.people = this.makePeople();
       const officeSeat=this.features.office;this.deskChair={...toWorld(officeSeat,-3.62,-1.31),yaw:officeSeat.yaw,y:officeSeat.y,mesh:renderer.upload(Models.swivelChair())};
+      for(const colleague of this.people){
+        if(colleague.path || ['bethany','bridger','liz'].includes(colleague.id))continue;
+        const home={x:colleague.x,z:colleague.z},spot=this.standingSpot({...home,x:home.x+1.35},this.people.filter(p=>p!==colleague),0,p=>this.clearPath(home,p,.25));
+        if(spot && Math.hypot(spot.x-home.x,spot.z-home.z)>.6){colleague.path=[spot,home];colleague.leg=0;colleague.dwell=4+(colleague.name.length%6);}
+      }
       const placed=[];
       for (const person of this.people) {
         if(person.id==='bethany'){
