@@ -243,9 +243,18 @@
       this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
     }
 
+    brokerCheckIn(person){
+      const g=this.game,c=g.career,week=Math.floor(c.day.index/7);
+      const prior=c.state.ledger.find(l=>l.kind==='broker-checkin' && l.week===week);
+      if(prior){this.notice('This week’s broker check-in is recorded.');return;}
+      this.dialog(person.name,['Tell me how this week went.'],[button('Review the week together',()=>{c.state.ledger.push({kind:'broker-checkin',week,amount:0,day:c.state.minute,label:'Weekly broker check-in'});g.changed();this.close();})]);
+    }
+
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='office-broker' && c.file.id==='ramble' && c.record.stage==='lead' && !c.totalClosed)actions.push(button('Accept Mara’s first file',()=>this.acceptFile()));
+      if(person.id==='office-broker')actions.push(button('Weekly broker check-in',()=>this.brokerCheckIn(person)));
       const traineeFile=c.state.ledger.findLast(l=>l.kind==='trainee-file' && !l.finished);
       if(person.id==='trainee-kim' && traineeFile?.mistake && !traineeFile.corrected)actions.push(button('Review the missing disclosure',()=>this.dialog(person.name,['Can I rely on the seller’s verbal answer?'],[button('Request and file the signed form',()=>{traineeFile.corrected=true;c.addTime(5);g.changed('Kim obtained the signed disclosure.');this.storyPerson(person);}),button('Talk through why a verbal answer is insufficient',()=>{g.changed('The file still needs the signed record.');this.storyPerson(person);})])));
       if(person.id==='trainee-kim' && c.rankIndex>=3){

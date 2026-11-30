@@ -295,6 +295,7 @@
       if(this.career.file.id!=='cabin' || this.career.file.gen || !['booked','tour'].includes(this.career.record.stage))this.world.storyCast.delete('ortiz-child');
       else storyActor('ortiz-child','Alexis Ortiz','Nora and Ben’s child',{...ND.visitors.cabin,style:'small'},this.world.features.cabin,-2.5,-6.3,'Can we visit this cabin when the snow gets deep?');
       const lobby=this.world.features.office;
+      storyActor('office-broker','Lee Anders','North Desk broker',ND.agents.gaige,lobby,3.5,3.0,'My door is open. Let’s look at your files together.');
       if(this.career.totalClosed>=1)storyActor('trainee-kim','Kim Reed','Junior agent',ND.agents.kaila,lobby,4.75,2.52,'I have my first buyer file. What should I check before I book the showing?');
       storyActor('mentor-brad','Brad Halvorsen','Office mentor',ND.agents.scotty,lobby,-4.7,.35,'Tell me what you know about the seller, the repair allowance and your buyer’s ceiling.');
       this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
