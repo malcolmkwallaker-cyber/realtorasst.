@@ -406,7 +406,7 @@
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
           for(const line of state.ledger.filter(l=>l.kind==='promotion').slice(-3).reverse())html+='<p class="day-brief"><strong>From your broker · '+escape(line.label)+'</strong><br>'+escape(line.unlock)+'</p>';
-          if(career.day.index%7===5 && !career.day.sideShift)actions.push(button('Work Saturday open house · $100',()=>{
+          if(career.day.index%7===5 && !career.day.sideShift)actions.push(button('Work the rest of Saturday · $100 · return Sunday',()=>{
             if(career.weekendShift())g.changed('Saturday open house complete · $100 earned.');this.phone('inbox');
           }));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
