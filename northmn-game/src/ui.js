@@ -2910,7 +2910,7 @@
       this.dialog('Full release wishlist',[selected?'Saved to your wishlist.':'Save North Desk to your full-release wishlist.',total],[button(selected?'Remove from wishlist':'Add to wishlist',toggle),button('Done',()=>this.close())]);
     }
     roadmap(){
-      this.dialog('North Desk release roadmap',['Playable · First client through closing','Playable · Northland map and weekly properties','Ready to deploy · Shared offices and remote saves','Next · Physical phone and laptop tests','Planned · Public full release after playtesting'],[button('Back to title',()=>this.close())]);
+      this.dialog('North Desk release roadmap',['Playable · First client through closing','Playable · Northland map and weekly properties','Ready to deploy · Shared offices and remote saves','Next · Physical phone and laptop tests','Planned · Public full release after playtesting','Proposed pricing · Pay what you want. The community will help decide the full-release price.'],[button('Back to title',()=>this.close())]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
