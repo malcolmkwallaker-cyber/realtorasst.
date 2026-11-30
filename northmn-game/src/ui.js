@@ -272,6 +272,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='office-neighbor')actions.push(button('What’s new on the block?',()=>this.dialog(person.name,[c.totalClosed?c.totalClosed+' households already. Your SOLD signs keep turning up all over town.':'First week? I remember when this was a quiet stretch of Pokegama.'],[button('Back to the sidewalk',()=>this.close())])));
       if(person.id==='leader-alex' && !c.state.ledger.some(l=>l.kind==='rival-handshake'))actions.push(button('Shake hands and accept the partnership',()=>{c.state.ledger.push({kind:'rival-handshake',label:'Partnership handshake',amount:0,day:c.state.minute},{kind:'rival-apology',friendly:true,label:'Joint listing invitation',amount:0,day:c.state.minute});person.waveUntil=g.seconds+2;g.changed('Alex offers a shared file on your next eligible lead.');this.close();}));
       if(person.id==='mayor-morgan' && !c.state.ledger.some(l=>l.kind==='city-key'))actions.push(button('Receive the key to the city',()=>{c.state.ledger.push({kind:'city-key',label:'Key to the city · ten closings',amount:0,day:c.state.minute});g.world.civicScene={end:g.seconds+12,host:person,player:{...g.player}};g.world.fileMotion={start:g.seconds,from:person,to:g.player,keys:true};g.changed('Morgan presents the civic key.');this.close();}));
       if(person.id==='community-ren')actions.push(button('Attend the town event',()=>this.townEvent(person)));
