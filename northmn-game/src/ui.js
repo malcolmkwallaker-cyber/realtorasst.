@@ -2018,7 +2018,8 @@
       if(events.length){const chapter=events[0];
         this.dialog('Chapter '+chapter.number+' · '+chapter.title,['The broker opens the closing book. “We’ll remember this one.”'],[button('Accept the chapter keepsake',()=>{c.state.ledger.push({kind:'chapter-keepsake',chapter:chapter.number,label:chapter.title,amount:0,day:c.state.minute});this.game.changed('Chapter keepsake added to your career.');this.storyBook();})]);return;
       }
-      this.dialog('Your first year at North Desk',c.chapters.map(ch=>(ch.done?'✓ ':'')+'Chapter '+ch.number+' · '+ch.title),[button('Back to the file',()=>this.phone('deal'))]);
+      const memories=c.state.ledger.filter(l=>l.kind==='moving-day');
+      this.dialog('Your first year at North Desk',c.chapters.map(ch=>(ch.done?'✓ ':'')+'Chapter '+ch.number+' · '+ch.title+(memories.some(l=>l.site===ch.site)?' · '+memories.find(l=>l.site===ch.site).client+' · '+money(memories.find(l=>l.site===ch.site).price)+' · Trust '+memories.find(l=>l.site===ch.site).trust:'')),[button('Back to the file',()=>this.phone('deal'))]);
     }
 
     stageRooms(){
