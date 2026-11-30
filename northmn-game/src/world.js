@@ -153,7 +153,7 @@
       this.features = Object.fromEntries(sites.map((site) => [site.id, this.makeSite(site)]));
       this.unlocked = new Set();
       this.doors = Object.values(this.features).filter((site) => site.type !== 'office').map((site) => ({
-        site, pivot:toWorld(site,.52,-site.d/2+.035), openSince:null, mesh:renderer.upload(Models.lockedDoor(site)),
+        site, pivot:toWorld(site,1.06,-site.d/2+.035), openSince:null, mesh:renderer.upload(Models.lockedDoor(site)),
       }));
       this.sold = new Set();
       this.soldSigns = Object.values(this.features).filter((site) => site.type !== 'office').map((site) => {
@@ -452,12 +452,12 @@
             summary.box(3.25,.98,-1.72,.59,.37,.052,color('#52605a'));
           }else summary.box(-lot.w/2+.25,0,-lot.d/2+.76,2.63,.76,.81,color('#aab09f'),M.cloth);
         });
-        const nearDoor = lot.type === 'office' ? 1.62 : 1.04;
+        const nearDoor = lot.type === 'office' ? 1.62 : 2.12;
         const wallSize = (lot.w - nearDoor) / 2;
         for (const side of [-1, 1]) {
           this.obstacle(lot, side * (lot.w / 2 - .11), 0, .22, lot.d);
           this.obstacle(lot, side * (nearDoor / 2 + wallSize / 2), -lot.d / 2 + .09, wallSize, .21);
-          const partition = lot.type === 'office' ? 4.6 : lot.w / 2 - 1.04-side*lot.hallX;
+          const partition = lot.type === 'office' ? 4.6 : lot.w / 2 - 1.42-side*lot.hallX;
           this.obstacle(lot, side * (lot.w / 2 - partition / 2 - .14), lot.type === 'office' ? 1.26 : lot.partitionZ,
             partition, .17);
         }
@@ -866,7 +866,7 @@
       for (const { site } of this.doors) {
         if (this.unlocked.has(site.id) || Math.hypot(site.x-x,site.z-z) > site.d) continue;
         const [px,pz] = local(site,x,z);
-        if (Math.abs(px) < .54+radius && Math.abs(pz+site.d/2) < .11+radius) return true;
+        if (Math.abs(px) < 1.08+radius && Math.abs(pz+site.d/2) < .11+radius) return true;
       }
       if (this.obstacles.at(x,z).some((box) => contains(box,x,z,radius))) return true;
       const margin = radius+10;
@@ -1593,8 +1593,8 @@
             if(this.interiorAt(guide.start.x,guide.start.z)===guide.site){
               const point=ND.toWorld(guide.site,0,-guide.site.d/2+.23);
               mesh.at(point.x-guide.start.x,.02,point.z-guide.start.z,guide.site.yaw,()=>{
-                for(const side of [-.57,.57])mesh.box(side-.024,0,0,.048,2.05,.055,tint,M.lamp);
-                mesh.box(-.59,2.03,0,1.18,.05,.055,tint,M.lamp);
+                for(const side of [-1.08,1.08])mesh.box(side-.024,0,0,.048,2.05,.055,tint,M.lamp);
+                mesh.box(-1.10,2.03,0,2.20,.05,.055,tint,M.lamp);
               });
             }
             const yard=guide.target;

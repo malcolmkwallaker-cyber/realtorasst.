@@ -424,8 +424,8 @@
         mesh.box(w*.27-.03,.995,-.095,.13,.025,.034,c('#b6ab8e'));
       }
     });
-    mesh.box(-w/2+.24,0,lot.partitionZ-.06,w/2-.98+lot.hallX,2.47,.12,paint,mat);
-    mesh.box(lot.hallX+.84,0,lot.partitionZ-.06,w/2-1.08-lot.hallX,2.47,.12,paint,mat);
+    mesh.box(-w/2+.24,0,lot.partitionZ-.06,w/2-1.38+lot.hallX,2.47,.12,paint,mat);
+    mesh.box(lot.hallX+1.24,0,lot.partitionZ-.06,w/2-1.48-lot.hallX,2.47,.12,paint,mat);
     // A framed Northland lake print faces the sofa.
     mesh.at(-w*.28,1.22,lot.partitionZ-.10,0,()=>{
       mesh.box(-.74,-.069,.028,1.56,.887,.017,c('#ada596'));
@@ -650,7 +650,7 @@
     const h = office ? 3.11 : type === 'brick' ? 5.60 : 2.74;
     const wall = lot.id === 'range' ? [.94,.88,.78] : lot.id === 'hoyt' ? [.51,.63,.66] : office ? [.58,.64,.64] : brick ? [.97,.90,.85] : cabin ? [.86,.68,.48] : [.80,.88,.76];
     const material = brick ? M.brick : cabin ? M.cedar : M.siding;
-    const width = office ? 1.62 : 1.04;
+    const width = office ? 1.62 : 2.12;
     const wallDepth = .21;
     const front = -d / 2;
     mesh.box(-w / 2, -1.55, front, w, 1.55, d, [.78,.77,.73], M.concrete);
@@ -1413,9 +1413,10 @@
 
   function lockedDoor(lot) {
     const mesh = new Mesh();
-    mesh.box(-1.04,.013,0,1.04,2.13,.061,lot.type==='cabin'?c('#6e5136'):c('#58635b'),M.oak);
+    mesh.box(-2.12,.013,0,2.12,2.13,.061,lot.type==='cabin'?c('#6e5136'):c('#58635b'),M.oak);
     for(const face of [-.012,.062]){
       mesh.box(-.90,1.24,face,.76,.66,.015,glass,M.glass);
+      mesh.box(-1.95,1.24,face,.76,.66,.015,glass,M.glass);
       mesh.box(-1.008,.081,face,.973,.203,.014,c('#837f71'),M.paint);
       const knob=face<0?-.061:.074;
       mesh.box(-.96,.886,face,.066,.170,.015,steel);
