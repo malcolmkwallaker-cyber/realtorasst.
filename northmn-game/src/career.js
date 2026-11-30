@@ -1130,6 +1130,23 @@
       entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
+    mileageReport() {
+      const days = new Map();
+      const row = day => {
+        if (!days.has(day)) days.set(day,{day,miles:0,fuel:0,fees:0});
+        return days.get(day);
+      };
+      for (const report of [...this.state.recaps,this.day]) {
+        if(Number.isInteger(report.index))row(report.index).miles=report.miles||0;
+      }
+      for(const line of this.state.ledger){
+        const day=Math.floor(line.day/DAY);
+        if(line.label==='SUV fuel')row(day).fuel-=line.amount;
+        if(line.kind==='local-ride'||line.label?.startsWith('Fast Travel · '))row(day).fees-=line.amount;
+      }
+      return [...days.values()].sort((a,b)=>b.day-a.day);
+    }
+
     tripFuel(miles) { return Math.max(0,miles)*.36*(this.activeVehicle==='sedan'?.5:1)*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
     travelFee(miles){const fare=miles<10?6:miles<=30?10:15;return this.activeVehicle==='sedan'?Math.ceil(fare/2):fare;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
