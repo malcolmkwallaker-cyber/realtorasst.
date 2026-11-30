@@ -1255,6 +1255,7 @@
       this.state.totalClosed = (this.state.totalClosed||0)+1;
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;
+      this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
       const referralOdds=r.trust>=90?.80:r.trust>=75?.30:.05;
       const referralEarned=ND.rng(this.state.seed ^ Math.imul(this.totalClosed,0x9e3779b1))()<referralOdds;
       if(referralEarned)this.state.ledger.push({kind:'client-referral',label:'New referral from '+f.client,source:f.id,from:f.client,amount:0,day:this.state.minute});

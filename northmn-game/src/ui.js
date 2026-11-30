@@ -387,6 +387,14 @@
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
             return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
+          for(const move of state.ledger.filter(l=>l.kind==='moving-day' && !l.visited && l.at<=state.minute)){
+            html+='<div class="day-brief"><strong>Moving day · '+escape(move.client)+'</strong><button type="button" data-dialog="'+actions.length+'">Check in after the move</button></div>';
+            actions.push(button('Check in after the move',()=>{
+              if(move.visited)return;move.visited=true;career.addTime(10);
+              if(move.trust>=85)state.ledger.push({kind:'client-referral',label:'Moving day referral',from:move.client,source:move.site,day:state.minute,amount:0});
+              g.changed(move.trust>=85?'Moving-day check-in earned a referral.':'Your client appreciated the check-in.');this.phone('inbox');
+            }));
+          }
           for(const post of state.ledger.filter(l=>l.kind==='office-post').slice(-4).reverse()){
             const photo=state.ledger.find(l=>l.kind==='scenic-photo' && l.item===post.item);
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
