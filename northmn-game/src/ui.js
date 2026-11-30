@@ -2770,6 +2770,7 @@
       ];
       this.dialog('Tanya’s Laser Tag',[
         ...(this.firstOpen('laser') ? ['Take an optional 45-second arcade break. Your real estate workday pauses during the match.'] : []),
+        'Personal best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round' && l.agent===g.career.state.agent).map(l=>l.score))+' · Office best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round').map(l=>l.score))+'.',
         'Good Lord, that scoreboard owes me a rematch. Step up here, sugar, and tag all five opponents in 45 seconds.',
         'Move with WASD. Aim with the mouse or arrow keys. Click or press F to fire. On touch screens, drag to aim and tap Fire.',
       ],actions,'tanya');
