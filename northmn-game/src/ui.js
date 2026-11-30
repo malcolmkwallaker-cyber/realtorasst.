@@ -1130,6 +1130,14 @@
       if(invitation && r.stage==='lead' && ['duluth','cabin'].includes(f.id))actions.push(button('Accept the Chapter 4 luxury listing',()=>{
         if(!career.requestPremium())return;invitation.accepted=true;career.record.luxuryStart=career.state.minute;g.changed('Luxury chapter opened.');this.phone('deal');
       }));
+      if(r.luxuryStart){
+        const visits=r.luxuryVisits||[],ready=r.luxuryStart+14*1440;
+        extra+='<p>Chapter 4 · '+visits.length+'/3 preview showings · Gala after '+time(ready,true)+'</p>';
+        if(visits.length<3)actions.push(button('Host a luxury preview at the property',()=>{
+          const today=career.day.index;if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>22 || visits.includes(today)){this.notice('Visit this property on three different game days.');return;}
+          (r.luxuryVisits||=[]).push(today);career.addTime(25);g.changed('Luxury preview hosted.');this.phone('deal');
+        }));
+      }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));

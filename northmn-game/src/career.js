@@ -1864,6 +1864,7 @@
       r.stage = 'sign';
       const today = this.day.index*DAY+(this.perk.closeEarlier ? 14 : 15)*60;
       r.closeAt = this.state.minute+20 <= today ? today : this.nextWorkday+2*60;
+      if(r.luxuryStart)r.closeAt=Math.max(r.closeAt,r.luxuryStart+14*DAY);
       if(r.loanDays)r.closeAt=Math.max(r.closeAt,(Math.floor(r.contractAt/DAY)+r.loanDays)*DAY+15*60);
       if(later)r.closeAt+=this.file.brief?.title==='Snowbird'?7*DAY:DAY;
       if(r.incident?.type==='cold' && r.incident.stage==='waiting' && this.state.minute>=Math.floor(r.closeAt/DAY)*DAY-360)this.refreshDeals();
@@ -1895,6 +1896,8 @@
     close() {
       const r = this.record;
       if (r.stage!=='sign' || !r.closingReviewed || !Number.isFinite(r.closeAt) || this.state.minute<r.closeAt) return null;
+      if(r.luxuryStart && (r.luxuryVisits?.length||0)<3)return null;
+      if(r.luxuryStart)this.state.ledger.push({kind:'luxury-finale',label:'Three previews and the luxury gala closing',site:this.file.id,amount:0,day:this.state.minute});
       if(r.closingGift && r.closingGift===this.giftPreference() && !r.giftDelivered){r.giftDelivered=true;this.trust(3,'You chose a closing gift that suits the client.');}
       const beforeRank=this.rankIndex;
       this.addTime(45);
