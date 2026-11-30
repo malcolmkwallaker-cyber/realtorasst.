@@ -989,8 +989,10 @@
         return {result:'counter',counter:price};
       }
       const lowball=net<reserve-f.list*.08;
-      if (lowball && r.lowball) return this.loseDeal('The seller ended negotiations after a second low offer.',-8);
-      if (lowball) r.lowball=true;
+      if(lowball){
+        r.lowballCount=(r.lowballCount??(r.lowball?1:0))+1;r.lowball=true;
+        if(r.lowballCount>=3)return this.loseDeal('The seller ended negotiations after three low offers.',-8);
+      }
       const floor=reserve+[1500,0,0][round-1];
       const prior=r.log.filter(line=>line.by==='you').at(-2);
       const concession=prior?Math.max(0,net-(prior.amount-(prior.credit||0))):0;

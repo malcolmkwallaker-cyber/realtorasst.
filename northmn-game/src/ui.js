@@ -795,7 +795,7 @@
       const message = {
         accepted: () => 'Offer accepted. '+this.dealLine(false,result.delta)+' Inspection scheduled.',
         counter: () => 'The seller countered at '+money(result.counter)+(result.final ? ' and says it is final.' : '.'),
-        firm: () => 'The seller is holding at '+money(result.counter)+'. Another low offer could end negotiations.',
+        firm: () => 'The seller is holding at '+money(result.counter)+'. Three very low offers end negotiations.',
         walked: () => result.reason+(result.lost ? ' · −'+result.lost+' trust' : ''),
       }[result.result]();
       g.changed(message,result.result==='accepted'?'booking':undefined);
