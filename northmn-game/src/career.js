@@ -961,6 +961,11 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && this.teamMorale>=75){
+        record.moraleRemainder=(record.moraleRemainder||0)+points;
+        const bonus=Math.floor(record.moraleRemainder/20);record.moraleRemainder%=20;
+        if(bonus){points+=bonus;reason+=' High team morale +'+bonus+'.';}
+      }
       if(points>0 && record.quality===5 && points>=3){points++;reason+=' Five-star lead +1.';}
       if(points>0 && this.day.creative){
         this.day.creative=false;points++;reason+=' Rested creativity +1.';

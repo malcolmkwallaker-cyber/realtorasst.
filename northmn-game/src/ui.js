@@ -463,7 +463,7 @@
           for(const person of career.sphere.filter(l=>l.lastCallWeek!==Math.floor(career.day.index/7)))actions.push(button('Check in with '+person.client+' · 10 min · '+Math.round(ND.clamp((person.trust||50)/125-.15,.1,.65)*100)+'% referral',()=>{
             const referred=career.pastClientCall(person.client);g.changed(referred?person.client+' introduced a friend.':'Client check-in logged.');this.phone('team');
           }));
-          html+='<p>Team morale · '+career.teamMorale+'/100 <progress aria-label="Team morale" max="100" value="'+career.teamMorale+'"></progress></p>';
+          html+='<p>Team morale · '+career.teamMorale+'/100 · 75+ earns 5% extra positive client trust <progress aria-label="Team morale" max="100" value="'+career.teamMorale+'"></progress></p>';
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
