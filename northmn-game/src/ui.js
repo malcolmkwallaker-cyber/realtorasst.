@@ -769,6 +769,12 @@
         actions.push(button('Accept '+money(r.counter),() => this.acceptCounter(),true),
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
+      if(!seller && ['offer','counter'].includes(r.stage) && !r.coffeeMeeting)actions.push(button('Bring coffee · $5 · +6 seller mood',()=>{
+        if(career.state.cash<5){this.notice('Coffee costs $5.');return;}
+        career.state.cash-=5;r.coffeeMeeting=true;r.moodBonus=(r.moodBonus||0)+6;
+        career.state.ledger.push({kind:'seller-coffee',label:'Offer meeting coffee',amount:-5,day:career.state.minute});
+        g.changed('Coffee delivered · seller mood improved');this.phone('deal');
+      }));
       if(!seller && ['offer','counter'].includes(r.stage))actions.push(button('Read the room · 5 min',()=>{
         career.addTime(5);g.changed();
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
