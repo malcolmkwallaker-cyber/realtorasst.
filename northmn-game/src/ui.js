@@ -909,6 +909,12 @@
         '<g class="key"><circle cx="0" cy="0" r="11" fill="none" stroke="#f1ca88" stroke-width="5"/>'+
         '<rect x="9" y="-3.5" width="40" height="7" rx="2" fill="#f1ca88"/><rect x="38" y="2" width="6" height="9" fill="#f1ca88"/>'+
         '<rect x="28" y="2" width="5" height="7" fill="#f1ca88"/><path d="M-8 8 L-8 24 L8 24 L8 8 L0 1 Z" fill="#e3725f"/></g></svg>';
+      const thanks={ramble:'I can already picture that first morning in my own kitchen. Thank you for checking the basement with me.',
+        cabin:'We waited a long time for a place by the water. Now we know exactly what comes with it.',
+        range:'You looked past fresh paint and helped me understand the work. That’s what I needed.',
+        hoyt:'I wanted a clean handover for the next owner. We got there together.',
+        duluth:'That view was the easy part. Thanks for helping me make sense of everything else.'};
+      const thankYou=g.career.state.deals[s.id]?.gen?'Thanks for staying with me from our first visit to closing day. '+site.name+' has a new chapter.':thanks[s.id];
       const stats = [['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)]];
@@ -917,7 +923,7 @@
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
         (s.promotions||[]).map(rank=>'<section class="day-brief"><strong>Promoted to '+escape(rank.title)+'</strong><p>Unlocked · '+escape(rank.unlock)+'</p></section>').join('')+
-        '<h3>'+escape(site.name)+'</h3><p class="detail">'+escape(site.town)+' · '+(s.side==='seller' ? 'Listing sold' : 'Purchase closed')+'</p>'+
+        '<h3>'+escape(site.name)+'</h3><blockquote>'+escape(s.client)+' · “'+escape(thankYou)+'”</blockquote><p class="detail">'+escape(site.town)+' · '+(s.side==='seller' ? 'Listing sold' : 'Purchase closed')+'</p>'+
         '<div class="keys-handoff">'+keys+'<p>'+escape(s.client)+(s.side==='seller' ? (/ and | & /i.test(s.client)?' hand over the keys.':' hands over the keys.') : (/ and | & /i.test(s.client)?' get the keys.':' gets the keys.'))+'</p></div>'+
         '<div class="cash-tick"><small>Your ledger</small><strong data-cash>'+money(s.cashAfter)+'</strong>'+
         '<span>+'+money(s.earned)+(s.bonus ? ' with trust bonus' : '')+'</span></div>'+
