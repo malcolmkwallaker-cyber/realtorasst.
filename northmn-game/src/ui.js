@@ -794,7 +794,7 @@
         return;
       }
       const message = {
-        accepted: () => 'Offer accepted. '+this.dealLine(false,result.delta)+' Inspection scheduled.',
+        accepted: () => 'Offer accepted. '+(result.reason?result.reason+' ':'')+this.dealLine(false,result.delta)+' Inspection scheduled.',
         counter: () => 'The seller countered at '+money(result.counter)+(result.final ? ' and says it is final.' : '.'),
         firm: () => 'The seller is holding at '+money(result.counter)+'. Three very low offers end negotiations.',
         walked: () => result.reason+(result.lost ? ' · −'+result.lost+' trust' : ''),

@@ -989,7 +989,11 @@
       const ask=Number.isFinite(r.sellerAsk) ? r.sellerAsk : f.list+(this.event.id==='bidding'?1250:0);
       const margin=[3000,1500,0][round-1];
       if (net>=reserve+margin || net>=ask) {
-        if (round>1) return {result:'accepted',...this.contract(price,credit)};
+        if (round>1) {
+          const reason=net<ask?'The improved net meets the seller’s target before the decision deadline.':'You met the seller’s asking terms.';
+          r.log.push({by:'seller',amount:price,credit,kind:'accept',reason});
+          return {result:'accepted',reason,...this.contract(price,credit)};
+        }
         r.counter=price;r.counterCredit=credit;r.sellerAsk=net;r.stage='counter';
         r.log.push({by:'seller',amount:price,credit,kind:'confirm'});
         return {result:'counter',counter:price};
