@@ -3259,7 +3259,7 @@
         const inviteKey='north-desk-office-invite:'+account.key.slice(0,12);
         let html='';
         if(!board.joined){
-          html='<p>Start a shared office from a copy of your career, or join your partner. Each of you can play a different file at the same time.</p><label>Your office name <input id="office-name" maxlength="32"></label><label>Partner invitation <input id="office-invite" autocomplete="off"></label>';
+          html='<p>Online co-op uses the connected game server. Start a shared office from a copy of your career, or join your partner. Each of you can play a different file at the same time.</p><label>Your office name <input id="office-name" maxlength="32"></label><label>Partner invitation <input id="office-invite" autocomplete="off"></label>';
           actions.push(act('Create office from my career',async()=>{const result=await api('create','POST',{name:byId('office-name').value,save:g.saved});localStorage.setItem(inviteKey,result.invite);await this.officeBoard();}),
             act('Join partner',async()=>{await api('join','POST',{name:byId('office-name').value,invite:byId('office-invite').value.trim()});await this.officeBoard();}));
         }else{
