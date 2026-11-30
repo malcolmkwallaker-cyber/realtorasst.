@@ -1571,6 +1571,11 @@
       const sprint=c.salesSprint();lines.push('Monthly sales sprint · days '+(sprint.start+1)+'–'+sprint.end+'. Each closing scores 3; winning a contested showing scores 1.');
       const previous=c.state.ledger.findLast(l=>l.kind==='office-month');if(previous)lines.push('Last month · '+previous.winner+'.');
       this.dialog('Office standings · Week '+(week+1),lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
+      if(sprint.ongoing){
+        const board=document.createElement('div');board.className='day-brief';
+        const max=Math.max(6,sprint.home,sprint.away);board.innerHTML='<strong>Sales sprint · Day '+(c.day.index-sprint.start+1)+' of 3</strong>'+[['North Desk',sprint.home],['Split Pine',sprint.away]].map(([name,n])=>'<label>'+name+' · '+n+' points <progress max="'+max+'" value="'+n+'"></progress></label>').join('');
+        this.content.prepend(board);
+      }
     }
 
     poachCall(){
