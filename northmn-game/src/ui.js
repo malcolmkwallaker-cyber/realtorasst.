@@ -1484,7 +1484,7 @@
     celebrate(s) {
       const g = this.game;
       const site = g.world.features[s.id];
-      const reduce = g.comfort.quietRewards || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduce = g.comfort.noFlashes || g.comfort.quietRewards || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const front=ND.listingPhotos[s.id][0],photo='<img class="closed-photo" src="'+front.src+'" alt="'+escape(front.name)+'">';
       const keys = '<svg class="keys-svg" viewBox="0 0 240 100" aria-hidden="true">'+
         '<rect x="0" y="52" width="44" height="24" rx="7" fill="#43574a"/><ellipse cx="56" cy="62" rx="17" ry="12" fill="#cc9a77"/>'+
@@ -2501,7 +2501,7 @@
         const result = g.career.observe(note[0],flag);
         if (!result) return;
         g.sound.progress(flag?'flag':'observation');
-        if(!g.reducedMotion && !g.comfort.quietRewards)byId('tour-progress').animate([{backgroundColor:'#387849'},{backgroundColor:'#19362d'}],{duration:650});
+        if(!g.reducedMotion && !g.comfort.noFlashes && !g.comfort.quietRewards)byId('tour-progress').animate([{backgroundColor:'#387849'},{backgroundColor:'#19362d'}],{duration:650});
         this.close();
         if(g.practice && g.career.record.stage==='offer'){
           this.dialog('Practice complete',g.career.file.notes.map(n=>n[1]+' · '+(g.career.record.flags?.includes(n[0])?'Flagged for inspection':'Logged as routine')),
@@ -3007,10 +3007,10 @@
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
         }),
-        ...[['highContrast','High contrast'],['muteGPS','Mute GPS voice'],['gamepad','Gamepad · move and look with sticks, A interacts, triggers drive'],['alwaysRun','Run by default'],['toggleSprint','Tap Shift to toggle sprint'],['matchedKeys','Match arrows to WASD (left and right strafe)'],['holdInspect','Hold E to inspect'],['invertY','Invert vertical mouse look'],['clickWalk','Click floor to walk'],['fewPeople','Hide distant background pedestrians; keep clients and staff'],['noShadows','Performance · Disable real-time sun shadows'],['colorblind','Colorblind · shape-coded observations.  marker shapes'],['largeText','Large text (+25%)'],['reduceMotion','Reduce motion'],['noShake','Disable camera shake'],['noClosingCamera','Disable cinematic closing camera'],['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
+        ...[['highContrast','High contrast'],['noFlashes','Reduce flashing and confetti'],['muteGPS','Mute GPS voice'],['gamepad','Gamepad · move and look with sticks, A interacts, triggers drive'],['alwaysRun','Run by default'],['toggleSprint','Tap Shift to toggle sprint'],['matchedKeys','Match arrows to WASD (left and right strafe)'],['holdInspect','Hold E to inspect'],['invertY','Invert vertical mouse look'],['clickWalk','Click floor to walk'],['fewPeople','Hide distant background pedestrians; keep clients and staff'],['noShadows','Performance · Disable real-time sun shadows'],['colorblind','Colorblind · shape-coded observations.  marker shapes'],['largeText','Large text (+25%)'],['reduceMotion','Reduce motion'],['noShake','Disable camera shake'],['noClosingCamera','Disable cinematic closing camera'],['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
           button(label+' · '+(g.comfort[key]?'On':'Off'),()=>{
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
-            document.body.classList.toggle('high-contrast',!!g.comfort.highContrast);document.documentElement.classList.toggle('large-text',!!g.comfort.largeText);document.body.classList.toggle('reduced-motion',!!g.comfort.reduceMotion);g.frameDirty=true;this.graphics();
+            document.body.classList.toggle('no-flashes',!!g.comfort.noFlashes);document.body.classList.toggle('high-contrast',!!g.comfort.highContrast);document.documentElement.classList.toggle('large-text',!!g.comfort.largeText);document.body.classList.toggle('reduced-motion',!!g.comfort.reduceMotion);g.frameDirty=true;this.graphics();
           })),
         button('Low-poly geometry and fewer trees · '+(g.renderer.simpleScenery?'On':'Off'),()=>{
           g.renderer.simpleScenery=!g.renderer.simpleScenery;
