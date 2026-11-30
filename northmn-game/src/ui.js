@@ -2629,7 +2629,7 @@
       const available = ND.arcadeDestinations.filter((name) => this.game.world.townStops[name]);
       this.dialog('Ice-fishing shack',[
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
-      ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
+      ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Kiosk · nearby coins and listings',()=>{const g=this.game,c=g.career,items=g.arcade.road.filter(p=>p.kind==='coin' && !c.hasPrize(g.arcade.pickupId(p,c))),homes=ND.files.filter(f=>c.state.files[f.id]?.stage==='lead').map(f=>g.world.features[f.id]).sort((a,b)=>Math.hypot(a.x-g.player.x,a.z-g.player.z)-Math.hypot(b.x-g.player.x,b.z-g.player.z));this.dialog('Ice-shack GPS',[items.length+' uncollected highway coins.',...homes.slice(0,3).map(l=>l.name+' · '+l.town)],[button('Open regional map',()=>this.map())]);}),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
     }
 
