@@ -291,7 +291,7 @@
     const range = (a,b) => a+(b-a)*roll();
     const step = (value,size=500) => Math.round(value/size)*size;
     const sellerRoll=roll(),seller=id==='virginia-birch'?true:id==='quarry-row' || ND.buyerBriefs[id]?false:base.category==='Foreclosure'?false:sellerRoll<.32;
-    const list = ND.buyerBriefs[id]?.title==='Starter-home couple'?step(range(165000,197000)):premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
+    const list = ND.buyerBriefs[id]?.title==='Starter-home couple'?step(range(165000,197000)):premium ? step(range(650000,850000)) : step(base.list*(ND.marketArea?.[id]?1+(ND.marketArea[id].walk+ND.marketArea[id].access-6)*.005:1)*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
     const low = step(list*range(.925,.96));
     const high = step(list*range(1.012,1.035));
     const reserve = step(list*(seller?range(.965,.982):range(.955,.985)),250);
@@ -1154,6 +1154,8 @@
 
     homeFit(id,priority=this.clientPriority()){
       const fits={ramble:[4,5,1,5,2],cabin:[4,1,5,3,3],range:[3,3,1,2,5],hoyt:[5,3,2,4,4],duluth:[2,4,4,1,2]};
+      const context=ND.marketArea?.[id];
+      if(context && priority==='Short commute')return Math.round((context.walk+context.access)/2);
       const i=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'].indexOf(priority);
       return fits[files.find(f=>f.id===id)?.baseId||id]?.[i]||3;
     }

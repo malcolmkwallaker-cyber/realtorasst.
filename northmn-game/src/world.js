@@ -172,6 +172,7 @@
         if(!anchor)throw new Error('No connected road for '+home.name);
         const base=sites.find(s=>s.id===home.baseId);
         this.features[home.id]=this.makeSite({...base,...home,anchor:[anchor.x,anchor.z],street:anchor.segment.name});
+        (ND.marketArea||={})[home.id]=ND.areaProfile(this.features[home.id]);
         ND.listingPhotos[home.id]=ND.listingPhotos[home.baseId];
       }
       this.landings=this.makeLandings();
