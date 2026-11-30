@@ -1599,10 +1599,10 @@
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
         }),
-        ...[['gamepad','Gamepad · move and look with sticks, A interacts, triggers drive'],['alwaysRun','Run by default'],['toggleSprint','Tap Shift to toggle sprint'],['matchedKeys','Match arrows to WASD (left and right strafe)'],['holdInspect','Hold E to inspect'],['invertY','Invert vertical mouse look'],['clickWalk','Click floor to walk'],['fewPeople','Fewer background pedestrians'],['noShadows','Disable sun shadows'],['noShake','Disable camera shake'],['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
+        ...[['gamepad','Gamepad · move and look with sticks, A interacts, triggers drive'],['alwaysRun','Run by default'],['toggleSprint','Tap Shift to toggle sprint'],['matchedKeys','Match arrows to WASD (left and right strafe)'],['holdInspect','Hold E to inspect'],['invertY','Invert vertical mouse look'],['clickWalk','Click floor to walk'],['fewPeople','Fewer background pedestrians'],['noShadows','Disable sun shadows'],['reduceMotion','Reduce motion'],['noShake','Disable camera shake'],['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
           button(label+' · '+(g.comfort[key]?'On':'Off'),()=>{
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
-            g.frameDirty=true;this.graphics();
+            document.body.classList.toggle('reduced-motion',!!g.comfort.reduceMotion);g.frameDirty=true;this.graphics();
           })),
         button('Low-poly scenery · '+(g.renderer.simpleScenery?'On':'Off'),()=>{
           g.renderer.simpleScenery=!g.renderer.simpleScenery;

@@ -326,6 +326,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 }
 #objective-title { display: block; font-weight: 690; font-size: .88rem; }
 @media(prefers-reduced-motion:no-preference){#heading.facing-stop{animation:compass-stop 1.8s ease-in-out infinite}}@keyframes compass-stop{50%{color:#ffdb84;text-shadow:0 0 6px #8e631a}}
+.reduced-motion .confetti{display:none}.reduced-motion *, .reduced-motion *::after,.reduced-motion *::before{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 @keyframes tour-clue-pulse {50% {outline:3px solid #ffe8a7;box-shadow:0 0 12px #ffc651}}
 @media(prefers-reduced-motion:no-preference){.next-clue {animation:tour-clue-pulse 1.8s ease-in-out infinite}}
 #walk-bearing:not([hidden]) {display:block;color:#ffe2a0;font-size:.85rem;margin-top:.25rem}

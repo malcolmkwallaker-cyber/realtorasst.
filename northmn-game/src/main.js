@@ -40,6 +40,7 @@
       this.cloud=new ND.CareerCloud(this);
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
       try{this.comfort=JSON.parse(localStorage.getItem('north-desk-view-options')||'{}')||{};}catch{this.comfort={};}
+      document.body.classList.toggle('reduced-motion',!!this.comfort.reduceMotion);
       this.choice = this.saved?.career.agent || 'malcolm';
       this.started = false;
       this.driving = false;
@@ -789,7 +790,7 @@
       p.walking = moved>.0001;
       p.walkVelocity=dt?moved/dt:0;
       p.stride += moved * (run ? 5.7 : 5.5);
-      p.bob = this.comfort.steady || this.comfort.noShake?0:mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
+      p.bob = this.comfort.reduceMotion || this.comfort.steady || this.comfort.noShake?0:mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
 
     roomName(lot,point=this.player){
@@ -1699,7 +1700,7 @@
     camera(dt) {
       const aspect = this.renderer.resize();
       const lens=(extra=0)=>clamp((this.comfort.viewAngle??75)*Math.PI/180+extra,Math.PI/3,Math.PI/2);
-      this.reducedMotion=this.comfort.steady || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.reducedMotion=this.comfort.reduceMotion || this.comfort.steady || matchMedia('(prefers-reduced-motion: reduce)').matches;
       const p = this.player;
       if (!this.started) {
         const lot = this.world.features.office;
