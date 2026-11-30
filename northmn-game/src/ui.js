@@ -2216,6 +2216,8 @@
 
     tidyListing(){
       const g=this.game,c=g.career,r=c.record;if(r.tidied)return;
+      const jobs=['Clear the entrance','Collect loose paper','Straighten the cushions','Wipe the counter','Set out the file'],done=r.cleanSteps||0;
+      if(done<jobs.length){this.dialog('Tidy the listing',[done+'/5 completed · One game minute per task.'],[button(jobs[done],()=>{if((r.cleanSteps||0)!==done)return;r.cleanSteps=done+1;c.addTime(1);g.save();this.tidyListing();}),button('Pause cleanup',()=>this.phone('deal'))]);return;}
       r.tidied=true;c.trust(2,'You tidied the entrance before the showing.');g.changed('Listing ready for the client.');this.phone('deal');
     }
     keyHunt(){
