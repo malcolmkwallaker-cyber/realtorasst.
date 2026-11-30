@@ -572,7 +572,7 @@
     }
 
     get shop() {
-      return [...this.officeShop,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation beside the office wall.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+      return [...this.officeShop,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...(this.totalClosed>=10?[{id:'sedan',name:'Touring sedan',price:8000,detail:'Add a second vehicle that uses half the SUV’s fuel.'}]:[]),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
@@ -739,6 +739,11 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && this.owns('office-desk')){
+        const accumulated=(record.deskTrustRemainder||0)+points*5;
+        const boost=Math.floor(accumulated/100);record.deskTrustRemainder=accumulated%100;points+=boost;
+        if(boost)reason+=' Oak desk bonus +'+boost+'.';
+      }
       record.trust = ND.clamp(before+points,0,100);
       const change = record.trust-before;
       this.day.trust += change;
