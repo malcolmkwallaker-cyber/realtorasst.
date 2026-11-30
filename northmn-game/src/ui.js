@@ -842,6 +842,7 @@
       }
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
+      if(r.backupActivated)details.push(['Backup offer','Activated · 10% rescue commission bonus']);
       if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
       let compChart='';
