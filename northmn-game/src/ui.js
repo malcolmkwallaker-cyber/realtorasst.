@@ -1186,6 +1186,11 @@
       if(g.world.showDog && ['booked','tour'].includes(r.stage))extra+='<p>Dog at the showing · '+(g.world.showDog.calm?'Relaxed in the yard. The setback leaves room to play.':'Ears back near the street. Listen for traffic before judging the yard.')+'</p>';
       if(g.world.showDog && !r.dogTreat && ['booked','tour'].includes(r.stage))actions.push(button('Give the dog a treat · $2',()=>{if(career.state.cash<2 || Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){this.notice('Meet the dog by the house with $2.');return;}r.dogTreat=true;career.state.cash-=2;career.state.ledger.push({kind:'dog-treat',label:'Showing dog treat',amount:-2,day:career.state.minute});g.changed('The dog wags its tail and stays close.');this.phone('deal');}));
       if(g.world.showingIntro?.id===ND.visitors[f.id]?.id){const line=g.world.showingIntro;actions.push(button('Replay showing introduction · '+line.name,()=>{this.dialog(line.name,[line.text],[button('Replay voice',()=>g.sound.say(line.text,line.id)),button('Stop voice',()=>g.sound.stopVoice()),button('Back to file',()=>this.phone('deal'))]);g.sound.say(line.text,line.id);}));}
+      if(r.recovery){
+        const steps=['Listen to the buyer without pitching','Check one concern against a written record','Call back with the documented answer'];
+        extra+='<p>Broker recovery · '+r.recovery.length+'/3</p>';
+        if(r.recovery.length<3)actions.push(button(steps[r.recovery.length]+' · 5 min',()=>{const index=r.recovery.length;if(index>=3)return;r.recovery.push(steps[index]);career.addTime(5);career.trust(2,steps[index]);g.changed();this.phone('deal');}));
+      }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
