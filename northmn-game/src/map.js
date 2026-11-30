@@ -51,18 +51,30 @@
         ctx.strokeStyle='#e6e1c6';ctx.lineWidth=2/scale;ctx.strokeRect(-room.w/2,-room.d/2,room.w,room.d);
         ctx.fillStyle='#78877d';for(const [x,z,w,d] of view.furniture||[])ctx.fillRect(x-w/2,z-d/2,w,d);
         const hall=room.hallX||0,partition=room.id==='office'?1.26:room.partitionZ;
-        ctx.beginPath();ctx.moveTo(-room.w/2,partition);ctx.lineTo(hall-(room.id==='office'?.95:1.25),partition);
-        ctx.moveTo(hall+(room.id==='office'?.95:1.25),partition);ctx.lineTo(room.w/2,partition);ctx.stroke();
+        if(!view.level){
+          ctx.beginPath();ctx.moveTo(-room.w/2,partition);ctx.lineTo(hall-(room.id==='office'?.95:1.25),partition);
+          ctx.moveTo(hall+(room.id==='office'?.95:1.25),partition);ctx.lineTo(room.w/2,partition);ctx.stroke();
+        }
         if(!view.level && room.id!=='office'){
           const x=room.w/2-2.38,z=room.d/2-2.32;
           ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(x,z+2.07);ctx.moveTo(x+1.18,z);ctx.lineTo(x+2.15,z);ctx.stroke();
           ctx.lineWidth=1/scale;ctx.strokeStyle='#d8b490';
           for(let i=0;i<5;i++)ctx.strokeRect((room.hallX||0)-.85,room.d/2-3.1+.27*i,1,.27);
         }
-        ctx.fillStyle='#ffcb82';ctx.fillRect(-.67,-room.d/2-.12,1.34,.25);
-        ctx.save();ctx.translate(0,-room.d/2);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
-        ctx.fillStyle='#143c37';ctx.fillRect(-8,-9,16,18);ctx.lineWidth=2;ctx.strokeStyle='#c8f3ed';ctx.strokeRect(-5,-7,10,14);
-        ctx.fillStyle='#f9df9d';ctx.fillRect(1,0,2,2);ctx.restore();
+        const exits=view.level?[{x:0,z:-1.8,stairs:true}]:[{x:0,z:-room.d/2}];
+        if(!view.level && room.id!=='office')exits.push({x:hall-.35,z:room.d/2-2.42,stairs:true});
+        for(const exit of exits){
+          ctx.save();ctx.translate(exit.x,exit.z);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
+          ctx.fillStyle='#143c37';ctx.fillRect(-8,-9,16,18);
+          ctx.lineWidth=2;ctx.strokeStyle='#c8f3ed';
+          if(exit.stairs){
+            ctx.beginPath();ctx.moveTo(-6,5);ctx.lineTo(-2,5);ctx.lineTo(-2,1);ctx.lineTo(2,1);ctx.lineTo(2,-3);ctx.lineTo(6,-3);ctx.stroke();
+          }else{
+            ctx.strokeRect(-5,-7,10,14);ctx.fillStyle='#f9df9d';ctx.fillRect(1,0,2,2);
+          }
+          ctx.restore();
+        }
+        canvas.setAttribute('aria-label',view.level?view.level+' floor plan. Exit at the stairs.':'Floor plan. Front door marked'+(exits.length>1?' and stairs marked.':'.'));
         for(const [i,foot] of (view.footprints||[]).entries()){
           const [fx,fz]=ND.local(room,foot.x,foot.z);
           ctx.save();ctx.translate(fx,fz);ctx.rotate(foot.yaw-room.yaw);ctx.fillStyle='rgba(215,228,203,'+(.12+.42*i/view.footprints.length)+')';ctx.fillRect(i%2?-.12:.04,-.11,.08,.22);ctx.restore();
