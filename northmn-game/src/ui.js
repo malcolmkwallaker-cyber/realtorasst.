@@ -3326,6 +3326,7 @@
         }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button('Quiet office · '+(g.sound.quietOffice?'On':'Off'),()=>{g.sound.quietOffice=!g.sound.quietOffice;try{localStorage.setItem('north-desk-quiet-office',g.sound.quietOffice?'1':'0');}catch{}this.pause();}),
+        button('Music volume · '+Math.round(g.sound.musicLevel*100)+'%',()=>{this.dialog('Music volume',['Adjust the music mix independently.'],[button('Back',()=>this.pause())]);const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=100;slider.value=Math.round(g.sound.musicLevel*100);slider.setAttribute('aria-label','Music volume percent');slider.oninput=()=>{g.sound.musicLevel=Number(slider.value)/100;g.sound.setMusicVolume(.19);try{localStorage.setItem('north-desk-music-level',String(g.sound.musicLevel));}catch{}};this.content.prepend(slider);}),
         button('Preview soundtrack',()=>{g.sound.open();g.sound.selectTrack('office');this.notice('North Desk · Office morning theme');}),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
