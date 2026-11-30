@@ -1554,7 +1554,7 @@
           const label=value[0].toUpperCase()+value.slice(1);
           return button(label+(value===mode?' · Active':''),()=>{g.setGraphics(value);this.graphics();},value===mode);
         }),
-        ...[['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
+        ...[['clickWalk','Click floor to walk'],['steady','Steady camera'],['fixedLens','Fixed driving lens and distance'],['quietRewards','Still reward effects'],['calmRain','Gentle precipitation'],['contrast','High-contrast route']].map(([key,label])=>
           button(label+' · '+(g.comfort[key]?'On':'Off'),()=>{
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
             g.frameDirty=true;this.graphics();

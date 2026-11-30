@@ -520,6 +520,9 @@
           }
           return;
         }
+        if(!this.driving && !this.tag && event.pointerType==='mouse' && (this.comfort.clickWalk || event.shiftKey)){
+          this.walkToFloor(event);return;
+        }
         if (event.pointerType==='mouse' && !this.lockUnavailable) this.captureLook();
         if (document.pointerLockElement===canvas) return;
         try { canvas.setPointerCapture(event.pointerId); } catch {}
@@ -1173,6 +1176,28 @@
       this.selectedMarker=key;this.autoTour=null;this.tourPath=null;this.updateHUD(true);this.frameDirty=true;
     }
 
+    walkToFloor(event){
+      const view=this.displayedCamera;
+      if(!view || !this.playing())return;
+      const box=this.canvas.getBoundingClientRect();
+      const nx=(2*(event.clientX-box.left)/box.width-1)*view.aspect/view.zoom;
+      const ny=(1-2*(event.clientY-box.top)/box.height-(view.shiftY||0))/view.zoom;
+      const ray=view.forward.map((v,i)=>v+view.right[i]*nx+view.up[i]*ny);
+      const p=this.player;
+      for(let t=.2;t<30;t+=.15){
+        const [x,y,z]=view.eye.map((v,i)=>v+ray[i]*t);
+        if(y>this.world.height(x,z)+.055)continue;
+        if(!this.canWalk(x,z))return;
+        const target={x,z};
+        const site=this.world.interiorAt(p.x,p.z) || Object.values(this.world.features).find(l=>distance(l,p)<Math.max(l.w,l.d)+5) ||
+          {...p,w:Math.abs(x-p.x)*2+6,d:Math.abs(z-p.z)*2+6,yaw:0};
+        const path=this.world.walkingRoute(site,p,target,.34,(x,z)=>this.canWalk(x,z));
+        if(path.length)this.autoTour={floor:true,path,index:0,target,site};
+        else this.ui.notice('Choose a closer, clear patch of floor.');
+        return;
+      }
+    }
+
     startMarkerWalk() {
       if(this.autoTour){this.autoTour=null;return;}
       const guide=this.tourRoute();
@@ -1184,7 +1209,7 @@
     followTour(dt) {
       const route=this.autoTour,p=this.player;
       if(!route)return false;
-      if(this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0])){
+      if(!route.floor && (this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0]))){
         this.autoTour=null;return false;
       }
       let budget=this.walkSpeed()*dt,moved=0;
@@ -1199,7 +1224,7 @@
       p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
         this.autoTour=null;
-        if(route.note[0]==='roof')this.faceObservation(route);
+        if(route.note?.[0]==='roof')this.faceObservation(route);
         else p.yaw=direction(p,route.target);
         this.updateInteraction();
       }
@@ -1824,6 +1849,7 @@
         if (this.started) this.weather=this.career.weather(this.nearLake(p));
         this.rain = mix(this.rain,this.weather.intensity,Math.min(1,frameDt*.85));
         const camera = this.camera(frameDt);
+        this.displayedCamera=camera;
         const onFoot = this.started && !this.driving;
         const showAvatar=onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
         const castShadows=this.renderer.low?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
