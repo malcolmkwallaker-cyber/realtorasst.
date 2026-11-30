@@ -2887,6 +2887,11 @@
     knownIssues(){
       this.dialog('Known issues',['Build · '+this.buildName(),'Software WebGL can still run slowly. Select Low and fewer background pedestrians if necessary.','Physical gamepad, phone performance and every room/camera combination still need a device playtest.','Online play requires a running North Desk server. Scores submitted by game clients are self-reported.'],[button('Back',()=>this.game.started?this.pause():this.close())]);
     }
+    bugReport(){
+      const g=this.game,c=g.career;this.dialog('Report a bug',['Download the report and attach it when describing the problem. It includes a game frame and your in-game position.'],[button('Capture bug report',()=>{
+        this.close();g.frameDirty=true;g.captureBug=true;
+      }),button('Cancel',()=>this.pause())]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
@@ -3392,6 +3397,7 @@
         ...(g.brokerGuide?[button('Skip guided tour',()=>{g.brokerGuide=false;this.close();})]:[]),
         ...(g.career.rankIndex===ND.careerRanks.length-1 && !g.challenge && !g.officeSession?[button('New career plus',()=>this.newCareerPlus())]:[]),
         button('Known issues',()=>this.knownIssues()),
+        button('Report a bug',()=>this.bugReport()),
         button('Tips log',()=>this.tipLog()),
         button('Give playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),

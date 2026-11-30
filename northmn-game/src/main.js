@@ -2712,6 +2712,8 @@
         this.visitorTag(camera);
         if(this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion))this.finishScenicPhoto();
         if(this.pendingPhoto)this.savePhoto();
+        if(this.captureBug){this.captureBug=false;const img=document.createElement('canvas');img.width=480;img.height=Math.round(480*this.canvas.height/this.canvas.width);img.getContext('2d').drawImage(this.canvas,0,0,img.width,img.height);
+          this.ui.downloadCareer({position:{x:this.player.x,z:this.player.z,yaw:this.player.yaw},gameMinute:this.career.state.minute,stage:this.career.record.stage,image:img.toDataURL('image/jpeg',.65)},'North Desk - bug report.json');}
       }
       requestAnimationFrame((t) => this.loop(t));
     }
