@@ -1976,7 +1976,26 @@
       el.textContent = (target.label || goal.title)+(d>8 || target.walkMarker?' · '+(d<1609?Math.round(d)+' m':(d*ND.MILES).toFixed(1)+' mi'):'');
     }
 
+    playerOutline(camera){
+      const outline=byId('player-outline'),p=this.player;
+      outline.hidden=true;
+      if(!this.started || this.driving || this.walkCamera!==1 || this.ui.panel || this.tag)return;
+      const eye={x:camera.eye[0],z:camera.eye[2]},reach=distance(eye,p);
+      if(reach<1)return;
+      const dx=p.x-eye.x,dz=p.z-eye.z;
+      const personBlocks=[this.world.visitor,...this.world.people].some(n=>{
+        if(!n || n.id===p.agent || n.late || distance(n,p)>reach+1)return false;
+        const t=((n.x-eye.x)*dx+(n.z-eye.z)*dz)/(reach*reach);
+        return t>.05 && t<1 && Math.hypot(n.x-eye.x-dx*t,n.z-eye.z-dz*t)<.43;
+      });
+      if(!personBlocks && this.world.clearPath(eye,p,.12))return;
+      const y=this.world.height(p.x,p.z),feet=ND.project(camera,[p.x,y,p.z]),head=ND.project(camera,[p.x,y+1.72,p.z]);
+      if(!feet || !head || head[1]>=feet[1])return;
+      outline.hidden=false;outline.style.left=head[0]*100+'%';outline.style.top=head[1]*100+'%';outline.style.height=(feet[1]-head[1])*100+'%';
+    }
+
     visitorTag(camera) {
+      this.playerOutline(camera);
       for (const tag of this.nameTags.values()) tag.hidden = true;
       if(this.world.level){byId('visitor-tag').hidden=true;return;}
       const clientTag = byId('visitor-tag');
