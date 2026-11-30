@@ -1606,6 +1606,16 @@
       if (stage === 'tour') {
         const points = this.walkPoints(s);
         const remaining=c.file.notes.filter((note)=>!r.notes.includes(note[0]));
+        if(!inside && !talkOnly && remaining.length){
+          const [x,z]=ND.local(s,p.x,p.z);
+          const front=-s.d/2;
+          const looking=Math.cos(p.yaw-direction(p,s.threshold))>.5;
+          if(z<front-2 && z>=front-10 && Math.abs(x)<=s.w/2+2 && looking){
+            const survey={label:'Inspect from the yard',play:()=>this.ui.yardObservations()};
+            if(z<=front-6.5)return survey;
+            picks.push({...survey,d:distance(p,s.threshold)});
+          }
+        }
         for (const note of remaining) {
           if ((inListing && note[0]!=='roof') || (!inside && note[0]==='roof')) {
             if (this.world.clearPath(p,points[note[0]])) objective(points[note[0]],note[0]==='roof'?5:4,'Inspect '+note[1].toLowerCase(),() => this.ui.observation(note));

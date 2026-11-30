@@ -844,3 +844,5 @@ body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud,body.photo-v
 .performance-chart p { margin:.2rem 0; }
 .performance-chart details { margin:.5rem 0; }
 .performance-chart ol { max-height:10rem; overflow:auto; }
+
+.yard-evidence { display:block; max-width:100%; max-height:24vh; margin:0 auto .75rem; }

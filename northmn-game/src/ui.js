@@ -2313,6 +2313,22 @@
       ]);
     }
 
+    yardObservations() {
+      const c=this.game.career;
+      if(c.record.stage!=='tour')return;
+      const notes=c.file.notes.filter(note=>!c.record.notes.includes(note[0]));
+      this.dialog(c.file.name+' · yard survey',['Face the house and compare what you see with the dated inspection photos. Select a detail to examine.'],
+        notes.map(note=>button(note[1],()=>{
+          this.observation(note);
+          const photos=ND.listingPhotos[c.file.id];
+          const photo=photos?.find(p=>p.id===note[0]);
+          if(photo){
+            const img=document.createElement('img');img.className='yard-evidence';
+            img.src=photo.src;img.alt=photo.name;this.content.querySelector('.dialog-copy').prepend(img);
+          }
+        })));
+    }
+
     notebook(id) {
       const file=this.game.career.file,record=this.game.career.record,photos=ND.listingPhotos[id];
       const actions=[button('Back to deal',()=>this.phone('deal'))];
@@ -2343,7 +2359,7 @@
       const report=record.inspection?'<section class="inspector-paper"><strong>Inspector’s report</strong><p>'+escape(record.inspection)+'</p></section>':'';
       const outdoors=file.notes.find(note=>note[0]==='roof' && !record.notes.includes(note[0]));
       const exitTip=outdoors?'<p>Outside observation · '+escape(outdoors[1])+'. Take the front door to the marked viewing spot in the yard.</p>':'';
-      this.show('Inspection notebook','notebook',exitTip+html+report+tools);this.listen(actions);
+      this.show('Inspection notebook','notebook',exitTip+(record.stage==='tour'?'<p>To inspect from outside, stand in the front yard facing the house and use “Inspect from the yard.”</p>':'')+html+report+tools);this.listen(actions);
     }
 
     fieldSheet(id,key) {
