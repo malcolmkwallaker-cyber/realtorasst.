@@ -1026,10 +1026,10 @@
       const g=this.game,c=g.career;
       if(!c.hasFlat){this.notice('All tires are ready to drive.');return;}
       const start=performance.now(),order=['Set the parking brake','Get the spare from the trunk','Fit and check the spare'];
-      const step=i=>this.dialog('Roadside tire change',['Target time · 2 minutes. Step '+(i+1)+' of 3.'],[button(order[i],()=>{
+      const step=i=>this.dialog('Roadside tire change',['Target time · 2 real minutes. Fitting the spare costs $0 and advances the workday 10 minutes. Step '+(i+1)+' of 3.'],[button(order[i],()=>{
         if(i<2){step(i+1);return;}
         if(!c.hasFlat)return;
-        c.state.ledger.push({kind:'spare-fitted',item:c.activeVehicle,label:'Roadside spare fitted',amount:0,day:c.state.minute});this.close();g.changed('Spare fitted in '+Math.round((performance.now()-start)/1000)+' seconds.');
+        c.addTime(10);c.state.ledger.push({kind:'spare-fitted',item:c.activeVehicle,label:'Roadside spare fitted',amount:0,day:c.state.minute});this.close();g.changed('Spare fitted in '+Math.round((performance.now()-start)/1000)+' seconds.');
       },true),button('Leave for now',()=>this.close())]);
       step(0);
     }
