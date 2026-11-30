@@ -190,6 +190,8 @@ class Handler(BaseHTTPRequestHandler):
             db.commit()
             return self.respond(200,{'revision':rev+1})
         if route=='/api/viewer' and method in ('POST','DELETE'):
+            if method=='POST':
+                self.payload()
             token=secrets.token_urlsafe(32) if method=='POST' else None
             db.execute('UPDATE careers SET viewer=?,live=NULL,updated=0 WHERE owner=?',(digest(token) if token else None,key));db.commit()
             return self.respond(200,{'viewer':token})

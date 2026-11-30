@@ -105,6 +105,21 @@ class MultiplayerHTTP(unittest.TestCase):
         self.assertEqual(self.api("POST","office/take",bob,{"file":"ramble"})[0],200)
         self.assertEqual(self.api("GET","office/board",third)[1],{"joined":False})
 
+    def test_spectator_keepalive_and_feedback(self):
+        owner = self.api("POST", "profile", body={})[1]["key"]
+        conn = HTTPConnection(*self.app.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        headers = {"Content-Type": "application/json", "Authorization": "Bearer "+owner}
+        conn.request("POST", "/api/viewer", "{}", headers)
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertTrue(json.load(response)["viewer"])
+        conn.request("GET", "/api/save", headers=headers)
+        self.assertEqual(json.load(conn.getresponse())["revision"], 0)
+        self.assertEqual(self.api("POST","feedback",owner,{"build":"test","fun":"negotiation","frustrating":"traffic","change":"more cabins"})[0],201)
+        self.assertEqual(self.api("POST","rating",owner,{"build":"test","stars":3})[1],{"average":3,"count":1})
+        self.assertEqual(self.api("POST","rating",owner,{"build":"test","stars":4})[1],{"average":4,"count":1})
+
     def test_daily_scores(self):
         today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
         owner = self.api("POST", "profile", body={})[1]["key"]
