@@ -1777,6 +1777,17 @@
         return ND.frame([origin.x,y,origin.z],yaw,-.018,aspect,Math.PI/3.14);
       }
       const portrait=this.soldPhotoView;
+      if(portrait && this.ui.panel!=='celebrate' && !this.reducedMotion && !this.comfort.noClosingCamera && this.walkCamera && !this.driving){
+        const elapsed=this.seconds-(portrait.end??=this.seconds);
+        if(elapsed<.55){
+          const from=this.closingView(portrait.client,aspect,portrait.start);
+          this.soldPhotoView=null;const to=this.camera(dt);this.soldPhotoView=portrait;
+          if(from){const t=clamp(elapsed/.55,0,1),k=t*t*(3-2*t),eye=from.eye.map((v,i)=>mix(v,to.eye[i],k)),f=from.forward.map((v,i)=>mix(v,to.forward[i],k));
+            if(this.world.clearPath({x:from.eye[0],z:from.eye[2]},{x:to.eye[0],z:to.eye[2]},.21))return ND.frame(eye,Math.atan2(f[0],-f[2]),Math.atan2(f[1],Math.hypot(f[0],f[2])),aspect,2*Math.atan(1/to.zoom));}
+          return to;
+        }
+        this.soldPhotoView=null;
+      }
       if(portrait && this.ui.panel==='celebrate' && !this.comfort.noClosingCamera && this.walkCamera){
         const shot=this.closingView(portrait.client,aspect,portrait.start);if(shot)return shot;
       }
@@ -1806,7 +1817,7 @@
       const idleAngle=idle?Math.sin((this.seconds-this.lastActivity-10)*.13)*.21:0;
       const yaw = p.yaw+idleAngle+(this.driving && !this.comfort.fixedLens ? (this.carLook || 0) : 0);
       const lift=this.seconds-(this.trustLiftAt??-Infinity);
-      const pulse=lift<.38 && !this.reducedMotion && !this.comfort.noShake?.valueOf()?Math.sin(lift*26)*.014*(1-lift/.38):0;
+      const pulse=lift<.38 && !this.reducedMotion && !this.comfort.noShake?Math.sin(lift*26)*.014*(1-lift/.38):0;
       const pitch = p.pitch+pulse;
       const [fx,,fz] = angle(yaw);
       const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
