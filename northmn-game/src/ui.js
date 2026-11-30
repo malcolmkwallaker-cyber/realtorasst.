@@ -986,6 +986,10 @@
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
+      if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
+        const choices=ND.files.filter(other=>other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=f.limit*1.10);
+        this.dialog('Find a fit for '+f.client,['Priority · '+career.clientPriority()+'. Current home · '+career.homeFit(f.id)+'/5. Compare alternate homes near the approval ceiling.'],[...choices.map(other=>button(g.world.features[other.id].name+' · '+money(other.list)+' · '+career.homeFit(other.id)+'/5',()=>{if(career.matchHome(other.id))g.changed('Buyer file reassigned to the selected home.');this.phone('deal');})),button('Keep current home',()=>this.phone('deal'))]);
+      }));
       if(f.side!=='seller' && ['lead','schedule','booked','tour'].includes(r.stage))extra+='<p>Client priority · '+escape(career.clientPriority())+'</p>';
       if(['lead','schedule','booked','tour'].includes(r.stage))actions.push(button('Defect difficulty · '+(g.comfort.defects||'Standard'),()=>{
         this.dialog('Defect difficulty',['Easy identifies concern types, Standard preserves the full clue, and Hard asks you to take a closer look.'],['Easy','Standard','Hard'].map(mode=>button(mode,()=>{g.comfort.defects=mode;g.saveComfort();this.phone('deal');})));

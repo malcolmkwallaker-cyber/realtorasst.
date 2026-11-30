@@ -1102,6 +1102,24 @@
       this.addTime(7);
     }
 
+    homeFit(id,priority=this.clientPriority()){
+      const fits={ramble:[4,5,1,5,2],cabin:[4,1,5,3,3],range:[3,3,1,2,5],hoyt:[5,3,2,4,4],duluth:[2,4,4,1,2]};
+      const i=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'].indexOf(priority);
+      return fits[id]?.[i]||3;
+    }
+
+    matchHome(id){
+      const state=this.state,source=this.file,target=files.find(f=>f.id===id);
+      if(!target || source.id===id || source.side==='seller' || target.side==='seller' || this.record.stage!=='lead' || state.files[id].stage!=='lead' || target.list>source.limit*1.10)return false;
+      const left={...(state.deals[source.id]||{gen:0}),file:structuredClone(source),visitor:structuredClone(visitors[source.id])};
+      const right={...(state.deals[id]||{gen:0}),file:structuredClone(target),visitor:structuredClone(visitors[id])};
+      const sourcePriority=this.clientPriority(source),targetPriority=this.clientPriority(target);
+      for(const key of ['client','limit','intake']){const tmp=left.file[key];left.file[key]=right.file[key];right.file[key]=tmp;}
+      [left.visitor,right.visitor]=[right.visitor,left.visitor];
+      state.deals[source.id]=left;state.deals[id]=right;state.files[id].priority=sourcePriority;state.files[source.id].priority=targetPriority;
+      applyDeal(source.id,left);applyDeal(id,right);state.active=id;return true;
+    }
+
     clientPriority(file=this.file){
       const record=this.state.files[file.id];if(record.priority)return record.priority;
       const priorities=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'];
