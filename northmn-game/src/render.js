@@ -932,7 +932,7 @@
       const canvas = this.canvas;
       const scale = this.software ? Math.min(1,(this.low?480:this.quality==='medium'?600:720)/(canvas.clientWidth||1),(this.low?300:this.quality==='medium'?375:450)/(canvas.clientHeight||1)) : this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
         this.quality==='medium' ? Math.min(.86,960/(canvas.clientWidth||1),600/(canvas.clientHeight||1)) :
-          Math.min(devicePixelRatio||1,1.5,1920/(canvas.clientWidth||1));
+          Math.min(devicePixelRatio||1,1.25,1920/(canvas.clientWidth||1));
       const width = Math.max(1, Math.round(canvas.clientWidth * scale));
       const height = Math.max(1, Math.round(canvas.clientHeight * scale));
       if (canvas.width !== width || canvas.height !== height) {
