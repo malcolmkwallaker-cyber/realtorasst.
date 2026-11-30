@@ -268,6 +268,11 @@
 
     draw(camera, career, car, seconds, carView) {
       const renderer = this.world.renderer;
+      const sparkle=this.sparkle;
+      if(sparkle && seconds-sparkle.at<.65 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const t=seconds-sparkle.at;
+        for(let i=0;i<5;i++){const theta=i*Math.PI*.4;renderer.draw(this.meshes.coin,sparkle.x+Math.sin(theta)*t,this.world.height(sparkle.x,sparkle.z)+.5+1.8*t,sparkle.z+Math.cos(theta)*t,theta+seconds*4);}
+      }
       const desk=this.world.features.office;
       if(career.record.stage==='lead' && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<16){
         const file=toWorld(desk,3.53,-2.12);renderer.draw(this.meshes.folder,file.x,desk.y+.994,file.z,desk.yaw+.18);

@@ -949,6 +949,7 @@
       const message = this.career.collectPrize(prize);
       if (!message) return;
       this.sound.arcade(prize.kind!=='septic');
+      if(prize.kind==='coin')this.arcade.sparkle={x:prize.x,z:prize.z,at:this.seconds};
       const icon=ND.pickupArt[prize.kind]?.[0]||'';
       this.ui.notice(icon+' '+message);
       this.ui.pickupReceipt(prize);

@@ -691,6 +691,7 @@
       let message;
       switch (kind) {
         case 'coin': {
+          this.roadCoins(1,'Highway coin pickup');
           s.cash += COIN_VALUE;
           const today = s.ledger.find((line) => line.kind==='arcade-coins' && Math.floor(line.day/DAY)===this.day.index);
           if (today) today.amount += COIN_VALUE;
