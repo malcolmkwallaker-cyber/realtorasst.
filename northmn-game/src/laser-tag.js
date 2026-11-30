@@ -114,6 +114,7 @@
       this.rivals = rivals.map((rival,slot) => ({
         ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),dim:renderer.upload(rivalMesh({...rival,slot},true)),
       }));
+      this.pickups=[{kind:'Shield',x:-2.1,z:3.2}];
       this.rings=[];
       for(let stage=0;stage<5;stage++){
         const ring=new Mesh(),radius=.20+stage*.062;
@@ -184,6 +185,7 @@
           if(Math.abs(rival.x-cx)>1.08)rival.z=z;
         }
       }
+      for(const pickup of this.pickups)if(!pickup.used && Math.hypot(view.x-pickup.x,view.z-pickup.z)<1.05){pickup.used=true;if(pickup.kind==='Shield')this.shield=true;this.feedback.textContent=pickup.kind+' collected';this.sound.progress('reach');}
       if(!this.incoming && this.elapsed>(this.nextReturn||4)){
         const shooter=this.rivals.find(r=>!r.tagged && this.visibleRival(r));
         if(shooter){this.incoming={x:view.x,z:view.z,due:this.elapsed+1.0,name:shooter.name};this.feedback.textContent=shooter.name+' lights up your vest · move to dodge.';}
@@ -192,6 +194,7 @@
       if(this.incoming && this.elapsed>=this.incoming.due){
         const shot=this.incoming;this.incoming=null;
         if(Math.hypot(view.x-shot.x,view.z-shot.z)<.8){
+          if(this.shield){this.shield=false;this.feedback.textContent='Shield absorbed the tag.';this.updateHud();return;}
           this.hitsTaken=(this.hitsTaken||0)+1;this.streak=0;this.feedback.textContent='Your vest registered a tag.';this.sound.arcade(false);
         }else this.feedback.textContent='Dodged the return tag.';
       }
@@ -270,6 +273,8 @@
       const camera = this.camera();
       render.begin(camera,this.elapsed,14*60,0,null,{arcade:true});
       render.draw(this.arena);
+      for(const pickup of this.pickups)if(!pickup.used)render.draw(this.rings[2],pickup.x,-.44,pickup.z,this.elapsed);
+
       if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
         const tag=rival.label,point=!rival.tagged && project(camera,[rival.x,2.08,rival.z]);
