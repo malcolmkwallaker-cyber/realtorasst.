@@ -1981,7 +1981,7 @@
       const g=this.game,c=g.career;
       this.show('Monthly marketing budget','dialog','<form id="ad-budget"><label>Budget per 30-day month<input type="range" name="budget" min="0" max="500" step="25" value="'+c.marketingBudget+'"></label><p id="ad-forecast" aria-live="polite"></p><button>Save monthly budget</button></form>');
       const form=this.content.querySelector('form'),input=form.elements.budget,output=form.querySelector('p');
-      const preview=()=>{output.textContent=money(input.valueAsNumber)+' per month.';};input.oninput=preview;preview();
+      const preview=()=>{output.textContent=money(input.valueAsNumber)+' per month · '+Math.floor(input.valueAsNumber/100)+' extra leads per week starting with the next paid month.';};input.oninput=preview;preview();
       form.onsubmit=e=>{e.preventDefault();c.setMarketingBudget(input.valueAsNumber);g.changed();this.phone('ledger');};
     }
 
