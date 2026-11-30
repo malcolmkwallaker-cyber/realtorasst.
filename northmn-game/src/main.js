@@ -1725,7 +1725,11 @@
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(tourGuide);
-        if(tourGuide)this.maps.draw(byId('minimap'),this.mapView({x:p.x,z:p.z,zoom:2.45,mini:true,room:tourGuide.site}));
+        if(tourGuide){
+          const points=this.walkPoints(tourGuide.site),record=this.career.record;
+          const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
+          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room:tourGuide.site,player:p,observations});
+        }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
         this.weatherOverlay();

@@ -52,6 +52,13 @@
         ctx.beginPath();ctx.moveTo(-room.w/2,partition);ctx.lineTo(hall-.95,partition);
         ctx.moveTo(hall+.95,partition);ctx.lineTo(room.w/2,partition);ctx.stroke();
         ctx.fillStyle='#ffcb82';ctx.fillRect(-.67,-room.d/2-.12,1.34,.25);
+        for(const stop of view.observations||[]){
+          const [a,b]=ND.local(room,stop.x,stop.z);
+          ctx.save();ctx.translate(a,b);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
+          ctx.beginPath();ctx.arc(0,0,stop.active?9:7,0,Math.PI*2);ctx.fillStyle=stop.logged?'#94dcaa':'#f4c466';ctx.fill();
+          ctx.lineWidth=stop.active?2.5:1;ctx.strokeStyle=stop.active?'white':'#142e28';ctx.stroke();
+          ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);ctx.restore();
+        }
         ctx.translate(px,pz);ctx.rotate(view.player.yaw-room.yaw);
         ctx.beginPath();ctx.arc(0,0,4/scale,0,Math.PI*2);ctx.fillStyle='#62cfda';ctx.fill();ctx.strokeStyle='#173f42';ctx.lineWidth=1.5/scale;ctx.stroke();
         ctx.beginPath();ctx.moveTo(0,-.68);ctx.lineTo(.44,.50);ctx.lineTo(0,.30);ctx.lineTo(-.44,.50);ctx.closePath();ctx.fillStyle='#fff6d5';ctx.fill();
