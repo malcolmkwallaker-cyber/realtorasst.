@@ -1421,6 +1421,7 @@
         if(station)objective(station,3.5,s.id==='cabin'?'Close by the fireplace':'Use the kitchen closing table',()=>this.ui.closingTable('liz'));
       }
       if (inOffice) {
+        if(!talkOnly && c.rankIndex>0)add(ND.toWorld(o,o.w/2-2.7,-o.d/2+.5),2.6,'Read promotion certificates',()=>this.ui.dialog('Office certificates',ND.careerRanks.slice(1,c.rankIndex+1).map(rank=>rank.title+' · '+rank.unlock),[button('Close',()=>this.ui.close())]));
         const title = { lead:c.file.side==='seller'?'Review the listing file':'Review the buyer file',
           title:'Review title and financing',sign:'Use the closing table' }[stage];
         if (title) {

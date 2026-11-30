@@ -332,6 +332,14 @@
           renderer.draw(art,at.x,desk.y+1.03+row*.6,at.z,desk.yaw);
         }
       }
+      if(career.rankIndex>0 && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<15){
+        if(!this.certificate){
+          const cert=new Mesh();cert.box(-.30,-.22,0,.60,.44,.04,gold);cert.box(-.268,-.186,.041,.536,.372,.006,cream);
+          for(let i=0;i<3;i++)cert.box(-.17,.082-.045*i,.048,.34,.011,.004,teal);
+          cert.ellipsoid(.12,-.092,.05,.039,.039,.008,gold,-1,8,3);this.certificate=renderer.upload(cert);
+        }
+        for(let i=1;i<=career.rankIndex;i++){const pos=toWorld(desk,desk.w/2-2.0-i*.69,-desk.d/2+.15);renderer.draw(this.certificate,pos.x,desk.y+2.25,pos.z,desk.yaw);}
+      }
       if(career.owns('arcade-plant') && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<24){
         if(!this.prizePlant){const plant=new Mesh();plant.round(0,0,0,.16,.21,.36,teal);for(const side of [-1,1])plant.ellipsoid(side*.12,.53,0,.16,.22,.09,mint,-1,8,4);this.prizePlant=renderer.upload(plant);}
         const pot=toWorld(desk,-2,-1.2);renderer.draw(this.prizePlant,pot.x,desk.y+.19,pot.z,desk.yaw);
