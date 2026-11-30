@@ -349,7 +349,7 @@
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a walkthrough',()=>this.game.startPractice()));
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a negotiation',()=>this.game.practiceOffer()));
       if (step>0) actions.push(button('Back',() => this.tutorial(step-1)));
-      this.dialog(title,copies,actions);
+      this.dialog(title,step===0?[...copies,'The opening cash covers expenses. You earn commission when a deal closes, and high client trust adds a bonus. Time on the clock does not generate pay.']:copies,actions);
     }
 
     phone(tab = 'inbox') {
