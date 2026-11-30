@@ -1571,7 +1571,7 @@
       const contact=this.sphere.find(l=>l.client===client),week=Math.floor(this.day.index/7);
       if(!contact || contact.lastCallWeek===week)return null;
       contact.lastCallWeek=week;this.addTime(10);
-      const probability=.20,received=ND.rng(this.state.seed^Math.floor(contact.day)^Math.imul(week+1,9137))()<probability;
+      const probability=ND.clamp((contact.trust||50)/125-.15,.1,.65),received=ND.rng(this.state.seed^Math.floor(contact.day)^Math.imul(week+1,9137))()<probability;
       if(received)this.state.ledger.push({kind:'client-referral',label:'Past client check-in referral',from:client,source:contact.site,amount:0,day:this.state.minute});
       return received;
     }
