@@ -929,6 +929,9 @@
       const plowed=this.weather.snow && road && this.world.plowed?.has(road.segment.a) && this.world.plowed?.has(road.segment.b);
       const surfaceGrip=paved?1:.84;
       const grip = surfaceGrip*(1-(this.weather.snow?(plowed?.12:.48):this.weather.label==='Rain'?.25:0)*this.rain);
+      this.surfaceGrip=grip;
+      const surface=this.weather.snow?'snow':this.weather.label==='Rain'?'rain':'dry';
+      if(surface!==this.lastSurface && surface!=='dry')this.ui.notice(surface==='snow'?'Snow ahead · allow extra room to stop.':'Rain ahead · wet pavement reduces grip.');this.lastSurface=surface;
       const previousSpeed = car.speed;
       const launch=push>0 && previousSpeed>=0 && previousSpeed<3?1+(paved?.16:.36)*(1-previousSpeed/3):1;
       const thrust = 8.4*launch*(1-.42*Math.max(0,previousSpeed)/topSpeed);
@@ -2046,7 +2049,7 @@
       gauge.style.setProperty('--tank',Math.max(0,Math.min(100,c.state.tank))+'%');
       gauge.classList.toggle('reserve',c.state.tank<=20);
       gauge.setAttribute('aria-label','Fuel '+Math.round(c.state.tank)+' percent. Reserve at 20 percent.');
-      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · Limit '+(this.roadLimit||30)+' MPH · '+Math.floor(c.state.tank/c.tripFuel(1))+' mi left · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
+      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · Limit '+(this.roadLimit||30)+' MPH · '+Math.round((this.surfaceGrip||1)*100)+'% grip · '+Math.floor(c.state.tank/c.tripFuel(1))+' mi left · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('cruise').textContent=this.car.cruise?'Cruise '+Math.round(this.car.cruise*milesPerHour)+' MPH · Cancel':'Set cruise';
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
