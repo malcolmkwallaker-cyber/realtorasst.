@@ -1641,7 +1641,9 @@
       ];
       if(index>=script.length)return this.phone('inbox');
       this.dialog('Northland radio · '+(index+1)+' of 3',[script[index][0]],[1,2].map(choice=>button(script[index][choice],()=>{
-        if(invite.answers.length!==index)return;invite.answers.push(choice);g.changed();
+        if(invite.answers.length!==index)return;invite.answers.push(choice);
+        c.state.ledger.push({kind:'radio-answer',label:'Radio answer '+(index+1),followers:choice===1?3:0,standing:choice===1?0:-1,amount:0,day:c.state.minute});
+        g.changed(choice===1?'Three new listeners followed the office.':'The answer cost one reputation point.');
         if(index<2)this.radioShow(invite);else this.dialog('Off the air',['The station thanks you for joining the morning program.'],[button('Return to Inbox',()=>this.phone('inbox'))]);
       })));
     }
