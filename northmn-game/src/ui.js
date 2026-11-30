@@ -1523,6 +1523,7 @@
       }
       actions.push(button(onPhone ? 'Back to phone' : 'Back to work',() => onPhone ? this.phone(relevant ? 'deal' : 'team') : this.close()));
       const lines = ND.conversation(person,career,g.world.features[f.id]);
+      if(career.day.index%2===0){const contested=ND.files.find(listing=>career.rivalListing(listing.id));if(contested)lines.push('Split Pine is showing '+g.world.features[contested.id].name+' in '+g.world.features[contested.id].town+' this week.');}
       if(Math.floor(career.state.minute%1440/60)<12)lines.push('Around the office today · '+career.event.title+'. '+career.event.detail);
       if(career.rankIndex>0)lines.push('Congratulations on making '+ND.careerRanks[career.rankIndex].title+'. '+(real==='liz'?'I saved your promotion note for the office board.':'The office has noticed your closings.'));
       const officeJob={liz:'I handle the title file and paperwork.',joel:'I create listing flyers and marketing pieces.',scotty:'I cover showings when the calendar overlaps.'};if(officeJob[real])lines.push(officeJob[real]);
