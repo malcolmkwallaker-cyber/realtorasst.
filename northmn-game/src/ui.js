@@ -719,6 +719,7 @@
         extra = roundLabel+covered+'<p>Your advisor expects the seller to consider keeping about '+money(band)+'–'+money(band+5000)+' after seller-paid costs. The lower end leaves more money with your buyer. At the top of the estimate you may give away value and lose trust, even if the seller says yes. The seller can counter or walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your inspection contingency stays in place. You have three rounds. Buying near the seller’s bottom line can earn up to 6 trust. Paying too much can cost up to 15 trust. A very low bid can end negotiations.</p>'+
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
+          '<label>Financing condition<select name="financing"><option value="protected">Keep financing contingency</option><option value="waive">Waive · stronger terms, 15% funding failure risk</option></select></label>'+
           '<label>Proposed term<select name="term"><option>Standard terms</option><option>Personal letter</option><option>Proof of funds</option><option>Quick close</option><option>Flexible closing date</option></select></label>'+
           '<p class="detail">A personal letter costs $0 and adds 1 trust once. Proof of funds helps an investor. A quick or flexible closing makes a relocating seller more willing to move on price.</p>'+
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
@@ -863,7 +864,7 @@
       event.preventDefault();
       const data = new FormData(form);
       const g = this.game;
-      g.career.record.offerTerm=data.get('term');
+      g.career.record.offerTerm=data.get('term');g.career.record.financing=data.get('financing')==='waive'?'waive':'protected';
       const result = g.career.offer(Number(data.get('price')),Number(data.get('credit')),Number(data.get('escalation')||0));
       if (result.result === 'invalid' || result.result==='outbid') {
         const error = form.querySelector('.form-error');
@@ -1258,7 +1259,7 @@
         const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
         const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
         const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':key==='title'?'Call title company':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
-          if(!career.checkClosingFile(key))return;g.changed(label);
+          if(!career.checkClosingFile(key)){if(r.stage==='lost'){g.changed(r.outcome);this.phone('deal');}return;}g.changed(label);
           if(key==='title'){this.dialog('Title company call',['We checked the ownership record and resolved the title requirements. Your title commitment is ready for settlement.'],[button('Return to clearance',()=>this.desk(),true)]);return;}
           if(key==='financing'){this.dialog('Lender call',[career.file.client+' has final financing approval for the agreed '+money(r.price)+'. The confirmation is in the file.'],[button('Return to clearance',()=>this.desk(),true)],'joel');return;}
           this.desk();

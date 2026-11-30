@@ -1040,7 +1040,7 @@
       r.round=(r.round||0)+1;
       const round=Math.min(r.round,3);
       const ask=Number.isFinite(r.sellerAsk) ? r.sellerAsk : f.list+(this.event.id==='bidding'?1250:0);
-      const margin=[3000,1500,0][round-1];
+      const margin=Math.max(0,[3000,1500,0][round-1]-(r.financing==='waive'?900:0));
       if (net>=reserve+margin || net>=ask) {
         if (round>1) {
           const reason=net<ask?'The improved net meets the seller’s target before the decision deadline.':'You met the seller’s asking terms.';
@@ -1181,6 +1181,9 @@
       if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
       r.clearance??=[];
       if(r.clearance.includes(key))return false;
+      if(key==='financing' && r.financing==='waive' && ND.rng(this.state.seed ^ this.file.list ^ Math.floor(r.inspectAt))()<.15){
+        r.stage='lost';r.outcome='Funding fell through after the financing contingency was waived.';r.nextAt=this.nextWorkday;this.day.lost++;this.trust(-5,r.outcome,r);return false;
+      }
       r.clearance.push(key);
       this.addTime(key==='insurance'?Math.max(1,(this.perk.titleTime??31)-20):10);return true;
     }
