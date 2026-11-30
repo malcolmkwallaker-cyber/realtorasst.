@@ -1704,6 +1704,21 @@
       };
     }
 
+    buildName(){
+      return location.pathname.match(/\/([0-9a-f]{8,40})\//i)?.[1]||'North Desk · Playtest 4';
+    }
+
+    feedback(){
+      const g=this.game,actions=[];
+      const form='<label>What was fun?<textarea id="feedback-fun" maxlength="2000"></textarea></label><label>What was frustrating?<textarea id="feedback-frustrating" maxlength="2000"></textarea></label><label>What should change?<textarea id="feedback-change" maxlength="2000"></textarea></label>';
+      const answers=()=>Object.fromEntries(['fun','frustrating','change'].map(k=>[k,byId('feedback-'+k).value.trim()]));
+      if(g.cloud.account)actions.push(button('Send to game host',async()=>{
+        try{await g.cloud.request(g.cloud.account,'feedback','POST',{...answers(),build:this.buildName()});this.pause();this.notice('Feedback received by the game host.');}catch(e){this.notice(e.message);}
+      },true));
+      actions.push(button('Download feedback',()=>this.downloadCareer({...answers(),build:this.buildName()},'North Desk - feedback.json')),button('Back',()=>this.pause()));
+      this.show('Playtest feedback','feedback',form+this.actions(actions));this.listen(actions);
+    }
+
     downloadCareer(save,name){
       const url=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));
       const link=document.createElement('a');link.href=url;link.download=name;link.click();
@@ -1826,6 +1841,7 @@
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
         button('First-day tutorial',() => this.tutorial()),
+        button('Playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
         button('Save and quit to title',()=>g.quitToTitle()),
         button('New career',() => this.newCareer()),

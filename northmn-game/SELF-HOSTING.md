@@ -20,6 +20,10 @@ Select **Start spectator sharing** to create a separate viewer link. The spectat
 
 Each player connects with their own recovery code. In Cloud saves, the first player selects **Two-player office**, enters a name and creates the office from a copy of their career. The other player uses the partner invitation to join. Choose a different file on each browser. Completed observations, stage changes and closings appear with the player’s name on the co-op office ledger. The board combines cash and volume, and an assigned file is reserved until handed back. Open **Phone → Ledger → Co-op office ledger** to refresh or switch assignments. Both players keep their original solo careers.
 
+## Read playtest feedback
+
+Players can submit the three-question form to a connected host from Pause → Playtest feedback. The host can read responses locally with `sqlite3 /persistent/northdesk.sqlite3 "SELECT build,fun,frustrating,change FROM feedback ORDER BY id DESC;"`. Offline players can download their answers.
+
 ## Back up a running server
 
 Use the SQLite backup API to include current transactions.

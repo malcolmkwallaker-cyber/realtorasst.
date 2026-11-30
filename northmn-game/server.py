@@ -32,6 +32,10 @@ def initialize(path):
             owner TEXT PRIMARY KEY, rev INTEGER NOT NULL DEFAULT 0, save TEXT,
             viewer TEXT UNIQUE, live TEXT, updated INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY, player TEXT NOT NULL, build TEXT NOT NULL,
+            fun TEXT NOT NULL, frustrating TEXT NOT NULL, change TEXT NOT NULL, created INTEGER NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS scores (
             day TEXT NOT NULL, owner TEXT NOT NULL, name TEXT NOT NULL,
             closings INTEGER NOT NULL, volume INTEGER NOT NULL, trust INTEGER NOT NULL,
@@ -147,6 +151,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
         row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
         if not row:raise RequestError(403,'Unknown recovery code.')
+        if (method,route)==('POST','/api/feedback'):
+            body=self.payload()
+            answers=[body.get(field,'') for field in ('fun','frustrating','change')]
+            if not all(isinstance(value,str) and len(value)<=2000 for value in answers) or not any(value.strip() for value in answers):
+                raise RequestError(400,'Enter at least one answer, up to 2,000 characters each.')
+            if db.execute('SELECT count(*) FROM feedback WHERE player=? AND created>?',(key,int(time.time())-86400)).fetchone()[0]>=5:
+                raise RequestError(429,'Feedback limit reached for today.')
+            db.execute('INSERT INTO feedback(player,build,fun,frustrating,change,created) VALUES(?,?,?,?,?,?)',
+                       (key,str(body.get('build',''))[:64],*answers,int(time.time())))
+            db.commit()
+            return self.respond(201,{'received':True})
         if route.startswith('/api/office/'):
             return team_request(self,db,key,route.rsplit('/',1)[-1],method,RequestError)
         if (method,route)==('GET','/api/save'):
