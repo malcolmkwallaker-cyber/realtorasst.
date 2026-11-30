@@ -3312,7 +3312,7 @@
         lines.push(label+' · '+(slot?.career?time(slot.career.minute,true)+' · '+money(slot.career.cash):'Empty'));
         const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.activeSlot=i;this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
         actions.push(button('Save to '+label,()=>slot?this.dialog('Replace '+label+'?',['The existing snapshot will be replaced.'],[button('Replace snapshot',write),button('Cancel',()=>this.saveSlots())]):write()));
-        if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Continue from this snapshot.'],[
+        if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Resume the saved location, game time and active deal from this snapshot.'],[
           button('Load snapshot',()=>{this.activeSlot=i;g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
       }
       this.dialog('Career saves',lines,actions);
