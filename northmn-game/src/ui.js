@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Record a 30-second video tour',()=>this.videoTour()));
           actions.push(button('Listing photo shoot',()=>this.listingShoot()));
           if(career.day.index%7===4)actions.push(button('Friday team bowling · map',()=>g.setGPS('range-lanes',true)));
           actions.push(button('Monthly treasure clue',()=>this.dialog('Search the Northland',[['At the Rapids where the office opens.','Follow Howard Street to the Range city.','Seek the port beneath the lift bridge.','Look in the Queen City of the North.'][Math.floor(career.day.index/30)%4]],Object.values(g.arcade.stops).filter(p=>p.activity==='stash').map(p=>button('Search '+p.town,()=>g.setGPS(p.id,true))))));
@@ -2799,6 +2800,20 @@
           c.state.cash+=prize;c.state.ledger.push({kind:'photo-bonus',item:series,label:'Listing photography',amount:prize,day:c.state.minute});
         }this.close();g.scenicPhoto({id,name:c.file.name+' · '+name+' · '+score+'/100',closing:true});
       }),button('Return to viewfinder',()=>this.close())]);
+    }
+    videoTour(){
+      const g=this.game,c=g.career,s=g.world.features[c.file.id];
+      if(Math.hypot(g.player.x-s.x,g.player.z-s.z)>35){this.notice('Travel to the active property to film.');return;}
+      if(g.tourRecorder){this.notice('Your tour is recording. Walk through the listing.');return;}
+      if(!g.canvas.captureStream || !window.MediaRecorder){this.notice('Video capture is unavailable in this browser. The listing photo shoot is available.');return;}
+      this.dialog('Record a listing tour',['Walk through the house for 30 seconds. The finished video downloads to this device.'],[button('Start recording',()=>{
+        this.close();let stream,rec;try{stream=g.canvas.captureStream(12);rec=new MediaRecorder(stream);}catch{stream?.getTracks().forEach(t=>t.stop());this.notice('Video recording is unavailable here.');return;}
+        const file=c.file.id,name=c.file.client,blobParts=[];g.tourRecorder=rec;
+        rec.ondataavailable=e=>{if(e.data.size)blobParts.push(e.data);};
+        rec.onstop=()=>{g.tourRecorder=null;stream.getTracks().forEach(t=>t.stop());if(!blobParts.length)return;const blob=new Blob(blobParts,{type:rec.mimeType}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='North Desk - listing tour.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+          if(g.career===c && g.started && !c.state.ledger.some(l=>l.kind==='video-tour' && l.item===file && l.client===name)){c.state.ledger.push({kind:'video-tour',item:file,client:name,label:'Listing video tour',amount:0,day:c.state.minute});g.changed('Listing tour saved.');}};
+        rec.start();this.notice('Recording your listing for 30 seconds');setTimeout(()=>{if(rec.state==='recording')rec.stop();},30000);
+      }),button('Cancel',()=>this.close())]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
