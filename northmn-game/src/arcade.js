@@ -340,6 +340,13 @@
         }
         for(let i=1;i<=career.rankIndex;i++){const pos=toWorld(desk,desk.w/2-2.0-i*.69,-desk.d/2+.15);renderer.draw(this.certificate,pos.x,desk.y+2.25,pos.z,desk.yaw);}
       }
+      if(career.owns('office-desk') && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<24){
+        if(!this.clientDesk){const mesh=new Mesh();
+          mesh.box(-.72,.76,-.33,1.44,.08,.66,color('#a07752'),M.oak);
+          for(const x of [-.64,.53])mesh.box(x,.05,-.27,.12,.72,.52,teal);
+          mesh.box(-.43,.845,-.04,.38,.011,.23,cream);this.clientDesk=renderer.upload(mesh);}
+        const p=toWorld(desk,desk.w/2-1.25,-desk.d/2+1.2);renderer.draw(this.clientDesk,p.x,desk.y,p.z,desk.yaw);
+      }
       if(career.owns('arcade-plant') && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<24){
         if(!this.prizePlant){const plant=new Mesh();plant.round(0,0,0,.16,.21,.36,teal);for(const side of [-1,1])plant.ellipsoid(side*.12,.53,0,.16,.22,.09,mint,-1,8,4);this.prizePlant=renderer.upload(plant);}
         const pot=toWorld(desk,-2,-1.2);renderer.draw(this.prizePlant,pot.x,desk.y+.19,pot.z,desk.yaw);
