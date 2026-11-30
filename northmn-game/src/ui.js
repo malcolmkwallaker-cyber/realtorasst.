@@ -243,6 +243,9 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='ortiz-child'){
+        for(const [key,question,answer] of [['lane','Can we get here in winter?','The shared lane has a maintenance agreement.'],['well','Where does the water come from?','The cabin uses a private well.']])if(!c.record.familyAnswers?.includes(key))actions.push(button(question,()=>this.dialog('Alexis Ortiz',[question],[button(answer,()=>{if(!c.record.familyAnswers?.includes(key)){(c.record.familyAnswers||=[]).push(key);c.trust(1,'Answered the family’s cabin question.');g.changed();}this.close();}),button('Let’s check before I answer',()=>this.close())])));
+      }
       if(person.id==='mentor-brad')actions.push(button('Ask about '+c.file.client,()=>{
         const visits=c.state.ledger.filter(l=>l.kind==='brad-visit' && l.date===c.day.index);if(visits.length>=4){this.notice('Brad has used all four visits today.');return;}
         c.state.ledger.push({kind:'brad-visit',date:c.day.index,amount:0,day:c.state.minute,label:'Brad’s coaching visit'});g.save();const lead=c.file,stage=c.record.stage;this.dialog('Brad · '+lead.client,[stage==='offer'||stage==='counter'?'Try '+money(c.mentorPrice())+' with no requested costs. Compare that net with the active counter.':stage==='tour'?'Walk '+(lead.notes.find(n=>!c.record.notes.includes(n[0]))?.[1]||'the front walk')+' and document what you find.':lead.guidance],[button('Back to work',()=>this.close())],person.id);}));
