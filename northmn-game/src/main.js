@@ -1648,7 +1648,7 @@
       const eased = this.cameraY ?? ground;
       this.cameraY = mix(eased,ground,Math.min(1,dt*11));
       ground = this.cameraY;
-      const yaw = p.yaw+(this.driving ? (this.carLook || 0) : 0);
+      const yaw = p.yaw+(this.driving && !this.comfort.fixedLens ? (this.carLook || 0) : 0);
       const pitch = p.pitch;
       const [fx,,fz] = angle(yaw);
       const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
