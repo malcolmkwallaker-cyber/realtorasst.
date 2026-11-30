@@ -1050,7 +1050,7 @@
       }));
       if(r.holidayDue)extra+='<p>Holiday wish · Keys by '+time(r.holidayDue,true)+'</p>';
       const dockParty=career.state.ledger.findLast(l=>l.kind==='dock-party' && l.site===f.id && !l.attended);
-      if(dockParty)actions.push(button('Join the dock party',()=>{if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>30){g.routeTo?.(site.id);this.notice('Meet the family at '+site.name+'.');return;}dockParty.attended=true;g.changed();this.dialog('Dock party',[dockParty.client+' welcomes the office to the dock for supper.'],[button('Stay by the water',()=>this.close())]);}));
+      if(dockParty)actions.push(button('Join the dock party',()=>{if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>30){g.routeTo?.(site.id);this.notice('Meet the family at '+site.name+'.');return;}dockParty.attended=true;g.world.seasonHost={kind:'cookout',name:dockParty.client,site,end:g.seconds+30};g.changed();this.dialog('Dock party',[dockParty.client+' welcomes the office to the dock for supper.'],[button('Stay by the water',()=>this.close())]);}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));

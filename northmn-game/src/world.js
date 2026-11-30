@@ -2202,6 +2202,15 @@
       }
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
+      const event=this.seasonHost;
+      if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
+        const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};
+        render.draw(this.actor(host.id,0,host,'',seconds),pt.x,this.height(pt.x,pt.z),pt.z,event.site.yaw+.56);
+        if(event.kind==='cookout'){
+          if(!this.grillMesh){const m=new Mesh();for(const x of [-.21,.21])m.box(x,0,-.12,.04,.68,.04,color('#626b69'));m.round(0,.60,0,.30,.26,.20,color('#333f41'),M.paint,9);m.box(-.17,.80,-.13,.34,.04,.24,color('#a97c58'));this.grillMesh=render.upload(m);}
+          render.draw(this.grillMesh,pt.x+.64,this.height(pt.x,pt.z),pt.z,event.site.yaw);
+        }
+      }
       const openHouse=this.rivalOpenHouse;
       if(openHouse && Math.hypot(player.x-openHouse.x,player.z-openHouse.z)<65){
         if(!this.rivalStand){const m=new Mesh();m.box(-.035,0,0,.07,1.57,.07,color('#79674d'),M.oak);m.box(-.53,.89,-.025,1.06,.54,.12,color('#954936'),M.paint);m.box(-.38,1.11,.10,.64,.05,.015,color('#f7dfad'),M.paint);this.rivalStand=render.upload(m);}
