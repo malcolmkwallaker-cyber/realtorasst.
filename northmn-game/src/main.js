@@ -922,7 +922,7 @@
           }
         }else this.stopNode=null;
       }
-      const limit = paved ? [topSpeed,topSpeed,18,9][road.segment.type] : 9.1;
+      const limit = this.career.hasFlat?3:paved ? [topSpeed,topSpeed,18,9][road.segment.type] : 9.1;
       const coffee = this.career.state.arcade.coffee>0 ? 1.28 : 1;
       const usable = this.career.state.tank > 0;
       const brake = key('Space') || !usable;
@@ -972,7 +972,8 @@
             this.trafficHitAt=this.seconds+4;const c=this.career;
             c.state.cash-=20;c.state.ledger.push({kind:'traffic-repair',item:c.activeVehicle,label:'Collision roadside service',amount:-20,day:c.state.minute});
             if(['booked','tour'].includes(c.record.stage))c.trust(-1,'The client was shaken by a traffic collision.');
-            this.sound.roadBump();this.changed('Traffic collision · $20 repair');
+            if(Math.abs(previousSpeed)>8 && !c.hasFlat)c.state.ledger.push({kind:'flat-tire',item:c.activeVehicle,label:'Punctured tire',amount:0,day:c.state.minute});
+            this.sound.roadBump();this.changed(c.hasFlat?'Flat tire · stop and open the trunk for the spare':'Traffic collision · $20 repair');
           }else if (obstacle && !obstacle.stopped) {
             obstacle.stopped=true;
             this.career.day.roadNotes++;
@@ -1359,6 +1360,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
       if(!talkOnly && c.owns('sedan'))add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
