@@ -258,7 +258,7 @@
       if (nearest) {
         this.hitUntil=this.elapsed+.33;
         nearest.tagged=true;nearest.tagTime=this.elapsed;
-        this.tagged++;
+        this.tagged++;this.streak=(this.streak||0)+1;if(this.streak>=3)this.streakTags=(this.streakTags||0)+1;
       }
       this.feedback.textContent = nearest ? nearest.name+' tagged · out of the round' : 'Miss';
       this.sound.arcade(!!nearest);

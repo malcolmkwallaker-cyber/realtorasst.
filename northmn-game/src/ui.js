@@ -2780,7 +2780,7 @@
       this.activityImage('arena');
     }
 
-    tagResult(count,total) {
+    tagResult(count,total,streakTags=0) {
       const c=this.game.career;
       if(this.game.tagTournament){
         this.game.tagTournament=false;const entry=c.state.ledger.findLast(l=>l.kind==='tag-tournament' && !l.result);
@@ -2791,7 +2791,7 @@
       c.state.ledger.push({kind:'tag-round',agent:c.state.agent,score:count,label:'Laser tag result',amount:0,day:c.state.minute});
       if(count>0)c.state.ledger.push({kind:'arcade-tickets',label:'Laser tag tickets',tickets:count,amount:0,day:c.state.minute});
       const previous=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-record').map(l=>l.score));
-      const reward=Math.max(0,count-previous)*15+count*5;
+      const reward=Math.max(0,count-previous)*15+count*5+streakTags*5;
       if (reward) {
         c.state.cash+=reward;c.state.ledger.push({kind:'tag-record',score:count,day:c.state.minute,amount:reward,label:'Laser league personal best'});
         this.game.changed();
