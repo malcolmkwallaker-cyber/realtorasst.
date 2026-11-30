@@ -1044,7 +1044,7 @@
     }
 
     enterCar() {
-      this.carGuide=null;this.driving = true;this.rearView=false;
+      this.tripStart={x:this.car.x,z:this.car.z};this.carGuide=null;this.driving = true;this.rearView=false;
       this.carLook = 0;
       Object.assign(this.player,{x:this.car.x,z:this.car.z,yaw:this.car.yaw,pitch:-.05,bob:0});
       this.cameraY = null;
@@ -1131,6 +1131,8 @@
       this.driving = false;
       this.car.speed = 0;this.car.cruise=0;this.car.signal=0;
       this.snowContact = false;
+      if(this.tripStart && distance(this.tripStart,this.car)>25)this.career.state.ledger.push({kind:'vehicle-trip',label:'Manual vehicle trip',amount:0,day:this.career.state.minute});
+      this.tripStart=null;
       this.exitedAt=this.seconds;this.chaseEye=null;this.chaseReach=null;this.carLook=0;this.rearView=false;this.frameDirty=true;
       Object.assign(this.player,{...outside,yaw:toward?direction(outside,toward):this.car.yaw,pitch:0});
       this.cameraY = null;
@@ -1789,6 +1791,7 @@
         mode:'FAST TRAVEL',detail:miles.toFixed(1)+' mi · '+Math.round(this.career.driveMinutes(miles))+' in-game min',
         duration:1750,advance:() => {
           const state=this.career.state;
+          state.ledger.push({kind:'vehicle-trip',label:'Fast travel trip',amount:0,day:state.minute});
           state.cash-=fare;state.ledger.push({label:'Fast Travel · '+target.label,amount:-fare,day:state.minute});
           this.career.addTime(walkMinutes);
           this.career.drive(route.meters,true);
@@ -2426,6 +2429,7 @@
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
+        const condition=this.career?.tripCondition();this.world.carClean=!!condition?.washed && condition.trips<5;
         if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
         else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
         else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && (this.world.features[this.gps?.id]?.parking||this.nearBay(75)?.parking));

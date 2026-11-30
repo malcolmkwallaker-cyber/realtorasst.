@@ -1121,7 +1121,13 @@
     travelFee(miles){return miles<10?6:miles<=30?10:15;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
+    tripCondition(){
+      const lines=this.state.ledger,i=lines.findLastIndex(l=>l.kind==='car-wash');
+      return {washed:i>=0,trips:lines.slice(i+1).filter(l=>l.kind==='vehicle-trip').length};
+    }
+
     carPresentation(record){
+      if(this.tripCondition().trips>=5){this.trust(-1,'Arrived in a dirty vehicle after five trips.',record);return;}
       const last=this.state.ledger.findLast(l=>l.kind==='car-wash' || l.kind==='wash-bonus');
       if(last?.kind==='car-wash'){this.trust(1,'Arrived with a freshly washed vehicle.',record);this.state.ledger.push({kind:'wash-bonus',label:'Freshly washed arrival',amount:0,day:this.state.minute});}
     }
