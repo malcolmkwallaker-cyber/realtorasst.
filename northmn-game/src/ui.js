@@ -3310,7 +3310,7 @@
           button('Load server save',()=>this.dialog('Load the server career?',['This replaces the active local career. Manual save slots are kept.'],[button('Load server career',run(()=>cloud.load())),button('Cancel',()=>this.cloudSaves())])),
           button('Two-player office',()=>this.officeBoard()),
           button('Disconnect this browser',run(()=>cloud.disconnect())));
-        actions.push(button(a.viewer?'Stop spectator sharing':'Start spectator sharing',run(()=>cloud.share(!a.viewer))));
+        actions.push(button(a.viewer?'Stop spectator sharing':'Start spectator sharing · live game view',run(()=>cloud.share(!a.viewer))));
         if(a.viewer)actions.push(button('Copy read-only spectator link',run(async()=>{await navigator.clipboard.writeText(a.endpoint+'/watch.html#'+a.viewer);this.notice('Viewer link copied.');})));
         form=(a.viewer?'<label>Read-only spectator link <input readonly value="'+escape(a.endpoint+'/watch.html#'+a.viewer)+'"></label>':'')+'<p>Server · '+escape(a.endpoint)+'</p><details><summary>Recovery code</summary><code>'+escape(a.key)+'</code></details>';
       }else{
