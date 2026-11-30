@@ -1091,6 +1091,7 @@
           g.enterBuilding(site);
           const visitor = ND.visitors[c.file.id];
           this.visitorLine(visitor,visitor.greeting);
+          if(this.firstOpen('floor-legend'))g.ui.notice('Floor plan: numbered circles are observations, green means logged, the outlined door is the exit, and the white arrow is you.');
         },true),
       ]);
     }
