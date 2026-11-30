@@ -9,7 +9,7 @@
     KeyW:'Move forward / accelerate',KeyS:'Move back / brake',KeyA:'Step left / steer left',KeyD:'Step right / steer right',
     ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
     ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
-    KeyQ:'Look at observation',KeyT:'Talk',KeyR:'Reset camera / cruise control',KeyL:'Ledger / headlights',
+    KeyQ:'Look at observation',KeyT:'Team / talk to a nearby person',KeyR:'Reset camera / cruise control',KeyL:'Ledger / headlights',
     KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
   };
   const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
@@ -572,7 +572,7 @@
           }
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');}else this.ui.phone('ledger');break;
           case 'KeyR': if(this.driving)this.toggleCruise();else{this.cameraY=null;this.chaseEye=null;this.chaseReach=null;this.player.pitch=0;this.walkCamera=1;this.frameDirty=true;}break;
-          case 'KeyT': this.nearby(true)?.play(); break;
+          case 'KeyT': {const npc=this.nearby(true);if(npc?.label.startsWith('Talk'))npc.play();else this.ui.phone('team');break;}
           case 'KeyI': this.ui.phone('inbox');break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM':
