@@ -498,6 +498,7 @@
             if(Math.hypot(g.player.x-g.world.features.office.parking.x,g.player.z-g.world.features.office.parking.z)>18){this.notice('Visit the office parking bay to switch vehicles.');return;}
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
+          actions.push(button('Career statistics',()=>this.careerStats()));
           actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
           actions.push(button('Monthly bills',()=>this.monthlyBills(Math.floor(career.day.index/30))));
           actions.push(button('Mileage log',()=>{
@@ -1895,6 +1896,12 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    careerStats(){
+      const c=this.game.career,s=c.careerStats();
+      const lines=[ND.careerRanks[c.rankIndex].title+' · '+s.closed+' closings · '+money(s.volume)+' sold.','Average final trust · '+(s.trust===null?'No recorded closings':s.trust+'/100'),'Best recorded sale · '+(s.best?s.best.client+' · '+money(s.best.price):'No recorded sale price yet'),'Longest closing streak · '+s.longest+' consecutive days with a closing.'];
+      this.dialog('Career statistics',lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     brokerOffice(){

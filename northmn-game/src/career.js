@@ -1399,7 +1399,7 @@
       this.state.totalClosed = (this.state.totalClosed||0)+1;
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;
-      this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
+      this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,price:r.price,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
       const referralOdds=r.trust>=90?.80:r.trust>=75?.30:.05;
       const referralEarned=ND.rng(this.state.seed ^ Math.imul(this.totalClosed,0x9e3779b1))()<referralOdds;
       if(referralEarned)this.state.ledger.push({kind:'client-referral',label:'New referral from '+f.client,source:f.id,from:f.client,amount:0,day:this.state.minute});
@@ -1427,6 +1427,14 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    careerStats(){
+      const entries=this.state.ledger.filter(l=>l.kind==='moving-day'),priced=entries.filter(l=>Number.isFinite(l.price));
+      const dates=[...new Set(entries.map(l=>Math.floor(l.day/DAY)))].sort((a,b)=>a-b);
+      let longest=0,run=0,prior=-2;
+      for(const day of dates){run=day===prior+1?run+1:1;longest=Math.max(run,longest);prior=day;}
+      return {closed:this.totalClosed,volume:this.state.volume||0,trust:entries.length?Math.round(entries.reduce((sum,l)=>sum+l.trust,0)/entries.length):null,best:priced.sort((a,b)=>b.price-a.price)[0],longest};
     }
 
     get savingsGoal(){
