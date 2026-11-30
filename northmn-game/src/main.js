@@ -142,7 +142,7 @@
       this.setupScene(saved?.career.agent || agent);
       this.career = new ND.Career(agent,saved?.career,this.challenge?.seed);
       this.career.assignedFile=this.officeSession?.file;
-      this.started = true;
+      this.started = true;this.introNameUntil=resume?0:this.seconds+60;
       this.sound.open();
       this.driving = false;
       this.snowContact = false;
@@ -1996,6 +1996,9 @@
 
     visitorTag(camera) {
       this.playerOutline(camera);
+      const myName=byId('my-name');myName.hidden=true;
+      const p=this.player;
+      if(this.started && this.introNameUntil>this.seconds && !this.ui.panel && !this.driving && this.walkCamera===1){const pos=ND.project(camera,[p.x,this.world.height(p.x,p.z)+1.94,p.z]);if(pos && pos.every(v=>v>.03 && v<.97)){myName.textContent=ND.agents[p.agent].name;myName.style.left=pos[0]*100+'%';myName.style.top=pos[1]*100+'%';myName.hidden=false;}}
       for (const tag of this.nameTags.values()) tag.hidden = true;
       if(this.world.level){byId('visitor-tag').hidden=true;return;}
       const clientTag = byId('visitor-tag');
