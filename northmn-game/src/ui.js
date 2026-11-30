@@ -14,7 +14,7 @@
       'Press E for the action on screen. Press T to talk to a nearby person. Press C to change camera.',
     ]],
     ['Start with a buyer',[
-      'Go inside North Desk and review Mara Chen’s file at Liz’s desk. Open Phone with P and book the showing in Deal.',
+      'Go inside North Desk and review Mara Chen’s file at Liz’s desk. Open Phone with P and book the showing in Deal. M opens driving routes. L opens your Ledger, where each expense, commission and trust event is recorded.',
       'Watch the showing countdown. You get a fifteen-minute reminder and a buzz when you’re late. A missed showing costs a little trust and goes back to scheduling.',
     ]],
     ['Get to the showing',[
