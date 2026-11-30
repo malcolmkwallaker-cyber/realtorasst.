@@ -6,9 +6,15 @@
       if(!point)return;g.arcade.stops[id]={...point,...extra,id,kind:'field-activity',activity,label,town};
     }
     const trail=g.world.landings['tioga-lake'];
-    if(trail)for(let i=0;i<5;i++){
-      const road=g.geo.nearest(trail.x+70*i,trail.z-40*i,450,s=>s.a.component===g.geo.network);
-      if(road)marker('trail-'+i,'hike','Tioga viewpoint '+(i+1),{x:road.x+Math.cos(road.heading)*(road.segment.width/2+1.4),z:road.z+Math.sin(road.heading)*(road.segment.width/2+1.4)},'Cohasset',{index:i});
+    const pit=g.world.landings['tioga-pit'];
+    if(trail && pit)for(let i=0;i<5;i++){
+      const t=i/4,x=trail.x+(pit.x-trail.x)*t,z=trail.z+(pit.z-trail.z)*t;
+      let point=null;
+      for(let radius=0;radius<=120 && !point;radius+=4)for(let n=0;n<16 && !point;n++){
+        const angle=n*Math.PI/8,px=x+Math.cos(angle)*radius,pz=z+Math.sin(angle)*radius;
+        if(!g.geo.wet(px,pz) && g.world.allowed(px,pz,.3,false) && !Object.values(g.arcade.stops).some(s=>s.activity==='hike' && Math.hypot(s.x-px,s.z-pz)<9))point={x:px,z:pz};
+      }
+      if(point)marker('trail-'+i,'hike','Tioga viewpoint '+(i+1),point,'Cohasset',{index:i});
     }
     Object.entries(g.world.townStops).filter(([,p])=>p).slice(0,20).forEach(([town,p],i)=>{
       marker('photo-hunt-'+i,'photo','Photo hunt · '+town,p,town,{index:i});
