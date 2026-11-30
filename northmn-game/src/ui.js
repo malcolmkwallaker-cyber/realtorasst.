@@ -585,6 +585,7 @@
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
+          actions.push(button('Search past transactions',()=>this.searchLedger()));
           if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
@@ -2831,6 +2832,11 @@
     }
     trustLedger(){
       const back=[button('Back to Deal',()=>this.phone('deal'))];this.show('Trust ledger','dialog',this.trustHistory()+this.actions(back));this.content.querySelector('details').open=true;this.listen(back);
+    }
+    searchLedger(){
+      const c=this.game.career,back=[button('Back to Ledger',()=>this.phone('ledger'))];this.show('Search past transactions','dialog','<label>Client or event <input id="ledger-query" type="search"></label><ol id="ledger-results"></ol>'+this.actions(back));this.listen(back);
+      const input=byId('ledger-query'),list=byId('ledger-results');const update=()=>{list.replaceChildren();const needle=input.value.trim().toLowerCase();
+        for(const l of c.state.ledger.slice().reverse()){const words=[l.client,l.from,l.label,l.kind,l.item].filter(Boolean).join(' · ');if(!words.toLowerCase().includes(needle))continue;const row=document.createElement('li');row.textContent=time(l.day,true)+' · '+words+(l.amount?' · '+money(l.amount):'');list.append(row);}if(!list.childElementCount)list.textContent='No matching entry.';};input.oninput=update;update();
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
