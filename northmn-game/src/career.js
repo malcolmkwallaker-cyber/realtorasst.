@@ -171,6 +171,13 @@
     {id:'split-june',name:'June Pike',short:'June',title:'Split Pine agent',hair:'#292623',shirt:'#a14a41',skin:'#a57b65',outfit:'blazer',style:'bob',line:'I keep two sets of comps. Summer cabins and year-round houses draw different buyers.'},
     {id:'split-lee',name:'Lee Finch',short:'Lee',title:'Split Pine agent',hair:'#817162',shirt:'#5b7090',skin:'#deb393',outfit:'vest',style:'short',line:'I like to see the inspection calendar before we book the showing.'}
   ];
+  const propertyDefects={
+    ramble:{rear:['Downspout discharge','The downspout ends in a hollow against the foundation.'],living:['Window well','A window well tilts inward and holds standing water.']},
+    cabin:{rear:['Dock footings','One shore-side dock footing has heaved above the others.'],kitchen:['Well pressure','The well pump short-cycles when the tap opens.']},
+    range:{rear:['Back-room joists','A soft patch follows an old plumbing cut across a floor joist.'],roof:['Chimney apron','The metal apron is loose where the chimney meets the shingles.']},
+    hoyt:{living:['Air return','The furnace return is blocked behind a built-in bookcase.'],rear:['Rear threshold','The lower door jamb is soft where snowmelt collects.']},
+    duluth:{rear:['Retaining wall','A retaining block has shifted toward the side steps.'],living:['Hillside window','A diagonal crack runs from the uphill window toward the sill.']}
+  };
   const baseVisitors = structuredClone(visitors);
   const DEAL_PEOPLE = {
     first:['Jess','Marcus','Dana','Kyle','Priya','Tom','Hannah','Luis','Grace','Owen','Bri','Cole','Nina','Derek','Sofia',
@@ -1106,9 +1113,11 @@
       const reports=[];
       deal.file.notes=deal.file.notes.map(note=>{
         const key=note[0],major=defects.has(key);
-        if(Boolean(note[3])===major && !gen)return note;
+        if(Boolean(note[3])===major && !gen && roll()<.65)return note;
         const pool=NOTE_POOL[key]?.filter(v=>!!v[2]===major);
         if(!pool?.length)return note;
+        const local=propertyDefects[f.id]?.[key];
+        if(major && local)pool.push([local[0],local[1],true,'The condition merits professional follow-up.',local[1]]);
         const sampled=pool[Math.floor(roll()*pool.length)];if(major && sampled[4])reports.push(sampled[4]);
         return [key,...sampled.slice(0,4)];
       });
