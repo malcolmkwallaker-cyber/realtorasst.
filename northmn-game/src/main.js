@@ -94,7 +94,7 @@
     }
 
     startScreen() {
-      byId('load-status').hidden = true;
+      const loading=byId('load-status');loading.textContent='Ready · '+(performance.now()/1000).toFixed(1)+' s';loading.hidden=false;
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
       const resume=byId('resume-game');resume.hidden=!this.saved;
