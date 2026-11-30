@@ -1554,7 +1554,7 @@
         c.state.cash-=50;report={kind:'intel',label:'Split Pine weekly intel',week,amount:-50,day:c.state.minute};c.state.ledger.push(report);g.changed();
       }
       const listing=ND.files.find(f=>c.rivalListing(f.id)),rival=c.rivalListing(listing.id);
-      this.dialog('Split Pine intel · Week '+(week+1),[rival.name+' is covering '+g.world.features[listing.id].town+'.'],[button('Route to open house',()=>g.setGPS('split-open-house',true)),button('Back to Ledger',()=>this.phone('ledger'))]);
+      this.dialog('Split Pine intel · Week '+(week+1),[rival.name+' is covering '+g.world.features[listing.id].town+'.','New listing · '+g.world.features[listing.id].name+' · '+money(listing.list)+'.','Closings this week · '+c.rivalSales(week*7,(week+1)*7).pines.closings+'.','Competitive weakness · '+c.rivalWeakness.label+'.'],[button('Route to open house',()=>g.setGPS('split-open-house',true)),button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     rivalBoard(){

@@ -1088,6 +1088,8 @@
       return true;
     }
 
+    get rivalWeakness(){return {key:'timing',label:'Slow appointment paperwork'};}
+
     rivalListing(id){
       const ids=['cabin','range','hoyt','duluth','ramble'],week=Math.floor(this.day.index/7);
       if(id!==ids[week%ids.length])return null;
