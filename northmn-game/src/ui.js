@@ -1031,6 +1031,11 @@
       }));
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length===3)actions.push(button('List the investor’s renovated fixer',()=>{if(career.relistFlip())g.changed('Second commission file opened for the resale.');this.phone('deal');}));
       if(f.renovationGain!==undefined)extra+='<p>Purchased for '+money(f.acquiredAt)+' · Estimated added value from selected renovations '+money(f.renovationGain)+' · Current asking price '+money(f.list)+'</p>';
+      if(f.loan && !seller){
+        const steps={Cash:'Verify funds',Conventional:'Review conventional approval',FHA:'Review FHA appraisal conditions',VA:'Verify VA financing documentation'};
+        extra+='<p>Financing · '+escape(f.loan)+' · '+(r.loanReady?'Verified':'Verification needed')+'</p>';
+        if(!r.loanReady)actions.push(button(steps[f.loan],()=>{if(!r.loanReady){r.loanReady=true;career.addTime(10);g.changed(steps[f.loan]+' · complete');}this.phone('deal');}));
+      }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));

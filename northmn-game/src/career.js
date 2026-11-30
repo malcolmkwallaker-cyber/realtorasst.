@@ -330,6 +330,7 @@
         'Recent closes cluster near '+money(mid)+'. Keep the inspection contingency, and don’t show the seller your client’s full approval.',
       gen,
     };
+    if(!seller && base.marketSlot)file.loan=ND.buyerBriefs[id]?.loan||['Cash','Conventional','FHA','VA'][(id.length+gen)%4];
     if(ND.buyerBriefs[id]?.title==='Snowbird'){
       const factor=[1.02,.98,1.04,.97][(gen-1)%4];
       for(const key of ['list','low','high','limit','reserve'])file[key]=step(file[key]*factor);
@@ -1781,6 +1782,7 @@
     checkClosingFile(key){
       const r=this.record;
       if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
+      if(key==='financing' && this.file.loan && !r.loanReady)return false;
       if(key==='title' && this.file.brief?.title==='Local business owner' && !r.zoning)return false;
       if(key==='financing' && (this.file.brief?.loan==='VA' && this.record.vaSteps?.length!==3 || !this.appraisal().cleared))return false;
       r.clearance??=[];
