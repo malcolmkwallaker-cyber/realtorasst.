@@ -556,7 +556,9 @@
     }
 
     get repairCredit() {
-      const requested=this.file.repair+(this.perk.repair??0);
+      const prefix='evidence-'+this.visitorKey()+'-';
+      const photos=this.state.ledger.filter(l=>l.kind==='inspection-photo' && l.item.startsWith(prefix)).length;
+      const requested=this.file.repair+(this.perk.repair??0)+photos*500;
       if (this.file.side==='seller') {
         return Math.max(0,Math.min(requested,this.record.price-this.record.credit-this.file.reserve));
       }

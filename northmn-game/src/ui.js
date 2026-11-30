@@ -1745,7 +1745,7 @@
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
       const currentFocus=r.inspectionFocus||f.notes.find(n=>n[3] && n[0]!=='roof')?.[0]||'rear';
       const evidenceId='evidence-'+c.visitorKey()+'-'+currentFocus;
-      if(!c.state.ledger.some(l=>l.item===evidenceId))actions.push(button('Photograph this condition',()=>{
+      if(!c.state.ledger.some(l=>l.item===evidenceId))actions.push(button('Photograph this condition · +$500 evidence',()=>{
         this.close();g.scenicPhoto({id:evidenceId,name:f.client+' · '+(f.notes.find(n=>n[0]===currentFocus)?.[1]||currentFocus),evidence:true});
       }));
       const defects=f.notes.filter(note=>note[3]);
