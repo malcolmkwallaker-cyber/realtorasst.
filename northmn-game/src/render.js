@@ -730,7 +730,10 @@
         return buffer;
       };
       const color=attachment(gl.RGBA8,gl.COLOR_ATTACHMENT0),depth=attachment(gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT);
-      return {frame,color,depth,valid:gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE};
+      // Both targets use the same WebGL 2 renderable formats. Rechecking after every
+      // resolution change forces Chrome to wait for the entire GPU command queue.
+      this.formatSupported??=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      return {frame,color,depth,valid:this.formatSupported};
     }
 
     begin(view,now,revision){
@@ -769,6 +772,13 @@
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
+      if(window.ResizeObserver){
+        this.viewportObserver=new ResizeObserver(([entry])=>{
+          const {width,height}=entry.contentRect;
+          if(width && height)this.displaySize={width,height};
+        });
+        this.viewportObserver.observe(canvas);
+      }
       this.gl = canvas.getContext('webgl2', {
         alpha: false, antialias: false, powerPreference: 'high-performance',
       });
@@ -996,7 +1006,7 @@
       w.last=now;w.frames++;
       const span=now-w.start;
       if(span<1000)return;
-      const fps=1000*w.frames/span,current=this.mediumWidth||448;
+      const fps=1000*w.frames/span,current=this.mediumWidth||384;
       if(fps<38){this.mediumWidth=Math.max(320,current-64);this.fastSeconds=0;}
       else if(fps>55){
         this.fastSeconds=(this.fastSeconds||0)+1;
@@ -1007,12 +1017,14 @@
 
     resize() {
       const canvas = this.canvas;
-      const softwareWidth=this.low?336:this.quality==='medium'?(this.mediumWidth||448):720;
-      const scale = this.software ? Math.min(1,softwareWidth/(canvas.clientWidth||1),softwareWidth*.625/(canvas.clientHeight||1)) : this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
-        this.quality==='medium' ? Math.min(.86,960/(canvas.clientWidth||1),600/(canvas.clientHeight||1)) :
-          Math.min(devicePixelRatio||1,1.25,1920/(canvas.clientWidth||1));
-      const width = Math.max(1, Math.floor(canvas.clientWidth * scale));
-      const height = Math.max(1, Math.floor(canvas.clientHeight * scale));
+      const cssWidth=this.displaySize?.width || canvas.clientWidth || 1;
+      const cssHeight=this.displaySize?.height || canvas.clientHeight || 1;
+      const softwareWidth=this.low?320:this.quality==='medium'?(this.mediumWidth||384):720;
+      const scale = this.software ? Math.min(1,softwareWidth/cssWidth,softwareWidth*.625/cssHeight) : this.low ? Math.min(.72,800/cssWidth,500/cssHeight) :
+        this.quality==='medium' ? Math.min(.86,960/cssWidth,600/cssHeight) :
+          Math.min(devicePixelRatio||1,1.25,1920/cssWidth);
+      const width = Math.max(1, Math.floor(cssWidth * scale));
+      const height = Math.max(1, Math.floor(cssHeight * scale));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;

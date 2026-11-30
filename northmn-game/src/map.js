@@ -10,20 +10,22 @@
   const miniMapPixelLimit=view=>view.mini?2.5:2;
 
   class MapPainter {
-    constructor(geo) {
+    constructor(geo, software = false) {
+      this.software = software;
       this.geo = geo;
       this.roads = geo.centerlines.map((line) => ({ ...line, bounds:ND.boxOf(line.points) }));
       this.labelRoads=this.roads.filter(r=>r.name).sort((a,b)=>a.type-b.type);
     }
 
     draw(canvas, view) {
-      const ctx = canvas.getContext('2d');
+      // On a software GPU, rasterize GIS paths on the CPU so the 3D scene can resume immediately.
+      const ctx = canvas.getContext('2d', {willReadFrequently: this.software});
       if (!ctx) return;
       const rect = canvas.getBoundingClientRect();
       const w = rect.width;
       const h = rect.height;
       if (!w || !h) return;
-      const scale = Math.min(devicePixelRatio || 1, miniMapPixelLimit(view));
+      const scale = Math.min(devicePixelRatio || 1, this.software ? 1 : miniMapPixelLimit(view));
       const px = Math.round(w * scale);
       const py = Math.round(h * scale);
       if (canvas.width !== px || canvas.height !== py) {
@@ -108,7 +110,14 @@
       }
       const trace = (points, close = false) => {
         ctx.moveTo(x(points[0]),z(points[1]));
-        for (let i=2;i<points.length;i+=2) ctx.lineTo(x(points[i]),z(points[i+1]));
+        let lastX=points[0],lastZ=points[1];
+        const tolerance=view.zoom*.55;
+        for (let i=2;i<points.length;i+=2) {
+          const px=points[i],pz=points[i+1];
+          if(i+2<points.length && Math.abs(px-lastX)<tolerance && Math.abs(pz-lastZ)<tolerance)continue;
+          ctx.lineTo(x(px),z(pz));
+          lastX=px;lastZ=pz;
+        }
         if (close) ctx.closePath();
       };
       if (!mini) {

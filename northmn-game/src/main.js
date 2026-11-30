@@ -30,7 +30,7 @@
       this.nameTags = new Map();
       this.arcade = new ND.Arcade(this.world);
       ND.fieldActivities.install(this);
-      this.maps = new ND.MapPainter(geo);
+      this.maps = new ND.MapPainter(geo,renderer.software);
       this.sound = new ND.Soundscape();
       this.world.trafficHorn=()=>this.sound.horn();
       this.keys = new Set();
