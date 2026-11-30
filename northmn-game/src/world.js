@@ -359,8 +359,8 @@
       };
       let lot = trySide(site.side);
       if (geo.wet(lot.x, lot.z) || geo.nearest(lot.x, lot.z, 9)) lot = trySide(-site.side);
-      lot.partitionZ=lot.id==='cabin'?1.65:lot.id==='range'?-.62:lot.id==='duluth'?1.10:.63;
-      lot.hallX=lot.id==='cabin'?-1.25:lot.id==='range'?1.34:0;
+      lot.partitionZ=site.partitionZ??(lot.id==='cabin'?1.65:lot.id==='range'?-.62:lot.id==='duluth'?1.10:.63);
+      lot.hallX=site.hallX??(lot.id==='cabin'?-1.25:lot.id==='range'?1.34:0);
       const approach = toWorld(lot,0,-lot.d/2-1.6);
       const threshold = toWorld(lot,0,-lot.d/2+.42);
       lot.y = site.type==='office' ? geo.height(approach.x,approach.z)+.57 :

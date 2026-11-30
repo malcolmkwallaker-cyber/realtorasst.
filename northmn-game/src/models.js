@@ -648,7 +648,7 @@
     const cabin = type === 'cabin';
     const brick = type === 'brick';
     const h = office ? 3.11 : type === 'brick' ? 5.60 : 2.74;
-    const wall = lot.id === 'range' ? [.94,.88,.78] : lot.id === 'hoyt' ? [.51,.63,.66] : office ? [.58,.64,.64] : brick ? [.97,.90,.85] : cabin ? [.86,.68,.48] : [.80,.88,.76];
+    const wall = lot.wallTone ? c(lot.wallTone) : lot.id === 'range' ? [.94,.88,.78] : lot.id === 'hoyt' ? [.51,.63,.66] : office ? [.58,.64,.64] : brick ? [.97,.90,.85] : cabin ? [.86,.68,.48] : [.80,.88,.76];
     const material = brick ? M.brick : cabin ? M.cedar : M.siding;
     const width = office ? 1.62 : 2.12;
     const wallDepth = .21;

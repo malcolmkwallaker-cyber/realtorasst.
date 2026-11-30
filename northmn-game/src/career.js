@@ -167,7 +167,7 @@
 
   for(const home of ND.marketHomes){
     const source=files.find(f=>f.id===home.baseId);
-    files.push({...structuredClone(source),id:home.id,marketSlot:true,baseId:home.baseId});
+    files.push({...structuredClone(source),id:home.id,marketSlot:true,baseId:home.baseId,list:Math.round(source.list*home.priceScale/500)*500});
     visitors[home.id]={...structuredClone(visitors[home.baseId]),id:home.id+'-client'};
   }
   const baseFiles = structuredClone(files);
@@ -1122,7 +1122,7 @@
     homeFit(id,priority=this.clientPriority()){
       const fits={ramble:[4,5,1,5,2],cabin:[4,1,5,3,3],range:[3,3,1,2,5],hoyt:[5,3,2,4,4],duluth:[2,4,4,1,2]};
       const i=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'].indexOf(priority);
-      return fits[id]?.[i]||3;
+      return fits[files.find(f=>f.id===id)?.baseId||id]?.[i]||3;
     }
 
     matchHome(id){
