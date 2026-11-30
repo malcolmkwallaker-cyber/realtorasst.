@@ -311,29 +311,38 @@
       const start = this.nearest(from.x, from.z, 4900, connected);
       const end = this.nearest(to.x, to.z, 4900, connected);
       if (!start || !end) return null;
-      const a = start.t < 0.5 ? start.segment.a : start.segment.b;
-      const b = end.t < 0.5 ? end.segment.a : end.segment.b;
+      const apart = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
+      if (start.segment === end.segment) return {path:[start,end],meters:apart(start,end),end};
+      const weights = scenic ? [2.8,1.65,1,1.5] : [1,1.15,1.55,2];
+      const finish = new Set([end.segment.a,end.segment.b]);
       const next = new PriorityQueue();
-      const estimate = (node) => Math.hypot(node.x - b.x, node.z - b.z);
+      const estimate = node => apart(node,end);
+      let endpoint=null, best=Infinity;
       const dist = new Float64Array(this.nodes.length).fill(Infinity);
       const parent = new Int32Array(this.nodes.length).fill(-1);
-      dist[a.id] = 0;
-      next.push(a, estimate(a));
+      for (const node of [start.segment.a,start.segment.b]) {
+        dist[node.id]=apart(start,node)*weights[start.segment.type];
+        next.push(node,dist[node.id]+estimate(node));
+      }
       while (next.items.length) {
         const { node, score } = next.pop();
-        if (node === b) break;
+        if (score >= best) break;
         if (score > dist[node.id] + estimate(node)) continue;
+        if (finish.has(node)) {
+          const cost=dist[node.id]+apart(node,end)*weights[end.segment.type];
+          if(cost<best){best=cost;endpoint=node;}
+        }
         for (const edge of node.edges) {
-          const candidate = dist[node.id] + edge.length * (scenic?[2.8,1.65,1,1.5]:[1,1.15,1.55,2])[edge.type];
+          const candidate = dist[node.id] + edge.length * weights[edge.type];
           if (candidate >= dist[edge.node.id]) continue;
           dist[edge.node.id] = candidate;
           parent[edge.node.id] = node.id;
           next.push(edge.node, candidate + estimate(edge.node));
         }
       }
-      if (!Number.isFinite(dist[b.id])) return null;
+      if (!endpoint) return null;
       const path = [end];
-      for (let id = b.id; id !== -1; id = parent[id]) path.push(this.nodes[id]);
+      for (let id = endpoint.id; id !== -1; id = parent[id]) path.push(this.nodes[id]);
       path.push(start);
       path.reverse();
       let meters = 0;

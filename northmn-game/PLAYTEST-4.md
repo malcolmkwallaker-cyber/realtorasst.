@@ -8,6 +8,10 @@ A separate run physically walked the indoor segments of Mara’s file with the m
 
 The camera states and positions stayed valid at the sampled checkpoints. These checks include programmatic positioning and appointment waits. They do not measure every frame for clipping. The desktop renderer was forced to use software graphics. At a 1427 × 900 viewport, the tested office view went from 2.2 to 10.5 FPS after the renderer changes. Physical gamepad and phone hardware were not tested.
 
+## Manual driving
+
+A fresh career booked Mara’s Grand Rapids showing. From the office parking bay the browser operated the normal throttle, steering and brake inputs through 30 route points to the rambler, then drove the SUV back to the office. Both legs covered about 0.7 miles. The test observed fuel consumption and zero fast-travel charges. The successful round trip recorded zero stalls. Earlier runs found an unnecessary GPS reversal at the road entry and collisions when the test driver cut a street corner. The route now considers both ends of each road segment. The test driver keeps its lane through intersections.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
