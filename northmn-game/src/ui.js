@@ -1490,6 +1490,10 @@
         const lot=g.world.features[f.id],pic=ND.listingPhotos[f.id][0],body='<h1>'+escape(lot.name)+'</h1><p>'+escape(lot.town)+' · '+money(f.list)+'</p><img width="600" alt="Listing image" src="'+escape(pic.src)+'"><p>'+escape(f.beds)+'</p><p>North Desk · Fictional game listing</p>';
         const url=URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><title>North Desk listing flyer</title>'+body],{type:'text/html'})),a=document.createElement('a');a.href=url;a.download=f.id+'-flyer.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);g.changed('Joel’s listing flyer is ready.');
       }));
+      if(real==='scotty' && career.record.stage==='booked' && !career.record.coveredBy)actions.push(button('Ask Scotty to cover · $35',()=>{
+        const r=career.record;if(career.state.minute>=r.showAt || r.coveredBy || career.showingConflict(r.showAt,'scotty') || career.state.cash<35){this.notice('Scotty needs an open calendar and the $35 fee before the appointment.');return;}
+        r.coveredBy='scotty';career.state.cash-=35;career.state.ledger.push({kind:'showing-cover',label:'Scotty · showing coverage',amount:-35,day:career.state.minute});g.changed('Scotty has the showing. Your calendar is open.');this.phone('deal');
+      }));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
