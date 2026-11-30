@@ -38,14 +38,14 @@
     makeButton('Left',()=>{aim=Math.max(.04,aim-.06);});makeButton(kind==='race'?'Accelerate':kind==='claw'?'Lower claw':'Toss ring',action);makeButton('Right',()=>{aim=Math.min(.96,aim+.06);});makeButton('Leave game',()=>ui.arcadeLobby());
     canvas.onpointermove=e=>{const box=canvas.getBoundingClientRect();aim=ND.clamp((e.clientX-box.left)/box.width,.04,.96);};
     canvas.onpointerdown=e=>{canvas.onpointermove(e);canvas.focus();action();};
-    canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space','KeyA','KeyD','KeyW','Enter'].includes(e.code)){e.preventDefault();keys.add(e.code);if(!e.repeat && ['Enter','Space'].includes(e.code))action();}};
-    canvas.onkeyup=e=>keys.delete(e.code);canvas.onblur=()=>keys.clear();canvas.focus();
+    canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS','Enter'].includes(e.code)){e.preventDefault();keys.add(g.actionFor(e.code)||e.code);if(!e.repeat && ['Enter','Space'].includes(e.code))action();}};
+    canvas.onkeyup=e=>keys.delete(g.actionFor(e.code)||e.code);canvas.onblur=()=>keys.clear();canvas.focus();
     function frame(now){
       if(finished || !canvas.isConnected)return;const dt=Math.min(.1,(now-last)/1000);last=now;elapsed+=dt;
       aim=ND.clamp(aim+dt*.65*(Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))),.04,.96);
       ctx.fillStyle='#182e33';ctx.fillRect(0,0,480,230);
       if(kind==='race'){
-        velocity=ND.clamp(velocity+dt*(keys.has('KeyW')||keys.has('ArrowUp')?.8:-.09),0,1);
+        velocity=ND.clamp(velocity+dt*(keys.has('KeyW')||keys.has('ArrowUp')?.8:keys.has('KeyS')||keys.has('ArrowDown')?-1.5:-.09),0,1);
         progress+=dt*velocity*.55;const gate=Math.floor(progress),next=gates[gate%gates.length];
         if(gate>lastGate){if(Math.abs(aim-gates[lastGate%gates.length])>.17)misses++;lastGate=gate;}
         if(progress>=6){award(Math.max(0,6-misses),Math.max(0,6-misses));return;}
