@@ -2049,6 +2049,8 @@
         if(door && Math.hypot(person.x-door.threshold.x,person.z-door.threshold.z)<2){
           person.yieldTo=this.standingSpot(person,[player,...this.people.filter(o=>o!==person)],1.18,q=>Math.hypot(q.x-door.threshold.x,q.z-door.threshold.z)>2 && this.clearPath(person,q,.22));
         }
+        if(person.seated && this.brokerOffice && separation<3.4 && player.agent!==person.id){person.brokerGreeting=true;}
+        else if(separation>4)person.brokerGreeting=false;
         if(person.seated){
           const home=this.features.office.yaw,aim=separation<3.6 && player.agent!==person.id?Math.atan2(player.x-person.x,person.z-player.z):home;
           const diff=Math.atan2(Math.sin(aim-person.yaw),Math.cos(aim-person.yaw));person.yaw+=diff*(1-Math.exp(-dt*4.2));this.deskChair.yaw=person.yaw;continue;
@@ -2596,7 +2598,7 @@
         const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
         const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated && !person.brokerGreeting?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
