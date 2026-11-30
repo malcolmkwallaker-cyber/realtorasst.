@@ -2249,6 +2249,8 @@
       }
       if (active) {
         this.career.tickArcade(dt);
+        const disk=this.arcade.shackCoin;
+        if(distance(this.player,disk)<(this.driving?2.5:.9) && !this.career.hasPrize(disk.id))this.collectPrize(disk);
         const steps = Math.ceil(dt/(this.driving && Math.abs(this.car.speed)>35 ? .022 : .038));
         for (let i=0;i<steps;i++) {
           if (this.driving) this.moveCar(dt/steps);

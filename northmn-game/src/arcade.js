@@ -217,6 +217,7 @@
       world.obstacle(shack,0,1.23,2.42,.14);
       for(const x of [-.95,.95])world.obstacle(shack,x,-1.27,.58,.17);
       this.shackDoor = toWorld(shack,0,-1.92);
+      const disk=toWorld(shack,0,-1.75);this.shackCoin={...disk,id:'ice-shack-disc',kind:'coin',y:world.height(disk.x,disk.z)+.13};
       this.shack = { ...shack,y:world.height(shack.x,shack.z),kind:'shack' };
       this.rooms = [['ramble','approval'],['cabin','septic']].map(([site,kind]) => {
         const lot = world.features[site];
@@ -242,7 +243,7 @@
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
-      this.items = [this.shack,...this.rooms,...this.road];
+      this.items = [this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
     roomAt(player, career) {
