@@ -1261,6 +1261,10 @@
         this.actions(actions));
       this.listen(actions);
       const form = this.content.querySelector('#closing-statement');
+      const progress=document.createElement('p');progress.setAttribute('role','status');form.prepend(progress);
+      const checks=[...form.querySelectorAll('input[type=checkbox]')];
+      const count=()=>{progress.textContent='Verified '+checks.filter(box=>box.checked).length+' of '+checks.length+' settlement lines';};
+      form.addEventListener('change',count);count();
       form.onsubmit = (event) => {
         event.preventDefault();
         const checksOut = g.career.reviewClosing(r.credit);
