@@ -342,6 +342,8 @@
     }
 
     draw(camera, career, car, seconds, carView) {
+      for(const scene of this.fieldScenes||[])if(Math.hypot(camera.eye[0]-scene.x,camera.eye[2]-scene.z)<48)
+        this.world.renderer.draw(scene.mesh,scene.x,this.world.height(scene.x,scene.z),scene.z,Math.sin(seconds*.27+scene.x)*.14);
       const renderer = this.world.renderer;
       const sparkle=this.sparkle;
       if(sparkle && seconds-sparkle.at<.65 && !matchMedia('(prefers-reduced-motion: reduce)').matches){

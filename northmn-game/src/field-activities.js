@@ -44,6 +44,19 @@
     marker('ice-festival','icefestival','Winter ice sculpture festival',g.world.townStops.Hibbing,'Hibbing');
     marker('farmers-market','marketbooth','Saturday farmers market',g.world.townStops['Grand Rapids'],'Grand Rapids');
     marker('school-raffle','raffle','School fundraiser raffle',g.world.townStops.Coleraine,'Coleraine');
+    const hues=['#262d31','#4b3830','#477dad','#696e65','#999e9a','#ab8e64','#272725','#282a31','#8e7765','#718791','#e7e8e1','#292a2c','#887e59','#718085','#995b40'];
+    g.arcade.fieldScenes=[];
+    for(const [i,name] of birds.entries()){
+      const stop=g.arcade.stops['bird-'+i];if(!stop)continue;const m=new ND.Mesh(),tone=ND.color(hues[i]),beak=ND.color('#bea469');
+      const water=[0,9,10].includes(i),large=water||[1,6,7,8].includes(i),size=large?.65:.38;
+      m.box(-.11,0,-.12,.22,1.05,.24,ND.color('#68513b'));m.box(-.46,1.03,-.12,.94,.09,.23,ND.color('#79634c'));
+      m.ellipsoid(0,1.2,0,size*.47,size*.55,size,tone,-1,9,4);
+      const neck=water?.42:.22;m.ellipsoid(0,1.25+neck,-size*.62,size*.32,size*.38,size*.37,ND.color(i===1?'#eae8d5':hues[i]),-1,9,4);
+      m.ellipsoid(0,1.23+neck,-size*.94,.065,.052,water?.20:.10,beak);
+      m.ellipsoid(0,1.13,size*.70,size*.22,size*.13,size*.62,tone);
+      for(const side of [-1,1]){m.ellipsoid(side*size*.36,1.20,.025,size*.13,size*.37,size*.64,ND.color(i===11?'#a94232':i===2?'#30547d':'#575755'));m.ellipsoid(side*size*.26,1.28+neck,-size*.78,.025,.025,.025,ND.color('#161919'));}
+      stop.subject={x:stop.x+1.6,z:stop.z-2.8};g.arcade.fieldScenes.push({stop,x:stop.subject.x,z:stop.subject.z,mesh:g.renderer.upload(m),kind:'bird'});
+    }
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -84,7 +97,7 @@
       c.state.cash+=25;c.state.ledger.push({kind:'cache',item:stop.id,badge:stop.town+' trail finder',label:stop.label,amount:25,day:c.state.minute});g.changed('Geocache found · '+stop.town);return;
     }
     if(stop.activity==='bird'){
-      ui.dialog(stop.label,['Through the binoculars · '+stop.species+'.'],[ND.button('Log sighting and photograph',()=>{if(!c.state.ledger.some(l=>l.kind==='bird' && l.item===stop.id)){c.state.ledger.push({kind:'bird',item:stop.id,species:stop.species,label:stop.species,amount:0,day:c.state.minute});g.scenicPhoto({id:stop.id,name:stop.species+' habitat · '+stop.town});g.changed();}ui.close();}),ND.button('Lower binoculars',()=>ui.close())]);return;
+      ui.dialog(stop.label,['Through the binoculars · '+stop.species+'.'],[ND.button('Log sighting and photograph',()=>{if(!c.state.ledger.some(l=>l.kind==='bird' && l.item===stop.id)){c.state.ledger.push({kind:'bird',item:stop.id,species:stop.species,label:stop.species,amount:0,day:c.state.minute});if(stop.subject)g.player.yaw=Math.atan2(stop.subject.x-g.player.x,g.player.z-stop.subject.z);g.scenicPhoto({id:stop.id,name:stop.species+' habitat · '+stop.town});g.changed();}ui.close();}),ND.button('Lower binoculars',()=>ui.close())]);return;
     }
     if(stop.activity==='mushroom'){
       if(ND.marketSeason(c.day.index)!=='fall'){ui.notice('These game tokens return in fall.');return;}
