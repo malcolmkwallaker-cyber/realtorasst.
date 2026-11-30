@@ -471,6 +471,8 @@
             career.day.morningPrep=true;career.addTime(15);g.changed();
             this.dialog('Morning briefing',[career.file.intake,career.file.guidance],[button('Open client file',()=>this.phone('deal'),true)]);
           }));
+          const outfits=['style-suit','style-blazer','style-jacket'].filter(id=>career.owns(id));
+          if(outfits.length)actions.push(button('Wardrobe',()=>this.dialog('Wear to the next showing',['Select a purchased outfit or return to your original clothes.'],[...outfits,'original'].map(id=>button(id.replace('style-',''),()=>{career.equipStyle(id);g.changed('Outfit selected');this.phone('ledger');})))));
           if(career.owns('sedan'))actions.push(button('Select '+(career.activeVehicle==='suv'?'touring sedan':'SUV'),()=>{
             if(Math.hypot(g.player.x-g.world.features.office.parking.x,g.player.z-g.world.features.office.parking.z)>18){this.notice('Visit the office parking bay to switch vehicles.');return;}
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');

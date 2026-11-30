@@ -589,7 +589,8 @@
 
     get shop() {
       const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
-      return [...this.officeShop,...gallery,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+      const clothing=[{id:'style-suit',name:'Sharp suit',price:240,detail:'A tailored charcoal suit for appointments.'},{id:'style-blazer',name:'Lake blazer',price:165,detail:'A navy blazer with bright lapels.'},{id:'style-jacket',name:'Branded jacket',price:115,detail:'North Desk green work jacket.'}];
+      return [...this.officeShop,...gallery,...clothing,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...this.fleet.filter(v=>v.price && (v.id!=='sedan' || this.totalClosed>=10)).map(v=>({...v,detail:'Base fuel cost $'+(.36*.48*v.rate).toFixed(2)+' per mile.'})),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
@@ -603,6 +604,7 @@
       if (!item || this.owns(id) || this.state.cash<item.price) return false;
       this.state.cash-=item.price;
       this.state.ledger.push({label:item.name,kind:'upgrade',item:id,amount:-item.price,day:this.state.minute});
+      if(id.startsWith('style-'))this.equipStyle(id);
       return true;
     }
 
@@ -1384,6 +1386,11 @@
     get vehicleDamage(){
       const events=this.state.ledger,latest=events.findLastIndex(v=>v.kind==='vehicle-repaired' && v.item===this.activeVehicle);
       return Math.min(4,events.slice(latest+1).filter(v=>v.kind==='traffic-repair' && (v.item||'suv')===this.activeVehicle).length);
+    }
+
+    equipStyle(id){
+      if(id!=='original' && (!id.startsWith('style-') || !this.owns(id)))return false;
+      this.state.ledger.push({kind:'equipped-style',item:id,label:'Wardrobe change',day:this.state.minute,amount:0});return true;
     }
 
     get activeVehicle(){return this.state.ledger.findLast(l=>l.kind==='selected-car')?.item||'suv';}

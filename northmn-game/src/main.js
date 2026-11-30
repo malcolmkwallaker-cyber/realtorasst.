@@ -2558,6 +2558,7 @@
         this.world.fewPeople=!!this.comfort.fewPeople;
         if(this.career && (this.fleetLedger!==this.career.state.ledger || this.vehicleVisualLedger!==this.career.state.ledger.length)){
           const career=this.career,condition=career.tripCondition();
+          this.world.wardrobeAgent=career.state.agent;this.world.wardrobeStyle=career.state.ledger.findLast(l=>l.kind==='equipped-style')?.item;
           this.world.visualDamage=career.vehicleDamage;this.world.activeVehicle=career.activeVehicle;
           this.world.roofRack=career.owns('rack');this.world.bluePaint=career.owns('paint');this.world.carClean=!!condition.washed && condition.trips<5;
           this.fleetLedger=career.state.ledger;this.vehicleVisualLedger=this.fleetLedger.length;

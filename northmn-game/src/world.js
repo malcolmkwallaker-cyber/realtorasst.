@@ -1578,7 +1578,10 @@
       if(phone && gesture!=='seated' && gesture!=='distance' && gesture!=='run')gesture='';
       if(gesture==='distance')pose=Math.round(pose);
       else if(gesture && gesture!=='run')pose=0;
-      const key=id+':'+pose+':'+gesture+':'+phone;
+      const style=id===this.wardrobeAgent?this.wardrobeStyle:'';
+      const look={'style-suit':['suit','#343d46'],'style-blazer':['blazer','#2e506d'],'style-jacket':['vest','#36614d']}[style];
+      if(look)profile={...profile,outfit:look[0],shirt:look[1]};
+      const key=id+':'+pose+':'+gesture+':'+phone+':'+(style||'');
       if(!this.actorMeshes.has(key)){
         const running=gesture==='run',mesh=Models.person(profile,running?pose*1.38:pose,running?'':gesture,phone);
         if(running)for(let i=0;i<mesh.data.length;i+=12){
