@@ -78,6 +78,7 @@
           [button('Reload',() => location.reload(),true)]);
       });
       this.startScreen();
+      try{const version=this.ui.buildName(),key='north-desk-notes-version';if(this.saved && localStorage.getItem(key)!==version)this.ui.releaseNotes();localStorage.setItem(key,version);}catch{}
       requestAnimationFrame((t) => this.loop(t));
     }
 
