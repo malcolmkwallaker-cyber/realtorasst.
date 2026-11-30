@@ -1100,7 +1100,7 @@
       if(old?.survey)return;
       const gen=old?.gen||0,deal=old||{gen,file:structuredClone(f),visitor:structuredClone(visitors[f.id])};
       const roll=ND.rng(this.state.seed^f.list^Math.imul(gen+1,4177));
-      const slots=deal.file.notes.map(n=>n[0]),chosen=slots.slice().sort(()=>0);
+      const slots=deal.file.notes.map(n=>n[0]),chosen=slots.slice();
       for(let i=chosen.length-1;i>0;i--){const j=Math.floor(roll()*(i+1));[chosen[i],chosen[j]]=[chosen[j],chosen[i]];}
       const defects=new Set(chosen.slice(0,Math.min(2,chosen.length)));
       const reports=[];
@@ -1112,6 +1112,11 @@
         const sampled=pool[Math.floor(roll()*pool.length)];if(major && sampled[4])reports.push(sampled[4]);
         return [key,...sampled.slice(0,4)];
       });
+      const alternatives=[[/water mark/ig,'tide line'],[/dark stain/ig,'discolored patch'],[/cracks/ig,'fissures'],[/There’s a /g,'There is a '],[/worn/ig,'weathered'],[/near the /ig,'beside the '],[/missing/ig,'absent']];
+      for(const note of deal.file.notes){
+        if(roll()<.5)continue;
+        for(const [pattern,word] of alternatives)note[2]=note[2].replace(pattern,word);
+      }
       if(reports.length)deal.file.report=reports.join(' ');
       delete deal.visitor.reactions;deal.survey=true;
       this.state.deals[f.id]=deal;applyDeal(f.id,deal);
