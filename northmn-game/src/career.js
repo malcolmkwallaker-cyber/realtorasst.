@@ -428,8 +428,11 @@
         const r = s.files[file.id];
         if(['offer','counter'].includes(r.stage)){
           if(!Number.isFinite(r.decisionAt))r.decisionAt=(Math.floor(s.minute/DAY)+2)*DAY+17*60;
-          if(s.minute>r.decisionAt){
-            r.stage='lost';r.outcome='The seller decision deadline passed.';r.nextAt=this.nextWorkday;
+          if(file.side!=='seller' && this.event.id==='bidding' && !r.competition){
+            r.competition={amount:Math.min(file.limit,Math.round((file.reserve+1000)/250)*250),until:s.minute+120,responded:false};
+          }
+          if(s.minute>r.decisionAt || (r.competition && !r.competition.responded && s.minute>r.competition.until)){
+            r.stage='lost';r.outcome=r.competition && !r.competition.responded && s.minute>r.competition.until?'A competing buyer secured the property before you responded.':'The seller decision deadline passed.';r.nextAt=this.nextWorkday;
             this.day.lost++;this.trust(-4,r.outcome,r);
           }
         }
