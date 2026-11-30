@@ -4,6 +4,7 @@
   const questionBank=[['What does MLS mean?','Multiple Listing Service','Mortgage Lending Standard','Monthly Listing Sheet']];
   function start(ui,kind){
     const g=ui.game,c=g.career;
+    if(!c.state.ledger.some(l=>l.kind==='arcade-pass' && l.item===c.day.index)){ui.arcadeLobby();return;}
     if(!titles[kind])return;
     let finished=false,attempt=0,points=0,aim=.5;
     function award(score,prize){
