@@ -154,6 +154,8 @@
       const utterance = new SpeechSynthesisUtterance(text);
       if(localVoice)utterance.voice=localVoice;
       utterance.lang='en-US';
+      const delivery={mara:[.94,1.05],rowan:[.86,.80],nora:[1.11,1.18],avery:[1,.97],lena:[.96,1.03]}[id];
+      if(delivery)[utterance.rate,utterance.pitch]=delivery;
       utterance.volume = .78;
       this.utterance = utterance;
       utterance.onend = () => { if (this.utterance===utterance) this.utterance = null; };
