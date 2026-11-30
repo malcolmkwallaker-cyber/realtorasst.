@@ -899,6 +899,7 @@
         }
         if(this.day.index%21===4)this.state.ledger.push({kind:'walk-in',label:'Mystery walk-in',name:'A. Pine',spy:true,arrives:this.day.index*DAY+9*60,amount:0,day:this.day.index*DAY});
         if(this.day.index%30===12)this.state.ledger.push({kind:'disputed-review',label:'Disputed review from Split Pine',amount:0,day:this.day.index*DAY});
+        if(this.day.index%30===21)this.state.ledger.push({kind:'big-listing',label:'Northland showcase listing contest',round:1,amount:0,day:this.day.index*DAY});
         if(this.day.index%30===15 && !this.state.ledger.some(l=>l.kind==='rival-recruit' && l.signed)){
           const candidate=ND.splitPine[(1+Math.floor(this.day.index/30))%3];
           this.state.ledger.push({kind:'rival-recruit',label:'Confidential recruiting inquiry · '+candidate.name,agent:candidate.id,amount:0,day:this.day.index*DAY});

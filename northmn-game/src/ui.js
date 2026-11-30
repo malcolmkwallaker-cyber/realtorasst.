@@ -426,6 +426,8 @@
           html+='<p class="day-brief">Broker challenge · Quarter '+(quarter.quarter+1)+'<br>'+money(quarter.volume)+' of '+money(quarter.target)+' sold. '+(quarter.end-career.day.index)+' days remain.</p>';
           const apology=state.ledger.find(l=>l.kind==='rival-apology' && !l.heard);
           if(apology)actions.push(button('Answer Alex Reed',()=>this.rivalApology(apology)));
+          const showcase=state.ledger.find(l=>l.kind==='big-listing' && !l.result);
+          if(showcase)actions.push(button('Pitch for the Northland showcase listing',()=>this.showcasePitch(showcase)));
           const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
           if(radio)actions.push(button('Join local radio interview',()=>this.radioShow(radio)));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
@@ -1730,6 +1732,12 @@
     rivalApology(call){
       const g=this.game;
       this.dialog('Alex Reed · Split Pine',['“I pushed hard at that showing. You did the work and your client saw it. Congratulations. I owed you that call.”'],[button('Invite Alex for coffee',()=>{call.heard=true;call.friendly=true;g.changed('Alex accepted your coffee invitation.');this.phone('inbox');}),button('Thank Alex and keep it professional',()=>{call.heard=true;call.friendly=false;g.changed('Alex appreciated the conversation.');this.phone('inbox');})]);
+    }
+
+    showcasePitch(event){
+      const g=this.game,c=g.career;
+      const decide=won=>{if(event.result)return;event.result=won?'won':'lost';g.changed(won?'North Desk won the listing.':'Split Pine won the listing.');this.phone('inbox');};
+      this.dialog('Northland showcase listing',['A seller with a prominent local property invited both offices. They want an evidence-based listing plan.'],[button('Explain local comparable sales',()=>decide(true)),button('Promise the highest price',()=>decide(false))]);
     }
 
     teamTalk(){
