@@ -1609,6 +1609,7 @@
           try{localStorage.setItem('north-desk-simple-scenery',g.renderer.simpleScenery?'1':'0');}catch{}
           g.world.refreshQuality(g.player.x,g.player.z);g.frameDirty=true;this.graphics();
         }),
+        button('Turn with '+(g.comfort.turnInput==='mouse'?'mouse only':'mouse and keys'),()=>{g.comfort.turnInput=g.comfort.turnInput==='mouse'?'both':'mouse';try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.graphics();}),
         button('Trackpad sensitivity preset',()=>{g.comfort.sensitivity=7;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.graphics();}),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
