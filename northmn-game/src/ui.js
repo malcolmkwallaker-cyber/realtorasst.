@@ -45,6 +45,10 @@
       this.mapPose = null;
       try{const v=JSON.parse(localStorage.getItem('north-desk-map-view'));if(v && [v.x,v.z,v.zoom].every(Number.isFinite) && v.zoom>0)this.mapPose=v;}catch{}
       byId('close-window').onclick = () => this.close();
+      byId('context-help').onclick=()=>{
+        const panel=this.panel,title=byId('window-title').textContent,help={phone:'Use the tabs to open clients, staff or transactions. P closes the phone.',map:'Select a pin, then choose directions, manual drive or fast travel.',controls:'Select an action to change its key binding.',celebrate:'Review your payout and promotion, then choose your next activity.'};
+        this.notice(help[panel]||(/offer|counter/i.test(title)?'Check the approval ceiling, predicted trust and remaining rounds before you submit.':'Use Tab to move between available actions and Enter to choose. Escape goes back.'),8500);
+      };
       this.overlay.addEventListener('click', (event) => {
         if(event.target.closest('button') && this.game.sound?.enabled)this.game.sound.progress('reach');
         if (event.target === this.overlay) this.close();
