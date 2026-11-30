@@ -846,3 +846,6 @@ body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud,body.photo-v
 .performance-chart ol { max-height:10rem; overflow:auto; }
 
 .yard-evidence { display:block; max-width:100%; max-height:24vh; margin:0 auto .75rem; }
+
+#graphics-fallback { position:absolute; z-index:9; top:4rem; left:50%; transform:translateX(-50%); width:max-content; max-width:92%; padding:.6rem .8rem; color:white; background:#20372e; border-radius:.4rem; }
+#graphics-fallback button { margin:.2rem; }

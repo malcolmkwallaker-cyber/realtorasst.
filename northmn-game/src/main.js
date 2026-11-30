@@ -421,33 +421,29 @@
         }
         this.frameDirty = true;
       }
+      if(mode!=='low')byId('graphics-fallback')?.remove();
       this.graphicsLabel();
     }
 
     measureGraphics(timestamp,draw,playing) {
-      if (!playing || !this.renderer.adaptiveGraphics || this.renderer.low || this.graphicsAdjusted) {
+      if(!playing || !this.renderer.adaptiveGraphics || this.renderer.low){
         this.graphicsSample=null;
         return;
       }
-      if (!draw) return;
-      const sample=this.graphicsSample;
-      if (!sample || timestamp-sample.last>5000) {
-        this.graphicsSample={start:timestamp+4000,last:timestamp,frames:0,slow:0};
+      if(!draw)return;
+      let sample=this.graphicsSample;
+      if(!sample || timestamp-sample.last>2000){
+        this.graphicsSample={start:timestamp,last:timestamp,frames:0,slowMs:0};
         return;
       }
-      sample.last=timestamp;
-      if (timestamp<sample.start) return;
-      sample.frames++;
+      sample.last=timestamp;sample.frames++;
       const elapsed=timestamp-sample.start;
-      if (elapsed<5000) return;
-      const fps=sample.frames*1000/elapsed;
-      sample.slow=fps<24 ? sample.slow+1 : 0;
-      sample.start=timestamp;
-      sample.frames=0;
-      if (sample.slow<2) return;
-      const next=this.renderer.quality==='high'?'medium':'low';this.graphicsAdjusted=next==='low';
-      this.setGraphics(next,true);
-      this.ui.notice('Switched to '+this.renderer.qualityLabel+' graphics to keep the game moving. You can change this in Graphics.');
+      if(elapsed<1000)return;
+      sample.slowMs=sample.frames*1000/elapsed<20?sample.slowMs+elapsed:0;
+      sample.frames=0;sample.start=timestamp;
+      if(sample.slowMs<10000)return;
+      this.setGraphics('low',true);
+      this.ui.graphicsFallback();
     }
 
     setLighting(mode) {
@@ -2676,7 +2672,7 @@
       this.tickHold(timestamp);
       const active=this.playing();
       if (!active) this.clockWasActive=false;
-      this.measureGraphics(timestamp,draw,active && !this.world.pending.length);
+      this.measureGraphics(timestamp,draw,active && document.hasFocus());
       if (this.tag) {
         if (!this.ui.panel) this.tag.tick(dt,this.keys);
         if (draw) this.tag.draw();

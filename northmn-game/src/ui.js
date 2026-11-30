@@ -184,6 +184,16 @@
       }
     }
 
+    graphicsFallback() {
+      byId('graphics-fallback')?.remove();
+      const banner=document.createElement('aside'),back=document.createElement('button'),dismiss=document.createElement('button');
+      banner.id='graphics-fallback';banner.setAttribute('role','status');
+      banner.append('Switched to Low after 10 seconds below 20 FPS. ');
+      back.textContent='Return to High';back.onclick=()=>this.game.setGraphics('high');
+      dismiss.textContent='Keep Low';dismiss.onclick=()=>banner.remove();
+      banner.append(back,dismiss);byId('game').append(banner);
+    }
+
     notice(message, duration = 3900) {
       const toast = byId('toast');
       this.noticeText = message;
