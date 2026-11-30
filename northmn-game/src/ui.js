@@ -1736,7 +1736,9 @@
     }
 
     showcaseLoss(event){
-      this.dialog('Split Pine wins the showcase',['The seller signs with Alex Reed. Across the room the Split Pine team raises a SOLD sign for their announcement photo.'],[button('Return to the office',()=>this.phone('inbox'))]);
+      const missed=Math.max(0,(event.answers||[]).findIndex(a=>!a));
+      const lesson=['Show one comparable sale and explain the adjustment. A high promise alone gives the seller no pricing evidence.','Explain how the home will be prepared and disclose the condition honestly.','Set dates, a marketing plan and a follow-up time the seller can hold you to.'][missed];
+      this.dialog('Split Pine wins the showcase',['The seller signs with Alex Reed. Across the room the Split Pine team raises a SOLD sign for their announcement photo.',this.game.career.role('liz')+' says: '+lesson],[button('Return to the office',()=>this.phone('inbox'))]);
     }
 
     showcasePitch(event){
