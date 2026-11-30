@@ -710,8 +710,12 @@
       const spot=this.pendingScenicPhoto;this.pendingScenicPhoto=null;
       const image=document.createElement('canvas');image.width=240;image.height=144;
       const context=image.getContext('2d');context.drawImage(this.canvas,0,0,image.width,image.height);
+      const miniature=document.createElement('canvas');miniature.width=20;miniature.height=12;
+      const sampler=miniature.getContext('2d');sampler.drawImage(image,0,0,20,12);
+      const pixels=sampler.getImageData(0,0,20,12).data,palette=[];
+      for(let i=0;i<pixels.length;i+=4)palette.push((pixels[i]<<16)+(pixels[i+1]<<8)+pixels[i+2]);
       const s=this.career.state;
-      s.ledger.push({kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:25,amount:0,day:s.minute});
+      s.ledger.push({palette,kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:25,amount:0,day:s.minute});
       this.sound.progress('observation');this.changed(spot.name+' · +25 local followers');
     }
 
