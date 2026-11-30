@@ -696,6 +696,7 @@
         extra = covered+'<p>Your advisor expects the seller to consider keeping about '+money(band)+'–'+money(band+5000)+' after seller-paid costs. The lower end leaves more money with your buyer. At the top of the estimate you may give away value and lose trust, even if the seller says yes. The seller can counter or walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your inspection contingency stays in place. You have three rounds. Buying near the seller’s bottom line can earn up to 6 trust. Paying too much can cost up to 15 trust. A very low bid can end negotiations.</p>'+
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
+          '<label>Proposed term<select name="term"><option>Standard terms</option><option>Personal letter</option><option>Proof of funds</option><option>Quick close</option></select></label>'+
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
           '<option value="3000">$3,000</option></select></label>'+
           '<p class="form-error" role="status" hidden></p><div class="actions"><button class="primary" type="submit">Submit offer</button></div></form>';
@@ -772,6 +773,7 @@
       event.preventDefault();
       const data = new FormData(form);
       const g = this.game;
+      g.career.record.offerTerm=data.get('term');
       const result = g.career.offer(Number(data.get('price')),Number(data.get('credit')));
       if (result.result === 'invalid') {
         const error = form.querySelector('.form-error');

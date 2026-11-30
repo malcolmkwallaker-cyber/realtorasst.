@@ -937,6 +937,12 @@
       return personalities[(files.indexOf(this.file)+(this.state.deals[this.file.id]?.gen||0))%personalities.length];
     }
 
+    sellerMove() {
+      const style=this.sellerStyle,terms=this.record.offerTerm;
+      return {Firm:.28,Flexible:.55,Sentimental:terms==='Personal letter'?.53:.31,
+        Investor:terms==='Proof of funds'?.55:.32,Relocating:terms==='Quick close'?.58:.33}[style];
+    }
+
     reserve() {
       return this.file.reserve+(this.event.id==='bidding'?1250:0);
     }
@@ -973,7 +979,7 @@
       const floor=reserve+[1500,0,0][round-1];
       const prior=r.log.filter(line=>line.by==='you').at(-2);
       const concession=prior?Math.max(0,net-(prior.amount-(prior.credit||0))):0;
-      const move=Math.max((ask-net)*(round>=3?.5:.35),concession*.65);
+      const move=Math.max((ask-net)*(round>=3?Math.max(.50,this.sellerMove()):this.sellerMove()),concession*.65);
       const next=lowball?ask:Math.max(floor,ask-move);
       const counter=Math.min(f.limit,Math.round(next/250)*250);
       if (counter<=net) return { result:'accepted',...this.contract(price,credit) };
