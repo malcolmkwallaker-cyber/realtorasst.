@@ -2111,7 +2111,7 @@
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
         Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
-        '<button type="button" class="small" id="assist-gps">Fast Travel</button></div>'+
+        '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · $6</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
       const record=g.career.state.files[selected.id];
