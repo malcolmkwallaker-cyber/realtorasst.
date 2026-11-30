@@ -1324,6 +1324,7 @@
       const draftCredit=r.credit+(g.career.totalClosed%3===2 && !r.draftCorrected?250:0);
       this.show('Settlement statement','dialog','<p>Contract price '+money(r.price)+'. The signed paperwork shows '+
         money(r.credit)+' in total seller credits. Compare each line with the signed paperwork.</p>'+
+        '<p>Financing contingency · '+(r.financing==='waive'?'Waived by buyer':'Retained')+'. Inspection contingency · Satisfied.</p>'+
         '<form id="closing-statement" class="offer-form"><label><input type="checkbox" required> Contract price '+money(r.price)+'</label>'+
         '<label><input type="checkbox" required> Seller credits '+money(draftCredit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</label>'+
         '<label><input type="checkbox" required> Net before other fees '+money(r.price-r.credit)+'</label>'+
