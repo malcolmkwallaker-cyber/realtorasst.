@@ -385,7 +385,7 @@
       this.frameDirty = true;
     }
 
-    startTag(snow=false) {
+    startTag(snow=false,slalom=false,difficulty='Easy') {
       if (!this.started || this.transit || this.tag) return;
       this.save();
       this.ui.close(false);
@@ -400,7 +400,7 @@
       byId('tag-fire').lastChild.textContent=snow?' Jump':' Fire';
       byId('tag-score').textContent=snow?'0 / 4 landings':'0 / 5 tagged';
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !this.comfort.steady)this.canvas.animate([{filter:'saturate(.75)'},{filter:'saturate(1.12)'},{filter:'none'}],{duration:440});
-      this.tag = snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
+      this.tag = slalom?new ND.SnowSlalom(this.renderer,this.sound,difficulty):snow?new ND.SnowCourse(this.renderer,this.sound,ND.agents[this.player.agent]):new ND.LaserTag(this.renderer,this.sound);
       this.frameDirty = true;
       byId('toast').hidden = true;
       byId('rain').hidden = true;
@@ -412,7 +412,7 @@
 
     endTag(showResult) {
       if (!this.tag) return;
-      const { tagged, rivals, snow, hops } = this.tag;
+      const { tagged, rivals, snow, hops,slalom,passed,difficulty } = this.tag;
       this.tag.dispose();
       this.tag = null;
       const office=this.world.features.office;
@@ -425,7 +425,12 @@
       this.canvas.setAttribute('aria-label','North Desk 3D world');
       this.canvas.focus({preventScroll:true});
       this.updateHUD(true);
-      if (showResult && snow)this.ui.courseResult(hops);
+      if(showResult && slalom){
+        const prize=passed===6?25:0,c=this.career;
+        if(passed)c.roadCoins(passed,'Snow slalom gates');
+        if(prize){c.state.cash+=prize;c.state.ledger.push({kind:'slalom',label:'Snow slalom · '+difficulty,item:passed,amount:prize,day:c.state.minute});}
+        this.changed();this.ui.dialog('Snow slalom result',[passed+' of 6 gates · '+passed+' road coins · '+money(prize)+' prize.'],[button('Race again',()=>this.startTag(true,true,difficulty),true),button('Back to work',()=>this.ui.close())]);
+      }else if (showResult && snow)this.ui.courseResult(hops);
       else if (showResult)this.ui.tagResult(tagged,rivals.length);
     }
 
