@@ -1157,8 +1157,8 @@
       const r = this.record;
       if (r.stage!=='sign') return false;
       if (r.closingReviewed) return true;
+      if(credit!==r.credit){this.addTime(5);this.trust(-1,'A settlement credit mismatch needed correction.');return false;}
       this.addTime(6);
-      if (credit!==r.credit) return false;
       r.closingReviewed = true;
       return true;
     }

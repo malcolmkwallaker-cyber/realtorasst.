@@ -1252,22 +1252,27 @@
       const g = this.game;
       const r = g.career.record;
       const actions = [button('Back to closing table',() => this.closingTable(speaker))];
+      const draftCredit=r.credit+(g.career.totalClosed%3===2 && !r.draftCorrected?250:0);
       this.show('Settlement statement','dialog','<p>Contract price '+money(r.price)+'. The signed paperwork shows '+
         money(r.credit)+' in total seller credits. Compare each line with the signed paperwork.</p>'+
         '<form id="closing-statement" class="offer-form"><label><input type="checkbox" required> Contract price '+money(r.price)+'</label>'+
-        '<label><input type="checkbox" required> Seller credits '+money(r.credit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</label>'+
+        '<label><input type="checkbox" required> Seller credits '+money(draftCredit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</label>'+
         '<label><input type="checkbox" required> Net before other fees '+money(r.price-r.credit)+'</label>'+
         '<p class="form-error" role="status" hidden></p><div class="actions"><button type="submit" class="primary">Verify statement</button></div></form>'+
         this.actions(actions));
       this.listen(actions);
       const form = this.content.querySelector('#closing-statement');
       const progress=document.createElement('p');progress.setAttribute('role','status');form.prepend(progress);
+      if(draftCredit!==r.credit){
+        const fix=document.createElement('button');fix.type='button';fix.textContent='Correct draft from signed addendum';
+        fix.onclick=()=>{r.draftCorrected=true;g.changed('Draft corrected from the signed addendum.');this.closingStatement(speaker);};form.prepend(fix);
+      }
       const checks=[...form.querySelectorAll('input[type=checkbox]')];
       const count=()=>{progress.textContent='Verified '+checks.filter(box=>box.checked).length+' of '+checks.length+' settlement lines';};
       form.addEventListener('change',count);count();
       form.onsubmit = (event) => {
         event.preventDefault();
-        const checksOut = g.career.reviewClosing(r.credit);
+        const checksOut = g.career.reviewClosing(draftCredit);
         g.changed(checksOut ? 'Settlement statement verified.' : '');
         if (checksOut) this.closingTable(speaker);
         else {
