@@ -1448,6 +1448,9 @@
       }
       p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
+        const last=route.path[route.path.length-1];
+        if(last && this.canWalk(last.x,last.z)){p.x=last.x;p.z=last.z;}
+        p.walking=false;p.running=false;p.walkVelocity=0;
         this.autoTour=null;
         if(route.trip){
           const c=this.career,s=c.state,key=c.visitorKey()+':'+route.trip;
