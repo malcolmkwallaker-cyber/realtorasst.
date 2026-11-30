@@ -49,7 +49,7 @@
         progress+=dt*velocity*.55;const gate=Math.floor(progress),next=gates[gate%gates.length];
         if(gate>lastGate){if(Math.abs(aim-gates[lastGate%gates.length])>.17)misses++;lastGate=gate;}
         if(progress>=6){award(Math.max(0,6-misses),Math.max(0,6-misses));return;}
-        ctx.fillStyle='#506069';ctx.fillRect(20,0,440,230);ctx.fillStyle='#e1be69';ctx.fillRect(next*480-46,(progress%1)*210,92,6);
+        ctx.fillStyle='#506069';ctx.fillRect(20,0,440,230);ctx.strokeStyle='#ccd1c1';ctx.setLineDash([9,14]);ctx.lineDashOffset=-(progress*90)%23;ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(240,230);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#e1be69';ctx.fillRect(next*480-46,(progress%1)*210,92,6);
         ctx.fillStyle='#87b9ae';ctx.fillRect(aim*480-10,185,20,32);status.textContent='Gate '+(gate+1)+'/6 · '+Math.round(velocity*60)+' MPH · '+misses+' missed';
       }else{
         ctx.fillStyle='#6c5548';ctx.fillRect(0,167,480,14);
