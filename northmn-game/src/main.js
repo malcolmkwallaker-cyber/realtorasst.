@@ -1831,9 +1831,9 @@
       if (career.state.cash < 12) { this.ui.notice('A local ride costs $12.'); return; }
       const route = this.geo.route(this.player,gps.target);
       if (!route) { this.ui.notice('No pickup route found.'); return; }
-      const minutes = career.driveMinutes(route.meters*ND.MILES);
+      const minutes = career.rideMinutes(route.meters*ND.MILES);
       this.travelTo(gps.target,route.end,{
-        mode:'LOCAL RIDE', detail:'$12 · Your vehicle stays parked', duration:1700, passenger:true,
+        mode:'LOCAL RIDE', detail:'$12 · '+minutes+' min including pickup · Your vehicle stays parked', duration:1700, passenger:true,
         advance:() => {
           career.state.cash -= 12;
           career.state.ledger.push({kind:'local-ride',label:'Ride to '+gps.target.label,amount:-12,day:career.state.minute});

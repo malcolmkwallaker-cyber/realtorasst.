@@ -1193,6 +1193,8 @@
       if(assisted){const minutes=this.driveMinutes(miles);this.logTravelTime(minutes);this.addTime(minutes);}
     }
 
+    rideMinutes(miles) { return Math.ceil(this.driveMinutes(miles)*1.15)+8; }
+
     driveMinutes(miles) {
       return Math.max(3,miles*1.37*(this.perk.driveTime??1));
     }
