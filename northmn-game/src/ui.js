@@ -759,6 +759,7 @@
         actions.push(button('Call '+career.role(f.advisor),() => this.person(f.advisor,true,true)));
       }
       const details = [[ 'List price', money(seller?(r.ask||f.list):f.list) ],['Comparable sales',money(f.low)+'–'+money(f.high)]];
+      if(['offer','counter'].includes(r.stage) && Number.isFinite(r.decisionAt))details.push(['Seller decision deadline',time(r.decisionAt,true)]);
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       const html = '<div class="message"><span class="contact">'+escape(f.contact)+'</span><h3>'+escape(site.name)+

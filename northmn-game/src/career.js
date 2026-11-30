@@ -426,6 +426,13 @@
       const s = this.state;
       for (const file of files) {
         const r = s.files[file.id];
+        if(['offer','counter'].includes(r.stage)){
+          if(!Number.isFinite(r.decisionAt))r.decisionAt=(Math.floor(s.minute/DAY)+2)*DAY+17*60;
+          if(s.minute>r.decisionAt){
+            r.stage='lost';r.outcome='The seller decision deadline passed.';r.nextAt=this.nextWorkday;
+            this.day.lost++;this.trust(-4,r.outcome,r);
+          }
+        }
         if (r.stage==='market' && s.minute>=r.offerAt) {
           r.stage='counter';
           this.marketOffers.push(file);
@@ -956,6 +963,7 @@
       r.attempt++;
       this.day.offers++;
       this.addTime(18);
+      if(r.stage==='lost')return {result:'walked',reason:r.outcome,lost:4};
       const reserve=this.reserve();
       const net=price-credit;
       r.log ||= [];
