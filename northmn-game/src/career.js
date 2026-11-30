@@ -484,7 +484,7 @@
         const r=this.state.files[file.id];
         if(!Number.isFinite(r.price)||!['inspection','title','sign'].includes(r.stage))return [];
         const p=this.payout(r.price,r.trust,file,r);
-        return [{client:file.client,amount:p.commission+p.bonus,date:r.closeAt}];
+        return [{client:file.client,amount:p.spendable,date:r.closeAt}];
       });
     }
 
@@ -1301,8 +1301,10 @@
     payout(price=this.record.price, trust=this.record.trust, file=this.file, record=this.record) {
       const earningBase=file.side==='seller'?price:Math.min(price,file.reserve);
       const gross=Math.max(0,earningBase)*file.fee;
-      return { commission:Math.round(gross*.70*(record.backupActivated?1.10:1)),
-        bonus:Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0)) };
+      const commission=Math.round(gross*.70*(record.backupActivated?1.10:1));
+      const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0));
+      const withheld=Math.round(commission*.20);
+      return {commission,bonus,withheld,spendable:commission+bonus-withheld};
     }
 
     close() {
@@ -1310,12 +1312,12 @@
       if (r.stage!=='sign' || !r.closingReviewed || !Number.isFinite(r.closeAt) || this.state.minute<r.closeAt) return null;
       const beforeRank=this.rankIndex;
       this.addTime(45);
-      const { commission,bonus } = this.payout();
-      const earned = commission+bonus;
+      const { commission,bonus,withheld,spendable:earned } = this.payout();
       const cashBefore = this.state.cash;
       this.state.cash += earned;
       this.state.ledger.push({ label:this.file.client+' closing',amount:commission,day:this.state.minute });
       if (bonus) this.state.ledger.push({ label:this.file.client+' trust bonus',amount:bonus,day:this.state.minute });
+      if(withheld)this.state.ledger.push({kind:'tax-hold',label:'Quarterly tax reserve · '+this.file.client,amount:-withheld,day:this.state.minute});
       this.day.closings++;
       r.stage = 'closed';
       r.nextAt = this.nextWorkday+4*DAY;
@@ -1327,7 +1329,7 @@
       const referralEarned=ND.rng(this.state.seed ^ Math.imul(this.totalClosed,0x9e3779b1))()<referralOdds;
       if(referralEarned)this.state.ledger.push({kind:'client-referral',label:'New referral from '+f.client,source:f.id,from:f.client,amount:0,day:this.state.minute});
       return { id:f.id,client:f.client,side:f.side,photo:f.photo,price:r.price,list:f.list,credit:r.credit,commission,bonus,
-        earned,referralOdds,referralEarned,trust:r.trust,cashBefore,cashAfter:this.state.cash,totalClosed:this.state.totalClosed,
+        earned,withheld,referralOdds,referralEarned,trust:r.trust,cashBefore,cashAfter:this.state.cash,totalClosed:this.state.totalClosed,
         volume:this.state.volume,nextAt:r.nextAt,promotions:careerRanks.slice(beforeRank+1,this.rankIndex+1) };
     }
 

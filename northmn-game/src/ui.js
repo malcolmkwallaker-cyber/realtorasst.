@@ -853,9 +853,9 @@
         actions.push(navigate('office','Route to office'));
       }
       if (r.stage === 'sign') {
-        const { commission,bonus } = career.payout();
+        const { spendable,bonus } = career.payout();
         extra = '<p>Title and lender review are complete. Closing is at the North Desk '+time(r.closeAt,true)+'.</p>'+
-          '<p class="detail">Projected payout '+money(commission+bonus)+(bonus?' including a '+money(bonus)+' client-trust bonus.':'.')+'</p>';
+          '<p class="detail">Projected payout '+money(spendable)+(bonus?' including a '+money(bonus)+' client-trust bonus.':'.')+'</p>';
         actions.push(navigate('office','Route to closing'),navigate(f.id,f.id==='cabin'?'Close by the cabin fireplace':'Close at the property kitchen'));
       }
       if (r.stage === 'closed') extra = '<p>'+money(r.price)+' closed · '+money(r.credit)+' seller credit.</p>'+
@@ -883,7 +883,7 @@
       if(['offer','counter','market'].includes(r.stage))details.push(['Agent commission',(f.fee*.70*100).toFixed(3).replace(/0+$/,'')+'% before any trust bonus'],['File agreement',(f.fee*100).toFixed(2)+'% brokerage fee × 70% agent share. Each listing has its own negotiated fee.']);
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       if(!['lost','closed'].includes(r.stage)){
-        const estimate=career.payout(r.price||r.counter||f.list);details.push(['Projected payout',money(estimate.commission+estimate.bonus)+' at current trust']);
+        const estimate=career.payout(r.price||r.counter||f.list);details.push(['Projected payout',money(estimate.spendable)+' after withholding at current trust']);
       }
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       if(r.backupActivated)details.push(['Backup offer','Activated · 10% rescue commission bonus']);
@@ -1049,7 +1049,7 @@
       const rate=s.trust>=90?10:s.trust>=80?6:s.trust>=70?3:0;
       const stats = [['Trust bonus formula',rate+'% of gross brokerage fee at '+s.trust+' trust. Agent commission is 70% of gross.'],['Client referral',(s.referralEarned?'Received':'No referral this time')+' · '+Math.round(s.referralOdds*100)+'% chance'],['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
-        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Cash after payout',money(s.cashAfter)]];
+        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Reserved for quarterly taxes',money(s.withheld||0)+' · 20% of agent commission'],['Cash after payout',money(s.cashAfter)]];
       const next=ND.careerRanks[g.career.rankIndex+1];
       if(next)stats.push(['Next · '+next.title,Math.max(0,next.closings-s.totalClosed)+' more closings and '+money(Math.max(0,next.volume-s.volume))+' more volume · '+next.unlock]);
       const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
@@ -1093,7 +1093,7 @@
       page.style.backgroundImage='linear-gradient('+(localSun<0?100:260)+'deg,#fff9e599,transparent 65%)';
       const feeShare=s.earned?Math.round(100*s.commission/s.earned):0;
       page.innerHTML='<small>COMPLETED TRANSACTION</small><h3>'+escape(site.name)+'</h3><p>'+escape(site.road.segment.name+' · '+site.town)+'</p>'+
-        '<div class="fee-strip" style="--commission:'+feeShare+'%"></div><dl><dt>Commission</dt><dd>'+money(s.commission)+'</dd><dt>Trust bonus</dt><dd>'+money(s.bonus||0)+'</dd><dt>Payout</dt><dd>'+money(s.earned)+'</dd></dl>'+
+        '<div class="fee-strip" style="--commission:'+feeShare+'%"></div><dl><dt>Commission</dt><dd>'+money(s.commission)+'</dd><dt>Trust bonus</dt><dd>'+money(s.bonus||0)+'</dd><dt>Tax reserve</dt><dd>−'+money(s.withheld||0)+'</dd><dt>Spendable payout</dt><dd>'+money(s.earned)+'</dd></dl>'+
         '<p class="signature">'+escape(s.client)+'</p><p class="signature">'+escape(ND.agents[g.player.agent].name)+'</p>';
       this.content.querySelector('.cash-tick').after(page);
       const completed=ND.files.filter(f=>g.career.state.files[f.id]?.stage==='closed');
@@ -1384,7 +1384,7 @@
       const client = c.file.client;
       const ready = c.state.minute>=r.closeAt;
       const estimate=c.payout();
-      const copies = ['Closing appointment '+time(r.closeAt,true)+'.','Commission '+money(estimate.commission)+' + trust bonus '+money(estimate.bonus)+' = '+money(estimate.commission+estimate.bonus)+' payable on signing.'];
+      const copies = ['Closing appointment '+time(r.closeAt,true)+'.','Commission '+money(estimate.commission)+' + trust bonus '+money(estimate.bonus)+' − '+money(estimate.withheld)+' tax reserve = '+money(estimate.spendable)+' payable on signing.'];
       const actions = [];
       if (!r.closingReviewed) {
         copies.push('Check the final statement against the signed contract and inspection addendum.');
