@@ -262,6 +262,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='mayor-morgan' && !c.state.ledger.some(l=>l.kind==='city-key'))actions.push(button('Receive the key to the city',()=>{c.state.ledger.push({kind:'city-key',label:'Key to the city · ten closings',amount:0,day:c.state.minute});g.changed('Morgan presents the civic key.');this.close();}));
       if(person.id==='community-ren')actions.push(button('Attend the town event',()=>this.townEvent(person)));
       if(person.id==='reporter-jo'){
         const deal=c.state.ledger.findLast(l=>l.kind==='moving-day' && l.price>=500000 && !l.interviewed);
