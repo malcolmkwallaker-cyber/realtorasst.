@@ -1777,7 +1777,13 @@
         if (distance>.001) {
           const x=visitor.x+dx*step/distance,z=visitor.z+dz*step/distance;
           const nextGap=Math.hypot(player.x-x,player.z-z);
-          if(nextGap<2.12 && nextGap<gap)return;
+          if(nextGap<2.12 && nextGap<gap){
+            if(stage==='inspection' && career.record.inspectionWalk){
+              const clear=this.standingSpot(visitor,[player],.8,p=>this.clearPath(visitor,p,.24) && Math.hypot(p.x-player.x,p.z-player.z)>gap);
+              if(clear){visitor.yieldTo=clear;visitor.station=null;visitor.route=[];}
+            }
+            return;
+          }
           visitor.x=x;visitor.z=z;
           const aim=Math.atan2(dx,-dz),turn=Math.atan2(Math.sin(aim-visitor.yaw),Math.cos(aim-visitor.yaw));
           visitor.yaw+=turn*(1-Math.exp(-dt*(indoor?11:7)));
