@@ -1304,7 +1304,7 @@
       const log = (flag) => {
         const result = g.career.observe(note[0],flag);
         if (!result) return;
-        g.sound.progress('observation');
+        g.sound.progress(flag?'flag':'observation');
         if(!g.reducedMotion && !g.comfort.quietRewards)byId('tour-progress').animate([{backgroundColor:'#387849'},{backgroundColor:'#19362d'}],{duration:650});
         this.close();
         if(g.practice && g.career.record.stage==='offer'){

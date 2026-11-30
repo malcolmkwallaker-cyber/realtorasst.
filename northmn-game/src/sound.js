@@ -204,7 +204,7 @@
     progress(kind) {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
-      const notes = kind==='observation'?[523,698]:kind==='reach'?[554]:kind==='booking' ? [523,659,784] : [392,587];
+      const notes = kind==='flag'?[659,523,784]:kind==='observation'?[523,698]:kind==='reach'?[554]:kind==='booking' ? [523,659,784] : [392,587];
       for (const [index,freq] of notes.entries()) {
         const start = ctx.currentTime + index*.067;
         const tone = ctx.createOscillator();
