@@ -918,7 +918,7 @@
         const prev=history[i-1],delta=prev?entry.amount-prev.amount:0;
         const change=prev?(delta?(delta>0?'↑ +':'↓ −')+money(Math.abs(delta)):'Price held'):'Opening terms';
         return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
-          '</strong><small class="'+(prev && !delta?'unchanged':'')+'">'+change+'</small><small class="'+(prev && (entry.credit||0)===(prev.credit||0)?'unchanged':'')+'">Seller costs '+money(entry.credit||0)+(prev && (entry.credit||0)!==(prev.credit||0)?' (was '+money(prev.credit||0)+')':'')+'</small></li>';
+          '</strong><small class="'+(prev && !delta?'unchanged':'')+'">'+change+'</small><small class="'+(prev && (entry.credit||0)===(prev.credit||0)?'unchanged':'')+'">Trust '+(entry.trustDelta>0?'+':'')+(entry.trustDelta||0)+' · Seller costs '+money(entry.credit||0)+(prev && (entry.credit||0)!==(prev.credit||0)?' (was '+money(prev.credit||0)+')':'')+'</small></li>';
       }).join('')+'</ol>';
     }
 

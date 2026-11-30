@@ -1083,6 +1083,7 @@
       r.inspectAt = this.nextWorkday+2*60;
       const points = this.offerTrust(price,credit);
       const delta = this.trust(points,points>0?'The agreed price worked in your client’s favor.':'The negotiated price left value on the table.');
+      if(r.log?.length)r.log.at(-1).trustDelta=delta;
       r.dealScore = { delta };
       return { delta };
     }
