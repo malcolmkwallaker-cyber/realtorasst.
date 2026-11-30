@@ -1121,6 +1121,7 @@
       r.credit = credit;
       r.stage = 'inspection';
       r.inspectAt = this.nextWorkday+2*60;
+      if(f.side!=='seller')r.remorseAt=this.nextWorkday;
       const points = this.offerTrust(price,credit);
       const delta = this.trust(points,points>0?'The agreed price worked in your client’s favor.':'The negotiated price left value on the table.');
       if(r.log?.length)r.log.at(-1).trustDelta=delta;
