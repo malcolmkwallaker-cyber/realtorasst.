@@ -1941,7 +1941,8 @@
       byId('run-status').style.setProperty('--endurance',(this.stamina??100)+'%');
       byId('foot-speed').textContent=p.running?Math.round((p.walkVelocity||0)*milesPerHour)+' MPH ·':'';
       byId('speedometer').hidden = !this.driving;
-      byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
+      byId('speed').textContent = (this.car.speed<-.15?'R ':'')+Math.round(Math.abs(this.car.speed)*milesPerHour);
+      byId('speedometer').setAttribute('aria-label',Math.round(Math.abs(this.car.speed)*milesPerHour)+' miles per hour'+(this.car.speed<-.15?', reversing':''));
       const gauge=byId('speedometer').querySelector('.tank-gauge');
       gauge.style.setProperty('--tank',Math.max(0,Math.min(100,c.state.tank))+'%');
       gauge.classList.toggle('reserve',c.state.tank<=20);
