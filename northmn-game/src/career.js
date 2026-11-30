@@ -1164,6 +1164,12 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    get tvPoll(){
+      const spot=this.state.ledger.find(l=>l.kind==='tv-spot' && l.poll);if(!spot)return null;
+      const age=ND.clamp(this.day.index-spot.poll.start+1,1,7),home=spot.poll.homeBase*age+(spot.poll.vote==='home'?1:0),away=spot.poll.rivalBase*age+(spot.poll.vote==='away'?1:0);
+      return {spot,home,away,closed:this.day.index>=spot.poll.end};
+    }
+
     get fundraiserDay(){return this.day.index%30===5;}
 
     reviewCampaign(){

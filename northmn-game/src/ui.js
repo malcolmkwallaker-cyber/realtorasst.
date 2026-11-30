@@ -1639,7 +1639,10 @@
       const options=[['Open on Pokegama Lake','Open at the front desk'],['Follow the inspection','Tour a lake cabin'],['Hand over the keys','Introduce the full team']];
       if(shots.length<3){this.dialog('Direct scene '+(shots.length+1)+' of 3',['Choose the next ten-second shot.'],options[shots.length].map(s=>button(s,()=>this.filmSpot([...shots,s]))));return;}
       const spot={kind:'tv-spot',label:'North Desk television debut',shots,duration:30,amount:0,day:c.state.minute};
-      c.state.ledger.push(spot);g.changed();this.playSpot(spot);
+      const first=c.day.index,last=first+7;
+      const content=spot.shots.join(' ').length;
+      spot.poll={start:first,end:last,homeBase:ND.clamp(40+content%22,35,65),rivalBase:50};
+      c.state.ledger.push(spot);g.changed('Your spot and Split Pine’s “We know the Range” commercial are on air. Voting closes in seven days.');this.playSpot(spot);
     }
 
     playSpot(spot){
