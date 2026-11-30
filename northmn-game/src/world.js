@@ -1744,14 +1744,14 @@
       visitor.walking = false;
       if (!dt || visitor.yieldTo) return;
       const gap=Math.hypot(player.x-visitor.x,player.z-visitor.z);
-      if (gap<1.88 && (!visitor.retrySpace || gap<visitor.retrySpace-.20)) {
+      if (gap<2.05 && (!visitor.retrySpace || gap<visitor.retrySpace-.20)) {
         const room=this.interiorAt(visitor.x,visitor.z);
         const away=this.standingSpot(player,[...this.people,player],2,p=>
           this.interiorAt(p.x,p.z)===room && this.clearPath(visitor,p,.24) &&
           Math.abs(local(lot,p.x,p.z)[0]-lot.hallX)>.80);
         if (away){visitor.yieldTo=away;visitor.route=[];visitor.retrySpace=0;return;}
         visitor.retrySpace=gap;
-      } else if(gap>2.1) visitor.retrySpace=0;
+      } else if(gap>2.35) visitor.retrySpace=0;
       if (stage==='tour' || (stage==='inspection' && career.record.inspectionWalk && indoor)) {
         const points=this.walkPoints(lot);
         const next=stage==='tour' ? file.notes.find(n=>!career.record.notes.includes(n[0])) :
@@ -1775,7 +1775,7 @@
         if (distance>.001) {
           const x=visitor.x+dx*step/distance,z=visitor.z+dz*step/distance;
           const nextGap=Math.hypot(player.x-x,player.z-z);
-          if(nextGap<2 && nextGap<gap)return;
+          if(nextGap<2.12 && nextGap<gap)return;
           visitor.x=x;visitor.z=z;
           const aim=Math.atan2(dx,-dz),turn=Math.atan2(Math.sin(aim-visitor.yaw),Math.cos(aim-visitor.yaw));
           visitor.yaw+=turn*(1-Math.exp(-dt*(indoor?11:7)));
