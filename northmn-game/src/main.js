@@ -918,7 +918,8 @@
       const coffee = this.career.state.arcade.coffee>0 ? 1.28 : 1;
       const usable = this.career.state.tank > 0;
       const brake = key('Space') || !usable;
-      const grip = 1-(this.weather.snow?.48:this.weather.label==='Rain'?.25:0)*this.rain;
+      const surfaceGrip=paved?1:.84;
+      const grip = surfaceGrip*(1-(this.weather.snow?.48:this.weather.label==='Rain'?.25:0)*this.rain);
       const previousSpeed = car.speed;
       const launch=push>0 && previousSpeed>=0 && previousSpeed<3?1+(paved?.16:.36)*(1-previousSpeed/3):1;
       const thrust = 8.4*launch*(1-.42*Math.max(0,previousSpeed)/topSpeed);
