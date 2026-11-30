@@ -260,6 +260,7 @@
     }
 
     syncDoors() {
+      this.world.showingSite=this.career.record.stage==='booked'?this.career.file.id:null;
       this.world.hasReferralBoard=this.career.rankIndex>=1;
       this.world.boardStages=ND.files.map(file=>this.career.state.files[file.id].stage);
       for (const file of ND.files) {

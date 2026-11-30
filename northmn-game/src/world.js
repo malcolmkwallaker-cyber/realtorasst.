@@ -2085,6 +2085,11 @@
       if(parkingGuide)this.drawParkingGuide(parkingGuide,car,seconds);
       else this.parkedSince=null;
       this.drawExchange(seconds);
+      const showing=this.features[this.showingSite];
+      if(showing && Math.hypot(player.x-showing.x,player.z-showing.z)<55){
+        if(!this.entryLight){const m=new Mesh();for(const side of [-1.12,1.12])m.box(side,0,0,.035,2.18,.048,color('#a4d9ac'),M.lamp);this.entryLight=render.upload(m);}
+        const pt=toWorld(showing,0,-showing.d/2-.09);render.draw(this.entryLight,pt.x,showing.y,pt.z,showing.yaw);
+      }
       if(render.snowCover>.24)for(const lot of Object.values(this.features))if(Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2])<96 && visibleFrom(camera,lot.x,lot.z,19))this.drawWinterApproach(lot);
       for(const lot of Object.values(this.features))if(Math.hypot(lot.x-player.x,lot.z-player.z)<34){this.drawSash(lot,seconds);this.drawCabinet(lot,seconds);this.drawThermostat(lot);}
       if(this.boardStages && Math.hypot(player.x-office.x,player.z-office.z)<15){
