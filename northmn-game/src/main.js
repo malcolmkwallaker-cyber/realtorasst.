@@ -295,6 +295,7 @@
       if(this.career.file.id!=='cabin' || this.career.file.gen || !['booked','tour'].includes(this.career.record.stage))this.world.storyCast.delete('ortiz-child');
       else storyActor('ortiz-child','Alexis Ortiz','Nora and Ben’s child',{...ND.visitors.cabin,style:'small'},this.world.features.cabin,-2.5,-6.3,'Can we visit this cabin when the snow gets deep?');
       const lobby=this.world.features.office;
+      storyActor('mail-jamie','Jamie Bell','Local mail carrier',ND.agents.kaila,lobby,3,-8.6,'Mail for the North Desk. I have something for your office.');
       storyActor('office-neighbor','Pat Larsen','Pokegama Avenue neighbor',ND.agents.matt,lobby,-4.9,-8.3,'I can tell when the office is open by that green SUV. Good to see you back.');
       if(this.career.state.ledger.filter(l=>l.kind==='rival-contest' && l.won).length>=5)storyActor('leader-alex','Alex Reed','Split Pine managing broker',ND.splitPine[0],lobby,5,-1.25,'Five head-to-head wins. I respect how you handle your clients. We should work a listing together.');
       if(this.career.totalClosed>=10)storyActor('mayor-morgan','Morgan Hayes','North Desk’s fictional mayor',ND.agents.liz,lobby,.7,3.4,'Ten closings helped ten households move. The town wants to recognize you.');

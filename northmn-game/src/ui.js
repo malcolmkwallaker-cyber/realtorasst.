@@ -248,6 +248,11 @@
       this.dialog(person.name,['Welcome the visitors at the Northland community drive.'],[button('Work the welcome table · 20 min',()=>{c.state.ledger.push({kind:'town-event',week,standing:2,label:'Community welcome table',day:c.state.minute,amount:0},{kind:'client-referral',label:'Community event lead',from:person.name,source:'town-event',amount:0,day:c.state.minute});c.addTime(20);g.changed('Community event complete');this.close();})]);
     }
 
+    readMail(person){
+      const g=this.game,c=g.career,good=c.day.index%3!==2;
+      c.state.ledger.push({kind:'mail-letter',date:c.day.index,label:good?'Letter of thanks':'A returned address label',amount:0,day:c.state.minute});
+      g.changed();this.dialog('Mail for North Desk',[good?'A past visitor wrote to thank the office for explaining the inspection.':'A mailing came back undelivered. Double-check the address on the next flyer.'],[button('File the letter',()=>this.close())]);
+    }
     homeToast(){
       const g=this.game,c=g.career;
       this.dialog('Dinner at home',['Your partner kept supper warm. “Tell me about the people who got their keys today.”'],[button('Raise a toast',()=>{c.state.ledger.push({kind:'home-toast',milestone:c.totalClosed,morale:2,label:'Home closing celebration',day:c.state.minute,amount:0});g.changed('A toast to the new homeowners.');this.close();})]);
@@ -272,6 +277,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='mail-jamie' && !c.state.ledger.some(l=>l.kind==='mail-letter' && l.date===c.day.index))actions.push(button('Open today’s letter',()=>this.readMail(person)));
       if(person.id==='office-neighbor')actions.push(button('What’s new on the block?',()=>this.dialog(person.name,[c.totalClosed?c.totalClosed+' households already. Your SOLD signs keep turning up all over town.':'First week? I remember when this was a quiet stretch of Pokegama.'],[button('Back to the sidewalk',()=>this.close())])));
       if(person.id==='leader-alex' && !c.state.ledger.some(l=>l.kind==='rival-handshake'))actions.push(button('Shake hands and accept the partnership',()=>{c.state.ledger.push({kind:'rival-handshake',label:'Partnership handshake',amount:0,day:c.state.minute},{kind:'rival-apology',friendly:true,label:'Joint listing invitation',amount:0,day:c.state.minute});person.waveUntil=g.seconds+2;g.changed('Alex offers a shared file on your next eligible lead.');this.close();}));
       if(person.id==='mayor-morgan' && !c.state.ledger.some(l=>l.kind==='city-key'))actions.push(button('Receive the key to the city',()=>{c.state.ledger.push({kind:'city-key',label:'Key to the city · ten closings',amount:0,day:c.state.minute});g.world.civicScene={end:g.seconds+12,host:person,player:{...g.player}};g.world.fileMotion={start:g.seconds,from:person,to:g.player,keys:true};g.changed('Morgan presents the civic key.');this.close();}));
