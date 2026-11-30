@@ -794,7 +794,7 @@
           career.setDifficulty(level);g.changed('Negotiation difficulty · '+level);this.phone('deal');
         },level===career.negotiationDifficulty)));
       }));
-      if (['offer','counter'].includes(r.stage)) actions.push(button('Walk away',() => this.withdrawDeal()));
+      if (['offer','counter'].includes(r.stage)) actions.push(button('Walk away · −3 trust',() => this.withdrawDeal()));
       if (r.stage === 'inspection') {
         extra = '<p>Contract at '+money(r.price)+'. Meet the inspector at the property '+time(r.inspectAt,true)+'.</p>';
         if (!r.inspectionBriefed) actions.push(button('Brief the inspector',() => this.briefInspector()));
@@ -893,11 +893,11 @@
       this.dialog('Close this file?',[
         fromInspection ? 'Your buyer can use the inspection contingency to end the contract.' :
           'You’ll end this negotiation and move on to another client.',
-        'You’ll earn no commission on this deal.',
+        fromInspection?'Using the inspection contingency preserves trust.':'Ending this negotiation costs 3 trust. There is no payout.',
       ],[
         button('Close file',() => {
           const reason = fromInspection ? 'The buyer withdrew under the inspection contingency.' : 'You closed this file during negotiations.';
-          g.career.loseDeal(reason);
+          g.career.loseDeal(reason,fromInspection?0:-3);
           g.clearRoute();
           g.changed(reason);
           this.phone('deal');
