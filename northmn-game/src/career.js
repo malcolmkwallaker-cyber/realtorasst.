@@ -562,7 +562,7 @@
         ['espresso','Office coffee machine',325,'Coffee for each showing. The client arrives comfortable and gains 1 trust.'],
         ['gallery','SOLD gallery',450,'Mount an oak photo display.'],
         ['outdoor-sign','Roadside office sign',800,'A second sign faces traffic and brings one walk-in referral each Monday.'],
-        ['meeting-room','Conference space',1800,'Fit a meeting table and chairs.'],
+        ['meeting-room','Conference space',1800,'Hold a weekly team meeting for 15 minutes and earn a $50 office bonus.'],
         ['shelf','Client bookshelf',190,'Bound volumes for the waiting area.'],
         ['desk-lamp','Brass reading lamp',95,'Warm light at the client desk.'],
         ['fern','Indoor fern',65,'A broad-leaf fern in a ceramic pot.'],

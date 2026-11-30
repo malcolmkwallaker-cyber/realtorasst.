@@ -1431,6 +1431,13 @@
         if(station)objective(station,3.5,s.id==='cabin'?'Close by the fireplace':'Use the kitchen closing table',()=>this.ui.closingTable('liz'));
       }
       if (inOffice) {
+        if(!talkOnly && c.owns('meeting-room'))add(ND.toWorld(o,4.8,o.d/2-1.25),2.6,'Hold weekly team meeting',()=>{
+          const week=Math.floor(c.day.index/7),state=c.state;
+          if(state.ledger.some(l=>l.kind==='team-meeting' && l.week===week)){this.ui.notice('This week’s meeting is complete.');return;}
+          this.world.meetingUntil=this.seconds+7;c.addTime(15);state.cash+=50;
+          state.ledger.push({kind:'team-meeting',label:'Weekly team meeting bonus',week,day:state.minute,amount:50});this.changed();
+          this.ui.dialog('Team meeting',[c.role('liz')+' opens the weekly board.','Active file · '+c.file.client+' · '+ND.status[r.stage],'Weekly office bonus · $50'],[button('Back to work',()=>this.ui.close())]);
+        });
         if(!talkOnly && c.owns('office-desk'))add(ND.toWorld(o,o.w/2-1.25,-o.d/2+1.2),2.3,'Oak client desk · +5% trust',()=>this.ui.notice('Desk progress · '+Math.floor((r.deskTrustRemainder||0)/5)+' / 20 toward the next extra trust point.'));
         if(!talkOnly && c.totalClosed)add(ND.toWorld(o,-o.w/2+2.0,-o.d/2+.55),3,'View SOLD photo wall',()=>this.ui.soldWall());
         if(!talkOnly && c.rankIndex>0)add(ND.toWorld(o,o.w/2-2.7,-o.d/2+.5),2.6,'Read promotion certificates',()=>this.ui.dialog('Office certificates',ND.careerRanks.slice(1,c.rankIndex+1).map(rank=>rank.title+' · '+rank.unlock),[button('Close',()=>this.ui.close())]));
