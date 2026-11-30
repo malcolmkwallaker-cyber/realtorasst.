@@ -389,6 +389,7 @@
           const deal = this.deal();
           html = deal.html;
           actions = deal.actions;
+          if(['booked','inspection'].includes(career.record.stage))actions.push(button('Drive to '+(career.record.stage==='booked'?'showing':'inspection'),()=>g.driveTo(career.file.id)));
           break;
         }
         case 'team':

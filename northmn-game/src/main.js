@@ -1672,6 +1672,12 @@
       ],[button('Book this time',finish,true),button('Pick another time',() => this.ui.phone('deal'))]);
     }
 
+    driveTo(id){
+      if(this.world.level)this.changeLevel(this.world.level.site,null);
+      this.setGPS(id);if(this.gps?.id!==id)return;
+      this.ui.close();if(!this.driving)this.enterCar();this.frameDirty=true;
+    }
+
     setGPS(id, openMap = false) {
       const site = this.world.features[id];
       const target = site ? site.parking : this.arcade.stops[id] || this.world.landings[id] || this.world.townStops[id];
