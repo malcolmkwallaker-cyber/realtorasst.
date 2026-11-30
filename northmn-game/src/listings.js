@@ -115,7 +115,8 @@
   ]
 };
   ND.propertySurveys["Lakefront"]=[["Shore access","The shared-access agreement leaves a strip between the lot and shore.","The property survey reaches the shore."],["Boat lift","The lift service notes identify frayed cables and a bent guide.","The boat lift has a current service record."],["Dock cribbing","One crib supporting the dock has tipped after ice-out.","The dock cribbing is level and pinned."]];
-  const kinds={"tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
+  ND.propertySurveys["Historic home"]=[["Plaster keys","Loose plaster moves behind the finish coat.","The original plaster is well bonded."],["Knob-and-tube wiring","An attic insulation invoice conflicts with the disclosed knob-and-tube circuit.","A permitted rewire is documented."],["Stone foundation","A displaced stone and open mortar bed admit water.","The stone foundation has continuous lime mortar."]];
+  const kinds={"hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
     category:kinds[id]||({range:"Fixer",cabin:"Cabin",duluth:"Hillside house"})[baseId]||"Detached house",
