@@ -655,7 +655,7 @@
 
     look(dx,dy,yawPerPixel=.0028) {
       const gain=Math.pow(1.28,(this.comfort.sensitivity||5)-5);
-      dx*=gain;dy*=gain;
+      dx*=gain;dy*=gain*(this.comfort.invertY?-1:1);
       if (this.tag) {
         this.tag.look(dx,dy);
         return;
