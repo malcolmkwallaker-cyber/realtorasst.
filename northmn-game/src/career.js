@@ -932,6 +932,11 @@
       return { result:'countered',incoming:r.incoming };
     }
 
+    get sellerStyle() {
+      const personalities=['Firm','Sentimental','Investor','Flexible','Relocating'];
+      return personalities[(files.indexOf(this.file)+(this.state.deals[this.file.id]?.gen||0))%personalities.length];
+    }
+
     reserve() {
       return this.file.reserve+(this.event.id==='bidding'?1250:0);
     }
