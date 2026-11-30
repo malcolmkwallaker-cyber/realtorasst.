@@ -391,7 +391,9 @@
           for(const move of state.ledger.filter(l=>l.kind==='moving-day' && state.minute>=l.day+365*1440)){
             if(!move.anniversarySent){
               html+='<button type="button" data-dialog="'+actions.length+'">Send a home anniversary card to '+escape(move.client)+'</button>';
-              actions.push(button('Send anniversary card',()=>{if(move.anniversarySent)return;move.anniversarySent=true;g.changed('Home anniversary card sent to '+move.client+'.');this.phone('inbox');}));
+              actions.push(button('Send anniversary card',()=>{if(move.anniversarySent)return;move.anniversarySent=true;
+                if(ND.rng(career.state.seed^Math.floor(move.day)^move.price)()<.5)state.ledger.push({kind:'client-referral',source:move.site,from:move.client,label:'Home anniversary referral',amount:0,day:state.minute});
+                g.changed('Home anniversary card sent to '+move.client+'.');this.phone('inbox');}));
             }
             html+='<article class="day-brief"><strong>One year later · '+escape(move.client)+'</strong><p>'+escape(move.trust>=75?'“A year in, this place still feels like home.”':'“We settled in. I wish we had talked through some of those repairs.”')+'</p></article>';
           }
