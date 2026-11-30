@@ -1505,6 +1505,7 @@
       const lines = ND.conversation(person,career,g.world.features[f.id]);
       if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
       if (relevant && (advise || !career.record.reviewed) && !lines.includes(f.guidance)) lines.push(f.guidance);
+      if(!onPhone){const actor=g.world.people.find(p=>p.id===real);if(actor){actor.walking=false;actor.dwell=Math.max(actor.dwell||0,3);}}
       this.dialog(person.name,[person.title+(onPhone?' · '+extension:''),...lines],actions,real);
     }
 

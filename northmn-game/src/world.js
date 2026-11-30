@@ -2551,7 +2551,7 @@
           if(this.handoff && person===this.visitor)gesture='sign';
           else if(cue && person.site==='cabin' && this.fixtureLook.key==='rear')gesture='sketch';
           else if(replyAge>.08 && replyAge<.48)gesture='nod';
-          else if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'file';
+          else if(this.dialogSpeaker===person.id)gesture=person===this.visitor?'point':'nod';
           else if(this.dialogSpeaker)gesture='';
           else if(person===this.visitor && person.leading && !person.turning)gesture='point';
           else if(cue)gesture=this.fixtureLook.key==='kitchen'?'low':this.fixtureLook.key==='living' || this.fixtureLook.key==='roof'?'point':'file';
