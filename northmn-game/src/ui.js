@@ -3044,7 +3044,7 @@
       this.detailTip('graphics','Change one setting at a time and compare the live frame rate.');
       const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
       this.content.prepend(readout);
-      this.graphicsPoll=setInterval(()=>{if(!readout.isConnected){clearInterval(this.graphicsPoll);return;}readout.textContent=metrics();},600);
+      this.graphicsPoll=setInterval(()=>{if(!readout.isConnected){clearInterval(this.graphicsPoll);return;}readout.textContent=metrics();},500);
       for(const [id,alt] of [['office','Office porch'],['range','Flashing detail']]){
         const photo=ND.listingPhotos[id].find(p=>p.id==='preset-'+mode);
         if(!photo)continue;
