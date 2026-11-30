@@ -1138,6 +1138,11 @@
 
     get sunsetDrive(){const hour=this.state.minute%DAY/60;return hour>=18 && hour<20;}
 
+    get vehicleDamage(){
+      const events=this.state.ledger,latest=events.findLastIndex(v=>v.kind==='vehicle-repaired' && v.item===this.activeVehicle);
+      return Math.min(4,events.slice(latest+1).filter(v=>v.kind==='traffic-repair' && (v.item||'suv')===this.activeVehicle).length);
+    }
+
     get activeVehicle(){return this.state.ledger.findLast(l=>l.kind==='selected-car')?.item||'suv';}
     selectVehicle(id){
       if(!['suv','sedan'].includes(id) || (id!=='suv' && !this.owns(id)) || this.activeVehicle===id)return false;

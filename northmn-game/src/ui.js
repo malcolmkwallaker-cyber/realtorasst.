@@ -1022,6 +1022,15 @@
       this.dialog(brother.name,copies,actions,brother.id);
     }
 
+    repairShop(){
+      const g=this.game,c=g.career,cost=c.vehicleDamage*35;
+      this.dialog('Body shop',[cost?'Restore the bodywork for '+money(cost)+'.':'Your vehicle is in good order.'],[
+        ...(cost?[button('Pay '+money(cost),()=>{
+          if(c.state.cash<cost){this.notice('Insufficient cash for bodywork.');return;}
+          c.state.cash-=cost;c.state.ledger.push({kind:'vehicle-repaired',item:c.activeVehicle,label:'Bodywork',amount:-cost,day:c.state.minute});this.close();g.changed('Bodywork restored');
+        },true)]:[]),button('Back',()=>this.close())]);
+    }
+
     motorPool(){
       const g=this.game,c=g.career,items=['suv',...(c.owns('sedan')?['sedan']:[])];
       const choices=items.map(i=>button((i==='suv'?'North Desk SUV':'Touring sedan')+(i===c.activeVehicle?' · Active':''),()=>{
@@ -1032,7 +1041,7 @@
         const perMile=.36*(id==='sedan'?.5:1)*(c.owns('tires')?.85:1)*.48;
         return (id==='sedan'?'Touring sedan':'SUV')+' · '+Math.round(fuel)+'% fuel · '+(condition.trips>=5?'Due for a wash':'Clean')+' · $'+perMile.toFixed(2)+'/mi base fuel cost';
       });
-      this.dialog('Office motor pool',lines,[...choices,button('Done',()=>this.close())]);
+      this.dialog('Office motor pool',lines,[...choices,button('Body shop · '+money(c.vehicleDamage*35),()=>this.repairShop()),button('Done',()=>this.close())]);
     }
 
     refuel(station=false) {
