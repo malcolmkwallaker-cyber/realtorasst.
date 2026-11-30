@@ -1167,8 +1167,9 @@
       } else if (r.stage === 'title') {
         const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
         const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
-        const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
+        const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':key==='title'?'Call title company':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
           if(!career.checkClosingFile(key))return;g.changed(label);
+          if(key==='title'){this.dialog('Title company call',['We checked the ownership record and resolved the title requirements. Your title commitment is ready for settlement.'],[button('Return to clearance',()=>this.desk(),true)]);return;}
           if(key==='financing'){this.dialog('Lender call',[career.file.client+' has final financing approval for the agreed '+money(r.price)+'. The confirmation is in the file.'],[button('Return to clearance',()=>this.desk(),true)],'joel');return;}
           this.desk();
         }));
