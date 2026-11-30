@@ -244,9 +244,17 @@
       const site=person.lot;
       this.dialog(person.name+' · neighbor',['I live near '+site.road.segment.name+'. What would you like to know?'],[button('Ask about the block',()=>{const g=this.game,c=g.career,message=site.road.segment.width>=9?'Traffic gets louder near '+site.road.segment.name+' at the end of the workday.':site.type==='cabin'?'Check the shared access lane after the snowplow goes through.':'Watch where meltwater runs from the curb by the entrance.';
           if(c.file.id===site.id && !c.record.neighborTip){c.record.neighborTip=message;g.changed('Neighbor tip saved.');}
-          this.dialog(person.name,[message],[button('Back to the street',()=>this.close())]);}),button('Back to the street',()=>this.close())]);
+          this.dialog(person.name,[message],[button('Back to the street',()=>this.close())]);}),button('Hear the neighbor’s question',()=>this.neighborQuestion(person)),button('Back to the street',()=>this.close())]);
     }
 
+    neighborQuestion(person){
+      const c=this.game.career;
+      this.dialog(person.name,['I saw your client looking around. How much can they spend?'],[button('Keep their budget private',()=>this.neighborReply(person,true)),button('Give the neighborhood a number',()=>this.neighborReply(person,false))]);
+    }
+    neighborReply(person,privateAnswer){
+      const g=this.game;
+      this.dialog(person.name,[privateAnswer?'Fair enough. Give them my welcome.':'That number will get around the block.'],[button('Back to the street',()=>this.close())]);
+    }
     talkToVisitor(person) {
       const c=this.game.career;
       const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));
