@@ -1164,6 +1164,8 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    get fundraiserDay(){return this.day.index%30===5;}
+
     reviewCampaign(){
       const age=this.day.index%30;
       if(age<12 || age>=15)return null;

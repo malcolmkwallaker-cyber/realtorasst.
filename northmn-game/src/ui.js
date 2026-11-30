@@ -414,6 +414,7 @@
             html+='<p class="day-brief"><strong>Sales sprint · Day '+(career.day.index-sprint.start+1)+' of 3</strong><br>North Desk '+sprint.home+' · Split Pine '+sprint.away+'</p>';
             actions.push(button('Open sales sprint board',()=>this.rivalBoard()));
           }
+          if(career.fundraiserDay)actions.push(button('Northland community fundraiser',()=>this.fundraiser()));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
           const week=Math.floor(career.day.index/7);
           const weeklyClosed=state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===week).length;
@@ -1609,6 +1610,11 @@
         if(invite.result)return;invite.result=key===c.rivalWeakness.key?'won':'lost';g.changed(invite.result==='won'?'You successfully defended the title.':'The challenger won the round.');this.phone('ledger');
       }));
       this.dialog('Title defense',[invite.opponent+' challenges your local knowledge. The judges want a response to this weak spot: '+c.rivalWeakness.label+'.'],choices);
+    }
+
+    fundraiser(){
+      const g=this.game,c=g.career;
+      this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish.'],[button('Back to Inbox',()=>this.phone('inbox'))]);
     }
 
     teamTalk(){
