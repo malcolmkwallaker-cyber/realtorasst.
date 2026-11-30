@@ -464,6 +464,7 @@
       byId('hud').hidden = true;
       byId('tag-hud').hidden = false;
       this.canvas.setAttribute('aria-label',snow?'3D snowbank course':'Tanya’s 3D laser-tag arena');
+      if(!snow && matchMedia('(pointer:fine)').matches)this.captureLook();
       this.canvas.focus({preventScroll:true});
     }
 
