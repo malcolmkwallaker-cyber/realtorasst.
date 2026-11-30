@@ -1235,7 +1235,8 @@
         const atDoor=Math.abs(x)<=lot.w/2+1.5 && z>=-lot.d/2-3.8 && z<=lot.d/2+1.5;
         if ((!atDoor && distance(this.player,lot.parking)>4.8) || (this.driving && Math.abs(this.car.speed)>1.9)) continue;
         if (this.career.checkIn(file)) {
-          this.ui.notice('Checked in · '+file.client+' at '+lot.name);
+          this.ui.notice('Checked in · '+file.client+' at '+lot.name);this.frameDirty=true;
+          if(this.gps?.id===file.id)this.gps.announced=true;
           this.save();
         }
         attended ||= r.stage==='tour' || (this.career.showing(file)?.state==='attended' && this.career.state.minute>=r.showAt);
