@@ -2896,6 +2896,11 @@
       const done=answer=>{try{localStorage.setItem('north-desk-launch-survey',JSON.stringify(answer));}catch{}byId('launch-survey').hidden=true;this.close();};
       const actions=[button('Save answers on this device',()=>done({heard:byId('heard-from').value.slice(0,300),want:byId('want-most').value.slice(0,300)})),button('Skip survey',()=>done(null))];this.show('Optional player survey','survey','<p>Responses stay on this device.</p><label>How did you hear about North Desk? <input id="heard-from" maxlength="300"></label><label>What do you want most? <input id="want-most" maxlength="300"></label>'+this.actions(actions));this.listen(actions);
     }
+    async friendInvite(){
+      const g=this.game,url=new URL(location.href);url.search='';url.hash='';
+      if(!['https:','http:'].includes(url.protocol)){this.notice('Open the hosted game to share a playable link.');return;}
+      try{await navigator.clipboard.writeText(url.href);this.notice('Game invitation copied.');}catch{this.dialog('Game invitation',[url.href],[button('Done',()=>this.close())]);}
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
@@ -3403,6 +3408,7 @@
         button('Known issues',()=>this.knownIssues()),
         button('Report a bug',()=>this.bugReport()),
         button('Patch notes',()=>this.releaseNotes()),
+        button('Refer a friend',()=>this.friendInvite()),
         button('Tips log',()=>this.tipLog()),
         button('Give playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
