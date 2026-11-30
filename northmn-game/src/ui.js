@@ -1603,6 +1603,7 @@
         }),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
+        ...(g.started?[button('Change camera · '+(g.driving?(g.driveCamera?'Cockpit':'Chase'):(g.walkCamera===2?'Floor plan':g.walkCamera?'Chase':'First person')),()=>{g.toggleView();this.graphics();})]:[]),
         button('Compare camera views',()=>this.cameraPreviews()),
         button('Preview touch controls',()=>this.touchPreview()),
         button('Touch layout · '+(document.body.classList.contains('left-handed')?'Left handed':'Right handed'),()=>{
