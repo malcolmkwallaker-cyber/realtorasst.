@@ -1536,6 +1536,17 @@
       this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
         const won=c.resolveContest(key);if(won===null)return;g.changed(won?'The client chose North Desk.':'The client chose Split Pine.');this.lockbox();
       })));
+      const timer=document.createElement('p');timer.setAttribute('role','timer');this.content.prepend(timer);
+      x.seconds??=45;let previous=performance.now(),lastLabel='';
+      const tick=now=>{
+        if(!timer.isConnected || x.status!=='open')return;
+        if(!document.hidden)x.seconds=Math.max(0,x.seconds-Math.min((now-previous)/1000,.3));
+        previous=now;const label=Math.ceil(x.seconds)+' seconds to answer · workday paused';
+        if(label!==lastLabel){timer.textContent=label;lastLabel=label;}
+        if(x.seconds<=0){c.resolveContest('timeout');g.changed('Split Pine finished the pitch first.');this.phone('deal');return;}
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     }
 
     lockbox() {
