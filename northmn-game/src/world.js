@@ -2269,7 +2269,8 @@
         this.exchangeProps={keys:this.renderer.upload(keys),folder:this.renderer.upload(folder)};
       }
       const k=t*t*(3-2*t),x=motion.from.x+(motion.to.x-motion.from.x)*k,z=motion.from.z+(motion.to.z-motion.from.z)*k;
-      const y=this.height(x,z)+1.02+Math.sin(t*Math.PI)*.12;
+      const pocket=motion.pocket?Math.max(0,(t-.62)/.38):0;
+      const y=this.height(x,z)+1.02+Math.sin(t*Math.PI)*.12-pocket*.31;
       this.renderer.draw(motion.keys?this.exchangeProps.keys:this.exchangeProps.folder,x,y,z,(motion.to.yaw||0)+t*.25);
     }
 
