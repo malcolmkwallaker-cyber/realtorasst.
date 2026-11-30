@@ -759,6 +759,7 @@
       }
       if (r.stage === 'title') {
         extra = '<p>'+escape(r.inspection)+'. Bring the inspection addendum and signed contract back to the office.</p>';
+        if(r.repairRounds)extra+='<p>Repair agreement · '+r.repairRounds+' negotiation round used.</p>';
         extra+='<dl class="details"><div><dt>Contract price</dt><dd>'+money(r.price)+'</dd></div><div><dt>Inspection credit</dt><dd>'+(Number.isFinite(r.inspectionCredit)?money(r.inspectionCredit):'Included in total credits')+'</dd></div><div><dt>Total contracted credits</dt><dd>'+money(r.credit)+'</dd></div></dl>';
         actions.push(navigate('office','Route to office'));
       }
@@ -1599,7 +1600,7 @@
         this.close();
       };
       const actions = [button('Proceed at contract terms',() => resolve('as-is'),!credit)];
-      if(credit)actions.push(button('Request seller repair · no cash credit',()=>resolve('repair')));
+      if(credit)actions.push(button('Request seller repair · 1 round / 12 min',()=>resolve('repair')));
       if (r.inspectionOffer) actions.unshift(button('Accept '+money(r.inspectionOffer)+' credit',() => resolve('counter'),true));
       else if (credit) actions.unshift(button((f.side==='seller'?'Authorize ':'Request ')+money(credit)+' credit',() => resolve('full'),true));
       if (credit>1) actions.push(button('Propose a partial credit',()=>{

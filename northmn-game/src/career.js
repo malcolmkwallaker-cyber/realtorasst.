@@ -1106,6 +1106,7 @@
       }
       const repair=decision==='repair';
       if(repair && !credit)return null;
+      if(repair){r.repairRounds=(r.repairRounds||0)+1;this.addTime(12);}
       const agreed = partial?decision:decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
       this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
       r.credit += agreed;
