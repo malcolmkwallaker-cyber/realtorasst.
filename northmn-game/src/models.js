@@ -970,7 +970,8 @@
       beam(mesh,[x*.89,base+.18,-hood+.43],[x*1.19,base+.27,-hood+.49],.06,darkTrim);
       mesh.box(x*1.19-.14,base+.24,-hood+.40,.28,.16,.17,tint,M.paint);
       mesh.box(x*1.19-.139,base+.235,-hood+.407,.278,.041,.163,darkTrim);
-      mesh.box(x*1.19-.12,base+.26,-hood+.57,.24,.12,.015,c('#bbd1d8'),M.glass);
+      mesh.box(x*1.19-.12,base+.26,-hood+.57,.24,.12,.015,c('#b9d5e2'),M.reflector);
+      if(!compact)mesh.box(x*1.19-.10,base+.342,-hood+.585,.18,.016,.012,c('#e5f2ef'),M.reflector);
       for (const t of [-1,1]) {
         const z = t * long * .632;
         if(!compact && t<0)continue;

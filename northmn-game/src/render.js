@@ -800,7 +800,7 @@
       ink.font = 'bold 20px system-ui';
       ink.fillText('MINNESOTA',128,32);
       ink.fillStyle = '#233744';
-      ink.font = 'bold 49px monospace';
+      ink.font = 'bold 55px monospace';
       ink.fillText('ND-163',128,81);
       const gl = this.gl;
       this.plate = gl.createTexture();
