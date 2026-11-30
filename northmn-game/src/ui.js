@@ -442,7 +442,7 @@
           html+='<p class="detail">Housing · '+(career.owns('starter-home')?'$650 mortgage':'$800 apartment rent')+' due on day 1 of each 30-day month.</p>';
           html+='<p>Tax reserve · '+money(career.taxReserve)+' set aside. Next quarterly payment in '+(90-career.day.index%90)+' days.</p>';
           const goal=career.savingsGoal;
-          if(goal)html+='<p>Savings goal · '+money(state.cash)+' of '+money(goal.target)+'</p><progress aria-label="Savings goal" max="'+goal.target+'" value="'+Math.max(0,state.cash)+'"></progress>';
+          if(goal)html+='<p>'+(goal.met?'Savings goal reached · ':'Savings goal · ')+money(state.cash)+' of '+money(goal.target)+'</p><progress aria-label="Savings goal" max="'+goal.target+'" value="'+Math.max(0,state.cash)+'"></progress>';
           actions.push(button(goal?'Change savings goal':'Set a savings goal',()=>this.savingsTarget()));
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';

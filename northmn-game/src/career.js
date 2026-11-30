@@ -1369,6 +1369,16 @@
       return true;
     }
 
+    awardSavingsGoal(){
+      const goal=this.savingsGoal;
+      if(!goal || goal.met || this.state.cash<goal.target)return false;
+      goal.met=true;
+      const prior=this.state.ledger.filter(l=>l.kind==='savings-bonus');
+      if(prior.some(l=>goal.target<=l.target+50))return false;
+      this.state.cash+=50;this.state.ledger.push({kind:'savings-bonus',label:'Savings milestone · '+money(goal.target),target:goal.target,amount:50,day:this.state.minute});
+      return true;
+    }
+
     get taxReserve(){
       return this.state.ledger.reduce((balance,line)=>line.kind==='tax-hold'?balance-line.amount:line.kind==='tax-payment'?balance-(line.reserved||0):balance,0);
     }
