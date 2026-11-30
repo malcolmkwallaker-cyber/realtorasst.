@@ -1669,7 +1669,12 @@
         }
         this.playerRing=this.renderer.upload(mesh);
       }
-      this.renderer.draw(this.playerRing,p.x,this.height(p.x,p.z)+.042,p.z,reduced?0:seconds*.42);
+      const height=this.height(p.x,p.z)+.042;
+      this.renderer.draw(this.playerRing,p.x,height,p.z,reduced?0:seconds*.42);
+      if(!this.faceArrow){
+        const arrow=new Mesh();arrow.triangle([-.13,0,-.42],[.13,0,-.42],[0,0,-.74],color('#fff2c1'),M.lamp);this.faceArrow=this.renderer.upload(arrow);
+      }
+      this.renderer.draw(this.faceArrow,p.x,height+.003,p.z,p.yaw);
     }
 
     drawTourPath(guide) {
