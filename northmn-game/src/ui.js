@@ -535,7 +535,7 @@
           actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
-          if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · Five featured rivals beaten.</p>';
+          if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · '+(career.isChampion?'Reigning title holder · weekly premium referral.':'Title held by Split Pine. A new challenge arrives next month.')+'</p>';
           const defense=state.ledger.find(l=>l.kind==='title-defense' && !l.result);
           if(defense)actions.push(button('Defend title against '+defense.opponent,()=>this.defendTitle(defense)));
           const championship=state.ledger.find(l=>l.kind==='range-champion');

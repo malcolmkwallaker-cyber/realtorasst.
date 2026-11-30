@@ -882,7 +882,7 @@
           this.state.ledger.push({kind:'sprint-result',label:'Monthly sprint · '+(won?'North Desk wins':sprint.home===sprint.away?'Tie':'Split Pine wins'),won,home:sprint.home,away:sprint.away,amount:prize,day:this.day.index*DAY});
           this.trustUpdates.push(won?'North Desk won the sprint. $200 and a pizza party!':'The sales sprint ended '+sprint.home+' to '+sprint.away+'.');
         }
-        if(this.day.index%30===0 && this.isChampion){
+        if(this.day.index%30===0 && this.state.ledger.some(l=>l.kind==='range-champion')){
           const opponent=ND.splitPine[Math.floor(this.day.index/30)%3];
           this.state.ledger.push({kind:'title-defense',label:'Title challenge · '+opponent.name,opponent:opponent.name,amount:0,day:this.day.index*DAY});
           this.trustUpdates.push(opponent.name+' challenges your title. Open the Ledger to defend it.');
@@ -1123,7 +1123,10 @@
       return options[Math.floor(this.day.index/7)%options.length];
     }
 
-    get isChampion(){return this.state.ledger.some(l=>l.kind==='range-champion');}
+    get isChampion(){
+      const latest=this.state.ledger.findLast(l=>l.kind==='title-defense' && l.result);
+      return this.state.ledger.some(l=>l.kind==='range-champion') && latest?.result!=='lost';
+    }
 
     get rivalOfWeek(){return ND.splitPine[Math.floor(this.day.index/7)%ND.splitPine.length];}
 
