@@ -1614,7 +1614,7 @@
 
     fundraiser(){
       const g=this.game,c=g.career;
-      this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish.'],[button('Back to Inbox',()=>this.phone('inbox'))]);
+      this.dialog('Northland community fundraiser',['North Desk and Split Pine are collecting pledges in Grand Rapids today. Local volunteers will tally the donations at the finish. Visit four marked volunteer stops in ten minutes. The game clock continues while you move.'],[button(c.day.pledges?'View today’s result':'Start pledge route',()=>{if(!g.startFundraiser())this.notice('Today’s total: '+money(c.day.pledges?.dollars||0));}),button('Back to Inbox',()=>this.phone('inbox'))]);
     }
 
     teamTalk(){

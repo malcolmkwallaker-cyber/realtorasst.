@@ -1445,6 +1445,8 @@
       if(inOffice && this.world.newHire)add(this.world.newHire,2.9,'Welcome '+this.world.newHire.short,()=>this.ui.dialog(this.world.newHire.name,['“It’s good to be on this side of the desk. I brought my client files.”'],[button('View team',()=>this.ui.phone('team'))]),true);
       if(inOffice && this.world.coordinator)add(this.world.coordinator,2.7,'Review paperwork with Casey',()=>this.ui.dialog('Casey Reed · transaction coordinator',[c.file.client+'’s file is on my desk.','Inspection paperwork takes '+c.inspectionMinutes+' minutes with me handling the addendum.'],[]),true);
       if(!talkOnly && this.world.rivalOpenHouse)add(this.world.rivalOpenHouse,4,'Scout Split Pine open house',()=>this.ui.scoutRival());
+      const pledges=c.day.pledges,donor=pledges && pledges.left>0 && this.fundraiserRoute()[pledges.index];
+      if(!talkOnly && donor)add(donor,5,'Collect pledge · '+donor.label,()=>this.collectPledge());
       const overlook=this.arcade.stops['hibbing-overlook'];
       if(!talkOnly && overlook)add(overlook,12,'Photograph the Iron Range overlook',()=>this.scenicPhoto({id:overlook.id,name:'Iron Range overlook'}));
       const bridge=this.world.townStops['Aerial Lift Bridge'];
@@ -1589,8 +1591,38 @@
       return active;
     }
 
+    fundraiserRoute(){
+      if(this.pledgeRoute)return this.pledgeRoute;
+      const office=this.world.features.office,home=this.world.features.ramble,points=this.geo.route(office.parking,home.parking)?.path||[];
+      if(points.length<2)return [];
+      const fractions=[.15,.40,.68,.90];
+      this.pledgeRoute=fractions.map((fraction,i)=>{
+        const j=Math.min(points.length-2,Math.floor((points.length-1)*fraction)),a=points[j],b=points[j+1],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
+        const road=this.geo.nearest(a.x,a.z,20),shoulder=(road?.segment.width||7)/2+1.8;
+        const near={x:a.x-dz/len*shoulder,z:a.z+dx/len*shoulder};
+        const spot=this.world.standingSpot(near,[])||near;
+        return {...spot,label:['Storefront volunteers','Neighborhood block club','Local sports boosters','Community garden'][i],markerHeight:1.7};
+      });
+      return this.pledgeRoute;
+    }
+
+    startFundraiser(){
+      const c=this.career;if(!c.fundraiserDay || !this.fundraiserRoute().length || c.day.pledges)return false;
+      c.day.pledges={index:0,left:600,dollars:0};this.ui.close();this.changed('Fundraiser started · follow the pledge stops.');return true;
+    }
+
+    collectPledge(){
+      const c=this.career,run=c.day.pledges,stop=run && this.fundraiserRoute()[run.index];
+      if(!stop || run.left<=0 || distance(this.player,stop)>5 || this.driving)return;
+      const donation=[25,40,55,65][run.index++];run.dollars+=donation;
+      if(run.index===4)c.state.ledger.push({kind:'fundraiser',label:'North Desk raised '+money(run.dollars)+' in community pledges',raised:run.dollars,amount:0,day:c.state.minute});
+      this.changed(run.index===4?'Fundraiser complete · '+money(run.dollars)+' raised for the community.':'Pledge recorded · '+money(donation));
+    }
+
     goal() {
       const p = this.player;
+      const run=this.career.day.pledges,pledge=run && run.left>0 && this.fundraiserRoute()[run.index];
+      if(pledge && !this.world.interiorAt(p.x,p.z))return {title:'Collect community pledges · '+run.index+'/4',detail:pledge.label+' · '+Math.ceil(run.left)+' seconds remaining',point:pledge};
       if(this.world.level)return {title:this.world.level.name,detail:'Use the stairs to return to the walkthrough.',point:{...ND.toWorld(this.world.level.site,0,-1.8),y:this.world.levelFloor(),label:'Stair landing',markerHeight:1.15}};
       if(this.world.handoff)return {title:'Exchange keys',detail:this.career.file.client+' is ready at the closing table.',point:this.world.handoff.client};
       const goal = this.career.goal(this.world);
@@ -2476,6 +2508,10 @@
       this.last=timestamp;
       if (document.hidden) { this.graphicsSample=null; requestAnimationFrame((t) => this.loop(t)); return; }
       const closingSlow=this.ui.panel==='celebrate' && !this.reducedMotion && !this.comfort.noClosingCamera && this.world.fileMotion?.keys && this.seconds-this.world.fileMotion.start<1;
+      const pledge=this.career?.day.pledges;
+      if(pledge && pledge.index<4 && pledge.left>0 && this.playing()){
+        pledge.left=Math.max(0,pledge.left-dt);if(!pledge.left)this.changed('Fundraiser ended · '+money(pledge.dollars)+' pledged.');
+      }
       this.seconds+=dt*(closingSlow?.55:1);
       const exchange=this.world.fileMotion;
       if(exchange && (this.seconds-exchange.start>1.2 || this.reducedMotion))this.world.fileMotion=null;
