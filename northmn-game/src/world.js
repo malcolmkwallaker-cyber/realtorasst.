@@ -358,6 +358,7 @@
         Math.max(this.grade(approach.x,approach.z),this.grade(threshold.x,threshold.z))+.045;
       lot.entry = { ...approach, y: lot.y, yaw: lot.yaw + Math.PI, label: lot.name, id: lot.id,markerHeight:1.65 };
       lot.threshold = threshold;
+      lot.houseNumber={office:'101',ramble:'318',cabin:'212',range:'407',hoyt:'116',duluth:'513'}[lot.id];
       if (lot.type === 'office') {
         lot.porch = Models.officePorchLayout(lot.w,lot.d);
         lot.lobby = toWorld(lot,0,-lot.d/2+2.45);
@@ -495,6 +496,7 @@
         const asphalt = lot.type === 'cabin' ? M.gravel : M.asphalt;
         this.driveway(mesh, lot, asphalt);
         this.yard(mesh,lot);
+        mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>Models.doorNumber(mesh,1.31,1.55,-lot.d/2-.08,lot.houseNumber));
         if(lot.id!=='office')mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>Models.stairFlight(mesh,lot.hallX-.35,lot.d/2-3.1));
         meshes.push({id:lot.id,x:lot.x,z:lot.z,radius:25,mesh:this.renderer.upload(mesh),interior:this.renderer.upload(furniture),summary:this.renderer.upload(summary)});
       }

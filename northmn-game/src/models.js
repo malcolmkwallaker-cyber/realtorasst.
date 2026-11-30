@@ -1411,6 +1411,16 @@
     return mesh;
   }
 
+  function doorNumber(mesh,x,y,z,number){
+    const segments=[[0,.18,.08,.014],[.07,.09,.014,.09],[.07,0,.014,.09],[0,0,.08,.014],[0,0,.014,.09],[0,.09,.014,.09],[0,.087,.08,.014]];
+    const digits=['012345','12','01643','01623','5612','05623','054623','012','0123456','012356'];
+    const str=String(number||'');
+    mesh.box(x-.05,y-.04,z-.025,str.length*.12+.07,.27,.038,c('#28392f'),M.paint);
+    for(let i=0;i<str.length;i++)for(const j of digits[Number(str[i])]){
+      const [dx,dy,w,h]=segments[Number(j)];mesh.box(x+i*.12+dx,y+dy,z-.042,w,h,.016,ivory,M.paint);
+    }
+  }
+
   function stairFlight(mesh,x,z,steps=5){
     const tread=.27,rise=.145;
     for(let i=0;i<steps;i++)mesh.box(x-.5,0,z+i*tread,1,(i+1)*rise,tread,c(i%2?'#ab835e':'#977658'),M.oak);
@@ -1517,6 +1527,6 @@
     return mesh;
   }
 
-  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, phoneActivity, phoneInHand, stairFlight, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
+  Object.assign(ND, { Models: { beam, featured, house, pine, birch, pole, suv, person, phoneActivity, phoneInHand, doorNumber, stairFlight, lockedDoor, yardSign, loggingTruck, trailerWheelMarks, deer,
     officePorchLayout,swivelChair,cockpit,dashboardDigit,mailbox,streetMarker,shrub } });
 })();

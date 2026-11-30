@@ -405,7 +405,7 @@
           row.classList.toggle('new-file',r.stage==='lead');
           row.dataset.fileState=r.stage==='closed'?'complete':r.stage==='lead'?'new':'active';
           if(file.id===career.file.id){
-            const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent=file.intake+' · '+file.notes.length+' walkthrough observations · about '+(file.notes.length*2)+' minutes';
+            const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent='#'+g.world.features[file.id].houseNumber+' · '+file.intake+' · '+file.notes.length+' walkthrough observations · about '+(file.notes.length*2)+' minutes';
             row.querySelector('.row-text').append(preview);
           }
           if(r.stage==='counter' || r.stage==='market'){
