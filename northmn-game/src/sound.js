@@ -1,10 +1,10 @@
 'use strict';
 
 (() => {
-  function fieldMusic(context) {
-    const chords = [[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
+  function fieldMusic(context,arrangement='field') {
+    const chords = arrangement==='road'?[[43,55,62,67],[48,55,64,67],[50,57,62,65],[43,55,59,62]]:[[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
     const pattern = [[0,0],[.5,2],[1,1],[1.75,3],[2.5,2],[3.25,1]];
-    const beat = .74;
+    const beat = arrangement==='road'?.56:.74;
     const rate = context.sampleRate;
     const buffer = context.createBuffer(1,Math.ceil(chords.length*4*beat*rate),rate);
     const samples = buffer.getChannelData(0);
@@ -50,8 +50,11 @@
       };
       this.master = makeGain(this.volume*.49);
       this.music = makeGain(this.musicEnabled?.16:0,this.master);
-      const score = ctx.createBufferSource();
+      this.tracks=new Map();
+      this.trackName='field';
+      const score = this.track = ctx.createBufferSource();
       score.buffer = fieldMusic(ctx);
+      this.tracks.set('field',score.buffer);
       score.loop = true;
       score.connect(this.music);
       score.start();
@@ -98,6 +101,14 @@
       try { localStorage.setItem('north-desk-music',this.musicEnabled?'on':'off'); }
       catch {}
       this.setMusicVolume(.16);
+    }
+
+    selectTrack(name) {
+      if(!this.context || !this.musicEnabled || name===this.trackName)return;
+      const ctx=this.context;
+      if(!this.tracks.has(name))this.tracks.set(name,fieldMusic(ctx,name));
+      const source=ctx.createBufferSource();source.buffer=this.tracks.get(name);source.loop=true;source.connect(this.music);source.start();
+      this.track.stop();this.track.disconnect();this.track=source;this.trackName=name;
     }
 
     setMusicVolume(volume) {
@@ -286,6 +297,7 @@
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
+      this.selectTrack(driving?'road':'field');
       const movementSpeed = Math.abs(speed);
       this.setMusicVolume(this.currentVoice || this.utterance ? .07 : driving ? .27 : .19);
       this.motor.frequency.setTargetAtTime(47+movementSpeed*2.6,now,.14);
