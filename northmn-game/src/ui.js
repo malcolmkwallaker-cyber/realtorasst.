@@ -952,6 +952,10 @@
         actions.push(navigate('office','Route to closing'),navigate(f.id,f.id==='cabin'?'Close by the cabin fireplace':'Close at the property kitchen'));
       }
       if(r.stage==='lost' && r.contest?.status==='lost' && !r.contest.recovery)actions.push(button('Win back this file · $100',()=>this.recoveryPitch()));
+      if(r.poach?.status==='open' && !['closed','lost'].includes(r.stage)){
+        extra+='<p class="day-brief">'+escape(r.poach.agent)+' from Split Pine called your client.</p>';
+        actions.push(button('Defend client relationship · 10 min',()=>this.poachCall()));
+      }
       if (r.stage === 'closed') extra = '<p>'+money(r.price)+' closed · '+money(r.credit)+' seller credit.</p>'+
         (Number.isFinite(r.nextAt) ? '<p class="detail">The SOLD sign is up. A new lead comes in at this address '+time(r.nextAt,true)+'.</p>' : '');
       if (r.stage === 'lost') extra = '<span class="withdrawn-mark">File withdrawn</span><p>'+escape(r.outcome)+'</p><p class="detail">A new inquiry comes in '+time(r.nextAt,true)+'.</p>'+
@@ -1548,6 +1552,14 @@
       lines.push('Month '+(month+1)+' so far · North Desk '+current.office.closings+' / '+money(current.office.volume)+' · Split Pine '+current.pines.closings+' / '+money(current.pines.volume)+'. Monthly prize $500. Closings lead; volume breaks ties.');
       const previous=c.state.ledger.findLast(l=>l.kind==='office-month');if(previous)lines.push('Last month · '+previous.winner+'.');
       this.dialog('Office standings · Week '+(week+1),lines,[button('Back to Ledger',()=>this.phone('ledger'))]);
+    }
+
+    poachCall(){
+      const g=this.game,c=g.career,r=c.record;
+      if(r.poach?.status!=='open')return this.phone('deal');
+      this.dialog('Call '+c.file.client,['“Split Pine says they can get me a better deal. Have you checked my other options?”'],[button('Review the alternatives together · 10 min',()=>{
+        if(c.defendClient())g.changed('The client chose to stay with North Desk.');this.phone('deal');
+      }),button('Call back later',()=>this.phone('deal'))]);
     }
 
     recoveryPitch(){
