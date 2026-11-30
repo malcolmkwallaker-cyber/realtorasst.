@@ -228,6 +228,9 @@
       caption.querySelector('strong').textContent = person.name;
       caption.querySelector('span').textContent = line;
       caption.hidden = false;
+      let skip=caption.querySelector('button');
+      if(!skip){skip=document.createElement('button');skip.type='button';skip.textContent='Skip voice';skip.style.pointerEvents='auto';caption.append(skip);}
+      skip.onclick=()=>{this.game.sound.stopVoice();caption.hidden=true;};
       clearTimeout(this.captionTimer);
       this.captionTimer = setTimeout(() => { caption.hidden=true; },5800);
       this.game.sound.say(line,person.id);
