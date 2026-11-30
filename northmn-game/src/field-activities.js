@@ -2,11 +2,24 @@
 (() => {
   const fish=['Walleye','Northern pike','Yellow perch','Black crappie','Bluegill','Pumpkinseed','Smallmouth bass','Largemouth bass','Rock bass','White sucker'];
   function install(g){
+    function marker(id,activity,label,point,town,extra={}){
+      if(!point)return;g.arcade.stops[id]={...point,...extra,id,kind:'field-activity',activity,label,town};
+    }
+    const trail=g.world.landings['tioga-lake'];
+    if(trail)for(let i=0;i<5;i++){
+      const road=g.geo.nearest(trail.x+70*i,trail.z-40*i,450,s=>s.a.component===g.geo.network);
+      if(road)marker('trail-'+i,'hike','Tioga viewpoint '+(i+1),{x:road.x+Math.cos(road.heading)*(road.segment.width/2+1.4),z:road.z+Math.sin(road.heading)*(road.segment.width/2+1.4)},'Cohasset',{index:i});
+    }
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
   function play(ui,stop){
     const g=ui.game,c=g.career;
+    if(stop.activity==='hike'){
+      if(g.driving){ui.notice('Park and walk to the viewpoint.');return;}
+      const recorded=c.state.ledger.some(l=>l.kind==='viewpoint' && l.item===stop.id);
+      ui.dialog(stop.label,[recorded?'Already in your hiking scrapbook.':'Look across the Tioga approach and record the view.'],[ND.button('Take trail photo',()=>{if(!recorded){c.state.ledger.push({kind:'viewpoint',item:stop.id,label:stop.label,amount:0,day:c.state.minute});g.scenicPhoto({id:stop.id,name:stop.label});}ui.close();}),ND.button('Leave viewpoint',()=>ui.close())]);return;
+    }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
         const cast=performance.now(),bite=1.3+Math.random()*2.2;
