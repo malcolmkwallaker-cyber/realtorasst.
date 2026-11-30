@@ -2027,6 +2027,10 @@
       for (const person of this.people) {
         person.walking=false;
         const separation=Math.hypot(player.x-person.x,player.z-person.z);
+        const door=separation<3.2 && !person.seated && !person.yieldTo && this.interiorAt(person.x,person.z);
+        if(door && Math.hypot(person.x-door.threshold.x,person.z-door.threshold.z)<2){
+          person.yieldTo=this.standingSpot(person,[player,...this.people.filter(o=>o!==person)],1.18,q=>Math.hypot(q.x-door.threshold.x,q.z-door.threshold.z)>2 && this.clearPath(person,q,.22));
+        }
         if(person.seated){
           const home=this.features.office.yaw,aim=separation<3.6 && player.agent!==person.id?Math.atan2(player.x-person.x,person.z-player.z):home;
           const diff=Math.atan2(Math.sin(aim-person.yaw),Math.cos(aim-person.yaw));person.yaw+=diff*(1-Math.exp(-dt*4.2));this.deskChair.yaw=person.yaw;continue;
