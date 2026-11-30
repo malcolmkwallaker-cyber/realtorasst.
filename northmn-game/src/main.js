@@ -1678,7 +1678,7 @@
         eye.x=p.x+(eye.x-p.x)*t;eye.z=p.z+(eye.z-p.z)*t;
         const room=this.world.interiorAt(eye.x,eye.z);
         const settle=this.reducedMotion?0:Math.exp(-Math.max(0,this.seconds-(this.exitedAt??-Infinity))*6);
-        const height=room?room.y+1.86:Math.max(ground+2.65+settle*.28,this.world.height(eye.x,eye.z)+1.7);
+        const height=room?(this.world.level?this.world.levelFloor():room.y)+1.86:Math.max(ground+2.65+settle*.28,this.world.height(eye.x,eye.z)+1.7);
         const aim=Math.atan2(p.x+fx*1.15-eye.x,eye.z-p.z-fz*1.15);
         return ND.frame([eye.x,height,eye.z],aim,pitch*.66-(room?.10:.21),aspect,room?Math.PI/2.35:Math.PI/3.31);
       }
