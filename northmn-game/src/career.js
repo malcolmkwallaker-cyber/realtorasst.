@@ -494,7 +494,7 @@
       for (const file of files) {
         const r = s.files[file.id];
         const incident=r.incident;
-        if(incident?.stage==='waiting' && ((incident.type==='pipe' && r.stage==='tour')||(incident.type==='cold' && r.stage==='sign' && s.minute>=r.closeAt-1440)||(incident.type==='bid' && r.stage==='offer'))){
+        if(incident?.stage==='waiting' && ((incident.type==='pipe' && r.stage==='tour')||(incident.type==='cold' && r.stage==='sign' && s.minute>=Math.floor(r.closeAt/DAY)*DAY-6*60)||(incident.type==='bid' && r.stage==='offer'))){
           incident.stage='open';incident.at=s.minute;this.trustUpdates.push(file.client+' called about '+({pipe:'a burst pipe',cold:'closing worries',bid:'a competing offer'})[incident.type]+'. Open the Deal tab.');
         }
         if(incident?.stage==='open' && incident.type==='pipe' && s.minute>incident.at+10){
@@ -1845,6 +1845,7 @@
       r.closeAt = this.state.minute+20 <= today ? today : this.nextWorkday+2*60;
       if(r.loanDays)r.closeAt=Math.max(r.closeAt,(Math.floor(r.contractAt/DAY)+r.loanDays)*DAY+15*60);
       if(later)r.closeAt+=this.file.brief?.title==='Snowbird'?7*DAY:DAY;
+      if(r.incident?.type==='cold' && r.incident.stage==='waiting' && this.state.minute>=Math.floor(r.closeAt/DAY)*DAY-360)this.refreshDeals();
       r.closingPreference=later?'Extra preparation day for the buyer':'Earliest available slot for the seller';
       this.day.titles++;
       return true;
