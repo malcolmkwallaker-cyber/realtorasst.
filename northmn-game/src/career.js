@@ -837,6 +837,12 @@
         if (this.state.recaps.length>21) this.state.recaps.shift();
         this.state.day=makeDay(day.index+1,this.state.seed);
         if(this.day.index%30===0){
+          const month=this.day.index/30-1,board=this.rivalSales(month*30,(month+1)*30);
+          const margin=board.office.closings-board.pines.closings || board.office.volume-board.pines.volume;
+          const winner=margin>0?'North Desk':margin<0?'Split Pine':'Tie';
+          const prize=margin>0?500:0;this.state.cash+=prize;
+          this.state.ledger.push({kind:'office-month',label:winner+' · monthly office standings',winner,month,board,amount:prize,day:this.day.index*DAY});
+          this.trustUpdates.push('Month '+(month+1)+' office standings · '+winner+(margin?' wins $500.':'.'));
           const interest=Math.floor(this.fundBalance('investment')*.05);
           if(interest>0)this.state.ledger.push({kind:'fund-interest',item:'investment',label:'Monthly investment interest',principal:interest,amount:0,day:this.day.index*DAY});
         }
