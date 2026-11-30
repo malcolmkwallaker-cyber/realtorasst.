@@ -1118,13 +1118,13 @@
         const [start,end] = range.map((fraction) => fraction * s.length);
         const width = s.width / 2;
         const avenue = s.type < 2;
-        if (urban && s.name) {
+        if (s.name) {
           for (const corner of [s.a,s.b]) {
             if (corner.x<x0 || corner.z<z0 || corner.x>=x0+CHUNK || corner.z>=z0+CHUNK ||
                 signed.has(corner) || corner.edges.length<3) continue;
             const along=corner===s.a?1:-1, ux=s.dx/s.length*along, uz=s.dz/s.length*along;
             const cross=corner.edges.find(e=>e.name && e.name!==s.name &&
-              Math.abs(ux*(e.node.x-corner.x)+uz*(e.node.z-corner.z))<e.length*.65);
+              Math.abs(ux*(e.node.x-corner.x)+uz*(e.node.z-corner.z))<e.length*.97);
             if (!cross) continue;
             const vx=(cross.node.x-corner.x)/cross.length,vz=(cross.node.z-corner.z)/cross.length;
             const x=corner.x+ux*(width+3)+vx*(width+3),z=corner.z+uz*(width+3)+vz*(width+3);
