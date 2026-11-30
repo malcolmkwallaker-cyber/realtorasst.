@@ -472,6 +472,7 @@
             if(Math.hypot(g.player.x-g.world.features.office.parking.x,g.player.z-g.world.features.office.parking.z)>18){this.notice('Visit the office parking bay to switch vehicles.');return;}
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
+          actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
           actions.push(button('Mileage log',()=>{
             const lines=career.mileageReport().map(d=>'Day '+(d.day+1)+' · '+d.miles.toFixed(1)+' mi · Fuel '+money(d.fuel)+' · Travel fees '+money(d.fees));
             const options=[button('Back to Ledger',()=>this.phone('ledger'))],week=career.weeklyMileage();
