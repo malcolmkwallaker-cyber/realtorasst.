@@ -756,6 +756,7 @@
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
         ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)]];
       const actions = [button('Back to work',() => this.close(),true),button('See ledger',() => this.phone('ledger'))];
+      if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
         (s.promotions||[]).map(rank=>'<section class="day-brief"><strong>Promoted to '+escape(rank.title)+'</strong><p>Unlocked · '+escape(rank.unlock)+'</p></section>').join('')+
@@ -1706,6 +1707,21 @@
 
     buildName(){
       return location.pathname.match(/\/([0-9a-f]{8,40})\//i)?.[1]||'North Desk · Playtest 4';
+    }
+
+    rateBuild(){
+      const g=this.game,build=this.buildName();
+      this.dialog('Rate this build',['How was your first closing? Choose 1 to 5 stars. A connected game host sees the average.'],[
+        ...[1,2,3,4,5].map(stars=>button(stars+' ★',async()=>{
+          try{
+            if(g.cloud.account){
+              const result=await g.cloud.request(g.cloud.account,'rating','POST',{build,stars});
+              this.dialog('Thanks for playing',[result.average+' of 5 stars across '+result.count+' player ratings.'],[button('Back to work',()=>this.close())]);
+            }else{
+              localStorage.setItem('north-desk-rating:'+build,String(stars));this.close();this.notice('Your rating was saved in this browser.');
+            }
+          }catch(e){this.notice(e.message);}
+        })),button('Skip',()=>this.close())]);
     }
 
     feedback(){

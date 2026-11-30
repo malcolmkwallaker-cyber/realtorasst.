@@ -22,7 +22,7 @@ Each player connects with their own recovery code. In Cloud saves, the first pla
 
 ## Read playtest feedback
 
-Players can submit the three-question form to a connected host from Pause → Playtest feedback. The host can read responses locally with `sqlite3 /persistent/northdesk.sqlite3 "SELECT build,fun,frustrating,change FROM feedback ORDER BY id DESC;"`. Offline players can download their answers.
+Players can submit the three-question form to a connected host from Pause → Playtest feedback. The host can read responses locally with `sqlite3 /persistent/northdesk.sqlite3 "SELECT build,fun,frustrating,change FROM feedback ORDER BY id DESC;"`. Offline players can download their answers. To see build ratings, run `SELECT build, round(avg(stars),1), count(*) FROM ratings GROUP BY build` in SQLite. The rating table stores a per-build pseudonymous identifier and a star count.
 
 ## Back up a running server
 

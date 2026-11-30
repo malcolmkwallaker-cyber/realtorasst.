@@ -32,6 +32,9 @@ def initialize(path):
             owner TEXT PRIMARY KEY, rev INTEGER NOT NULL DEFAULT 0, save TEXT,
             viewer TEXT UNIQUE, live TEXT, updated INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS ratings (
+            player TEXT NOT NULL, build TEXT NOT NULL, stars INTEGER NOT NULL, PRIMARY KEY(player,build)
+        );
         CREATE TABLE IF NOT EXISTS feedback (
             id INTEGER PRIMARY KEY, player TEXT NOT NULL, build TEXT NOT NULL,
             fun TEXT NOT NULL, frustrating TEXT NOT NULL, change TEXT NOT NULL, created INTEGER NOT NULL
@@ -151,6 +154,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
         row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
         if not row:raise RequestError(403,'Unknown recovery code.')
+        if route=='/api/rating' and method=='POST':
+            body=self.payload();build=body.get('build','');stars=body.get('stars')
+            if not isinstance(build,str) or not 1<=len(build)<=64 or type(stars) is not int or not 1<=stars<=5:
+                raise RequestError(400,'Choose a build and 1 to 5 stars.')
+            anonymous=digest('rating:'+key+':'+build)
+            db.execute('INSERT INTO ratings VALUES(?,?,?) ON CONFLICT(player,build) DO UPDATE SET stars=excluded.stars',(anonymous,build,stars))
+            db.commit()
+            average,count=db.execute('SELECT avg(stars),count(*) FROM ratings WHERE build=?',(build,)).fetchone()
+            return self.respond(200,{'average':round(average,1),'count':count})
         if (method,route)==('POST','/api/feedback'):
             body=self.payload()
             answers=[body.get(field,'') for field in ('fun','frustrating','change')]
