@@ -1355,13 +1355,24 @@
         const next=route.path[route.index],dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);
         if(d<.003){route.index++;continue;}
         const step=Math.min(d,budget),x=p.x+dx*step/d,z=p.z+dz*step/d;
-        if(!this.canWalk(x,z)){this.autoTour=null;this.tourPath=null;this.ui.notice('Path blocked. Choose Go to marker to find a new route.');break;}
+        if(!this.canWalk(x,z)){
+          if(route.trip && route.detourAt!==next){
+            const box={...p,w:14,d:14,yaw:0};
+            const alt=this.world.walkingRoute(box,p,next,.48,(x,z)=>this.canWalk(x,z));
+            if(alt.length){route.path.splice(route.index,1,...alt);route.detourAt=alt[0];continue;}
+          }
+          this.autoTour=null;this.tourPath=null;this.ui.notice('Path blocked. Choose Go to marker to find a new route.');break;}
         p.yaw=Math.atan2(dx,-dz);p.x=x;p.z=z;moved+=step;budget-=step;
         if(step>=d)route.index++;
       }
       p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
         this.autoTour=null;
+        if(route.trip){
+          const c=this.career,s=c.state,key=c.visitorKey()+':'+route.trip;
+          if(!s.ledger.some(l=>l.kind==='walking-fitness' && l.item===key)){s.ledger.push({kind:'walking-fitness',item:key,label:'Fitness credit · walked to '+route.trip,amount:0,day:s.minute});this.stamina=100;}
+          this.changed('Arrived on foot · fitness credit earned');
+        }
         if(route.viaStairs){this.changeLevel(route.site,null);this.startMarkerWalk();return;}
         if(route.note?.[0]==='roof')this.faceObservation(route);
         else p.yaw=direction(p,route.target);
@@ -1484,6 +1495,20 @@
       path.push(destination);
       const meters=path.reduce((sum,q,i)=>sum+(i?distance(q,path[i-1]):0),0);
       this.walkPreview={id:selected.id,start:{x:p.x,z:p.z},path,meters,target:destination};return this.walkPreview;
+    }
+
+    walkToListing(){
+      const foot=this.pedestrianRoute(),p=this.player;
+      if(!foot || foot.meters*ND.MILES>=1 || this.driving)return;
+      const lot=this.world.interiorAt(p.x,p.z);
+      let path=foot.path.slice(1);
+      if(lot){
+        const outside=ND.toWorld(lot,0,-lot.d/2-3.1);
+        const exit=this.world.walkingRoute(lot,p,outside,.36,(x,z)=>this.canWalk(x,z));
+        path=[...exit,...path];
+      }
+      this.ui.close();this.world.level=null;
+      this.autoTour={floor:true,trip:foot.id,path,index:0,target:foot.target,site:this.world.features[foot.id]};
     }
 
     clearRoute() {

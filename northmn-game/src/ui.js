@@ -2116,6 +2116,7 @@
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
       if(foot){
+        if(!g.driving && file && foot.meters*ND.MILES<1){const go=document.createElement('button');go.className='small';go.textContent='Walk there · fitness credit';go.onclick=()=>g.walkToListing();el.append(go);}
         const summary=document.createElement('p');summary.textContent='Walk '+(foot.meters*ND.MILES).toFixed(1)+' mi · '+Math.max(1,Math.ceil(foot.meters/84))+' minutes · $0 fuel';el.append(summary);
         const preview=document.createElement('button');preview.textContent=this.showFootRoute?'Show driving route':'Preview walking route';preview.className='small';preview.onclick=()=>{this.showFootRoute=!this.showFootRoute;this.mapRoute();this.drawMap();};el.append(preview);
       }
