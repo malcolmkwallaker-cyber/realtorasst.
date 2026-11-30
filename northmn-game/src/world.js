@@ -1875,21 +1875,23 @@
     }
 
     clearMarkerSpace(markers,player,dt) {
-      const nearby=markers.filter(p=>Math.hypot(p.x-player.x,p.z-player.z)<4.3);
-      const people=this.visitor?[...this.people,this.visitor]:this.people;
+      const people=[...this.people,...(this.storyCast?.values()||[]),this.visitor,this.walkInActor,
+        this.rival,this.coordinator,this.newHire].filter(person=>person && !person.late && person.id!==player.agent);
       for (const person of people) {
-        if (person.late || person.seated || person.id===player.agent) continue;
-        if (!person.yieldTo && nearby.length) {
-          const marker=nearby.find(p=>Math.hypot(p.x-person.x,p.z-person.z)<1.26);
-          if (marker) {
-            const others=[player,...people.filter(o=>o!==person && !o.late && o.id!==player.agent)];
-            person.yieldTo=this.standingSpot(marker,others,1.5,p=>this.clearPath(person,p,.23) &&
-              nearby.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>.98));
+        if (!person.yieldTo) {
+          const marker=markers.find(p=>Math.hypot(p.x-person.x,p.z-person.z)<1.26);
+          if (!marker)continue;
+          const others=[player,...people.filter(o=>o!==person)];
+          const clear=p=>this.clearPath(person,p,.19) && markers.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>1.35);
+          person.yieldTo=this.standingSpot(person,others,1.5,clear) || this.standingSpot(marker,others,1.5,clear);
+          if(person.yieldTo){
+            person.seated=false;
+            if(person===this.walkInActor)person.progress=1;
           }
         }
         if (!person.yieldTo) continue;
         const dx=person.yieldTo.x-person.x,dz=person.yieldTo.z-person.z;
-        const span=Math.hypot(dx,dz),step=Math.min(span,dt*3.2);
+        const span=Math.hypot(dx,dz),step=Math.min(span,dt*4.3);
         if (span>.001) {
           person.x+=dx*step/span;person.z+=dz*step/span;
           person.y=this.height(person.x,person.z);
@@ -1937,20 +1939,20 @@
         if(!launch)this.walkInActor=null;
         else{
           if(this.walkInActor?.arrival!==launch.arrives)this.walkInActor={...ND.visitors.hoyt,id:'walk-in',name:launch.name,title:launch.fromRival?'Split Pine client':'Walk-in prospect',arrival:launch.arrives,progress:0,steps:0};
-          const actor=this.walkInActor;actor.progress=Math.min(1,actor.progress+dt*.46);
+          const actor=this.walkInActor;
+          if(actor.progress<1 && !actor.yieldTo){actor.progress=Math.min(1,actor.progress+dt*.46);
           const spot=toWorld(office,0,-office.d/2-.4+2.65*actor.progress);
-          Object.assign(actor,spot,{y:this.height(spot.x,spot.z),yaw:office.yaw+Math.PI,walking:actor.progress<1,steps:actor.progress*3});
+          Object.assign(actor,spot,{y:this.height(spot.x,spot.z),yaw:office.yaw+Math.PI,walking:actor.progress<1,steps:actor.progress*3});}
         }
       }else this.walkInActor=null;
       this.showDog=(file.id==='cabin' || file.marketSlot && file.id.length%4===0) && ['booked','tour','sign'].includes(stage)?{site:lot,client:file.client,calm:lot.setback>=8,treat:career.record.dogTreat}:null;
       this.appointmentSoon=Math.abs(career.state.minute-(stage==='inspection'?career.record.inspectAt:career.record.showAt))<=20;
-      this.rival=null;
       if(!driving && career.record.contestedAt===career.record.showAt && Number.isFinite(career.record.contestedAt) &&
         ['booked','tour'].includes(stage) && Math.hypot(player.x-lot.x,player.z-lot.z)<50) {
         const pt=toWorld(lot,-2.1,-lot.d/2-1.3);
         const agent=ND.splitPine[career.record.contest?.index??(career.day.index+ND.files.indexOf(file))%ND.splitPine.length];
-        this.rival={...ND.visitors.range,...agent,...pt,y:this.height(pt.x,pt.z),yaw:lot.yaw,steps:0};
-      }
+        if(this.rival?.site!==lot.id || this.rival?.id!==agent.id)this.rival={...ND.visitors.range,...agent,...pt,site:lot.id,y:this.height(pt.x,pt.z),yaw:lot.yaw,steps:0};
+      }else this.rival=null;
       if(this.handoff && (this.handoff.site!==file.id || stage!=='sign' || driving || Math.hypot(player.x-this.handoff.client.x,player.z-this.handoff.client.z)>8))this.handoff=null;
       if(this.handoff){this.visitor=this.handoff.client;return;}
       const showing = ['booked','tour','offer','inspection'].includes(stage);
@@ -1994,7 +1996,7 @@
         if (visitor.station!==station) {
           visitor.station=station;
           const marker=points[station];
-          const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],next[0]==='roof'?1.62:1,
+          const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],1.5,
             p=>{const [lx,lz]=local(lot,p.x,p.z);return this.clearPath(marker,p,.16) && Math.hypot(p.x-player.x,p.z-player.z)>=2 && (Math.abs(lx)>1.32 || Math.abs(lz+lot.d/2)>1.50);});
           visitor.route=side ? this.walkingRoute(lot,visitor,side,.30) : [];
         }
