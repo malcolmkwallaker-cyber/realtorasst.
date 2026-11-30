@@ -316,6 +316,7 @@
         this.save();
       }
       const offers = this.career.marketOffers.splice(0);
+      for(const file of offers)if(this.career.state.files[file.id].returned)this.ui.notice('Seller returned · '+file.client+' · '+money(this.career.state.files[file.id].counter));
       if (offers.length) {
         this.sound.phoneBuzz();
         this.ui.notice('Offer ready to review · '+offers.map((file)=>file.client).join(', ')+'.',6500);

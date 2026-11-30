@@ -762,7 +762,7 @@
         actions.push(button('Revise list price',() => { r.stage='offer'; g.changed(); this.phone('deal'); }));
       }
       if (r.stage === 'counter' && !seller) {
-        extra = '<p>'+(r.final ? 'The seller says '+money(r.counter)+' is their final number.' :
+        extra = '<p>'+(r.returned?'The seller returned with a new price. ':'')+(r.final ? 'The seller says '+money(r.counter)+' is their final number.' :
           'The seller countered at '+money(r.counter)+' with no cost credit.')+' The inspection contingency stays in the agreement.</p>'+
           this.negotiationLog(r)+'<p class="detail">'+(r.final ? '0 rounds remaining. A lower counter can end the deal.' :
           'Round '+Math.min(r.round,3)+' of 3 · '+Math.max(0,3-r.round)+' round'+(3-r.round===1?'':'s')+' remaining. The seller may walk if you push too far.')+'</p>';

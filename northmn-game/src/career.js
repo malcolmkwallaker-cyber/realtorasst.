@@ -430,7 +430,7 @@
           delete r.returnAt;delete r.decisionAt;delete r.competition;
           const last=r.sellerAsk||file.list;
           r.counter=Math.max(file.reserve-500,Math.min(last-250,Math.round((last-1000)/250)*250));
-          r.counterCredit=0;r.sellerAsk=r.counter;r.final=true;r.stage='counter';r.returned=true;
+          r.counterCredit=0;r.sellerAsk=r.counter;r.final=true;r.stage='counter';r.returned=true;this.marketOffers.push(file);
           (r.log??=[]).push({by:'seller',amount:r.counter,kind:'returned'});
         }
         if(['offer','counter'].includes(r.stage)){
