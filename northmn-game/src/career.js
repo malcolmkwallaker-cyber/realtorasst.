@@ -1431,6 +1431,12 @@
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
     }
 
+    get goalStreak(){
+      const paid=new Set(this.state.ledger.filter(l=>l.kind==='daily-goals').map(l=>Math.floor(l.day/DAY)));
+      let day=this.day.index;if(!paid.has(day))day--;
+      let streak=0;while(paid.has(day--))streak++;return streak;
+    }
+
     awardDailyGoals(){
       const day=this.day;
       if(day.goalsPaid || !this.dailyGoals(day).every(g=>g.count===g.target))return false;
