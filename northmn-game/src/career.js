@@ -691,7 +691,7 @@
       let message;
       switch (kind) {
         case 'coin': {
-          this.roadCoins(1,'Highway coin pickup');
+          this.roadCoins(this.sunsetDrive?2:1,this.sunsetDrive?'Sunset highway pickup · double coins':'Highway coin pickup');
           s.cash += COIN_VALUE;
           const today = s.ledger.find((line) => line.kind==='arcade-coins' && Math.floor(line.day/DAY)===this.day.index);
           if (today) today.amount += COIN_VALUE;
@@ -1121,6 +1121,8 @@
     travelFee(miles){return miles<10?6:miles<=30?10:15;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
+    get sunsetDrive(){const hour=this.state.minute%DAY/60;return hour>=18 && hour<20;}
+
     get roadWallet(){
       return this.state.ledger.reduce((n,line)=>n+(line.kind==='road-wallet'?(line.coins||0):0),0);
     }
@@ -1139,7 +1141,7 @@
         let entry=this.state.ledger.find(l=>l.kind==='manual-odometer');
         if(!entry){entry={kind:'manual-odometer',miles:0,amount:0,label:'Manual driving mileage',day:this.state.minute};this.state.ledger.push(entry);}
         const before=Math.floor(entry.miles);entry.miles+=miles;
-        const gained=Math.floor(entry.miles)-before;if(gained)this.roadCoins(gained,'Mileage road coins');
+        const gained=Math.floor(entry.miles)-before;if(gained)this.roadCoins(gained*(this.sunsetDrive?2:1),this.sunsetDrive?'Sunset mileage · double road coins':'Mileage road coins');
       }
       this.state.mileage += miles;
       this.day.miles += miles;

@@ -441,7 +441,7 @@
             career.day.morningPrep=true;career.addTime(15);g.changed();
             this.dialog('Morning briefing',[career.file.intake,career.file.guidance],[button('Open client file',()=>this.phone('deal'),true)]);
           }));
-          actions.push(button('Road wallet · '+career.roadWallet+' coins',()=>this.dialog('Road wallet',['A full mile of manual driving earns a road coin. Exchange 10 coins for $5.'],[button('Exchange 10 coins for $5',()=>{
+          actions.push(button('Road wallet · '+career.roadWallet+' coins',()=>this.dialog('Road wallet',['A full mile of manual driving earns a road coin. From 6 to 8 PM, miles and highway pickups pay double. Exchange 10 coins for $5.'],[button('Exchange 10 coins for $5',()=>{
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}
             state.cash+=5;state.ledger.push({label:'Road coin exchange',amount:5,day:state.minute});g.changed('Road coins exchanged');this.phone('ledger');
           }),button('Back',()=>this.phone('ledger'))])));
