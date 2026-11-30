@@ -1109,6 +1109,12 @@
         const nearby=ND.schools.map(([name,x,z,grades])=>({name,grades,mi:Math.hypot(x-site.x,z-site.z)*ND.MILES})).sort((a,b)=>a.mi-b.mi).slice(0,4);
         this.dialog('School access near '+site.name,nearby.map(s=>s.name+' · Grades '+s.grades+' · '+s.mi.toFixed(2)+' mi straight-line').concat('Source · Minnesota Department of Education, 2026 public school program locations.','Proximity score '+area.access+'/5. This score measures distance. Attendance boundaries require district confirmation.'),[button('Back to property',()=>this.phone('deal'))]);
       }));
+      actions.push(button('View simulated neighborhood incident map',()=>{
+        const random=ND.rng(career.state.seed^Math.floor(career.day.index/7)^Math.round(site.x)),points=Array.from({length:6-area.safety},(_,i)=>({x:12+random()*76,z:12+random()*76,days:1+Math.floor(random()*7),name:['Bicycle theft','Vehicle break-in','Property damage'][i%3]}));
+        const map='<svg viewBox="0 0 100 100" width="210" role="img" aria-label="Local game incident map"><rect width="100" height="100" fill="#243c35"/><path d="M0 36h100 M57 0v100 M0 70h100" stroke="#82948b" stroke-width="4"/><rect x="47" y="47" width="7" height="7" fill="#fff"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.z+'" r="3" fill="#f5b76e"/>').join('')+'</svg>';
+        const back=[button('Back to property',()=>this.phone('deal'))];
+        this.show('Simulated incidents · '+site.town,'dialog','<p>Fictional weekly events for gameplay. The white square marks this listing.</p>'+map+points.map(p=>'<p>'+p.name+' · '+p.days+' game days ago</p>').join('')+this.actions(back));this.listen(back);
+      }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
