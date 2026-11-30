@@ -141,6 +141,7 @@
     }
 
     say(text,id) {
+      this.lastCaption={text,id};
       if (!this.enabled) return;
       const speech = globalThis.speechSynthesis;
       const localVoice = speech?.getVoices().find((voice)=>voice.localService && voice.lang.startsWith('en-US'));
