@@ -2990,6 +2990,7 @@
     tagInvite() {
       const g=this.game,names=['North Desk','Ore Dock','North Shore'],limit=Math.min(2,g.career.rankIndex);
       if((g.arenaIndex||0)>limit)g.arenaIndex=0;
+      ND.LaserTag.prepare(g.renderer);
       const actions = [
         ...(g.career.day.index%7===4 && !g.career.state.ledger.some(l=>l.kind==='tag-tournament' && l.date===g.career.day.index && l.result)?[button('Enter Friday tournament · eight players, $100 prize',()=>{let round=g.career.state.ledger.findLast(l=>l.kind==='tag-tournament' && l.date===g.career.day.index);if(!round){round={kind:'tag-tournament',date:g.career.day.index,round:0,label:'Friday arena championship',amount:0,day:g.career.state.minute};g.career.state.ledger.push(round);}g.tagTournament=true;g.save();g.startTag();})]:[]),
         ...names.slice(0,limit+1).map((name,i)=>button((i===(g.arenaIndex||0)?'✓ ':'')+'Arena · '+name,()=>{g.arenaIndex=i;this.tagInvite();})),

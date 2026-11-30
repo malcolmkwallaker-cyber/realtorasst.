@@ -2756,12 +2756,14 @@
         this.displayedCamera=camera;
         const onFoot = this.started && !this.driving;
         const showAvatar=onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
-        const castShadows=this.world.level || this.renderer.low || this.comfort.noShadows?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
+        const eyeRoom=this.world.interiorAt(camera.eye[0],camera.eye[2]);
+        const streetVisible=!this.renderer.software || this.renderer.quality==='high' || this.world.canSeeStreet(eyeRoom,camera);
+        const castShadows=this.world.level || this.renderer.low || this.comfort.noShadows || !streetVisible?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
         const snow = this.weather.snow ? this.rain : 0;
         const mist = this.weather.label==='Lake mist' ? this.rain : 0;
         const eye={x:camera.eye[0],z:camera.eye[2]};
         const room=Object.values(this.world.features).find(lot=>distance(eye,lot)<22) || null;
-        const inside=!!this.world.interiorAt(eye.x,eye.z);
+        const inside=!!eyeRoom;
         this.eyeExposure=mix(this.eyeExposure??Number(inside),Number(inside),1-Math.exp(-frameDt*2.6));
         this.renderer.speaking=Boolean(this.world.dialogSpeaker);
         this.renderer.begin(camera,this.seconds,minutes,this.rain-mist*.79-snow*.55,castShadows,{
@@ -2780,7 +2782,7 @@
         }
         if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
         else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
-        else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && (this.world.features[this.gps?.id]?.parking||this.nearBay(75)?.parking));
+        else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && (this.world.features[this.gps?.id]?.parking||this.nearBay(75)?.parking),eyeRoom,streetVisible);
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;

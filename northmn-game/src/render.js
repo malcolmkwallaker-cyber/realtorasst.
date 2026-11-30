@@ -716,6 +716,34 @@
 
   // Software WebGL can reuse the static street and furniture while people, vehicles
   // and prompts keep updating. Restore depth along with color so actors occlude correctly.
+  // Keep the triangle order and draw ranges. A shared vertex must also match its
+  // normal, color, UV and material so seams and flat-shaded faces stay distinct.
+  function indexVertices(data) {
+    const stride=12,count=data.length/stride;
+    const indices=count<=65535?new Uint16Array(count):new Uint32Array(count);
+    const slots=new Uint32Array(2**Math.ceil(Math.log2(Math.min(count,65536))));
+    const bits=new Uint32Array(data.buffer,data.byteOffset,data.length),packed=new Uint32Array(data.length);
+    let unique=0;
+    for(let vertex=0;vertex<count;vertex++){
+      const start=vertex*stride;
+      let hash=2166136261;
+      for(let k=0;k<stride;k++)hash=Math.imul(hash^bits[start+k],16777619);
+      const slot=(hash^(hash>>>16))&(slots.length-1);
+      let index=slots[slot]-1;
+      if(index>=0){
+        for(let k=0;k<stride;k++)if(packed[index*stride+k]!==bits[start+k]){index=-1;break;}
+      }
+      if(index<0){
+        index=unique++;
+        slots[slot]=index+1;
+        for(let k=0;k<stride;k++)packed[index*stride+k]=bits[start+k];
+      }
+      indices[vertex]=index;
+    }
+    if(unique*48+indices.byteLength>=data.byteLength)return null;
+    return {positions:new Float32Array(packed.buffer,0,unique*stride),indices};
+  }
+
   class StaticView {
     constructor(gl){this.gl=gl;}
 
@@ -983,17 +1011,28 @@
       const buffer = gl.createBuffer();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, mesh.data instanceof F32 ? mesh.data : new F32(mesh.data), gl.STATIC_DRAW);
+      const data=mesh.data instanceof F32?mesh.data:new F32(mesh.data);
+      const indexed=this.software && data.length>=12*12?indexVertices(data):null;
+      const attributes=indexed?.positions||data;
+      gl.bufferData(gl.ARRAY_BUFFER,attributes,gl.STATIC_DRAW);
+      let indexBuffer=null;
+      if(indexed){
+        indexBuffer=gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indexed.indices,gl.STATIC_DRAW);
+      }
       for (const [id, size, offset] of [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 2, 9], [4, 1, 11]]) {
         gl.enableVertexAttribArray(id);
         gl.vertexAttribPointer(id, size, gl.FLOAT, false, 48, offset * 4);
       }
-      this.meshBytes+=mesh.data.length*4;
-      return { vao, buffer, count: mesh.data.length / 12 };
+      const bytes=attributes.byteLength+(indexed?.indices.byteLength||0);
+      this.meshBytes+=bytes;
+      return {vao,buffer,bytes,count:data.length/12,indexBuffer,indexSize:indexed?.indices.BYTES_PER_ELEMENT||0};
     }
 
     release(mesh) {
-      this.meshBytes=Math.max(0,this.meshBytes-mesh.count*48);
+      this.meshBytes=Math.max(0,this.meshBytes-mesh.bytes);
+      if(mesh.indexBuffer)this.gl.deleteBuffer(mesh.indexBuffer);
       this.gl.deleteBuffer(mesh.buffer);
       this.gl.deleteVertexArray(mesh.vao);
     }
@@ -1006,7 +1045,7 @@
       w.last=now;w.frames++;
       const span=now-w.start;
       if(span<1000)return;
-      const fps=1000*w.frames/span,current=this.mediumWidth||384;
+      const fps=1000*w.frames/span,current=this.mediumWidth||320;
       if(fps<38){this.mediumWidth=Math.max(320,current-64);this.fastSeconds=0;}
       else if(fps>55){
         this.fastSeconds=(this.fastSeconds||0)+1;
@@ -1019,7 +1058,7 @@
       const canvas = this.canvas;
       const cssWidth=this.displaySize?.width || canvas.clientWidth || 1;
       const cssHeight=this.displaySize?.height || canvas.clientHeight || 1;
-      const softwareWidth=this.low?320:this.quality==='medium'?(this.mediumWidth||384):720;
+      const softwareWidth=this.low?320:this.quality==='medium'?(this.mediumWidth||320):720;
       const scale = this.software ? Math.min(1,softwareWidth/cssWidth,softwareWidth*.625/cssHeight) : this.low ? Math.min(.72,800/cssWidth,500/cssHeight) :
         this.quality==='medium' ? Math.min(.86,960/cssWidth,600/cssHeight) :
           Math.min(devicePixelRatio||1,1.25,1920/cssWidth);
@@ -1213,7 +1252,8 @@
       gl.uniform3f(this.current.uniforms.uOffset, x, y, z);
       gl.uniform2f(this.current.uniforms.uYaw, Math.cos(yaw), Math.sin(yaw));
       gl.bindVertexArray(mesh.vao);
-      gl.drawArrays(gl.TRIANGLES, first, count);
+      if(mesh.indexBuffer)gl.drawElements(gl.TRIANGLES,count,mesh.indexSize===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,first*mesh.indexSize);
+      else gl.drawArrays(gl.TRIANGLES,first,count);
     }
   }
 

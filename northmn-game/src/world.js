@@ -2305,11 +2305,9 @@
         (room.id==='duluth' && visibleOpening(room.w/2,-1.18,room.w/2,1.46));
     }
 
-    draw(camera, player, car, seconds, showPlayer, carView, parkingGuide=null) {
+    draw(camera, player, car, seconds, showPlayer, carView, parkingGuide=null, eyeRoom=this.interiorAt(camera.eye[0],camera.eye[2]), streetVisible=true) {
       const render = this.renderer;
-      const eyeRoom=this.interiorAt(camera.eye[0],camera.eye[2]);
       const lean=render.software && render.quality!=='high';
-      const streetVisible=!lean || this.canSeeStreet(eyeRoom,camera);
       if(!render.staticView?.reuse){
         const tileVisible = (tile,size) => visibleFrom(camera,(tile.ix+.5)*size,(tile.iz+.5)*size,size*.72);
         const backdrops = streetVisible?[...this.backdrops.values()].filter((tile) => tileVisible(tile,BACKDROP)):[];
@@ -2643,7 +2641,7 @@
         if(tile.batches.length){for(const part of tile.batches)if(near(part.x,part.z,part.radius))render.draw(tile.mesh,0,0,0,0,part.first,part.count);}
         else render.draw(tile.mesh);
       }
-      for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(lot.interior && this.interiorAt(player.x,player.z)?.id===lot.id)render.draw(lot.interior);}
+      for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(!render.software && lot.interior && this.interiorAt(player.x,player.z)?.id===lot.id)render.draw(lot.interior);}
       for(const entry of this.doors)if(near(entry.site.x,entry.site.z,9))this.drawEntryDoor(entry,seconds);
       for (const { site,mesh } of this.soldSigns) {
         if (this.sold.has(site.id) && near(site.x,site.z,12)) render.draw(mesh);

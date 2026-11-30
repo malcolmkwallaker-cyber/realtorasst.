@@ -85,8 +85,8 @@
     return mesh;
   }
 
-  function rivalMesh(rival,inactive=false) {
-    const mesh = Models.person(rival,Math.sin(rival.phase)*.29,rival.slot%2?'watch':'');
+  function rivalMesh(rival,inactive=false,compact=false) {
+    const mesh = Models.person(rival,Math.sin(rival.phase)*.29,compact?'distance':rival.slot%2?'watch':'');
     const accent = color(inactive?'#58566a':rival.trim);
     mesh.box(-.17,.91,-.15,.34,.29,.055,color('#343047'));
     mesh.box(-.030,.94,-.187,.060,.25,.035,accent,M.lamp);
@@ -102,7 +102,25 @@
     return mesh;
   }
 
+  function opponent(renderer,slot) {
+    renderer.tagOpponents??=[];
+    return renderer.tagOpponents[slot]??=renderer.upload(rivalMesh({...rivals[slot],slot},false,renderer.software));
+  }
+
   class LaserTag {
+    static prepare(renderer) {
+      if(renderer.preparingOpponents || renderer.tagOpponents?.length===rivals.length)return;
+      renderer.preparingOpponents=true;
+      let slot=0;
+      const schedule=window.requestIdleCallback ? fn=>window.requestIdleCallback(fn,{timeout:200}) : fn=>setTimeout(fn,16);
+      const load=()=>{
+        opponent(renderer,slot++);
+        if(slot<rivals.length)schedule(load);
+        else renderer.preparingOpponents=false;
+      };
+      schedule(load);
+    }
+
     constructor(renderer,sound,arenaIndex=0) {
       barriers=layouts[clamp(Math.floor(arenaIndex)||0,0,layouts.length-1)];
       this.renderer = renderer;
@@ -112,7 +130,7 @@
       const flash=new Mesh();flash.ellipsoid(0,0,0,.071,.074,.15,color('#fff2af'),M.lamp,8,5);
       this.emitter=renderer.upload(flash);
       this.rivals = rivals.map((rival,slot) => ({
-        ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),dim:renderer.upload(rivalMesh({...rival,slot},true)),
+        ...rival,slot,tagged:false,mesh:opponent(renderer,slot),dim:null,
       }));
       const spots=[[-2.1,3.2],[4,4.1],[-6.6,-1.3],[1.1,-12.1]],spot=spots[Math.floor(Math.random()*spots.length)];
       this.pickups=[{kind:'Shield',x:spot[0],z:spot[1]},{kind:'Rapid fire',x:6.1,z:-3.5}];
@@ -286,6 +304,7 @@
         if(rival.tagged){
           const stage=Math.floor((this.elapsed-rival.tagTime)*13);
           if(stage>=0 && stage<this.rings.length){
+            rival.dim??=render.upload(rivalMesh(rival,true,render.software));
             render.draw(rival.dim,rival.x,0,rival.z,facing);
             if(!matchMedia('(prefers-reduced-motion: reduce)').matches)render.draw(this.rings[stage],rival.x,0,rival.z,facing);
           }
@@ -302,7 +321,7 @@
     }
 
     dispose() {
-      for (const item of [this.arena,this.gun,this.emitter,...this.rings,...this.rivals.flatMap(rival=>[rival.mesh,rival.dim])]) {
+      for (const item of [this.arena,this.gun,this.emitter,...this.rings,...this.rivals.map(rival=>rival.dim).filter(Boolean)]) {
         this.renderer.release(item);
       }
       if(this.beamMesh)this.renderer.release(this.beamMesh);
