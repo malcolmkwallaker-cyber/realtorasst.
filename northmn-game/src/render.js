@@ -660,6 +660,8 @@
       this.adaptiveGraphics=true;
       try { this.adaptiveGraphics=!localStorage.getItem(graphicsKey); } catch {}
       this.software = softwareRenderer(gl);
+      try{const saved=localStorage.getItem('north-desk-simple-scenery');this.simpleScenery=saved===null?this.software:saved==='1';}
+      catch{this.simpleScenery=this.software;}
       this.lighting = 'natural';
       try { if (localStorage.getItem(lightingKey)==='golden') this.lighting='golden'; } catch {}
       this.land = this.program(vertex, fragment);

@@ -1566,6 +1566,11 @@
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
             g.frameDirty=true;this.graphics();
           })),
+        button('Low-poly scenery · '+(g.renderer.simpleScenery?'On':'Off'),()=>{
+          g.renderer.simpleScenery=!g.renderer.simpleScenery;
+          try{localStorage.setItem('north-desk-simple-scenery',g.renderer.simpleScenery?'1':'0');}catch{}
+          g.world.refreshQuality(g.player.x,g.player.z);g.frameDirty=true;this.graphics();
+        }),
         button('Northland scene gallery',()=>this.sceneBook()),
         button('Preview route colors',()=>this.routeColors()),
         button('Compare camera views',()=>this.cameraPreviews()),

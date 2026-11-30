@@ -1267,7 +1267,7 @@
       const mesh = new Mesh();
       const boxes = [];
       const random = rng(ix * 84479 + iz * 58169 + 17);
-      const low = this.renderer.low;
+      const low = this.renderer.low || this.renderer.simpleScenery;
       this.terrain(mesh,x0,z0,CHUNK,low?12:16,false);
       const segments = this.geo.roads.area(x0-11,z0-11,x0+CHUNK+11,z0+CHUNK+11);
       this.drawRoads(mesh,segments,x0,z0,urban,boxes);
