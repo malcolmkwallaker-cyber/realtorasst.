@@ -565,6 +565,11 @@
       }
     }
 
+    get chapters(){
+      const completed=new Set(this.state.ledger.filter(l=>l.kind==='moving-day').map(l=>l.site));
+      return [{title:'The first keys',site:'ramble'},{title:'A place by the water',site:'cabin'},{title:'The old Range house',site:'range'},{title:'A bigger table',site:'luxury'}].map((chapter,i)=>({...chapter,number:i+1,done:completed.has(chapter.site)||(i===3 && this.state.ledger.some(l=>l.kind==='luxury-finale'))}));
+    }
+
     get totalClosed() {
       return this.state.totalClosed || 0;
     }

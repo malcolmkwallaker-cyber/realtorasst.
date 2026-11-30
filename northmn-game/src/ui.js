@@ -1120,6 +1120,7 @@
       if(['schedule','booked','tour','offer'].includes(r.stage) && !seller)actions.push(button('Discuss the approach with '+f.client,()=>{
         this.dialog(f.client,['What is the walk in from the street like?',area.safety>=4?'There is extra separation from the road here.':'Watch the road crossing and winter footing at this entrance.','Site approach rating '+area.safety+'/5, based on the modeled setback and road width.'],[button('Record the conversation',()=>{r.approachReviewed=true;g.changed();this.phone('deal');})]);
       }));
+      actions.push(button('First year · chapter book',()=>this.storyBook()));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
@@ -1992,6 +1993,11 @@
       ],[question,right,wrong]=facts[index],options=index%2?[wrong,right]:[right,wrong];
       this.dialog('Open house · '+guests[index],[question,'An incorrect property detail costs 1 trust.'],options.map(answer=>button(answer,()=>{if((r.openHouseCount||0)!==index)return;
         r.openHouseCount=index+1;(r.openHouseAnswers??=[]).push(answer===right);if(answer!==right)c.trust(-1,'An open-house visitor needed a correction about '+question.toLowerCase());g.changed(answer===right?'Visitor confirmed the detail.':'The file shows '+right+'.');this.openHouseGuests();})));
+    }
+
+    storyBook(){
+      const c=this.game.career;
+      this.dialog('Your first year at North Desk',c.chapters.map(ch=>(ch.done?'✓ ':'')+'Chapter '+ch.number+' · '+ch.title),[button('Back to the file',()=>this.phone('deal'))]);
     }
 
     stageRooms(){
