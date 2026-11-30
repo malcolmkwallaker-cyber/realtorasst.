@@ -1740,7 +1740,7 @@
       const decide=won=>{if(event.result)return;event.result=won?'won':'lost';g.changed(won?'North Desk won the listing.':'Split Pine won the listing.');this.phone('inbox');};
       const steps=[['How would you price this listing?','Use adjusted comparable sales','Promise a bidding war'],['What will buyers notice on the tour?','Prepare a condition and staging plan','Cover up the rough edges'],['How would you launch?','Arrange verified showings with a dated plan','Put out a sign and wait']];
       event.answers??=[];const i=event.answers.length,step=steps[i];if(!step)return decide(event.answers.filter(Boolean).length>=2);
-      this.dialog('Northland showcase · pitch '+(i+1)+' of 3',[step[0]],[1,2].map(n=>button(step[n],()=>{if(event.answers.length!==i)return;event.answers.push(n===1);g.changed();this.showcasePitch(event);})));
+      this.dialog('Northland showcase · pitch '+(i+1)+' of 3',[...(i?[event.answers[i-1]?'The seller nods. “That sounds specific to my house.”':'The seller frowns. “I need something I can check.”']:[]),step[0]],[1,2,3].map(n=>button(step[n]||'Defer to the other brokerage',()=>{if(event.answers.length!==i)return;event.answers.push(n===1);g.changed();this.showcasePitch(event);})));
     }
 
     teamTalk(){
