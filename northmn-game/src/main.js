@@ -1945,6 +1945,7 @@
       gauge.setAttribute('aria-label','Fuel '+Math.round(c.state.tank)+' percent. Reserve at 20 percent.');
       byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
+      byId('cruise').textContent=this.car.cruise?'Cruise '+Math.round(this.car.cruise*milesPerHour)+' MPH · Cancel':'Set cruise';
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
       const town = this.geo.townFor(p.x,p.z);
       const townLabel=byId('hud-town');
