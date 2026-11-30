@@ -1945,6 +1945,7 @@
       }
       if(r.trust>=75){const quote=r.flags?.length?'They documented the problem before it became our problem.':'They explained every number before we signed.';
         this.state.ledger.push({kind:'testimonial',client:f.client,quote,label:'Client testimonial',amount:0,day:this.state.minute});}
+      if(this.totalClosed===1)this.state.ledger.push({kind:'family-drawing',label:'A drawing of the office from home',amount:0,day:this.state.minute});
       const stars=ND.clamp(Math.ceil(r.trust/20),1,5);
       this.state.ledger.push({kind:'client-review',label:f.client+' reviewed North Desk',client:f.client,site:f.id,stars,trust:r.trust,day:this.state.minute,amount:0});
       if((r.price>=350000 || r.contest?.status==='won') && !this.state.ledger.some(l=>l.kind==='rival-apology'))this.state.ledger.push({kind:'rival-apology',label:'A call from Alex Reed',amount:0,day:this.state.minute});

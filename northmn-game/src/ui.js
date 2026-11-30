@@ -540,6 +540,7 @@
           break;
         }
         case 'team':
+          if(state.ledger.some(l=>l.kind==='family-drawing'))actions.push(button('Open the drawing from home',()=>this.dialog('A drawing from home',['Your child drew the office with a green roof, two enormous windows and a smiling agent by the door.'],[button('Back to Team',()=>this.phone('team'))])));
           if(career.totalClosed && !state.ledger.some(l=>l.kind==='home-toast' && l.milestone===career.totalClosed))actions.push(button('Celebrate at home with your partner',()=>this.homeToast()));
           const familyMilestone=career.totalClosed;
           if(!state.ledger.some(l=>l.kind==='family-call' && l.milestone===familyMilestone))actions.push(button('Return the family call',()=>this.familyCall(familyMilestone)));
