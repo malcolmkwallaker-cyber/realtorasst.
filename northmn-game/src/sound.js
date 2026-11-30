@@ -230,6 +230,16 @@
       }
     }
 
+    applause() {
+      const ctx=this.context;if(!this.enabled||!ctx||!this.noise)return;
+      for(let i=0;i<24;i++){
+        const at=ctx.currentTime+i*.064+Math.random()*.045,clap=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+        clap.buffer=this.noise;filter.type='bandpass';filter.frequency.value=1050+Math.random()*900;
+        gain.gain.setValueAtTime(.18,at);gain.gain.exponentialRampToValueAtTime(.001,at+.13);
+        clap.connect(filter).connect(gain).connect(this.master);clap.start(at,Math.random());clap.stop(at+.14);
+      }
+    }
+
     celebrate() {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;

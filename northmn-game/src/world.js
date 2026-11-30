@@ -2395,6 +2395,15 @@
       const render = this.renderer;
       const chair=this.deskChair;if(visible(chair.x,chair.z,1.5))render.draw(chair.mesh,chair.x,chair.y,chair.z,chair.yaw);
       const people=[...this.people];
+      if(this.meetingUntil>seconds){
+        const office=this.features.office;
+        for(const [i,id] of ['liz','scotty','joel'].entries()){
+          if(id===player.agent)continue;
+          const source=people.findIndex(p=>p.id===id);if(source<0)continue;
+          const point=toWorld(office,-2.4+i*1.12,2.05);
+          people[source]={...people[source],...point,y:office.y,seated:false,late:false,waveUntil:this.meetingUntil};
+        }
+      }
       if(this.visitor){
         people.push(this.visitor);
         if(this.visitor.seated && visible(this.visitor.x,this.visitor.z,1.5))render.draw(chair.mesh,this.visitor.x,this.visitor.y,this.visitor.z,this.visitor.yaw);

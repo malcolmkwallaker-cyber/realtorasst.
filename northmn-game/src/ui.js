@@ -942,6 +942,13 @@
         state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,followers:10,amount:0,day:state.minute});
         g.changed('Posted to the North Desk feed · +10 local followers');this.phone('inbox');
       }));
+      if(s.promotions?.length)actions.push(button('Attend office promotion',()=>{
+        this.close();const office=g.world.features.office,point=office.deskApproach;
+        if(g.world.level)g.changeLevel(g.world.level.site,null);
+        Object.assign(g.player,point,{yaw:office.yaw});g.world.warm(point.x,point.z);
+        g.world.meetingUntil=g.seconds+7;g.sound.applause();
+        this.dialog('Office promotion',[g.career.role('liz')+' calls the team together.','Congratulations on earning '+s.promotions.at(-1).title+'.',s.promotions.at(-1).unlock],[button('Back to work',()=>this.close())],'liz');
+      }));
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
