@@ -605,6 +605,7 @@
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
+        {id:'showing-assistant',name:'Hire Sam, showing assistant',price:600,detail:'Sam can handle an overlapping showing while you or Liz work another file.'},
         {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
         {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals now and attract $650,000–$850,000 returning leads two days sooner in Coleraine and Duluth.'}];
     }
@@ -714,6 +715,7 @@
     }
 
     role(id) {
+      if(id==='showing-assistant')return 'Sam, your showing assistant';
       if (id !== this.state.agent) return ND.agents[id].short;
       return id === 'malcolm' ? 'Liz' : 'Malcolm';
     }
@@ -920,7 +922,9 @@
     }
 
     get coveringAgent() {
-      return this.state.agent==='liz' ? 'malcolm' : 'liz';
+      const fallback=this.state.agent==='liz'?'malcolm':'liz';
+      if(this.owns('showing-assistant') && !this.showingConflict(this.record.showAt,'showing-assistant'))return 'showing-assistant';
+      return fallback;
     }
 
     delegateShowing() {
