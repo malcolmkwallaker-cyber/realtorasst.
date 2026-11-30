@@ -385,22 +385,40 @@
       return true;
   }
 
-  function restore() {
+  const autosaveKeys=[SAVE,SAVE+'-previous',SAVE+'-older'];
+
+  function readSnapshot(raw) {
     try {
-      const saved=JSON.parse(localStorage.getItem(SAVE));
-      return validSave(saved)?saved:null;
-    } catch {
-      return null;
-    }
+      const data=JSON.parse(raw);
+      return validSave(data)?data:null;
+    }catch{return null;}
+  }
+
+  function restore(index) {
+    try {
+      for(const key of index===undefined?autosaveKeys:[autosaveKeys[index]]){
+        const saved=readSnapshot(localStorage.getItem(key));
+        if(saved)return saved;
+      }
+    }catch{}
+    return null;
   }
 
   function persist(data) {
     try {
-      localStorage.setItem(SAVE, JSON.stringify(data));
+      const raw=JSON.stringify(data),old=localStorage.getItem(SAVE);
+      if(old===raw)return true;
+      // Write the playable save first. A quota error in the history must not lose progress.
+      localStorage.setItem(SAVE,raw);
+      if(readSnapshot(old)){
+        const previous=localStorage.getItem(autosaveKeys[1]);
+        try{
+          if(previous && previous!==old && readSnapshot(previous))localStorage.setItem(autosaveKeys[2],previous);
+          localStorage.setItem(autosaveKeys[1],old);
+        }catch{}
+      }
       return true;
-    } catch {
-      return false;
-    }
+    }catch{return false;}
   }
 
   class Career {

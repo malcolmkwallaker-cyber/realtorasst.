@@ -3402,6 +3402,16 @@
         if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Resume the saved location, game time and active deal from this snapshot.'],[
           button('Load snapshot',()=>{this.activeSlot=i;g.saved=slot;g.start(true);}),button('Cancel',()=>this.saveSlots())])));
       }
+      for(let i=0;i<3;i++){
+        const snapshot=ND.restore(i);
+        if(!snapshot)continue;
+        const label=['Latest autosave','Previous autosave','Oldest autosave'][i];
+        const summary=ND.agents[snapshot.career.agent].name+' · '+time(snapshot.career.minute,true)+' · '+money(snapshot.career.cash);
+        actions.push(button(label+' · '+summary,()=>this.dialog('Restore '+label.toLowerCase()+'?',[summary],[
+          button('Restore this autosave',()=>{this.activeSlot=0;g.saved=snapshot;g.start(true);}),
+          button('Cancel',()=>this.saveSlots())
+        ])));
+      }
       this.dialog('Career saves',lines,actions);
       const linesEl=this.content.querySelectorAll('.dialog-copy p');
       if(this.activeSlot && shots.some(item=>item.slot===this.activeSlot)){linesEl[this.activeSlot].classList.add('active-save-slot');linesEl[this.activeSlot].setAttribute('aria-current','true');}

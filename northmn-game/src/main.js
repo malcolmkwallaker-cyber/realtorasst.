@@ -279,12 +279,15 @@
         return;
       }
       if (ND.persist(data)) {
+        this.warnedSaveFailure=false;
         this.saved=data;try{localStorage.setItem('north-desk-last-saved',new Date().toISOString());}catch{}
         this.cloud.queue(data);
         this.savedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
         const indicator=byId('saved-career');
         indicator.textContent='✓ Saved '+this.savedAt;indicator.hidden=false;
         clearTimeout(this.hideSaved);this.hideSaved=setTimeout(()=>{indicator.hidden=true;},1800);
+      }else if(!this.warnedSaveFailure){
+        this.warnedSaveFailure=true;this.ui.notice('Autosave failed. Export a backup from Career saves.');
       }
     }
 
@@ -503,6 +506,7 @@
         this.changed();this.ui.dialog('Snow slalom result',[passed+' of 6 gates · '+passed+' road coins · '+money(prize)+' prize.'],[button('Race again',()=>this.startTag(true,true,difficulty),true),button('Back to work',()=>this.ui.close())]);
       }else if (showResult && snow)this.ui.courseResult(hops);
       else if (showResult)this.ui.tagResult(Math.max(0,tagged-hitsTaken),rivals.length,streakTags);
+      this.save();
     }
 
     keyMap(){return Object.entries(keyActions).map(([code,action])=>({code,action,binding:keyName(this.comfort.bindings?.[code]||code)}));}
@@ -2684,7 +2688,9 @@
         this.career.tickArcade(dt);
         const disk=this.arcade.shackCoin;
         if(distance(this.player,disk)<(this.driving?2.5:.9) && !this.career.hasPrize(disk.id))this.collectPrize(disk);
+        const beforeRoom=this.world.interiorAt(this.player.x,this.player.z);
         this.advanceMovement(dt);
+        if(beforeRoom!==this.world.interiorAt(this.player.x,this.player.z))this.save();
         if(this.gps && !this.gps.announced && distance(this.player,this.gps.target)<12 && (!this.driving || Math.abs(this.car.speed)<7)){
           this.gps.announced=true;this.sound.progress('booking');this.ui.notice('You have arrived · '+this.gps.target.label,4500);
         }
