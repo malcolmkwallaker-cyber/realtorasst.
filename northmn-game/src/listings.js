@@ -142,8 +142,13 @@
   ND.buyerBriefs['tower-hill']={title:'Contingent buyer',detail:'Our purchase depends on selling our current home. Call our listing agent before the contingency expires.'};
   ND.buyerBriefs['virginia-west']={title:'Backup buyer',detail:'Another buyer has the primary contract. Please arrange a backup and tell me when the first file is released.'};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
+  const bySeason={"spring":["Garden beds","Greenhouse bungalow","Orchard corner"],"summer":["Birch dock","Swimmers’ cove","Summer landing"],"fall":["Hunting camp","Tamarack retreat","Maple trail cabin"],"winter":["Ski trail cottage","Snowshoe bungalow","Winter hearth"]};
+  for(const [season,names] of Object.entries(bySeason)){
+    const group=Object.keys(bySeason).indexOf(season);
+    names.forEach((name,i)=>catalog.push([season+'-'+i,name,['Grand Rapids','Hibbing','Coleraine'][i],season==='summer'||season==='fall'?'cabin':'ramble',(group-1.5)*810+1650,1300+i*415+group*190]));
+  }
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
-    id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
+    id,name,town,baseId,dx,dz,index,season:Object.keys(bySeason).find(s=>id.startsWith(s+'-')),week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
     oneLevel:['ramble','hoyt','cabin'].includes(baseId),internet:[25,100,250,500,1000][index%5],workspace:index%4!==0,category:kinds[id]||({range:"Fixer",cabin:"Cabin",duluth:"Hillside house"})[baseId]||"Detached house",
     type:['home','brick','cabin'][index%3],w:9.5+(index%4)*.55,d:8.8+(index%3)*.5,
     wallTone:['#d1c0a9','#b1937c','#a8aba0','#c3ae95','#9facaf'][index%5],
