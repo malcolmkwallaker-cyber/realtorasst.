@@ -1640,6 +1640,7 @@
       const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
       if(room)roomLabel.textContent=this.world.level?this.world.level.name:this.roomName(room)+' · 1st floor';
       const guide=this.tourRoute(),bearing=byId('walk-bearing');
+      if(this.planPing && (!guide || guide.site.id!==this.planPing.site || distance(guide.site,p)>Math.max(guide.site.w,guide.site.d)+6))this.planPing=null;
       const bar=byId('tour-progress');bar.hidden=!guide;
       if(guide){bar.title='Remaining: '+c.file.notes.filter(n=>!c.record.notes.includes(n[0])).map(n=>n[1]).join(', ');bar.setAttribute('aria-label',bar.title);bar.querySelector('span').textContent=c.record.notes.length+' of '+c.file.notes.length+' observations';const meter=bar.querySelector('progress');meter.max=c.file.notes.length;meter.value=c.record.notes.length;}
       bearing.hidden=!guide;
