@@ -817,6 +817,7 @@
         career.addTime(5);g.changed();
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
+      if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
         const levels=['Standard','Tough','Cutthroat'];
         this.dialog('Seller difficulty',['Standard uses normal concessions. Tough sellers concede less and set an earlier deadline. Cutthroat also brings a competing agent.'],levels.map(level=>button(level,()=>{
@@ -986,6 +987,15 @@
         return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
           '</strong><small class="'+(prev && !delta?'unchanged':'')+'">'+change+'</small><small class="'+(prev && (entry.credit||0)===(prev.credit||0)?'unchanged':'')+'">Trust '+(entry.trustDelta>0?'+':'')+(entry.trustDelta||0)+' · Seller costs '+money(entry.credit||0)+(prev && (entry.credit||0)!==(prev.credit||0)?' (was '+money(prev.credit||0)+')':'')+'</small></li>';
       }).join('')+'</ol>';
+    }
+
+    offerCalculator(back){
+      const c=this.game.career,f=c.file,low=Math.max(0,f.low-15000),high=f.limit;
+      const actions=[button('Back',back)];
+      this.show('Offer calculator','dialog','<label>Hypothetical offer <input id="what-if-price" type="range" step="250" min="'+low+'" max="'+high+'" value="'+Math.min(f.list,high)+'"></label><output id="what-if-result" aria-live="polite"></output>'+this.actions(actions));
+      this.listen(actions);const slider=byId('what-if-price'),out=byId('what-if-result');
+      const draw=()=>{const p=+slider.value,trust=ND.clamp(c.record.trust+c.offerTrust(p,0),0,100),pay=c.payout(p,trust);out.textContent=money(p)+' offer · '+trust+'/100 trust if accepted · '+money(pay.commission)+' commission and '+money(pay.bonus)+' bonus.';};
+      slider.oninput=draw;draw();
     }
 
     dealStory(receipt){
