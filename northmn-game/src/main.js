@@ -1947,7 +1947,7 @@
       gauge.style.setProperty('--tank',Math.max(0,Math.min(100,c.state.tank))+'%');
       gauge.classList.toggle('reserve',c.state.tank<=20);
       gauge.setAttribute('aria-label','Fuel '+Math.round(c.state.tank)+' percent. Reserve at 20 percent.');
-      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
+      byId('fuel').textContent = (c.state.tank<=20?'Reserve · ':'')+'Fuel '+Math.round(c.state.tank)+'% · '+Math.floor(c.state.tank/c.tripFuel(1))+' mi left · '+(this.car.cruise?'Cruise on':'R Cruise')+' · Wheels '+Math.round((this.car.steer||0)*35)+'°';
       byId('cruise').setAttribute('aria-pressed',String(!!this.car.cruise));
       byId('cruise').textContent=this.car.cruise?'Cruise '+Math.round(this.car.cruise*milesPerHour)+' MPH · Cancel':'Set cruise';
       byId('fuel').classList.toggle('low-fuel',c.state.tank<18);
