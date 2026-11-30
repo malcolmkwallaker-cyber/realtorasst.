@@ -1151,8 +1151,9 @@
       return Math.max(3,miles*1.37*(this.perk.driveTime??1));
     }
 
-    refill() {
-      const cost = this.fuelCost;
+    refill(station=false) {
+      if(this.state.tank>=100)return 0;
+      const cost = this.fuelCost+(station?0:7);
       if (cost <= 0 || cost > this.state.cash) return 0;
       this.state.cash -= cost;
       this.state.tank = 100;

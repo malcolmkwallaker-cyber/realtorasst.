@@ -445,7 +445,7 @@
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}
             state.cash+=5;state.ledger.push({label:'Road coin exchange',amount:5,day:state.minute});g.changed('Road coins exchanged');this.phone('ledger');
           }),button('Back',()=>this.phone('ledger'))])));
-          if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost),() => this.refuel()));
+          if (state.tank < 99) actions.push(button('Arrange fuel delivery · '+money(career.fuelCost+7),() => this.refuel()));
           if (state.recaps.length) actions.push(button('Daily recaps',() => this.dailyReport(career.lastWorkingRecap,false)));
           html += this.actions(actions);
           break;
@@ -1012,10 +1012,10 @@
     refuel(station=false) {
       const g = this.game;
       if(station && Math.hypot(g.car.x-g.arcade.pump.x,g.car.z-g.arcade.pump.z)>8){this.notice('Park your SUV beside the pump first.');return;}
-      const cost = g.career.fuelCost;
-      this.dialog('SUV fuel', [(station?'At the pump, a fill costs ':'A local service can refuel the parked SUV for ')+money(cost)+'. Allow eight minutes for the stop.'],[
+      const cost = g.career.fuelCost+(station?0:7);
+      this.dialog('SUV fuel', [(station?'At the pump, a fill costs ':'A local service can refuel the parked SUV for ')+money(cost)+(station?' with free pump service.':' including $7 delivery.')+' Allow eight minutes for the stop.'],[
         button('Pay '+money(cost),() => {
-          const spent = g.career.refill();
+          const spent = g.career.refill(station);
           if (!spent) this.notice('There isn’t enough cash for fuel.');
           else g.changed('SUV refueled.');
           this.phone('ledger');
