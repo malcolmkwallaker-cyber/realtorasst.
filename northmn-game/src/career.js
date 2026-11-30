@@ -1176,11 +1176,16 @@
       return true;
     }
 
+    appraisalRisk(price){
+      return ND.clamp((price-this.file.low)/(Math.max(1,this.file.high-this.file.low))*.55,0,.85);
+    }
+
     appraisal(){
       const r=this.record;
       if(r.appraisal)return r.appraisal;
       const middle=(this.file.low+this.file.high)/2;
-      const value=r.price>middle?Math.round(middle/250)*250:r.price;
+      const low=ND.rng(this.state.seed ^ this.file.list ^ Math.floor(r.inspectAt))()<this.appraisalRisk(r.price);
+      const value=low?Math.max(0,Math.min(r.price-250,Math.round((middle+r.price*.98)/500)*250)):r.price;
       return r.appraisal={value,cleared:value>=r.price};
     }
 
