@@ -59,6 +59,7 @@
       this.tag = null;
       this.crossing = false;
       this.frameDirty = true;
+      this.history = new ND.FrameHistory();
       this.nextDraw = 0;
       this.lastDraw = 0;
       this.setupScene(this.choice);
@@ -2622,7 +2623,7 @@
       const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
       const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
       const photoReady=this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion);
-      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp+.5>=this.nextDraw);
+      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.ui.monitorPause || this.world.fileMotion) && timestamp+.5>=this.nextDraw);
       this.lastDialogPhone=phonePose;
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
@@ -2638,6 +2639,19 @@
         // Keep cadence across uneven refresh intervals. Drop missed render slots.
         this.nextDraw=this.nextDraw>0 && this.nextDraw<=timestamp+.5 ?
           this.nextDraw+(1+Math.floor((timestamp+.5-this.nextDraw)/period))*period : timestamp+period;
+      }
+      const measuring=this.started && !this.transit && (!this.ui.panel || this.ui.monitorPause) && !this.crossing;
+      if (!measuring) this.history.previous=null;
+      if (measuring && draw) {
+        const room=this.world.interiorAt(this.player.x,this.player.z);
+        const scene=this.tag?(this.tag.snow?'Snow course':'Laser tag'):room?.name || (this.driving?'Street · SUV':'Outdoors');
+        const action=this.driving?'Driving':this.player.walking?'Walking':this.recentActions?.at(-1)?.action || 'Looking around';
+        this.history.sample(timestamp,scene,this.ui.monitorPause?'Pause menu':action);
+        if(this.ui.monitorPause && timestamp>=(this.monitorAt||0)){
+          const chart=this.ui.content.querySelector('.performance-chart');
+          if(chart)this.history.display(chart.querySelector('canvas'),chart.querySelector('p'),timestamp);
+          this.monitorAt=timestamp+250;
+        }
       }
       this.readGamepad(dt);
       this.tickHold(timestamp);

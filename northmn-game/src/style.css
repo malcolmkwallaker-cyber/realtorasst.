@@ -838,3 +838,9 @@ body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud,body.photo-v
 .nego-log li.seller, .nego-log li.buyer { border-left-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .sold-stamp, .keys-svg .key { animation: none; } }
 @media (max-width: 520px) { .sold-stamp { font-size: 2.4rem; } .cash-tick strong { font-size: 1.7rem; } }
+
+.performance-chart { margin: 0 0 1rem; }
+.performance-chart canvas { display:block; width:100%; height:82px; margin:.4rem 0; }
+.performance-chart p { margin:.2rem 0; }
+.performance-chart details { margin:.5rem 0; }
+.performance-chart ol { max-height:10rem; overflow:auto; }

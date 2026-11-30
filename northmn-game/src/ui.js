@@ -112,6 +112,7 @@
     }
 
     show(title, kind, html) {
+      this.monitorPause=false;
       if(!this.panel)this.menuTrail=[];
       else if(!this.goingBack && (kind!==this.panel || title!==byId('window-title').textContent)){
         const open=this.parentView(),id=this.panel+'|'+byId('window-title').textContent,target=kind+'|'+title;
@@ -157,7 +158,7 @@
       if(focus && this.game.challengeFinished() && this.game.started){this.challengeResults();return;}
       this.game.sound.stopVoice();
       this.game.world.dialogSpeaker=null;
-      this.panel = '';this.graphicsOpen=false;
+      this.panel = '';this.graphicsOpen=false;this.monitorPause=false;
       this.overlay.hidden = true;
       byId('game').classList.remove('has-panel');
       byId('hud').inert = false;
@@ -3392,6 +3393,31 @@
         linesEl[slot].prepend(img,document.createTextNode(hour<6||hour>19?' ☾ ':' ☀ '));}
     }
 
+    showFrameHistory() {
+      const history=this.game.history;
+      const when=history.previous ?? history.buckets.filter(Boolean).reduce((t,b)=>Math.max(t,b.tick*500),0);
+      const figure=document.createElement('figure');
+      figure.className='performance-chart';
+      figure.innerHTML='<figcaption><strong>Frame history</strong> · last 60 seconds of play</figcaption><canvas width="480" height="82" role="img" aria-label="Frame-time chart, red bars show frames over 50 milliseconds"></canvas><p></p><small>Bar height shows the slowest frame. The line shows the average.</small>';
+      const canvas=figure.querySelector('canvas');
+      history.display(canvas,figure.querySelector('p'),when);
+      const details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol');
+      summary.textContent='Recent hitches ('+history.hitches.length+')';details.append(summary,list);
+      for(const hit of [...history.hitches].reverse()){
+        const li=document.createElement('li');
+        li.textContent=Math.max(0,Math.round((when-hit.now)/1000))+' s ago · '+Math.round(hit.elapsed)+' ms · '+hit.scene+' · '+hit.action;
+        list.append(li);
+      }
+      const live=document.createElement('button');live.type='button';live.textContent='Measure the paused scene live';
+      live.onclick=()=>{
+        this.monitorPause=!this.monitorPause;
+        live.textContent=this.monitorPause?'Stop live measurement':'Measure the paused scene live';
+        this.game.frameDirty=true;
+      };
+      figure.append(details,live);
+      this.content.prepend(figure);
+    }
+
     pause() {
       const g = this.game;g.clockWasActive=false;g.clearMovement();
       if(g.challenge && g.challengeFinished())return this.challengeResults();
@@ -3446,6 +3472,7 @@
         ].map(([keys,description]) => '<li><kbd>'+keys+'</kbd><span>'+description+'</span></li>').join('')+
         '</ul>'+this.actions(actions));
       this.listen(actions);
+      this.showFrameHistory();
     }
 
     map(focus = false) {
