@@ -656,6 +656,7 @@
       if (!this.gl) throw new Error('WebGL 2 is required to render North Desk.');
       const gl = this.gl;
       this.quality = preferredGraphics();
+      this.meshBytes=0;this.drawCalls=0;this.lastFrameCalls=0;
       this.adaptiveGraphics=true;
       try { this.adaptiveGraphics=!localStorage.getItem(graphicsKey); } catch {}
       this.software = softwareRenderer(gl);
@@ -838,10 +839,12 @@
         gl.enableVertexAttribArray(id);
         gl.vertexAttribPointer(id, size, gl.FLOAT, false, 48, offset * 4);
       }
+      this.meshBytes+=mesh.data.length*4;
       return { vao, buffer, count: mesh.data.length / 12 };
     }
 
     release(mesh) {
+      this.meshBytes=Math.max(0,this.meshBytes-mesh.count*48);
       this.gl.deleteBuffer(mesh.buffer);
       this.gl.deleteVertexArray(mesh.vao);
     }
@@ -1030,6 +1033,7 @@
 
     draw(mesh, x = 0, y = 0, z = 0, yaw = 0) {
       if (!mesh.count) return;
+      this.drawCalls++;
       const gl = this.gl;
       gl.uniform3f(this.current.uniforms.uOffset, x, y, z);
       gl.uniform2f(this.current.uniforms.uYaw, Math.cos(yaw), Math.sin(yaw));

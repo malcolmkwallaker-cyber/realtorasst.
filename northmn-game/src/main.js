@@ -1862,6 +1862,7 @@
         const minutes = this.started ? this.career.state.minute : 549;
         if (this.started) this.weather=this.career.weather(this.nearLake(p));
         this.rain = mix(this.rain,this.weather.intensity,Math.min(1,frameDt*.85));
+        this.renderer.lastFrameCalls=this.renderer.drawCalls;this.renderer.drawCalls=0;
         const camera = this.camera(frameDt);
         this.displayedCamera=camera;
         const onFoot = this.started && !this.driving;

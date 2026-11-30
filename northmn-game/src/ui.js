@@ -1547,6 +1547,8 @@
 
     graphics() {
       const g = this.game;
+      const metrics=()=>Math.round(g.sceneFps||0)+' FPS · '+g.renderer.lastFrameCalls+' draw calls · '+(g.renderer.meshBytes/(1024*1024)).toFixed(1)+' MB mesh buffers';
+      clearInterval(this.graphicsPoll);
       const mode=g.renderer.quality;
       const golden = g.renderer.lighting==='golden';
       this.dialog('Graphics',[
@@ -1575,6 +1577,9 @@
         button(golden?'Golden hour · Active':'Golden hour',() => { g.setLighting('golden'); this.graphics(); }),
         button('Done',() => this.close()),
       ]);
+      const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
+      this.content.prepend(readout);
+      this.graphicsPoll=setInterval(()=>{if(!readout.isConnected){clearInterval(this.graphicsPoll);return;}readout.textContent=metrics();},600);
       for(const [id,alt] of [['office','Office porch'],['range','Flashing detail']]){
         const photo=ND.listingPhotos[id].find(p=>p.id==='preset-'+mode);
         if(!photo)continue;
