@@ -291,7 +291,7 @@
     const range = (a,b) => a+(b-a)*roll();
     const step = (value,size=500) => Math.round(value/size)*size;
     const sellerRoll=roll(),seller=id==='virginia-birch'?true:id==='quarry-row' || ND.buyerBriefs[id]?false:base.category==='Foreclosure'?false:sellerRoll<.32;
-    const list = premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
+    const list = ND.buyerBriefs[id]?.title==='Starter-home couple'?step(range(165000,197000)):premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
     const low = step(list*range(.925,.96));
     const high = step(list*range(1.012,1.035));
     const reserve = step(list*(seller?range(.965,.982):range(.955,.985)),250);
@@ -317,7 +317,7 @@
       ...structuredClone(base),
       contact: base.contact.split(' · ')[0]+' · '+(seller ? pick(['seller referral','past client referral']) :
         pick(['buyer referral','open house lead','website inquiry','past client referral'])),
-      client, list, low, high, limit:ND.buyerBriefs[id]?.title==='Single parent'?Math.min(limit,reserve+1750):limit, reserve,
+      client, list, low, high, limit:ND.buyerBriefs[id]?.title==='Starter-home couple'?Math.min(limit,199999):ND.buyerBriefs[id]?.title==='Single parent'?Math.min(limit,reserve+1750):limit, reserve,
       repair: step(list*range(.007,.018),50),
       fee: pick([.021,.0225,.023,.024,.025]),
       intake: seller ?

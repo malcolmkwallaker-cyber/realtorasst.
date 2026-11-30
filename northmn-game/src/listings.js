@@ -137,6 +137,7 @@
   ND.buyerBriefs["tower-maples"]={"title":"Snowbird","detail":"We arrive in fall and leave in spring. Pick a flexible closing and show the seasonal price."};
   ND.buyerBriefs["range-shop"]={"title":"Local business owner","detail":"My studio needs customer access and a legal place to live upstairs."};
   ND.buyerBriefs["tower-garden"]={"title":"Retired couple","detail":"We want the kitchen, bath and bedroom on one level, with a step-free approach."};
+  ND.buyerBriefs["itaska-court"]={"title":"Starter-home couple","detail":"We are looking for our first home together and must stay below $200,000."};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),
