@@ -538,7 +538,7 @@
         case 'deal': {
           const deal = this.deal();
           html = deal.html+this.trustHistory(career.file.client);
-          actions = deal.actions;
+          actions = [...deal.actions,button('Trust breakdown',()=>this.trustLedger())];
           if(['booked','inspection'].includes(career.record.stage)){
             const label='Drive to '+(career.record.stage==='booked'?'showing':'inspection');
             html+='<button type="button" data-dialog="'+actions.length+'">'+label+'</button>';
@@ -2829,6 +2829,9 @@
       const known=new Set(all.map(l=>[l.minute,l.client,l.line].join('|')));
       const history=[...old.filter(l=>!known.has([l.minute,l.client,l.line].join('|'))),...all].filter(l=>!client || l.client===client).sort((a,b)=>b.minute-a.minute);
       return '<details class="trust-history"><summary>Trust history · '+history.length+'</summary><ol>'+history.map(l=>'<li>'+escape(time(l.minute,true)+' · '+l.client+' · '+l.line+(Number.isFinite(l.total)?' · '+l.total+'/100':''))+'</li>').join('')+'</ol></details>';
+    }
+    trustLedger(){
+      const back=[button('Back to Deal',()=>this.phone('deal'))];this.show('Trust ledger','dialog',this.trustHistory()+this.actions(back));this.content.querySelector('details').open=true;this.listen(back);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
