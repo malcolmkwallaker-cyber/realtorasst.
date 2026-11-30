@@ -4,7 +4,7 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -395,6 +395,7 @@
     attach() {
       const canvas = this.canvas;
       byId('walk-marker').onclick=()=>this.startMarkerWalk();
+      byId('roof-drone').onclick=()=>{this.roofDrone=!this.roofDrone;this.frameDirty=true;this.updateHUD(true);this.canvas.focus();};
       byId('start-game').onclick = () => this.ui.newCareer();
       byId('resume-game').onclick = () => this.start(true);
       byId('choose-agent').onclick = () => this.ui.choose();
@@ -1385,6 +1386,15 @@
         const yaw = direction(origin,lot) - .235 + sway;
         return ND.frame([origin.x,y,origin.z],yaw,-.018,aspect,Math.PI/3.14);
       }
+      if(this.roofDrone){
+        const guide=this.tourRoute();
+        if(guide?.note[0]==='roof' && distance(p,guide.target)<=5 && !this.world.interiorAt(p.x,p.z)){
+          const clue=this.world.evidence(guide.site,'roof'),height=clue.y+clue.markerHeight;
+          const eye=ND.toWorld(guide.site,3.4,-2.25);
+          return ND.frame([eye.x,height+2.2,eye.z],direction(eye,clue),-Math.atan2(2.2,distance(eye,clue)),aspect,Math.PI/3.1);
+        }
+        this.roofDrone=false;
+      }
       let ground = this.world.height(p.x,p.z);
       const eased = this.cameraY ?? ground;
       this.cameraY = mix(eased,ground,Math.min(1,dt*11));
@@ -1467,6 +1477,9 @@
         byId('objective-title').textContent='Walkthrough · '+c.record.notes.length+' of '+c.file.notes.length+' logged';
         bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
       }
+      const drone=byId('roof-drone');
+      drone.hidden=!(guide?.note[0]==='roof' && distance(p,guide.target)<=5 && !this.world.interiorAt(p.x,p.z));
+      drone.textContent=this.roofDrone?'Land roof drone':'Roof drone';drone.setAttribute('aria-pressed',String(!!this.roofDrone));
       const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
