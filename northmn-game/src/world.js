@@ -165,6 +165,15 @@
         return { site, mesh:renderer.upload(mesh) };
       });
       this.fixedMeshes = this.makeFeatures();
+      this.marketMeshes=new Set();
+      for(const home of ND.marketHomes){
+        const town=geo.towns.find(place=>place.name===home.town);
+        const anchor=geo.nearest(town.x+home.dx,town.z+home.dz,5000,s=>s.a.component===geo.network && s.name);
+        if(!anchor)throw new Error('No connected road for '+home.name);
+        const base=sites.find(s=>s.id===home.baseId);
+        this.features[home.id]=this.makeSite({...base,...home,anchor:[anchor.x,anchor.z],street:anchor.segment.name});
+        ND.listingPhotos[home.id]=ND.listingPhotos[home.baseId];
+      }
       this.landings=this.makeLandings();
       this.landmarks=this.makeLandmarks();
       this.people = this.makePeople();
@@ -358,7 +367,7 @@
         Math.max(this.grade(approach.x,approach.z),this.grade(threshold.x,threshold.z))+.045;
       lot.entry = { ...approach, y: lot.y, yaw: lot.yaw + Math.PI, label: lot.name, id: lot.id,markerHeight:1.65 };
       lot.threshold = threshold;
-      lot.houseNumber={office:'101',ramble:'318',cabin:'212',range:'407',hoyt:'116',duluth:'513'}[lot.id];
+      lot.houseNumber={office:'101',ramble:'318',cabin:'212',range:'407',hoyt:'116',duluth:'513'}[lot.id]||site.number;
       if (lot.type === 'office') {
         lot.porch = Models.officePorchLayout(lot.w,lot.d);
         lot.lobby = toWorld(lot,0,-lot.d/2+2.45);
@@ -441,9 +450,21 @@
       });
     }
 
-    makeFeatures() {
+    prepareMarketBlocks(x,z){
+      for(const home of ND.marketHomes){
+        const site=this.features[home.id];
+        if(this.marketMeshes.has(site.id) || Math.hypot(x-site.x,z-site.z)>230)continue;
+        this.fixedMeshes.push(...this.makeFeatures([site],false));
+        this.doors.push({site,pivot:toWorld(site,1.06,-site.d/2+.035),openSince:null,mesh:this.renderer.upload(Models.lockedDoor(site))});
+        const mark=toWorld(site,-site.w*.35,-site.d/2-3),mesh=new Mesh();
+        mesh.at(mark.x,this.grade(mark.x,mark.z),mark.z,site.yaw,()=>Models.yardSign(mesh));
+        this.soldSigns.push({site,mesh:this.renderer.upload(mesh)});this.marketMeshes.add(site.id);
+      }
+    }
+
+    makeFeatures(lots=Object.values(this.features),includeBridge=true) {
       const meshes = [];
-      for (const lot of Object.values(this.features)) {
+      for (const lot of lots) {
         const mesh = new Mesh();
         const furniture=new Mesh(),summary=new Mesh();
         const split=draw=>{const start=mesh.data.length;draw();furniture.data=mesh.data.slice(start);mesh.data.length=start;};
@@ -507,6 +528,7 @@
         if(lot.id!=='office')mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>Models.stairFlight(mesh,lot.hallX-.35,lot.d/2-3.1));
         meshes.push({id:lot.id,x:lot.x,z:lot.z,radius:25,mesh:this.renderer.upload(mesh),interior:this.renderer.upload(furniture),summary:this.renderer.upload(summary)});
       }
+      if(!includeBridge)return meshes;
       const bridge = new Mesh();
       this.bridge(bridge);
       if (this.bridgeDeck) meshes.push({...this.bridgeDeck,bridge:true,radius:66,mesh:this.renderer.upload(bridge)});
@@ -1491,6 +1513,7 @@
     }
 
     warm(x,z) {
+      this.prepareMarketBlocks(x,z);
       const at = regionView(x,z);
       for (let i = -1; i <= 1; i++) {
         for (let j = -1; j <= 1; j++) this.buildTile(at.x0+i,at.z0+j);
@@ -1520,6 +1543,7 @@
       const cz = Math.floor(z/BACKDROP);
       const tileId = at.x0 + ',' + at.z0;
       if (tileId !== this.recent) {
+        this.prepareMarketBlocks(x,z);
         this.recent = tileId;
         const reach = this.renderer.low ? 1 : 3;
         const near = [];

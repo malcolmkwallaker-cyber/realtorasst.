@@ -147,7 +147,7 @@
   };
 
   const status = {
-    lead: 'New inquiry', schedule: 'Book showing', booked: 'Showing booked', tour: 'Walkthrough',
+    upcoming:'Upcoming listing', lead: 'New inquiry', schedule: 'Book showing', booked: 'Showing booked', tour: 'Walkthrough',
     offer: 'Write offer', market: 'Listed', counter: 'Negotiation', inspection: 'Inspection', title: 'Title & lender',
     sign: 'Ready to close', closed: 'Closed', lost: 'File closed without sale',
   };
@@ -165,6 +165,11 @@
     return weekday + ' · ' + clock;
   };
 
+  for(const home of ND.marketHomes){
+    const source=files.find(f=>f.id===home.baseId);
+    files.push({...structuredClone(source),id:home.id,marketSlot:true,baseId:home.baseId});
+    visitors[home.id]={...structuredClone(visitors[home.baseId]),id:home.id+'-client'};
+  }
   const baseFiles = structuredClone(files);
   ND.splitPine=[
     {id:'split-alex',name:'Alex Reed',short:'Alex',title:'Split Pine managing broker',hair:'#624439',shirt:'#53655c',skin:'#bb8f71',outfit:'workshirt',style:'short',line:'A paper map still works when we lose signal up the Range.'},
@@ -356,7 +361,7 @@
   function fresh(agent) {
     return {
       version:1, agent, minute:OPENING_MINUTE, cash:OPENING_FLOAT, tank:88, mileage:0, active:'ramble', ledger:[openingEntry()],
-      files:Object.fromEntries(files.map((f) => [f.id, { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50 }])),
+      files:Object.fromEntries(files.map((f) => [f.id, { stage:f.marketSlot?'upcoming':'lead', notes:[], attempt:0, reviewed:false, trust:50 }])),
     };
   }
 
@@ -365,7 +370,7 @@
       if (!ND.agents[v?.agent] || v.version !== 1 || !Number.isFinite(v.minute) ||
         !Number.isFinite(v.cash) || !Number.isFinite(v.tank) || !Number.isFinite(v.mileage) ||
         !files.some((f) => f.id === v.active) || !Array.isArray(v.ledger) ||
-        !files.every((file) => status[v?.files?.[file.id]?.stage] && Array.isArray(v.files[file.id].notes))) return false;
+        !v.files || !files.every(file => (file.marketSlot && !v.files[file.id]) || (status[v.files[file.id]?.stage] && Array.isArray(v.files[file.id].notes)))) return false;
       return true;
   }
 
@@ -423,7 +428,7 @@
         applyDeal(file.id,s.deals[file.id]);
       }
       for (const file of files) {
-        const record = s.files[file.id];
+        const record = s.files[file.id] ||= {stage:'upcoming',notes:[],attempt:0,reviewed:false,trust:50};
         if (!Number.isFinite(record.trust)) record.trust=50+Math.min(35,record.notes.length*9);
         if (['closed','lost'].includes(record.stage) && !Number.isFinite(record.nextAt)) record.nextAt=this.nextWorkday;
       }
@@ -463,6 +468,13 @@
 
     refreshDeals() {
       const s = this.state;
+      for(const home of ND.marketHomes){
+        const existing=s.files[home.id];
+        if(existing.stage!=='upcoming' || this.slowWeek || this.day.index<home.week*7 || this.rankIndex<home.minRank)continue;
+        const deal=makeDeal(home.id,1,s.seed);
+        s.deals[home.id]=deal;applyDeal(home.id,deal);existing.stage='lead';
+        this.newLeads.push(files.find(f=>f.id===home.id));
+      }
       for (const file of files) {
         const r = s.files[file.id];
         if(!r.poach && !this.slowWeek && this.day.index%7===3 && ['booked','tour','offer','counter','inspection'].includes(r.stage)){

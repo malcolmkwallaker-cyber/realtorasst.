@@ -374,6 +374,7 @@
             '<div class="rows">'+ND.files.filter(f=>{
               if(career.assignedFile && f.id!==career.assignedFile)return false;
               const s=career.state.files[f.id].stage;
+              if(s==='upcoming')return false;
               return !this.inboxFilter || this.inboxFilter==='All' || (this.inboxFilter==='Closed'?s==='closed':this.inboxFilter==='Booked'?s==='booked':!['closed','lost'].includes(s));
             }).sort((a,b)=>{
               const ap=f=>{const r=career.state.files[f.id];return ({booked:r.showAt,inspection:r.inspectAt,sign:r.closeAt})[r.stage]??Infinity;};
@@ -2410,7 +2411,7 @@
     }
 
     referralBoard() {
-      const g=this.game,files=ND.files.map(f=>({f,r:g.career.state.files[f.id]}));
+      const g=this.game,files=ND.files.filter(f=>g.career.state.files[f.id].stage!=='upcoming').map(f=>({f,r:g.career.state.files[f.id]}));
       const group=r=>r.stage==='lost'||r.stage==='closed'?2:r.stage==='lead'?0:1;
       const kind=['New referrals','In progress','Archived'];
       this.seenBoardFiles??=new Set();
