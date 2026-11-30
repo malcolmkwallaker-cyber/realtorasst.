@@ -250,6 +250,7 @@
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
+      this.courseEntrance={...toWorld(shack,0,-3)};
       this.stops['snow-course']={...toWorld(shack,0,-3),yaw:shack.yaw,id:'snow-course',town:'Grand Rapids',label:'Ice shack snow driving course'};
       const building=toWorld(office,-office.w*.5-9,-office.d*.5-4);
       const hall={...building,id:'north-arcade',label:'Northland Arcade',town:'Grand Rapids',kind:'arcadeHall',yaw:office.yaw,y:world.height(building.x,building.z)};

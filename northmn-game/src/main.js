@@ -1477,6 +1477,7 @@
       if(!talkOnly && bridge)add(bridge,55,'Photograph the Aerial Lift Bridge',()=>this.scenicPhoto({id:'duluth-bridge',name:'Duluth lift bridge'}));
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
       if(!talkOnly)add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
+      if(!talkOnly)add(this.arcade.courseEntrance,2.4,'Read winter slalom sign',()=>this.ui.snowInvite());
       if(!talkOnly)add(this.arcade.hallDoor,3.1,'Enter Northland Arcade',()=>this.ui.arcadeLobby());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
