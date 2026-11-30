@@ -2902,6 +2902,11 @@
       let detail='';if(g.cloud.account){try{const invite=await g.cloud.request(g.cloud.account,'invite','POST',{});url.searchParams.set('invite',invite.code);detail=' · '+invite.joined+' friends joined'+(invite.badge?' · Five friends badge':'');}catch(e){this.notice(e.message);return;}}
       try{await navigator.clipboard.writeText(url.href);this.notice('Game invitation copied.'+detail);}catch{this.dialog('Game invitation',[url.href],[button('Done',()=>this.close())]);}
     }
+    async wishlist(){
+      let selected=false;try{selected=localStorage.getItem('north-desk-wishlist')==='yes';}catch{}
+      const toggle=()=>{try{localStorage.setItem('north-desk-wishlist',selected?'no':'yes');this.wishlist();}catch{this.notice('Browser storage is unavailable.');}};
+      this.dialog('Full release wishlist',[selected?'Saved to your wishlist on this device.':'Save North Desk to your full-release wishlist.'],[button(selected?'Remove from wishlist':'Add to wishlist',toggle),button('Done',()=>this.close())]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
