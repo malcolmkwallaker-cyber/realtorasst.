@@ -1442,7 +1442,8 @@
             if(alt.length){route.path.splice(route.index,1,...alt);route.detourAt=alt[0];continue;}
           }
           this.autoTour=null;this.tourPath=null;this.ui.notice('Path blocked. Choose Go to marker to find a new route.');break;}
-        p.yaw=Math.atan2(dx,-dz);p.x=x;p.z=z;moved+=step;budget-=step;
+        const facing=Math.atan2(dx,-dz),delta=Math.atan2(Math.sin(facing-p.yaw),Math.cos(facing-p.yaw));
+        p.yaw+=delta*(1-Math.exp(-Math.min(dt,step/this.walkSpeed())*18));p.x=x;p.z=z;moved+=step;budget-=step;
         if(step>=d)route.index++;
       }
       p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
