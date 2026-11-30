@@ -1007,7 +1007,17 @@
       p.z=car.z;
       p.yaw=car.yaw;
       this.carLook = (this.carLook || 0) * (push ? (1-dt*.92) : 1);
-      if (moved) this.checkRoadArcade();
+      if (moved) {
+        this.checkRoadArcade();
+        const gps = this.gps;
+        if (gps && !gps.detourFinished && distance(this.car,gps.target)<18 && gps.preferred?.meters>160) {
+          gps.detourFinished=true;
+          const miles=this.career.state.mileage-gps.driveStart;
+          if(miles>=gps.preferred.meters*ND.MILES*1.2){
+            this.career.roadCoins(10,'Drive the long way');this.changed('Long way home · 10 road coins');
+          }
+        }
+      }
     }
 
     collectPrize(prize) {
@@ -1733,7 +1743,7 @@
       if (!target) { if (openMap) this.ui.notice('No paved approach is available for this destination.'); return; }
       const route = this.geo.route(this.driving ? this.car : this.player,target);
       if (!route) { this.ui.notice('This destination is outside the road network.'); return; }
-      this.gps = { id,target,route,preferred:route };
+      this.gps = { id,target,route,preferred:route,driveStart:this.career.state.mileage };
       this.walkPreview=null;
       const file=ND.files.find(f=>f.id===id);
       if(file)for(const note of file.notes)this.world.evidenceModel(note[0]);
