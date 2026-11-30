@@ -481,8 +481,9 @@
       const s = this.state;
       for(const home of ND.marketHomes){
         const existing=s.files[home.id];
-        if(existing.stage!=='upcoming' || this.slowWeek || this.day.index<home.week*7 || this.rankIndex<home.minRank)continue;
+        if(existing.stage!=='upcoming' || (home.season && home.season!==ND.marketSeason(this.day.index)) || this.slowWeek || this.day.index<home.week*7 || this.rankIndex<home.minRank)continue;
         const deal=makeDeal(home.id,1,s.seed);
+        if(home.season){deal.file.season=home.season;deal.file.intake+= ' This '+home.season+' listing is showing now.';}
         s.deals[home.id]=deal;applyDeal(home.id,deal);existing.stage='lead';
         this.newLeads.push(files.find(f=>f.id===home.id));
       }

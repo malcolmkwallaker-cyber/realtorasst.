@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+  ND.marketSeason=day=>['winter','winter','spring','spring','spring','summer','summer','summer','fall','fall','fall','winter'][new Date(Date.UTC(2026,10,23+day)).getUTCMonth()];
   const catalog = [
     ['cedar-court','Cedar Court bungalow','Grand Rapids','ramble',550,360],
     ['miners-porch','Miners’ porch house','Hibbing','range',-650,340],
