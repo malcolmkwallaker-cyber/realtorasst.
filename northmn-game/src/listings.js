@@ -151,6 +151,7 @@
     return {school,access,safety,walk};
   };
   ND.buyerBriefs['lakeside-terrace']={title:'Old teacher',detail:'The buyer recognizes you from a Northland classroom. They have kept the school photo all these years.'};
+  ND.buyerBriefs['birch-run']={title:'Old friend',detail:'We used to walk to school together. Could you help me buy a home and practice negotiating?'};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   const bySeason={"spring":["Garden beds","Greenhouse bungalow","Orchard corner"],"summer":["Birch dock","Swimmers’ cove","Summer landing"],"fall":["Hunting camp","Tamarack retreat","Maple trail cabin"],"winter":["Ski trail cottage","Snowshoe bungalow","Winter hearth"]};
   for(const [season,names] of Object.entries(bySeason)){
