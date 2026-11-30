@@ -96,6 +96,20 @@
       this.graphicsLabel();
     }
 
+    startPractice(){
+      if(this.challenge || this.officeSession || this.practice)return;
+      if(this.started)this.save();
+      this.practice=true;this.start(false);
+      const c=this.career,s=this.world.features.ramble;
+      c.select('ramble');c.accept();
+      const slot=c.showingSlot(0);c.book(slot);c.state.minute=slot;c.checkIn();c.openShowing();
+      this.syncDoors();this.world.warm(s.x,s.z);
+      const point=ND.toWorld(s,0,-s.d/2+2.15);
+      Object.assign(this.player,point,{yaw:direction(point,this.walkPoints(s).living),pitch:0});
+      this.cameraY=null;this.ui.dialog('Practice walkthrough',['Explore Mara’s rambler, follow the floor markings and press E at each observation. Use Go to marker for help. You can leave practice from Pause.'],
+        [button('Walk the house',()=>this.ui.close(),true),button('Leave practice',()=>this.quitToTitle())]);this.updateHUD(true);
+    }
+
     startChallenge(day){
       const key='north-desk-challenge-v1';
       let data;
@@ -124,7 +138,7 @@
       this.gps = null;
       this.frameDirty = true;
       this.ui.close(false);
-      if (!saved) this.ui.resetIntroductions();
+      if (!saved && !this.practice && !this.challenge) this.ui.resetIntroductions();
       let parkingRecovered = false;
       if (saved && this.validPoint(saved.player) && this.validPoint(saved.car)) {
         Object.assign(this.player,{ x:saved.player.x,z:saved.player.z,
@@ -163,7 +177,7 @@
       this.updateHUD(true);
       this.showingReminders();
       if (parkingRecovered) this.ui.notice('Your SUV was moved to a clear parking spot. You can exit once stopped.');
-      if (!resume) this.ui.tutorial();
+      if (!resume && !this.practice) this.ui.tutorial();
     }
 
     async quitToTitle() {
@@ -172,7 +186,7 @@
       this.ui.close(false);this.keys.clear();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
       this.world.level=null;
-      this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.saved=ND.restore();
+      this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.practice=false;this.saved=ND.restore();
       byId('hud').hidden=true;byId('title-screen').hidden=false;
       byId('world-pin').hidden=true;byId('visitor-tag').hidden=true;byId('visitor-caption').hidden=true;
       for(const tag of this.nameTags.values())tag.hidden=true;
@@ -222,7 +236,7 @@
     }
 
     save() {
-      if (!this.started || this.transit) return;
+      if (!this.started || this.transit || this.practice) return;
       const data = {
         career:this.career.state,
         player:{x:this.player.x,z:this.player.z,yaw:this.player.yaw,pitch:this.player.pitch},

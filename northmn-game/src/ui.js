@@ -280,6 +280,7 @@
       const actions = step===tutorial.length-1 ?
         [button('Start workday',finish,true)] :
         [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',finish)];
+      if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a walkthrough',()=>this.game.startPractice()));
       if (step>0) actions.push(button('Back',() => this.tutorial(step-1)));
       this.dialog(title,copies,actions);
     }
@@ -1884,7 +1885,8 @@
       ];
 
       if(g.officeSession)actions.push(button('Co-op office ledger · '+g.officeSession.status,()=>this.officeBoard()));
-      if(g.challenge || g.officeSession){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
+      if(g.practice)actions.unshift(button('Leave practice',()=>g.quitToTitle()));
+      if(g.practice || g.challenge || g.officeSession){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
           ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Hold Shift to run at double pace. Space brakes the SUV.'],
