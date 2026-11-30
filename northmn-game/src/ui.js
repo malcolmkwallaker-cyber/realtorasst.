@@ -2987,7 +2987,7 @@
 
     graphics() {
       const g = this.game;
-      const metrics=()=>Math.round(g.sceneFps||0)+' FPS · '+g.renderer.lastFrameCalls+' draw calls · '+(g.renderer.meshBytes/(1024*1024)).toFixed(1)+' MB mesh buffers';
+      const metrics=()=>Math.round(g.sceneFps||0)+' FPS · '+g.renderer.lastFrameCalls+' draw calls · '+(g.renderer.meshBytes/(1024*1024)).toFixed(1)+' MB allocated mesh buffers · '+(g.renderer.software?'Software rendering':'GPU rendering');
       clearInterval(this.graphicsPoll);
       const mode=g.renderer.quality;
       const golden = g.renderer.lighting==='golden';
