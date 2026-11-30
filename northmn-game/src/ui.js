@@ -1033,7 +1033,7 @@
       if(f.renovationGain!==undefined)extra+='<p>Purchased for '+money(f.acquiredAt)+' · Estimated added value from selected renovations '+money(f.renovationGain)+' · Current asking price '+money(f.list)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
-        const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=f.limit*1.10);
+        const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
         this.dialog('Find a fit for '+f.client,['Priority · '+career.clientPriority()+'. Current home · '+career.homeFit(f.id)+'/5. Compare alternate homes near the approval ceiling.'],[...choices.map(other=>button(g.world.features[other.id].name+' · '+money(other.list)+' · '+career.homeFit(other.id)+'/5',()=>{if(career.matchHome(other.id))g.changed('Buyer file reassigned to the selected home.');this.phone('deal');})),button('Keep current home',()=>this.phone('deal'))]);
       }));
       if(f.side!=='seller' && ['lead','schedule','booked','tour'].includes(r.stage))extra+='<p>Client priority · '+escape(career.clientPriority())+' · '+(r.fit||career.homeFit(f.id))+'/5 fit</p>';

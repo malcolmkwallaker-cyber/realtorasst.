@@ -1140,7 +1140,7 @@
 
     matchHome(id){
       const state=this.state,source=this.file,target=files.find(f=>f.id===id);
-      if(!target || source.id===id || source.side==='seller' || target.side==='seller' || this.record.stage!=='lead' || state.files[id].stage!=='lead' || target.list>source.limit*1.10)return false;
+      if(!target || source.id===id || source.side==='seller' || target.side==='seller' || this.record.stage!=='lead' || state.files[id].stage!=='lead' || target.list>(source.brief?.title==='Starter-home couple'?Math.min(source.limit,199999):source.limit*1.10))return false;
       const left={...(state.deals[source.id]||{gen:0}),file:structuredClone(source),visitor:structuredClone(visitors[source.id])};
       const right={...(state.deals[id]||{gen:0}),file:structuredClone(target),visitor:structuredClone(visitors[id])};
       const sourcePriority=this.clientPriority(source),targetPriority=this.clientPriority(target);
