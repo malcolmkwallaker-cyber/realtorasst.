@@ -325,6 +325,7 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
   box-shadow: 0 0 9px #d0a36562;
 }
 #objective-title { display: block; font-weight: 690; font-size: .88rem; }
+#walk-marker {pointer-events:auto;margin-top:5px;padding:4px 10px}
 #objective-detail { display: block; margin-top: 3px; color: #deded0; font-size: .74rem; line-height: 1.32; }
 .mini {
   position: absolute;

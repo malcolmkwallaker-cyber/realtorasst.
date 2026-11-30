@@ -375,6 +375,7 @@
 
     attach() {
       const canvas = this.canvas;
+      byId('walk-marker').onclick=()=>this.startMarkerWalk();
       byId('start-game').onclick = () => this.ui.newCareer();
       byId('resume-game').onclick = () => this.start(true);
       byId('choose-agent').onclick = () => this.ui.choose();
@@ -589,6 +590,7 @@
     }
 
     moveFoot(dt) {
+      if(this.followTour(dt))return;
       const p = this.player;
       const key = (code) => Number(this.keys.has(code));
       const turn = key('ArrowRight')-key('ArrowLeft');
@@ -1103,6 +1105,34 @@
       return goal;
     }
 
+    startMarkerWalk() {
+      if(this.autoTour){this.autoTour=null;return;}
+      const guide=this.tourRoute();
+      if(!guide || !guide.path.length){this.ui.notice(guide && distance(this.player,guide.target)<2?'At the observation · press E':'Move into the property approach and try again.');return;}
+      this.autoTour={...guide,index:0};
+      this.canvas.focus({preventScroll:true});
+    }
+
+    followTour(dt) {
+      const route=this.autoTour,p=this.player;
+      if(!route)return false;
+      if(this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0])){
+        this.autoTour=null;return false;
+      }
+      let budget=3.65*dt,moved=0;
+      while(route.index<route.path.length && budget>.0001){
+        const next=route.path[route.index],dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);
+        if(d<.003){route.index++;continue;}
+        const step=Math.min(d,budget),x=p.x+dx*step/d,z=p.z+dz*step/d;
+        if(!this.canWalk(x,z)){this.autoTour=null;this.tourPath=null;this.ui.notice('Path blocked. Choose Go to marker to find a new route.');break;}
+        p.yaw=Math.atan2(dx,-dz);p.x=x;p.z=z;moved+=step;budget-=step;
+        if(step>=d)route.index++;
+      }
+      p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
+      if(route.index>=route.path.length){this.autoTour=null;p.yaw=direction(p,route.target);this.updateInteraction();}
+      return true;
+    }
+
     tourRoute() {
       const c=this.career,p=this.player;
       if(!this.started || this.driving || c.record.stage!=='tour')return null;
@@ -1342,6 +1372,7 @@
       const goal = this.goal();
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
+      const go=byId('walk-marker');go.hidden=!this.tourRoute();go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
       const gauge=byId('speedometer').querySelector('.tank-gauge');
