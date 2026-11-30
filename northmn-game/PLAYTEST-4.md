@@ -8,6 +8,8 @@ A separate run physically walked the indoor segments of Mara’s file with the m
 
 The camera states and positions stayed valid at the sampled checkpoints. These checks include programmatic positioning and appointment waits. They do not measure every frame for clipping. The desktop renderer was forced to use software graphics. At a 1427 × 900 viewport, the tested office view went from 2.2 to 10.5 FPS after the renderer changes. Physical gamepad and phone hardware were not tested.
 
+A second browser pass checked the floor plan for all five opening properties. At eight compass headings per property, the angle of the actual canvas arrow matched the HUD. Each of the 16 observations acquired the active pulse from its inspection point and lost the pulse from the other room or floor. Both attic and basement maps named their real stair exits, with a working stair interaction at each landing. The ground-floor maps distinguished stairs from the front door.
+
 ## Manual driving
 
 A fresh career booked Mara’s Grand Rapids showing. From the office parking bay the browser operated the normal throttle, steering and brake inputs through 30 route points to the rambler, then drove the SUV back to the office. Both legs covered about 0.7 miles. The test observed fuel consumption and zero fast-travel charges. The successful round trip recorded zero stalls. Earlier runs found an unnecessary GPS reversal at the road entry and collisions when the test driver cut a street corner. The route now considers both ends of each road segment. The test driver keeps its lane through intersections.
