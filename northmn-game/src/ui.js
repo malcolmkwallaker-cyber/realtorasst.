@@ -406,6 +406,7 @@
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
           for(const line of state.ledger.filter(l=>l.kind==='promotion').slice(-3).reverse())html+='<p class="day-brief"><strong>From your broker · '+escape(line.label)+'</strong><br>'+escape(line.unlock)+'</p>';
+          if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
           const week=Math.floor(career.day.index/7);
           const weeklyClosed=state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===week).length;
           html+='<p class="day-brief"><strong>'+(career.day.index%7===0?'Monday goal':'Weekly goal')+'</strong><br>Close one deal · '+Math.min(1,weeklyClosed)+'/1 · $200. Collect in the Ledger or at day-end.</p>';

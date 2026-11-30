@@ -422,6 +422,8 @@
       this.refreshDeals();
     }
 
+    get slowWeek(){return Math.floor(this.day.index/7)%8===6;}
+
     refreshDeals() {
       const s = this.state;
       for (const file of files) {
@@ -458,6 +460,7 @@
           this.marketOffers.push(file);
         }
         if (!['closed','lost'].includes(r.stage) || !Number.isFinite(r.nextAt) || s.minute<r.nextAt) continue;
+        if(this.slowWeek)continue;
         const gen = (s.deals[file.id]?.gen||0)+1;
         const waiting=s.ledger.find(l=>l.kind==='client-referral' && !l.matched && l.source!==file.id);
         const advertised=this.owns('marketing') && ['cabin','duluth'].includes(file.id);
