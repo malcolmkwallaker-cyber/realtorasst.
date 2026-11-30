@@ -108,7 +108,7 @@
     challengeFinished(){return !!this.challenge && this.career.state.day.index>=3;}
 
     start(resume,challengeSave) {
-      this.world.handoff=null;
+      this.world.handoff=null;this.world.level=null;
       const saved = this.challenge || this.officeSession ? challengeSave : (resume && this.saved ? this.saved : null);
       const agent=this.challenge?'malcolm':this.choice;
       this.setupScene(saved?.career.agent || agent);
@@ -139,6 +139,8 @@
         this.world.warm(this.player.x,this.player.z);
       }
       this.syncDoors();
+      const level=saved?.career.ledger.findLast(l=>l.kind==='visited-floor');
+      if(!this.driving && level && ['Basement','Attic'].includes(level.item) && this.world.features[level.site]===this.world.interiorAt(this.player.x,this.player.z))this.world.level={name:level.item,site:this.world.features[level.site]};
       if (this.driving && !this.canPark(this.car)) {
         const position = this.safeParking(this.car);
         if (position) {
@@ -169,6 +171,7 @@
       if(this.officeSession){try{await this.officeSession.drain();}catch(e){this.ui.notice(e.message);return;}this.officeSession=null;}
       this.ui.close(false);this.keys.clear();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
+      this.world.level=null;
       this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.saved=ND.restore();
       byId('hud').hidden=true;byId('title-screen').hidden=false;
       byId('world-pin').hidden=true;byId('visitor-tag').hidden=true;byId('visitor-caption').hidden=true;
@@ -184,6 +187,7 @@
     }
 
     endWorkday() {
+      if(this.world.level)this.changeLevel(this.world.level.site,null);
       this.world.handoff=null;
       const destination = this.gps?.id;
       const report = this.career.endDay();
@@ -667,6 +671,7 @@
     }
 
     roomName(lot,point=this.player){
+      if(this.world.level)return this.world.level.name;
       const [x,z]=ND.local(lot,point.x,point.z);
       if(lot.id==='office')return z>1.26?'Conference room':x>1?'Agent desks':'Reception';
       if(z>lot.partitionZ)return x<0?'Back bedroom':'Utility room';
@@ -890,6 +895,23 @@
       return road.segment.name.replace(/^(?:U\.S\. Hwy|US Hwy) /,'US-').replace(/^State Hwy /,'MN-');
     }
 
+    changeLevel(site,name){
+      this.world.level=name?{site,name}:null;
+      const point=name?ND.toWorld(site,0,-1.05):ND.toWorld(site,site.hallX-.35,site.d/2-3.42);
+      Object.assign(this.player,point,{yaw:name?site.yaw+Math.PI:site.yaw,pitch:0});
+      const ledger=this.career.state.ledger;
+      const entry=ledger.find(l=>l.kind==='visited-floor') || {kind:'visited-floor',amount:0};
+      if(!ledger.includes(entry))ledger.push(entry);
+      Object.assign(entry,{site:site.id,item:name||'Main floor',day:this.career.state.minute,label:'Visited '+(name||'main floor')});
+      this.tourPath=null;this.autoTour=null;this.cameraY=null;this.chaseReach=null;this.ui.close();this.changed(name||'Main floor');
+    }
+
+    floorMenu(site){
+      const actions=['Main floor','Basement','Attic'].filter(name=>name!==(this.world.level?.name||'Main floor')).map(name=>button(name,()=>this.changeLevel(site,name==='Main floor'?null:name)));
+      actions.push(button('Stay here',()=>this.ui.close()));
+      this.ui.dialog('Stair landing',['Choose a floor at '+site.name+'.'],actions);
+    }
+
     enterBuilding(lot) {
       if (this.driving) return;
       const inside = lot.lobby || ND.toWorld(lot,0,-lot.d/2+2.12);
@@ -1012,6 +1034,10 @@
       const s = this.world.features[c.file.id];
       const o = this.world.features.office;
       const inside = this.world.interiorAt(p.x,p.z);
+      if(this.world.level){
+        const landing=ND.toWorld(this.world.level.site,0,-1.8);
+        return !talkOnly && distance(p,landing)<3?{label:'Use stairs · choose floor',play:()=>this.floorMenu(this.world.level.site)}:null;
+      }
       const inOffice = inside===o;
       const inListing = inside===s;
       const stage = r.stage;
@@ -1066,6 +1092,7 @@
           add(doorAt(lot),3.05,'Enter house · '+lot.name,() => this.enterBuilding(lot));
         }
       } else if (!inOffice) {
+        add(ND.toWorld(inside,inside.hallX-.35,inside.d/2-2.42),2,'Use stairs · attic and basement',()=>this.floorMenu(inside),true);
         const roofExit=inListing && stage==='tour' && this.tourRoute()?.note[0]==='roof';
         const outside=ND.toWorld(inside,0,-inside.d/2-2.62);
         const useHandle=()=>{this.autoTour=null;this.transitionDoor(outside,direction(inside.threshold,outside));};
@@ -1128,6 +1155,7 @@
 
     goal() {
       const p = this.player;
+      if(this.world.level)return {title:this.world.level.name,detail:'Use the stairs to return to the walkthrough.',point:{...ND.toWorld(this.world.level.site,0,-1.8),y:this.world.levelFloor(),label:'Stair landing',markerHeight:1.15}};
       if(this.world.handoff)return {title:'Exchange keys',detail:this.career.file.client+' is ready at the closing table.',point:this.world.handoff.client};
       const goal = this.career.goal(this.world);
       const c = this.career;
@@ -1244,6 +1272,7 @@
       p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
         this.autoTour=null;
+        if(route.viaStairs){this.changeLevel(route.site,null);this.startMarkerWalk();return;}
         if(route.note?.[0]==='roof')this.faceObservation(route);
         else p.yaw=direction(p,route.target);
         this.updateInteraction();
@@ -1269,14 +1298,15 @@
       const pending=c.file.notes.filter(n=>!c.record.notes.includes(n[0]));
       const note=pending.find(n=>n[0]===this.selectedMarker)||pending[0];
       if(!note)return null;
-      const target=this.walkPoints(site)[note[0]],old=this.tourPath;
+      const viaStairs=!!this.world.level;
+      const target=viaStairs?ND.toWorld(site,0,-1.8):this.walkPoints(site)[note[0]],old=this.tourPath;
       if(old?.site===site && old.note===note && distance(p,old.start)<.8)return old;
       const start={x:p.x,z:p.z},pass=(x,z)=>this.canWalk(x,z);
       const outsideRoof=note[0]==='roof' && !this.world.interiorAt(p.x,p.z);
       const walkable=outsideRoof?(x,z)=>pass(x,z) && !this.world.interiorAt(x,z):pass;
       const path=this.world.walkingRoute(site,start,target,.92,walkable);
       const meters=path.reduce((sum,q,i)=>sum+distance(q,i?path[i-1]:start),0)+(path.length?distance(path.at(-1),target):distance(start,target));
-      this.tourPath={site,note,target,start,path,meters};
+      this.tourPath={site,note,target,start,path,meters,viaStairs};
       return this.tourPath;
     }
 
@@ -1530,7 +1560,7 @@
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
       const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
-      if(room)roomLabel.textContent=this.roomName(room)+' · 1st floor';
+      if(room)roomLabel.textContent=this.world.level?this.world.level.name:this.roomName(room)+' · 1st floor';
       const guide=this.tourRoute(),bearing=byId('walk-bearing');
       bearing.hidden=!guide;
       if(guide){
@@ -1876,7 +1906,7 @@
         this.displayedCamera=camera;
         const onFoot = this.started && !this.driving;
         const showAvatar=onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
-        const castShadows=this.renderer.low || this.comfort.noShadows?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
+        const castShadows=this.world.level || this.renderer.low || this.comfort.noShadows?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
         const snow = this.weather.snow ? this.rain : 0;
         const mist = this.weather.label==='Lake mist' ? this.rain : 0;
         const eye={x:camera.eye[0],z:camera.eye[2]};
@@ -1889,9 +1919,10 @@
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
-        this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
+        if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
+        else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
-        if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
+        if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(tourGuide);
         this.labelObservations(tourGuide,camera);

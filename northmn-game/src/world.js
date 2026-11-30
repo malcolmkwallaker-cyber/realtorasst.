@@ -822,7 +822,38 @@
       return null;
     }
 
+    levelFloor(){
+      return this.level.site.y+(this.level.name==='Attic'?3.15:-3.15);
+    }
+
+    drawLevel(player,seconds,showPlayer){
+      const {site,name}=this.level;
+      this.levelMeshes??=new Map();
+      if(!this.levelMeshes.has(name)){
+        const m=new Mesh(),attic=name==='Attic',wall=color(attic?'#a88562':'#afb4a9'),mat=attic?M.boards:M.concrete;
+        m.box(-3,-.12,-3,6,.12,6,wall,mat);
+        m.box(-3,0,-3,6,2.6,.12,wall,mat);m.box(-3,0,2.88,6,2.6,.12,wall,mat);
+        for(const x of [-3,2.88])m.box(x,0,-3,.12,2.6,6,wall,mat);
+        m.box(-3,2.6,-3,6,.08,6,color('#b9ab96'),attic?M.oak:M.boards);
+        for(let z=-2.6;z<3;z+=.8){
+          if(attic){Models.beam(m,[-2.9,.85,z],[0,2.64,z],.11,color('#865e40'),M.oak);Models.beam(m,[0,2.64,z],[2.9,.85,z],.11,color('#865e40'),M.oak);}
+          else m.box(-2.85,2.24,z,5.7,.14,.12,color('#8f725a'),M.oak);
+        }
+        Models.stairFlight(m,0,-2.65);
+        if(attic){for(let i=0;i<3;i++)m.box(-2.68+i*.52,.01,1.89,.47,.47+.10*i,.64,color('#967453'),M.boards);}
+        else{m.round(2.05,.02,1.98,.38,.38,1.4,color('#a1adae'),M.paint,12);m.box(1.99,1.41,1.94,.07,.91,.08,color('#936d52'),M.paint);}
+        m.box(-.29,2.52,.1,.58,.04,.25,color('#f6deb0'),M.lamp);
+        this.levelMeshes.set(name,this.renderer.upload(m));
+      }
+      this.renderer.draw(this.levelMeshes.get(name),site.x,this.levelFloor(),site.z,site.yaw);
+      if(showPlayer)this.renderer.draw(this.actor(player.agent,player.walking?Math.sin(player.stride)>0?1:-1:0,ND.agents[player.agent],'',seconds),player.x,this.height(player.x,player.z),player.z,player.yaw);
+    }
+
     height(x, z) {
+      if(this.level){
+        const [lx,lz]=local(this.level.site,x,z),step=Math.floor((lz+2.65)/.27);
+        return this.levelFloor()+(Math.abs(lx)<.5 && step>=0 && step<5?(step+1)*.145:0);
+      }
       if(this.launchDock && contains(this.launchDock,x,z,0))return this.launchDock.y;
       if (this.bridgeDeck && contains(this.bridgeDeck,x,z,0)) {
         return Math.max(this.geo.height(x,z),this.bridgeDeck.y);
@@ -843,6 +874,7 @@
     }
 
     allowed(x, z, radius, driving) {
+      if(this.level)return !driving && !this.collides(x,z,radius);
       const [x0,z0,x1,z1] = this.geo.bounds;
       if (x < x0 || z < z0 || x > x1 || z > z1) return false;
       const onBridge = this.bridgeDeck && contains(this.bridgeDeck,x,z,-radius);
@@ -862,6 +894,10 @@
     }
 
     collides(x,z,radius) {
+      if(this.level){
+        const [lx,lz]=local(this.level.site,x,z);
+        return Math.abs(lx)>2.86-radius || Math.abs(lz)>2.86-radius || (lz>1.65-radius && (lx<-1.12+radius || lx>1.64-radius));
+      }
       if (this.hasReferralBoard && this.partnerDesk && Math.hypot(x-this.partnerDesk.x,z-this.partnerDesk.z)<5) {
         const [a,b]=local(this.partnerDesk,x,z);
         if ((Math.abs(a)<2.6+radius && Math.abs(b-1.96)<.06+radius) ||

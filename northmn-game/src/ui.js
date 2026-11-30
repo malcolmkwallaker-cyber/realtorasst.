@@ -335,7 +335,7 @@
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
           const opening = state.ledger.find((line)=>line.kind==='opening');
-          const record = state.ledger.filter(line=>line.kind!=='travel-time').reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
+          const record = state.ledger.filter(line=>!['visited-floor','travel-time'].includes(line.kind)).reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
             escape(line.label)+'</strong><small>'+time(line.day,true)+'</small></span><span>'+
             (line.amount < 0 ? '−'+money(-line.amount) : '+'+money(line.amount))+'</span></div>').join('');
           const tier=career.rankIndex, rank=ND.careerRanks[tier], next=ND.careerRanks[tier+1];
