@@ -2247,6 +2247,7 @@
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
       if(g.driving && Math.abs(g.car.speed)<1.9){const walk=document.createElement('button');walk.textContent='Walk from here';walk.onclick=()=>{this.close();g.exitCar();};el.append(walk);}
+      if(g.career.owns('tires')){const saving=document.createElement('p');saving.className='detail';saving.textContent='Touring tires save '+(estimate.fuel/.85-estimate.fuel).toFixed(2)+'% of your tank on this trip (15% less fuel).';el.append(saving);}
       if(foot){
         if(!g.driving && file && foot.meters*ND.MILES<1){const go=document.createElement('button');go.className='small';go.textContent='Walk there · fitness credit';go.onclick=()=>g.walkToListing();el.append(go);}
         const summary=document.createElement('p');summary.textContent='Walk '+(foot.meters*ND.MILES).toFixed(1)+' mi · '+Math.max(1,Math.ceil(foot.meters/84))+' minutes · $0 fuel';el.append(summary);
