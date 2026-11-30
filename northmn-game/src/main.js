@@ -413,7 +413,7 @@
     }
 
     measureGraphics(timestamp,draw,playing) {
-      if (!playing || !this.renderer.adaptiveGraphics || this.renderer.quality!=='high' || this.graphicsAdjusted) {
+      if (!playing || !this.renderer.adaptiveGraphics || this.renderer.low || this.graphicsAdjusted) {
         this.graphicsSample=null;
         return;
       }
@@ -433,8 +433,8 @@
       sample.start=timestamp;
       sample.frames=0;
       if (sample.slow<2) return;
-      this.graphicsAdjusted=true;
-      this.setGraphics('medium',true);
+      const next=this.renderer.quality==='high'?'medium':'low';this.graphicsAdjusted=next==='low';
+      this.setGraphics(next,true);
       this.ui.notice('Switched to Medium graphics to keep the game moving. You can change this in Graphics.');
     }
 
