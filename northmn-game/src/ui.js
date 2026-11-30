@@ -536,6 +536,8 @@
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
           if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · Five featured rivals beaten.</p>';
+          const defense=state.ledger.find(l=>l.kind==='title-defense' && !l.result);
+          if(defense)actions.push(button('Defend title against '+defense.opponent,()=>this.defendTitle(defense)));
           const championship=state.ledger.find(l=>l.kind==='range-champion');
           if(championship && !championship.presented)actions.push(button('Receive the key to the city',()=>{
             championship.presented=true;this.close();g.world.meetingUntil=g.seconds+8;g.sound.applause();g.changed();
@@ -1564,6 +1566,15 @@
           error.hidden = false;
         }
       };
+    }
+
+    defendTitle(invite){
+      const g=this.game,c=g.career;
+      if(invite.result)return;
+      const choices=['condition','timing','price'].map(key=>button(({condition:'Explain the inspection',timing:'Detail the closing timeline',price:'Present local comps'})[key],()=>{
+        if(invite.result)return;invite.result=key===c.rivalWeakness.key?'won':'lost';g.changed(invite.result==='won'?'You successfully defended the title.':'The challenger won the round.');this.phone('ledger');
+      }));
+      this.dialog('Title defense',[invite.opponent+' challenges your local knowledge. The judges want a response to this weak spot: '+c.rivalWeakness.label+'.'],choices);
     }
 
     teamTalk(){
