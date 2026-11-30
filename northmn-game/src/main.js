@@ -1505,6 +1505,7 @@
           this.ui.dialog('Team meeting',[c.role('liz')+' opens the weekly board.','Active file · '+c.file.client+' · '+ND.status[r.stage],'Weekly office bonus · $50'],[button('Back to work',()=>this.ui.close())]);
         });
         if(!talkOnly && c.owns('office-desk'))add(ND.toWorld(o,o.w/2-1.25,-o.d/2+1.2),2.3,'Oak client desk · +5% trust',()=>this.ui.notice('Desk progress · '+Math.floor((r.deskTrustRemainder||0)/5)+' / 20 toward the next extra trust point.'));
+        if(!talkOnly)add(this.arcade.stops['darts-office'],3.1,'Take a break · three darts',()=>ND.fieldActivities.play(this.ui,this.arcade.stops['darts-office']));
         if(!talkOnly && c.totalClosed)add(ND.toWorld(o,-o.w/2+2.0,-o.d/2+.55),3,'View SOLD photo wall',()=>this.ui.soldWall());
         if(!talkOnly && c.rankIndex>0)add(ND.toWorld(o,o.w/2-2.7,-o.d/2+.5),2.6,'Read promotion certificates',()=>this.ui.dialog('Office certificates',ND.careerRanks.slice(1,c.rankIndex+1).map(rank=>rank.title+' · '+rank.unlock),[button('Close',()=>this.ui.close())]));
         const title = { lead:c.file.side==='seller'?'Review the listing file':'Review the buyer file',
