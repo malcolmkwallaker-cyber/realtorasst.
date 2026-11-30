@@ -472,7 +472,7 @@
             }));
           }
           const waiting=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched);
-          html+='<p>Social audience · '+career.followers+' followers. '+waiting.length+' referrals waiting for a matching listing.</p>';
+          html+='<p>Social audience · '+career.followers+' followers. '+waiting.length+' referrals waiting for a matching listing. Every 100 followers bring one lead per week. Current forecast: '+Math.floor(career.followers/100)+' weekly leads.</p>';
           actions.push(button('Local social ad · $100',()=>{
             const paid=career.socialCampaign();g.changed(paid?'Five followers and one new inquiry arrived.':'You need $100 for this campaign.');this.phone('ledger');
           }));

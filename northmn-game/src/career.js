@@ -746,6 +746,10 @@
           this.trustUpdates.push('Quarterly taxes paid from your reserve: '+money(paid)+'.');
         }
         if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
+        if(this.day.index%7===0){
+          const leads=Math.floor(this.followers/100);
+          for(let i=0;i<leads;i++)this.state.ledger.push({kind:'client-referral',label:'Weekly social inquiry',from:'North Desk social audience',source:'social',amount:0,day:this.day.index*DAY+480});
+        }
         if(this.owns('outdoor-sign') && this.day.index%7===0)this.state.ledger.push({kind:'client-referral',label:'Walk-in from roadside sign',from:'North Desk roadside sign',source:'office',amount:0,day:this.day.index*DAY+480});
       }
       this.state.minute=minute;
