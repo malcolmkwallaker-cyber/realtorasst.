@@ -655,6 +655,10 @@
       if(['Duplex','Townhouse','Condo'].includes(lot.category)){
         const units=lot.category==='Duplex'?2:lot.category==='Condo'?5:3;
         for(let unit=0;unit<units;unit++)mesh.box(1.55+unit*.25,1.14,front-.17,.20,.25,.11,metal,M.paint);
+      }else if(lot.category==='Lakefront'){
+        for(let i=0;i<8;i++)mesh.box(-w/2-2,.25,d/2+i*.36,1.46,.10,.33,c('#97734f'),M.oak);
+        for(const x of [-w/2-2.2,-w/2-3.7])mesh.box(x,.07,d/2+2.4,.10,1.55,.10,metal);
+        mesh.box(-w/2-3.7,1.52,d/2+2.4,1.60,.10,.12,metal);
       }else if(lot.category==='Vacant land'){
         for(const x of [-w*.72,w*.72])for(const z of [-d*.72,d*.72]){mesh.box(x,0,z,.07,.85,.07,c('#85765e'),M.oak);mesh.box(x,.65,z,.27,.16,.04,c('#ed8648'));}
       }else if(lot.category==='Commercial storefront'){
