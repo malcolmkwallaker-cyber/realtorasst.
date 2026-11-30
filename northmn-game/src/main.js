@@ -1224,7 +1224,7 @@
         if (note) {
           const mark=this.walkMarker(site,points[note[0]],note[1]);
           const evidence=this.world.evidence(site,note[0]);
-          if(mark && evidence && distance(p,points[note[0]])<=4 && this.world.clearPath(p,points[note[0]]))
+          if(mark && evidence && distance(p,points[note[0]])<=(note[0]==='roof'?5:4) && this.world.clearPath(p,points[note[0]]))
             return {...goal,point:{...evidence,key:note[0],label:note[1],evidence:true,walkMarker:true}};
           return {...goal,point:mark};
         }
