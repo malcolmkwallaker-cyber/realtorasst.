@@ -460,7 +460,8 @@
         if (!['closed','lost'].includes(r.stage) || !Number.isFinite(r.nextAt) || s.minute<r.nextAt) continue;
         const gen = (s.deals[file.id]?.gen||0)+1;
         const waiting=s.ledger.find(l=>l.kind==='client-referral' && !l.matched && l.source!==file.id);
-        s.deals[file.id] = makeDeal(file.id,gen,s.seed);
+        const advertised=this.owns('marketing') && ['cabin','duluth'].includes(file.id);
+        s.deals[file.id] = makeDeal(file.id,gen,s.seed,advertised);
         if(waiting){
           waiting.matched=file.id;const next=s.deals[file.id].file;
           next.contact=waiting.from+' · past client referral';next.intake=waiting.from+' recommended North Desk. '+next.intake;
@@ -597,7 +598,7 @@
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
         {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
-        {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals earlier.'}];
+        {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals now and attract $650,000–$850,000 returning leads in Coleraine and Duluth.'}];
     }
     owns(id) { return this.state.ledger.some(line=>line.kind==='upgrade' && line.item===id); }
     purchase(id) {
