@@ -1806,7 +1806,7 @@
         const position = options.find(clear) || options.find((p)=>this.allowed(p.x,p.z,.23,false));
         if (!position) { this.visitor = null; return; }
         this.visitor = {...profile,...position,site:lot.id,indoor,y:this.height(position.x,position.z),yaw:lot.yaw,
-          steps:0,walking:false,trail:[]};
+          steps:0,walking:false,trail:[],leading:this.leadClient===career.visitorKey()};
       }
       const visitor = this.visitor;
       visitor.walking = false;
@@ -1826,7 +1826,7 @@
         const next=stage==='tour' ? file.notes.find(n=>!career.record.notes.includes(n[0])) :
           file.notes.find(n=>n[3] && n[0]!=='roof') || ['rear'];
         if (!next) return;
-        const station=stage==='tour' && indoor && !next[3]?'living':next[0];
+        const station=!visitor.leading && stage==='tour' && indoor && !next[3]?'living':next[0];
         if (visitor.station!==station) {
           visitor.station=station;
           const marker=points[station];
@@ -1845,7 +1845,7 @@
         if (distance>.001) {
           const x=visitor.x+dx*step/distance,z=visitor.z+dz*step/distance;
           const nextGap=Math.hypot(player.x-x,player.z-z);
-          if(nextGap<2.12 && nextGap<gap){
+          if(!visitor.leading && nextGap<2.12 && nextGap<gap){
             if(stage==='inspection' && career.record.inspectionWalk){
               const clear=this.standingSpot(visitor,[player],.8,p=>this.clearPath(visitor,p,.24) && Math.hypot(p.x-player.x,p.z-player.z)>gap);
               if(clear){visitor.yieldTo=clear;visitor.station=null;visitor.route=[];}

@@ -183,6 +183,13 @@
       this.game.sound.say(line,person.id);
     }
 
+    clientLead(person){
+      const g=this.game,c=g.career;if(!person || c.record.stage!=='tour')return;
+      person.leading=!person.leading;person.waitHere=false;person.station=null;person.route=[];
+      g.world.leadClient=person.leading?c.visitorKey():null;
+      this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
+    }
+
     talkToVisitor(person) {
       const c=this.game.career;
       const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));
@@ -190,7 +197,7 @@
         c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
       this.dialog(person.name,[line],[
         button('Back to the property',() => this.close(),true),
-        ...(c.record.stage==='tour'?[button(person.waitHere?'Follow me again':'Wait here, please',()=>{person.waitHere=!person.waitHere;person.station=null;person.route=[];this.close();this.notice(person.waitHere?person.name+' will wait here.':person.name+' is following again.');})]:[]),
+        ...(c.record.stage==='tour'?[button(person.leading?'I’ll lead again':'Lead me to the next observation',()=>this.clientLead(person)),button(person.waitHere?'Follow me again':'Wait here, please',()=>{person.waitHere=!person.waitHere;person.station=null;person.route=[];this.close();this.notice(person.waitHere?person.name+' will wait here.':person.name+' is following again.');})]:[]),
         button('Replay voice',() => this.game.sound.say(line,person.id)),
       ]);
       this.game.world.dialogSpeaker=person.id;
