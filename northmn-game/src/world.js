@@ -2485,7 +2485,8 @@
       }
       if (!carView && Math.hypot(car.x-player.x,car.z-player.z)<340 && visible(car.x,car.z,3)) {
         const base=this.height(car.x,car.z)+.055;
-        render.draw(this.suv,car.x,base,car.z,car.yaw);
+        if(this.carClean && !this.cleanSUV)this.cleanSUV=render.upload(Models.suv(color('#688d7a')));
+        render.draw(this.carClean?this.cleanSUV:this.suv,car.x,base,car.z,car.yaw);
         if(!this.frontWheel){
           const m=new Mesh();m.ellipsoid(0,.33,0,.17,.337,.367,color('#272a28'),M.cloth,14,6);
           for(const s of [-1,1])m.ellipsoid(s*.157,.33,0,.029,.198,.20,color('#838c86'),-1,12,5);

@@ -881,6 +881,14 @@
       return (Math.abs(px)>1.23 || Math.abs(pz)>2.51) && this.world.allowed(x,z,.30,false);
     }
 
+    washCar(){
+      const c=this.career;
+      if(distance(this.car,this.arcade.wash)>8){this.ui.notice('Park your vehicle in the wash bay.');return;}
+      if(c.state.cash<10){this.ui.notice('The wash costs $10.');return;}
+      c.state.cash-=10;c.state.ledger.push({kind:'car-wash',label:'Grand Rapids car wash',amount:-10,day:c.state.minute});
+      this.world.carClean=true;this.changed('Vehicle washed · $10');
+    }
+
     requestTow(){
       const c=this.career,target=this.arcade.pump;
       if(c.state.tank>0 || this.transit)return;
@@ -1348,6 +1356,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly)add(this.arcade.pump,3.3,'Refuel at the pump',()=>this.ui.refuel(true));
       if (inOffice) {
         const title = { lead:c.file.side==='seller'?'Review the listing file':'Review the buyer file',

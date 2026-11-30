@@ -227,7 +227,11 @@
       const pumpPoint=toWorld(office,office.w/2+5.7,-office.d/2-4.2);
       this.pump={...pumpPoint,y:world.height(pumpPoint.x,pumpPoint.z),yaw:office.yaw,id:'office-fuel',kind:'pump',label:'North Desk fuel station',town:'Grand Rapids'};
       const pump=new Mesh();pump.box(-.45,0,-.28,.9,.91,.56,teal);pump.box(-.42,.90,-.24,.84,.63,.48,cream);pump.box(-.31,1.12,-.252,.62,.26,.02,teal);pump.box(.43,.54,-.05,.11,.6,.11,color('#353831'));this.meshes.pump=renderer.upload(pump);
-      this.stops = {[this.pump.id]:this.pump};
+      const washPoint=toWorld(office,office.w/2+8.2,-office.d/2-7.3);
+      this.wash={...washPoint,y:world.height(washPoint.x,washPoint.z),yaw:office.yaw,id:'rapids-wash',kind:'wash',label:'Grand Rapids car wash',town:'Grand Rapids'};
+      const wash=new Mesh();for(const x of [-1.8,1.65])wash.box(x,0,-.2,.15,2.85,.4,teal);wash.box(-1.8,2.75,-.22,3.6,.32,.44,cream);
+      for(let i=0;i<8;i++)wash.box(-1.55+i*.42,2.1,-.16,.15,.7,.24,i%2?teal:mint);
+      this.meshes.wash=renderer.upload(wash);this.stops = {[this.pump.id]:this.pump,[this.wash.id]:this.wash};
       for (const road of roads) {
         const last = Math.max(road.coinStart+50,...road.extras.map(([,meters]) => meters));
         const hit = world.geo.nearest(...road.anchor,10, (s) => s.name===road.name && s.length>last+5);
@@ -246,7 +250,7 @@
         }
       }
       this.drift = this.road.find((item) => item.kind==='snow');
-      this.items = [this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
+      this.items = [this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
     roomAt(player, career) {
@@ -283,7 +287,7 @@
         if(Math.hypot(camera.eye[0]-file.x,camera.eye[2]-file.z)<6.1)renderer.draw(this.folderOutline,file.x,desk.y+.994,file.z,desk.yaw+.18);
       }
       for (const item of this.items) {
-        const fixed = item.site || item.kind==='pump' || item.kind==='shack' || item.kind==='snow';
+        const fixed = item.site || item.kind==='pump' || item.kind==='wash' || item.kind==='shack' || item.kind==='snow';
         if (Math.hypot(item.x-camera.eye[0],item.z-camera.eye[2]) > 95 ||
             !visibleFrom(camera,item.x,item.z,fixed?2.3:1.1) ||
             (item.id && !this.available(item,career))) continue;
