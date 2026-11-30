@@ -789,7 +789,7 @@
       p.walking = moved>.0001;
       p.walkVelocity=dt?moved/dt:0;
       p.stride += moved * (run ? 5.7 : 5.5);
-      p.bob = this.comfort.steady?0:mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
+      p.bob = this.comfort.steady || this.comfort.noShake?0:mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
 
     roomName(lot,point=this.player){
@@ -1451,7 +1451,7 @@
         p.yaw+=delta*(1-Math.exp(-Math.min(dt,step/this.walkSpeed())*18));p.x=x;p.z=z;moved+=step;budget-=step;
         if(step>=d)route.index++;
       }
-      p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
+      p.running=!!route.running && moved>0;p.walkVelocity=dt?moved/dt:0;p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion || this.comfort.noShake?0:Math.sin(p.stride)*.019;
       if(route.index>=route.path.length){
         const last=route.path[route.path.length-1];
         if(last && this.canWalk(last.x,last.z)){p.x=last.x;p.z=last.z;}
