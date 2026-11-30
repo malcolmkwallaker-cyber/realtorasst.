@@ -910,7 +910,7 @@
           const adCount=Math.floor(-(paidAds?.amount||0)/100);
           for(let i=0;i<adCount;i++)this.state.ledger.push({kind:'client-referral',label:'Monthly campaign inquiry',from:'Regional marketing campaign',source:'campaign',amount:0,day:this.day.index*DAY+480});
           const walkIns=Math.floor(this.townFavorite/25);
-          for(let i=0;i<walkIns;i++)this.state.ledger.push({kind:'walk-in',label:'Office walk-in',name:['Pat Larkin','Terry Lane','Morgan Birch','Casey Hill'][i],arrives:(this.day.index+i)*DAY+9*60,amount:0,day:this.day.index*DAY});
+          for(let i=0;i<walkIns;i++)this.state.ledger.push({kind:'walk-in',label:'Office walk-in',name:['Pat Larkin','Terry Lane','Morgan Birch','Casey Hill'][i],fromRival:i===0 && Math.floor(this.day.index/7)%2===0,arrives:(this.day.index+i)*DAY+9*60,amount:0,day:this.day.index*DAY});
           if(this.isChampion)this.state.ledger.push({kind:'client-referral',label:'Champion premium inquiry',premium:true,from:'Iron Range championship desk',source:'champion',amount:0,day:this.day.index*DAY+480});
           const leads=Math.floor(this.followers/100);
           for(let i=0;i<leads;i++)this.state.ledger.push({kind:'client-referral',label:'Weekly social inquiry',from:'North Desk social audience',source:'social',amount:0,day:this.day.index*DAY+480});

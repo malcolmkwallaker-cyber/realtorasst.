@@ -1858,7 +1858,7 @@
         const launch=career.walkIn;
         if(!launch)this.walkInActor=null;
         else{
-          if(this.walkInActor?.arrival!==launch.arrives)this.walkInActor={...ND.visitors.hoyt,id:'walk-in',name:launch.name,title:'Walk-in prospect',arrival:launch.arrives,progress:0,steps:0};
+          if(this.walkInActor?.arrival!==launch.arrives)this.walkInActor={...ND.visitors.hoyt,id:'walk-in',name:launch.name,title:launch.fromRival?'Split Pine client':'Walk-in prospect',arrival:launch.arrives,progress:0,steps:0};
           const actor=this.walkInActor;actor.progress=Math.min(1,actor.progress+dt*.46);
           const spot=toWorld(office,0,-office.d/2-.4+2.65*actor.progress);
           Object.assign(actor,spot,{y:this.height(spot.x,spot.z),yaw:office.yaw+Math.PI,walking:actor.progress<1,steps:actor.progress*3});
