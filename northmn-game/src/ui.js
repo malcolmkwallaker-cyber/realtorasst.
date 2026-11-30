@@ -771,7 +771,7 @@
       }
       if(!seller && ['offer','counter'].includes(r.stage))actions.push(button('Read the room · 5 min',()=>{
         career.addTime(5);g.changed();
-        this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is listening for an offer that fits their priorities.'],[button('Back to negotiation',()=>this.phone('deal'))]);
+        this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
       if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
         const levels=['Standard','Tough','Cutthroat'];

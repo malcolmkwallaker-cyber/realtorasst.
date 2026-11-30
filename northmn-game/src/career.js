@@ -974,6 +974,14 @@
       return ND.clamp(Math.round(61+distance*450-(r.lowballCount||0)*7+(r.moodBonus||0)),0,100);
     }
 
+    get moodReason(){
+      return {Firm:'The seller has a firm payoff amount on the current mortgage.',
+        Flexible:'An extra week on the market would interfere with the move.',
+        Sentimental:'The seller raised a family here and wants to know the home will be cared for.',
+        Investor:'Carrying costs keep climbing while financing is uncertain.',
+        Relocating:'The seller has already accepted a job out of town and needs a clear move date.'}[this.sellerStyle];
+    }
+
     sellerMove() {
       const style=this.sellerStyle,terms=this.record.offerTerm;
       return {Firm:.28,Flexible:.55,Sentimental:terms==='Personal letter'?.53:.31,
