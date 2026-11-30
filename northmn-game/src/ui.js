@@ -405,6 +405,7 @@
             const photo=state.ledger.find(l=>l.kind==='scenic-photo' && l.item===post.item);
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
+          for(const line of state.ledger.filter(l=>l.kind==='promotion').slice(-3).reverse())html+='<p class="day-brief"><strong>From your broker · '+escape(line.label)+'</strong><br>'+escape(line.unlock)+'</p>';
           html+=this.experienceBar();
           html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
           break;
