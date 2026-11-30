@@ -1066,6 +1066,17 @@
       return nearest;
     }
 
+    parkAtBay(site){
+      if(!this.driving || !site || distance(this.car,site.parking)>5 || Math.abs(this.car.speed)>2)return;
+      if(!this.canPark(site.parking)){this.ui.notice('The bay is occupied. Try a nearby spot.');return;}
+      Object.assign(this.car,site.parking,{speed:0,cruise:0});Object.assign(this.player,{x:this.car.x,z:this.car.z,yaw:this.car.yaw});
+      const c=this.career,key=c.visitorKey();
+      if(c.file.id===site.id && c.record.stage==='booked' && !c.state.ledger.some(line=>line.kind==='tidy-parking' && line.item===key)){
+        c.trust(1,'Parked neatly for the showing.');c.state.ledger.push({kind:'tidy-parking',label:'Tidy parking',item:key,amount:0,day:c.state.minute});
+      }
+      this.exitCar();this.changed('Parked in the marked bay');
+    }
+
     canPark(car) {
       return [-1.58,0,1.58].every((z)=>{
         const point = ND.toWorld(car,0,z);
