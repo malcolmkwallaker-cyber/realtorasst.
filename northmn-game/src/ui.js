@@ -2207,7 +2207,7 @@
       requestAnimationFrame(tick);
     }
 
-    wrongCode(){this.notice('That code didn’t open the box.');}
+    wrongCode(){this.game.career.addTime(1);this.game.sound.arcade(false);this.game.changed('Incorrect lockbox code · 1 game minute.');}
     lockbox() {
       const g = this.game;
       const c = g.career;
