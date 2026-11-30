@@ -493,6 +493,12 @@
           this.obstacle(lot,bathX+.65,bathZ+1.77,.91,.51);
           this.obstacle(lot,bathX+1.60,bathZ+1.66,.53,.71);
         }
+        if(lot.id!=='office')mesh.at(lot.x,lot.y,lot.z,lot.yaw,()=>{
+          const z=-lot.d/2;
+          mesh.floor(-.54,.045,z-.71,1.08,.55,color('#8e704d'),M.cloth);
+          mesh.box(1.32,.97,z-.133,.17,.22,.12,color('#48565a'),M.paint);
+          mesh.box(1.354,1.16,z-.103,.095,.105,.047,color('#a3acaa'),M.paint);
+        });
         const asphalt = lot.type === 'cabin' ? M.gravel : M.asphalt;
         this.driveway(mesh, lot, asphalt);
         this.yard(mesh,lot);
