@@ -1002,7 +1002,9 @@
       const floor=reserve+[1500,0,0][round-1];
       const prior=r.log.filter(line=>line.by==='you').at(-2);
       const concession=prior?Math.max(0,net-(prior.amount-(prior.credit||0))):0;
-      const move=Math.max((ask-net)*(round>=3?Math.max(.50,this.sellerMove()):this.sellerMove()),concession*.65);
+      const gap=Math.max(0,ask-net);
+      const tempo=round>=3?Math.max(.5,this.sellerMove()):this.sellerMove();
+      const move=Math.min(gap*.78,Math.max(gap*tempo,concession*.65));
       const next=lowball?ask:Math.max(floor,ask-move);
       const counter=Math.min(f.limit,Math.round(next/250)*250);
       if (counter<=net) return { result:'accepted',...this.contract(price,credit) };
