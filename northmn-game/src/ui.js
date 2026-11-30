@@ -2095,6 +2095,7 @@
       };
       byId('all-map').onclick = () => { flight++;this.regionMap(canvas);constrain();this.drawMap(); };
       byId('map-search').oninput = () => this.mapPlaces();
+      byId('map-search').onkeydown=event=>{if(event.key==='Enter'){const hit=byId('map-places').querySelector('button');if(hit){event.preventDefault();hit.click();}}};
       canvas.addEventListener('wheel',(e) => {
         e.preventDefault();
         zoom(Math.exp(e.deltaY*.002),e.offsetX,e.offsetY);
@@ -2203,8 +2204,20 @@
       byId('map-places').innerHTML = matches.map(([id,label,town]) => '<button type="button" class="row" data-place="'+escape(id)+
         '" aria-current="'+(g.gps?.id===id)+'">'+escape(label)+(town?'<span class="tag">'+escape(town)+'</span>':'')+'</button>').join('') ||
         '<p>No places match.</p>';
+      if(q.length>=3){
+        const seen=new Map();
+        for(const segment of g.geo.centerlines){
+          if(!segment.name || !segment.name.toLowerCase().includes(q))continue;
+          for(let i=0;i<segment.points.length;i+=2){const x=segment.points[i],z=segment.points[i+1],d=Math.hypot(g.player.x-x,g.player.z-z);if(d<(seen.get(segment.name)?.d??Infinity))seen.set(segment.name,{x,z,d});}
+        }
+        if(!matches.length && seen.size)byId('map-places').replaceChildren();
+        for(const [name,{x,z}] of [...seen].sort((a,b)=>a[1].d-b[1].d).slice(0,12)){
+          const street=document.createElement('button');street.className='row';street.textContent=name+' · Street';
+          street.onclick=()=>{this.mapPose={x,z,zoom:3};this.drawMap();};byId('map-places').append(street);
+        }
+      }
       this.content.querySelectorAll('[data-place]').forEach((item)=> {
-        item.onclick = () => {const id=item.dataset.place;g.setGPS(id);Array.from(this.content.querySelectorAll('[data-place]')).find(b=>b.dataset.place===id)?.focus({preventScroll:true});};
+        item.onclick = () => {const id=item.dataset.place;g.setGPS(id);if(g.world.townStops[id]){const t=g.world.townStops[id];this.mapPose={x:t.x,z:t.z,zoom:8};this.drawMap();}Array.from(this.content.querySelectorAll('[data-place]')).find(b=>b.dataset.place===id)?.focus({preventScroll:true});};
       });
     }
 
