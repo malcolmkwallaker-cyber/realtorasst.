@@ -1692,6 +1692,7 @@
         wrap.append(document.createTextNode(label+' '),input,out);this.content.prepend(wrap);
       };
       slider('walkPace','Walking pace (%)',65,135,100);
+      slider('cameraHeight','Camera height (cm)',145,300,198);
       slider('viewAngle','Field of view (degrees)',60,90,75);
       slider('sensitivity','Mouse sensitivity',1,10,5);
       this.detailTip('graphics','Change one setting at a time and compare the live frame rate.');
