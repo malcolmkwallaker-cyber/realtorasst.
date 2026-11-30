@@ -826,6 +826,7 @@
       this.show('Phone','phone',nav+hint+html+'<small class="phone-shortcuts">'+shortcuts+'</small>');
       const phoneTips={deal:'Use this tab to book, review your price, and continue the active file.',team:'Pick a teammate to see their role and contact options.',ledger:'Compare your payout, trust history and spending here.'};
       if(phoneTips[tab])this.detailTip(tab,phoneTips[tab]);
+      if(tab==='inbox' && career.day.index<30)this.detailTip('daily-'+career.day.index,this.dailyTip(career.day.index));
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
         item.onclick = () => this.phone(item.dataset.tab);
       });
@@ -2844,6 +2845,9 @@
     }
     weeklyReports(){
       const c=this.game.career,reports=c.state.ledger.filter(l=>l.kind==='weekly-report').reverse();this.dialog('Weekly reports',reports.length?reports.map(l=>'Week '+l.week+' · Grade '+['F','D','C','B','A'][Math.min(4,Math.max(0,Number(l.closed>0)+Number(l.trust>0)+Number(l.kept>0)+Number(l.kept>0 && !l.missed)-Number(l.missed>1)))]+' · '+l.closed+' closed · '+l.kept+' appointments kept · '+l.missed+' missed · '+l.trust+' trust · '+money(l.net)+' net · '+l.miles.toFixed(1)+' mi'):['The first report is ready after Sunday’s workday.'],[button('Back to Ledger',()=>this.phone('ledger'))]);
+    }
+    dailyTip(day){
+      const tips=['Book a showing in Deal.','Check comparable sales before negotiating.','Use Go to marker to follow a walkable route.','Review the settlement credit.','Call your lender before writing.','Park at the marked property bay.','Review your weekly Ledger.','Follow the outdoor sign to view flashing.','Check the repair allowance before accepting.','Ask a teammate to cover a conflicting appointment.','Compare driving and fast travel costs.','Open the apron at the front door.','Check regional referrals after promotion.','Call past clients for a referral.','Visit the arcade for office prizes.','Use the camera reset when entering a new room.','Review the trust log after an inspection.','Check the next deadline in your agenda.','Build a reserve for monthly rent.','Look up the route before leaving the office.','Visit a geocache along a showing route.','Check the buyer’s approval ceiling.','Read the inspector’s finding before choosing a credit.','Save an original listing photograph.','Read the rival’s weak spot before a pitch.','Check your fuel level before a long drive.','Use the office shop to improve your desk.','Claim your daily goals before going home.','Confirm that your save is current.','Review your monthly costs before upgrading.'];return tips[Math.max(0,Math.min(tips.length-1,day))];
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
