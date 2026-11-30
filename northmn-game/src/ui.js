@@ -3236,7 +3236,7 @@
 
     feedback(){
       const g=this.game,actions=[];
-      const form='<label>What was fun?<textarea id="feedback-fun" maxlength="2000"></textarea></label><label>What was frustrating?<textarea id="feedback-frustrating" maxlength="2000"></textarea></label><label>What should change?<textarea id="feedback-change" maxlength="2000"></textarea></label>';
+      const form='<p>Answer any of the three questions. Download a copy or send it to your connected game host.</p><label>What was fun?<textarea id="feedback-fun" maxlength="2000"></textarea></label><label>What was frustrating?<textarea id="feedback-frustrating" maxlength="2000"></textarea></label><label>What should change?<textarea id="feedback-change" maxlength="2000"></textarea></label>';
       const answers=()=>Object.fromEntries(['fun','frustrating','change'].map(k=>[k,byId('feedback-'+k).value.trim()]));
       if(g.cloud.account)actions.push(button('Send to game host',async()=>{
         try{await g.cloud.request(g.cloud.account,'feedback','POST',{...answers(),build:this.buildName()});this.pause();this.notice('Feedback received by the game host.');}catch(e){this.notice(e.message);}
