@@ -248,6 +248,11 @@
       this.dialog(person.name,['Welcome the visitors at the Northland community drive.'],[button('Work the welcome table · 20 min',()=>{c.state.ledger.push({kind:'town-event',week,standing:2,label:'Community welcome table',day:c.state.minute,amount:0},{kind:'client-referral',label:'Community event lead',from:person.name,source:'town-event',amount:0,day:c.state.minute});c.addTime(20);g.changed('Community event complete');this.close();})]);
     }
 
+    homeToast(){
+      const g=this.game,c=g.career;
+      this.dialog('Dinner at home',['Your partner kept supper warm. “Tell me about the people who got their keys today.”'],[button('Raise a toast',()=>{c.state.ledger.push({kind:'home-toast',milestone:c.totalClosed,morale:2,label:'Home closing celebration',day:c.state.minute,amount:0});g.changed('A toast to the new homeowners.');this.close();})]);
+    }
+
     familyCall(milestone){
       const g=this.game,c=g.career;this.dialog('A call from home',['How is the new job going? '+(milestone?'We heard about closing number '+milestone+'.':'Tell us about your first client.')],['Celebrate a win together','Talk through a hard day'].map((choice,i)=>button(choice,()=>{c.state.ledger.push({kind:'family-call',milestone,morale:i?2:3,label:choice,amount:0,day:c.state.minute});g.changed('Your family is rooting for you.');this.phone('team');})));
     }
@@ -534,6 +539,7 @@
           break;
         }
         case 'team':
+          if(career.totalClosed && !state.ledger.some(l=>l.kind==='home-toast' && l.milestone===career.totalClosed))actions.push(button('Celebrate at home with your partner',()=>this.homeToast()));
           const familyMilestone=career.totalClosed;
           if(!state.ledger.some(l=>l.kind==='family-call' && l.milestone===familyMilestone))actions.push(button('Return the family call',()=>this.familyCall(familyMilestone)));
           if(!state.ledger.some(l=>l.kind==='rival-coffee' && l.month===Math.floor(career.day.index/30)))actions.push(button('Coffee invitation from Alex',()=>{this.dialog('Alex Reed',['Coffee before the phones start ringing? We can talk trails or keep it strictly business.'],['Trade weekend stories','Compare listing notes'].map((choice,i)=>button(choice,()=>{state.ledger.push({kind:'rival-coffee',person:'split-alex',month:Math.floor(career.day.index/30),rapport:i?1:2,label:choice,amount:0,day:state.minute});g.changed('Coffee with Alex recorded.');this.phone('team');})));}));
