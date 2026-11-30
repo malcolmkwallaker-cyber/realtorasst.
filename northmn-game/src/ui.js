@@ -2772,6 +2772,7 @@
       this.dialog('Tanya’s Laser Tag',[
         ...(this.firstOpen('laser') ? ['Take an optional 45-second arcade break. Your real estate workday pauses during the match.'] : []),
         ...(g.career.state.ledger.some(l=>l.kind==='tag-trophy')?['🏆 Arena trophy · '+g.career.state.ledger.findLast(l=>l.kind==='tag-trophy').label]:[]),
+        ...(g.career.day.index%7===4?['Friday field: You / Quinn · Rory / June · Milo / Frankie · Tanya / Kim. Quarterfinal → semifinal → final. '+(()=>{const e=g.career.state.ledger.findLast(l=>l.kind==='tag-tournament' && l.date===g.career.day.index);return e?.result||'Current round '+((e?.round||0)+1)+'/3';})()]:[]),
         'Personal best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round' && l.agent===g.career.state.agent).map(l=>l.score))+' · Office best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round').map(l=>l.score))+'.',
         'Good Lord, that scoreboard owes me a rematch. Step up here, sugar, and tag all five opponents in 45 seconds.',
         'Move with WASD. Aim with the mouse or arrow keys. Click or press F to fire. On touch screens, drag to aim and tap Fire.',
