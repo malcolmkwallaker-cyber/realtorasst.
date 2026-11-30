@@ -81,6 +81,12 @@
       box.append(document.createTextNode(text+' '),dismiss);this.content.prepend(box);
     }
 
+    tipLog(){
+      let notes={};try{notes=JSON.parse(localStorage.getItem('north-desk-dismissed-tips')||'{}')||{};}catch{}
+      const entries=Object.values(notes);
+      this.dialog('Tips log',entries.length?entries:['Dismiss a first-use tip to keep a copy here.'],[button('Back to pause',()=>this.pause())]);
+    }
+
     parentView(){
       const kind=this.panel,title=byId('window-title').textContent;
       if(kind==='phone'){const tab=this.content.querySelector('[aria-current=true]')?.dataset.tab||'inbox';return ()=>this.phone(tab);}
@@ -1978,6 +1984,7 @@
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
         button('Choose agent',() => this.choose()),
         button('Replay first-day tutorial',() => this.tutorial(0)),
+        button('Tips log',()=>this.tipLog()),
         button('Playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
         button('Save and quit to title',()=>g.quitToTitle()),
