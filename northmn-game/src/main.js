@@ -981,8 +981,9 @@
     washCar(){
       const c=this.career;
       if(distance(this.car,this.arcade.wash)>8){this.ui.notice('Park your vehicle in the wash bay.');return;}
-      if(c.state.cash<10){this.ui.notice('The wash costs $10.');return;}
-      const voucher=c.state.ledger.find(l=>l.item==='wash-voucher' && !l.used);if(voucher)voucher.used=true;const price=voucher?0:10;
+      const voucher=c.state.ledger.find(l=>l.item==='wash-voucher' && !l.used);const price=voucher?0:10;
+      if(c.state.cash<price){this.ui.notice('The wash costs $10.');return;}
+      if(voucher)voucher.used=true;
       c.state.cash-=price;c.state.ledger.push({kind:'car-wash',label:'Grand Rapids car wash',amount:-price,day:c.state.minute});
       this.world.carClean=true;this.changed('Vehicle washed · '+money(price));
     }
