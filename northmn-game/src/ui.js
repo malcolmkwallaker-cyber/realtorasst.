@@ -1486,6 +1486,10 @@
       const relevant = advise || id === f.advisor;
       const actions = [];
       if(real==='liz' && !career.record.lizHelp && !['closed','lost'].includes(career.record.stage))actions.push(button('Ask Liz to prepare paperwork · save 5 min',()=>{career.record.lizHelp=true;g.changed('Liz prepared this file. Inspection paperwork takes five fewer minutes.');this.phone('deal');}));
+      if(real==='joel')actions.push(button('Prepare a listing flyer',()=>{
+        const lot=g.world.features[f.id],pic=ND.listingPhotos[f.id][0],body='<h1>'+escape(lot.name)+'</h1><p>'+escape(lot.town)+' · '+money(f.list)+'</p><img width="600" alt="Listing image" src="'+escape(pic.src)+'"><p>'+escape(f.beds)+'</p><p>North Desk · Fictional game listing</p>';
+        const url=URL.createObjectURL(new Blob(['<!doctype html><meta charset="utf-8"><title>North Desk listing flyer</title>'+body],{type:'text/html'})),a=document.createElement('a');a.href=url;a.download=f.id+'-flyer.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);g.changed('Joel’s listing flyer is ready.');
+      }));
       if(onPhone)actions.push(button('Text appointment update',textContact));
       if(onPhone && real==='jordan') {
         for(const [question,reply] of [
