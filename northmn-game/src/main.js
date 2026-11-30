@@ -1811,6 +1811,7 @@
       const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('run-status').hidden=this.driving || (!p.running && (this.stamina??100)>=99.9);
       byId('stamina').value=this.stamina??100;
+      byId('run-status').style.setProperty('--endurance',(this.stamina??100)+'%');
       byId('foot-speed').textContent=p.running?Math.round((p.walkVelocity||0)*milesPerHour)+' MPH ·':'';
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
