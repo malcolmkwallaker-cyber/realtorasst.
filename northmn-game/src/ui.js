@@ -1262,6 +1262,13 @@
         const checklistActions=pending.map(([key,label])=>button((key==='financing'?'Call lender':key==='title'?'Call title company':'Verify · '+label)+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
           if(key==='financing' && !withAppraisal.cleared){
             this.dialog('Low appraisal',['The appraisal came in at '+money(withAppraisal.value)+' against a '+money(r.price)+' contract.'],[
+              ...(!withAppraisal.challenged?[button('Challenge with comparables · 10 min',()=>{
+                if(withAppraisal.challenged)return;withAppraisal.challenged=true;career.addTime(10);
+                if(r.price<=career.file.high){
+                  withAppraisal.value=Math.min(r.price,withAppraisal.value+Math.max(500,Math.round((career.file.high-r.price)/500)*250));withAppraisal.cleared=withAppraisal.value>=r.price;
+                }
+                g.changed('Appraisal review complete · '+money(withAppraisal.value));this.desk();
+              })]:[]),
               button('Renegotiate to '+money(withAppraisal.value),()=>{r.price=withAppraisal.value;withAppraisal.cleared=true;g.changed('Seller signed a revised price.');this.desk();}),
               button('End the deal',()=>{r.stage='lost';r.outcome='The appraisal gap could not be resolved.';r.nextAt=career.nextWorkday;career.day.lost++;g.changed(r.outcome);this.phone('deal');}),
               button('Return to clearance',()=>this.desk())]);return;
