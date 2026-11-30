@@ -258,7 +258,7 @@
       this.dialog(person.name,[privateAnswer?'Fair enough. Give them my welcome.':'That number will get around the block.'],[button('Back to the street',()=>this.close())]);
     }
     talkToVisitor(person) {
-      const c=this.game.career;
+      const c=this.game.career;c.meetPerson(person);
       const next=c.file.notes.find(note=>!c.record.notes.includes(note[0]));
       const introduction=c.file.id==='ramble' && !c.file.gen?'Emily told me you walked a basement with her in muddy boots. I wanted someone who would look under the nice paint.':null;
       const line=c.record.stage==='tour' && next?'We’ve logged '+c.record.notes.length+' of '+c.file.notes.length+'. Let’s check '+next[1].toLowerCase()+'.':c.record.stage==='offer'?'We have the walkthrough notes. Let’s compare the sales and talk price.':
@@ -477,6 +477,7 @@
           break;
         }
         case 'team':
+          actions.push(button('People you’ve met',()=>this.characterBook()));
           html = '<div class="rows">'+g.world.people.filter((p) => p.id !== career.state.agent)
             .map((p) => this.row(p.id,p.name,p.title,p.town)).join('')+'</div>';
           if(Math.floor(career.day.index/30)%12===11 && career.sphere.length)actions.push(button('Send holiday cards to all past clients · $50',()=>{g.changed(career.sendHolidayCards()?'December cards mailed. Your reputation gains three points next year.':'Cards already sent or insufficient funds.');this.phone('team');}));
@@ -1489,6 +1490,7 @@
       const f = career.file;
       const real = id === career.state.agent ? (id === 'malcolm' ? 'liz' : 'malcolm') : id;
       const person = ND.agents[real];
+      career.meetPerson(person);
       const extension='Office ext. '+(201+ND.roster.findIndex(p=>p.id===real));
       const log=kind=>{
         (career.record.contactLog??=[]).push({kind,person:person.name,at:career.state.minute});
@@ -2010,6 +2012,12 @@
       ],[question,right,wrong]=facts[index],options=index%2?[wrong,right]:[right,wrong];
       this.dialog('Open house · '+guests[index],[question,'An incorrect property detail costs 1 trust.'],options.map(answer=>button(answer,()=>{if((r.openHouseCount||0)!==index)return;
         r.openHouseCount=index+1;(r.openHouseAnswers??=[]).push(answer===right);if(answer!==right)c.trust(-1,'An open-house visitor needed a correction about '+question.toLowerCase());g.changed(answer===right?'Visitor confirmed the detail.':'The file shows '+right+'.');this.openHouseGuests();})));
+    }
+
+    characterBook(){
+      const c=this.game.career,people=c.state.ledger.filter(l=>l.kind==='met-person');
+      const back=[button('Back to Team',()=>this.phone('team'))];
+      this.show('People you’ve met','dialog',people.map(p=>'<article class="day-brief">'+(ND.portraits[p.person]?'<img class="headshot" alt="" src="'+ND.portraits[p.person]+'">':'')+'<strong>'+escape(p.name)+'</strong><p>'+escape(p.bio)+'</p></article>').join('')+(people.length?'':'<p>Talk to a colleague or meet a client to start the directory.</p>')+this.actions(back));this.listen(back);
     }
 
     storyBook(){
