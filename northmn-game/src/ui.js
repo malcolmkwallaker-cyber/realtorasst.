@@ -1123,6 +1123,7 @@
       }));
       actions.push(button('First year · chapter book',()=>this.storyBook()));
       if(f.id==='cabin' && !f.gen && ['tour','offer','inspection'].includes(r.stage) && !r.laneSecret)actions.push(button('Ask Nora about the family map',()=>{r.laneSecret='found';g.changed();this.dialog('The Ortiz family map',['Ben’s grandfather marked an old shared lane across this lot. The recorded agreement may affect access. Nora asks what should go in the file.'],[button('Open the file',()=>this.phone('deal'))]);}));
+      if(r.laneSecret==='found')for(const [choice,delta] of [['Disclose and request a title review',4],['Keep the map out of the file',-6]])actions.push(button(choice+' · '+(delta>0?'+':'')+delta+' trust',()=>{if(r.laneSecret!=='found')return;r.laneSecret=delta>0?'disclosed':'withheld';career.trust(delta,choice);g.changed();this.phone('deal');}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
