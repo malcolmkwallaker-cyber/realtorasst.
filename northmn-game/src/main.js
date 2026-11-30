@@ -1564,6 +1564,8 @@
       const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
       if(room)roomLabel.textContent=this.world.level?this.world.level.name:this.roomName(room)+' · 1st floor';
       const guide=this.tourRoute(),bearing=byId('walk-bearing');
+      const bar=byId('tour-progress');bar.hidden=!guide;
+      if(guide){bar.querySelector('span').textContent=c.record.notes.length+' of '+c.file.notes.length+' observations';const meter=bar.querySelector('progress');meter.max=c.file.notes.length;meter.value=c.record.notes.length;}
       bearing.hidden=!guide;
       if(guide){
         const toward=guide.path.findLast(q=>distance(p,q)<2.4 && this.world.clearPath(p,q,.30)) || guide.path[0];
