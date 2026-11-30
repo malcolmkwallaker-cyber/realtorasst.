@@ -489,11 +489,17 @@
       });
     }
 
+    donateAtGala(){
+      const day=this.day.index,month=Math.floor(day/30);
+      if(day%30!==5 || this.state.cash<500 || this.state.ledger.some(l=>l.kind==='gala-gift' && l.month===month))return false;
+      this.state.cash-=500;this.state.ledger.push({kind:'gala-gift',label:'Northland community gala donation',month,amount:-500,day:this.state.minute});return true;
+    }
+
     get reputation(){
       const deals=this.state.ledger.filter(l=>l.kind==='moving-day');
       const average=deals.length?deals.reduce((n,l)=>n+l.trust,0)/deals.length:50;
       const referrals=this.state.ledger.filter(l=>l.kind==='client-referral').length;
-      return ND.clamp(Math.round(average*.8+10+Math.min(10,referrals)+this.anniversaryScore),0,100);
+      return ND.clamp(Math.round(average*.8+10+Math.min(10,referrals)+this.anniversaryScore+Math.min(12,this.state.ledger.filter(l=>l.kind==='gala-gift').length*3)),0,100);
     }
 
     get anniversaryScore(){
