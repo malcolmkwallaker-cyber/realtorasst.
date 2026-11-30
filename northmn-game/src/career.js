@@ -1033,7 +1033,7 @@
       const prior=r.log.filter(line=>line.by==='you').at(-2);
       const concession=prior?Math.max(0,net-(prior.amount-(prior.credit||0))):0;
       const gap=Math.max(0,ask-net);
-      const tempo=round>=3?Math.max(.5,this.sellerMove()):this.sellerMove();
+      const tempo=(round>=3?Math.max(.5,this.sellerMove()):this.sellerMove())*(.83+this.sellerMood/300);
       const move=Math.min(gap*.78,Math.max(gap*tempo,concession*.65))*(this.negotiationDifficulty==='Standard'?1:.68);
       const next=lowball?ask:Math.max(floor,ask-move);
       const counter=Math.min(f.limit,Math.round(next/250)*250);
