@@ -31,7 +31,9 @@ def valid_snapshot(save):
     s = save.get("career")
     if not isinstance(s, dict) or s.get("version") != 1 or not isinstance(s.get("files"), dict):
         return False
-    return (isinstance(s.get("ledger"), list) and s.get("active") in s["files"] and
+    if not all(isinstance(k,str) and isinstance(v,dict) and isinstance(v.get("notes"),list) and isinstance(v.get("stage"),str) for k,v in s["files"].items()):
+        return False
+    return (isinstance(s.get("ledger"), list) and isinstance(s.get("active"),str) and s["active"] in s["files"] and
             all(type(s.get(k)) in (int,float) and math.isfinite(s[k]) for k in ("cash","minute","mileage","totalClosed","volume")))
 
 

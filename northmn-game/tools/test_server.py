@@ -76,6 +76,35 @@ class MultiplayerHTTP(unittest.TestCase):
         self.assertEqual(self.api("DELETE", "viewer", owner)[0], 200)
         self.assertEqual(self.api("GET", "watch", viewer)[0], 404)
 
+    def test_parallel_office_files(self):
+        def profile():
+            return self.api("POST","profile",body={})[1]["key"]
+        alice,bob,third = profile(),profile(),profile()
+        save = {"career":{"version":1,"active":"ramble","ledger":[],"cash":1650,"minute":488,"mileage":0,"totalClosed":0,"volume":0,
+                          "files":{k:{"stage":"lead","notes":[]} for k in ("ramble","cabin")}}}
+        status, created = self.api("POST","office/create",alice,{"name":"A","save":save})
+        self.assertEqual(status,200)
+        self.assertEqual(self.api("POST","office/join",bob,{"name":"B","invite":created["invite"]})[0],200)
+        self.assertEqual(self.api("POST","office/join",third,{"name":"C","invite":created["invite"]})[0],409)
+        a = self.api("POST","office/take",alice,{"file":"ramble"})[1]
+        self.assertEqual(self.api("POST","office/take",bob,{"file":"ramble"})[0],409)
+        b = self.api("POST","office/take",bob,{"file":"cabin"})[1]
+        for snapshot in (a,b):
+            s = snapshot["save"]["career"]
+            s["files"][s["active"]]["stage"]="schedule"
+            s["cash"]-=6
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            calls = [pool.submit(self.api,"PUT","office/save",key,snapshot) for key,snapshot in ((alice,a),(bob,b))]
+            self.assertEqual([c.result()[0] for c in calls],[200,200])
+        board = self.api("GET","office/board",alice)[1]
+        self.assertEqual(board["cash"],1638)
+        self.assertEqual(board["files"],{"ramble":"schedule","cabin":"schedule"})
+        self.assertEqual({e["who"] for e in board["events"] if "observations" in e["detail"]},{"A","B"})
+        self.assertEqual(self.api("PUT","office/save",alice,a)[0],409)
+        self.api("POST","office/release",alice,{})
+        self.assertEqual(self.api("POST","office/take",bob,{"file":"ramble"})[0],200)
+        self.assertEqual(self.api("GET","office/board",third)[1],{"joined":False})
+
     def test_daily_scores(self):
         today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
         owner = self.api("POST", "profile", body={})[1]["key"]
