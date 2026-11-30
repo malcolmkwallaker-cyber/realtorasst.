@@ -1129,6 +1129,10 @@
       return {month,start,end,ongoing:day>=start && day<end,home,away};
     }
 
+    get teamMorale(){
+      return ND.clamp(this.state.ledger.reduce((n,l)=>n+(l.morale||0)+(l.kind==='rival-contest'?(l.won?3:-3):l.kind==='moving-day'?2:l.kind==='poach-loss'?-2:0),50),0,100);
+    }
+
     get brokerTrust(){return ND.clamp(50+this.state.ledger.reduce((n,l)=>n+(l.brokerTrust||0),0),0,100);}
 
     officeTalk(risky){
