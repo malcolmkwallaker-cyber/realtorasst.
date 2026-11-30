@@ -1231,7 +1231,8 @@
       const r = c.record;
       const client = c.file.client;
       const ready = c.state.minute>=r.closeAt;
-      const copies = ['Closing appointment '+time(r.closeAt,true)+'.'];
+      const estimate=c.payout();
+      const copies = ['Closing appointment '+time(r.closeAt,true)+'.','Commission '+money(estimate.commission)+' + trust bonus '+money(estimate.bonus)+' = '+money(estimate.commission+estimate.bonus)+' payable on signing.'];
       const actions = [];
       if (!r.closingReviewed) {
         copies.push('Check the final statement against the signed contract and inspection addendum.');
