@@ -963,12 +963,16 @@
       return this.file.reserve+(this.event.id==='bidding'?1250:0);
     }
 
-    offer(price, credit) {
+    offer(price, credit, escalation=0) {
       const f = this.file;
       const r = this.record;
       if (r.stage!=='offer' || f.side==='seller' || !Number.isInteger(price) || price < f.low - 40000 || price > f.limit ||
         ![0,1500,3000].includes(credit)) return { result:'invalid' };
       if(r.competition && !r.competition.responded){
+        if(Number.isInteger(escalation) && escalation>=price && escalation<=f.limit && price-credit<=r.competition.amount){
+          const adjusted=Math.min(escalation,r.competition.amount+credit+250);
+          if(adjusted>price){r.escalation={base:price,cap:escalation,used:adjusted};price=adjusted;}
+        }
         if(price-credit<r.competition.amount)return {result:'outbid',amount:r.competition.amount};
         r.competition.responded=true;
       }

@@ -703,6 +703,8 @@
           '<option value="3000">$3,000</option></select></label>'+
           '<p class="form-error" role="status" hidden></p><div class="actions"><button class="primary" type="submit">Submit offer</button></div></form>';
         if(r.competition && !r.competition.responded){
+          const cap='<label>Optional escalation cap ($)<input type="number" name="escalation" min="1" max="'+f.limit+'" placeholder="No escalation"></label><small>Escalate only against a competing bid, in $250 increments up to this cap.</small>';
+          extra=extra.replace('<p class="form-error"',cap+'<p class="form-error"');
           for(const [label,increment] of [['Match the competing bid',0],['Beat it by $500',500]]){
             const value=r.competition.amount+increment;if(value>f.limit)continue;
             actions.push(button(label+' · '+money(value),()=>{
@@ -787,7 +789,7 @@
       const data = new FormData(form);
       const g = this.game;
       g.career.record.offerTerm=data.get('term');
-      const result = g.career.offer(Number(data.get('price')),Number(data.get('credit')));
+      const result = g.career.offer(Number(data.get('price')),Number(data.get('credit')),Number(data.get('escalation')||0));
       if (result.result === 'invalid' || result.result==='outbid') {
         const error = form.querySelector('.form-error');
         error.textContent = result.result==='outbid'?'The seller has a competing net offer of '+money(result.amount)+'. Match it, improve it, or walk away.':'Check the offer price and the buyer’s approved limit.';
