@@ -557,8 +557,22 @@
       return events[this.day.event] || events[0];
     }
 
+    get officeShop(){
+      return [
+        ['espresso','Office coffee machine',325,'Espresso and takeaway cups.'],
+        ['gallery','SOLD gallery',450,'Mount an oak photo display.'],
+        ['outdoor-sign','Roadside office sign',800,'A second sign faces approaching traffic.'],
+        ['meeting-room','Conference space',1800,'Fit a meeting table and chairs.'],
+        ['shelf','Client bookshelf',190,'Bound volumes for the waiting area.'],
+        ['desk-lamp','Brass reading lamp',95,'Warm light at the client desk.'],
+        ['fern','Indoor fern',65,'A broad-leaf fern in a ceramic pot.'],
+        ['wall-clock','Wall clock',135,'A brass clock above the workroom.'],
+        ['runner','Woven entry rug',85,'A patterned runner at the entrance.']
+      ].map(([id,name,price,detail])=>({id,name,price,detail}));
+    }
+
     get shop() {
-      return [{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation beside the office wall.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+      return [...this.officeShop,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation beside the office wall.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...(this.totalClosed>=10?[{id:'sedan',name:'Touring sedan',price:8000,detail:'Add a second vehicle that uses half the SUV’s fuel.'}]:[]),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},

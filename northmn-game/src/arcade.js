@@ -274,6 +274,38 @@
       this.items = [hall,this.wash,this.pump,this.shack,this.shackCoin,...this.rooms,...this.road];
     }
 
+    furnishOffice(owned,desk) {
+      const mesh=new Mesh(),oak=color('#99734f'),brass=color('#c6a96b');
+      const at=(x,y,z,fn)=>mesh.at(x,y,z,0,fn), back=desk.d/2-.55, left=-desk.w/2+.48;
+      if(owned.includes('espresso'))at(left+.18,0,back-.9,()=>{
+        mesh.box(-.35,.05,-.26,.7,.73,.52,oak,M.oak);mesh.box(-.21,.78,-.18,.42,.53,.34,teal);
+        mesh.box(-.14,.92,-.20,.28,.18,.04,brass);mesh.round(0,.79,-.21,.07,.08,.12,cream,-1,9);
+      });
+      if(owned.includes('gallery'))at(0,1.74,-desk.d/2+.12,()=>mesh.box(-1.5,-.025,0,3,.05,.11,oak,M.oak));
+      if(owned.includes('outdoor-sign'))at(desk.w/2+1,.1,-desk.d/2-3,()=>ND.Models.streetMarker(mesh,'NORTH DESK'));
+      if(owned.includes('meeting-room'))at(4.8,0,back-.7,()=>{
+        mesh.box(-.95,.72,-.46,1.9,.09,.92,oak,M.oak);
+        for(const x of [-.78,.69])mesh.box(x,0,-.33,.10,.72,.66,teal);
+        for(const x of [-.52,.52])for(const z of [-.77,.77]){mesh.box(x-.19,.39,z-.17,.38,.08,.34,teal);mesh.box(x-.13,0,z-.12,.26,.39,.24,oak);}
+      });
+      if(owned.includes('shelf'))at(left,0,1.1,()=>{
+        for(let i=0;i<4;i++){mesh.box(-.16,.1+i*.38,-.56,.32,.045,1.12,oak);for(let k=0;k<5;k++)mesh.box(-.13,.15+i*.38,-.45+k*.15,.22,.24,.10,k%2?teal:brass);}
+      });
+      if(owned.includes('desk-lamp'))at(desk.w/2-1.25,0,-desk.d/2+1.2,()=>{
+        mesh.round(.43,.07,-.12,.16,.13,.04,brass);mesh.round(.43,.1,-.12,.025,.025,1.05,brass);mesh.round(.43,1.14,-.12,.19,.10,.2,cream,M.lamp);
+      });
+      if(owned.includes('fern'))at(left+.1,0,-2,()=>{
+        mesh.round(0,0,0,.19,.24,.37,teal);for(let i=0;i<8;i++){const theta=i*Math.PI/4;mesh.ellipsoid(.15*Math.cos(theta),.63,.15*Math.sin(theta),.15,.27,.10,color('#51734e'),-1,8,3);}
+      });
+      if(owned.includes('wall-clock'))at(-2.45,2.16,back+.39,()=>{
+        mesh.ellipsoid(0,0,0,.22,.22,.035,brass);mesh.box(-.008,0,-.04,.016,.15,.012,teal);mesh.box(-.12,-.006,-.04,.12,.014,.012,teal);
+      });
+      if(owned.includes('runner'))at(0,.014,-desk.d/2+1.4,()=>{
+        mesh.box(-.60,0,-.85,1.2,.015,1.7,teal);for(let i=0;i<4;i++)mesh.box(-.53,.017,-.7+i*.42,1.06,.003,.05,cream);
+      });
+      return mesh;
+    }
+
     featuredRoute(career) {
       const choices = roads.filter(road => this.stops[road.id]);
       return choices.length ? choices[career.day.index % choices.length] : null;
@@ -339,6 +371,17 @@
           cert.ellipsoid(.12,-.092,.05,.039,.039,.008,gold,-1,8,3);this.certificate=renderer.upload(cert);
         }
         for(let i=1;i<=career.rankIndex;i++){const pos=toWorld(desk,desk.w/2-2.0-i*.69,-desk.d/2+.15);renderer.draw(this.certificate,pos.x,desk.y+2.25,pos.z,desk.yaw);}
+      }
+      if(Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<28){
+        if(this.decorLedger!==career.state.ledger || this.decorCount!==career.state.ledger.length){
+          const owned=career.officeShop.filter(item=>career.owns(item.id)).map(item=>item.id).join(',');
+          if(owned!==this.decorKey){
+            if(this.officeDecor)renderer.release(this.officeDecor);this.officeDecor=null;this.decorKey=owned;
+            if(owned)this.officeDecor=renderer.upload(this.furnishOffice(owned.split(','),desk));
+          }
+          this.decorLedger=career.state.ledger;this.decorCount=career.state.ledger.length;
+        }
+        if(this.officeDecor)renderer.draw(this.officeDecor,desk.x,desk.y,desk.z,desk.yaw);
       }
       if(career.owns('office-desk') && Math.hypot(camera.eye[0]-desk.x,camera.eye[2]-desk.z)<24){
         if(!this.clientDesk){const mesh=new Mesh();
