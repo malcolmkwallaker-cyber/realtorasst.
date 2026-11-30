@@ -8,7 +8,7 @@
   function play(ui,stop){
     const g=ui.game,c=g.career;
     if(stop.activity==='fishing'){
-      ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Cast',()=>{
+      ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
         const cast=performance.now(),bite=1.3+Math.random()*2.2;
         ui.dialog('Watch the float',['The float rests on the water.'],[ND.button('Reel in',()=>{
           const t=(performance.now()-cast)/1000;
