@@ -1165,15 +1165,21 @@
           button('Accept file',() => this.acceptFile(),true),button('Back to work',() => this.close()),
         ],speaker);
       } else if (r.stage === 'title') {
+        const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
+        const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
+        const checklistActions=pending.map(([key,label])=>button('Verify · '+label,()=>{
+          if(career.checkClosingFile(key)){g.changed(label);this.desk();}
+        }));
         this.dialog('Title and lender review', [
+          ...checklist.map(([key,label])=>(r.clearance?.includes(key)?'✓ ':'☐ ')+label),
           career.role('liz')+' matched the inspection addendum to the contract. '+career.role('joel')+
             ' has the lender’s approval and the title report is in the file.',
           'Price '+money(r.price)+' · Seller credit '+money(r.credit)+'.',
-        ],[button('Confirm closing date',() => {
+        ],[...checklistActions,...(!pending.length?[button('Confirm closing date',() => {
           career.title();
           g.changed('Closing scheduled for '+time(r.closeAt,true)+'.');
           this.phone('deal');
-        },true),button('Back to work',() => this.close())],speaker);
+        },true)]:[]),button('Back to work',() => this.close())],speaker);
       } else if (r.stage === 'sign') {
         this.closingTable(speaker);
       } else {

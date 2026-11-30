@@ -1127,9 +1127,17 @@
       return true;
     }
 
+    checkClosingFile(key){
+      const r=this.record;
+      if(r.stage!=='title' || !['title','financing','insurance'].includes(key))return false;
+      r.clearance??=[];
+      if(r.clearance.includes(key))return false;
+      r.clearance.push(key);return true;
+    }
+
     title() {
       const r = this.record;
-      if (r.stage!=='title') return false;
+      if (r.stage!=='title' || !['title','financing','insurance'].every(k=>r.clearance?.includes(k))) return false;
       r.stage = 'sign';
       this.addTime(this.perk.titleTime??31);
       const today = this.day.index*DAY+(this.perk.closeEarlier ? 14 : 15)*60;
