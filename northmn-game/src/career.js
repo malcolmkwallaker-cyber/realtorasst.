@@ -1121,8 +1121,8 @@
       entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
-    tripFuel(miles) { return Math.max(0,miles)*.36*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
-    travelFee(miles){return miles<10?6:miles<=30?10:15;}
+    tripFuel(miles) { return Math.max(0,miles)*.36*(this.activeVehicle==='sedan'?.5:1)*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
+    travelFee(miles){const fare=miles<10?6:miles<=30?10:15;return this.activeVehicle==='sedan'?Math.ceil(fare/2):fare;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
     tripCondition(){
