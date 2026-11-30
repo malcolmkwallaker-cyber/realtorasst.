@@ -2051,7 +2051,15 @@
       const tileVisible = (tile,size) => visibleFrom(camera,(tile.ix+.5)*size,(tile.iz+.5)*size,size*.72);
       const backdrops = [...this.backdrops.values()].filter((tile) => tileVisible(tile,BACKDROP));
       render.drawDistantTerrain(backdrops);
-      for (const tile of this.tiles.values()) if (tileVisible(tile,CHUNK)) render.draw(tile.mesh);
+      for (const tile of this.tiles.values()){
+        if(!tileVisible(tile,CHUNK))continue;
+        if(render.software){
+          const dx=Math.max(tile.ix*CHUNK-camera.eye[0],0,camera.eye[0]-(tile.ix+1)*CHUNK);
+          const dz=Math.max(tile.iz*CHUNK-camera.eye[2],0,camera.eye[2]-(tile.iz+1)*CHUNK);
+          if(dx*dx+dz*dz>165*165)continue;
+        }
+        render.draw(tile.mesh);
+      }
       for (const tile of backdrops) render.draw(tile.water);
       for (const lot of this.fixedMeshes) {
         const range=Math.hypot(lot.x-camera.eye[0],lot.z-camera.eye[2]);

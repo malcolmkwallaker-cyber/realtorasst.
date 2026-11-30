@@ -891,7 +891,7 @@
       gl.uniform1f(u.uDay, atmosphere.day);
       gl.uniform1f(u.uRain, atmosphere.rain);
       gl.uniform1f(u.uTime, time);
-      gl.uniform1i(u.uLow,Number(this.low || ((this.software || this.quality==='medium') && current===this.sky)));
+      gl.uniform1i(u.uLow,Number(this.low || this.software || (this.quality==='medium' && current===this.sky)));
     }
 
     createShadowMap() {
