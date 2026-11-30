@@ -15,6 +15,8 @@
     });
     for(const [i,town] of ['Grand Rapids','Hibbing','Duluth','Virginia'].entries())marker('stash-'+i,'stash','Trail clue · '+town,g.world.townStops[town],town,{index:i});
     Object.entries(g.world.townStops).filter(([town,p])=>p && !['Duluth','Aerial Lift Bridge'].includes(town)).slice(0,10).forEach(([town,p],i)=>marker('cache-'+i,'cache','Geocache · '+town,{x:p.x+2.2,z:p.z+1.3},town,{index:i}));
+    const birds=['Common loon','Bald eagle','Blue jay','Black-capped chickadee','Gray jay','Northern flicker','Pileated woodpecker','Common raven','Barred owl','Great blue heron','Trumpeter swan','Red-winged blackbird','Pine siskin','Red-breasted nuthatch','American robin'];
+    Object.entries(g.world.townStops).filter(([,p])=>p).slice(0,15).forEach(([town,p],i)=>marker('bird-'+i,'bird','Bird hide · '+town,{x:p.x-4,z:p.z+3},town,{species:birds[i]}));
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -37,6 +39,9 @@
     if(stop.activity==='cache'){
       if(c.state.ledger.some(l=>l.kind==='cache' && l.item===stop.id)){ui.notice('This cache is in your logbook.');return;}
       c.state.cash+=25;c.state.ledger.push({kind:'cache',item:stop.id,badge:stop.town+' trail finder',label:stop.label,amount:25,day:c.state.minute});g.changed('Geocache found · '+stop.town);return;
+    }
+    if(stop.activity==='bird'){
+      ui.dialog(stop.label,['Through the binoculars · '+stop.species+'.'],[ND.button('Log sighting and photograph',()=>{if(!c.state.ledger.some(l=>l.kind==='bird' && l.item===stop.id)){c.state.ledger.push({kind:'bird',item:stop.id,species:stop.species,label:stop.species,amount:0,day:c.state.minute});g.scenicPhoto({id:stop.id,name:stop.species+' habitat · '+stop.town});g.changed();}ui.close();}),ND.button('Lower binoculars',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
