@@ -242,6 +242,7 @@
 
     neighbor(person){
       const site=person.lot;
+      if(site.id==='range'){this.dialog(person.name,['I owned this place when the mine was running three shifts. We added the back room in 1978. Look for the old threshold where the joists change.'],[button('Record house history',()=>{const g=this.game;if(g.career.file.id==='range'){g.career.record.ownerStory=true;g.changed('Ellis’s account is in the file.');}this.close();}),button('Ask about the neighborhood',()=>this.neighborQuestion(person))]);return;}
       this.dialog(person.name+' · neighbor',['I live near '+site.road.segment.name+'. What would you like to know?'],[button('Ask about the block',()=>{const g=this.game,c=g.career,message=site.road.segment.width>=9?'Traffic gets louder near '+site.road.segment.name+' at the end of the workday.':site.type==='cabin'?'Check the shared access lane after the snowplow goes through.':'Watch where meltwater runs from the curb by the entrance.';
           if(c.file.id===site.id && !c.record.neighborTip){c.record.neighborTip=message;g.changed('Neighbor tip saved.');}
           this.dialog(person.name,[message],[button('Back to the street',()=>this.close())]);}),button('Hear the neighbor’s question',()=>this.neighborQuestion(person)),button('Back to the street',()=>this.close())]);
