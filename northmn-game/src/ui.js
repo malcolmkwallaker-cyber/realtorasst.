@@ -1704,6 +1704,12 @@
       };
     }
 
+    downloadCareer(save,name){
+      const url=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));
+      const link=document.createElement('a');link.href=url;link.download=name;link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+    }
+
     async officeBoard(){
       const g=this.game,cloud=g.cloud,account=cloud.account;
       if(!account)return this.cloudSaves();
@@ -1722,10 +1728,13 @@
           actions.push(act('Create office from my career',async()=>{const result=await api('create','POST',{name:byId('office-name').value,save:g.saved});localStorage.setItem(inviteKey,result.invite);await this.officeBoard();}),
             act('Join partner',async()=>{await api('join','POST',{name:byId('office-name').value,invite:byId('office-invite').value.trim()});await this.officeBoard();}));
         }else{
+          actions.push(act('Refresh office ledger',()=>this.officeBoard()));
           const invite=localStorage.getItem(inviteKey);
           html='<p>'+money(board.cash)+' office cash · '+board.closings+' closings · '+money(board.volume)+' sold</p><ul>'+board.people.map(p=>'<li>'+escape(p.name)+' · '+escape(g.world.features[p.file]?.name||'At the desk')+'</li>').join('')+'</ul>';
           if(invite && board.people.length<2)html+='<label>Partner invitation <input readonly value="'+escape(invite)+'"></label>';
           for(const [file,stage] of Object.entries(board.files)){
+            const draft=localStorage.getItem('north-desk-office-draft:'+account.endpoint+':'+account.key.slice(0,12)+':'+file);
+            if(draft && !g.officeSession)actions.push(act('Download saved draft · '+g.world.features[file].name,()=>this.downloadCareer(JSON.parse(draft),'North Desk - '+file+' draft.json')));
             if(board.people.some(p=>p.file===file) && file!==board.assigned)continue;
             actions.push(act('Work '+g.world.features[file].name+' · '+(ND.status[stage]||stage),async()=>{
               if(g.officeSession)await g.officeSession.drain();
@@ -1743,7 +1752,17 @@
         }
         actions.push(button('Back',()=>g.officeSession?this.pause():this.cloudSaves()));
         this.show('Two-player office','coop',html+this.actions(actions));this.listen(actions);
-      }catch(e){this.dialog('Office connection',[e.message],[button('Retry',()=>this.officeBoard()),button('Back',()=>this.close())]);}
+      }catch(e){
+        const actions=[button('Retry',()=>this.officeBoard()),button('Back',()=>this.close())];
+        const session=g.officeSession;
+        if(session?.pending){
+          actions.push(button('Download my local draft',()=>this.downloadCareer(JSON.parse(session.pending),'North Desk - co-op draft.json')));
+          if(session.conflict)actions.push(button('Return to solo career',()=>{
+            g.officeSession=null;g.saved=ND.restore();g.start(!!g.saved);this.notice('Your co-op draft remains in this browser.');
+          }));
+        }
+        this.dialog('Office connection',[e.message],actions);
+      }
     }
 
     cloudSaves(){
@@ -1771,6 +1790,7 @@
     saveSlots() {
       const g=this.game,actions=[],shots=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       actions.push(button('Cloud saves · '+g.cloud.state,()=>this.cloudSaves()));
+      if(g.saved)actions.push(button('Export career backup',()=>{g.save();this.downloadCareer(g.saved,'North Desk - career.json');}));
       for(let i=1;i<=3;i++) {
         const key='north-desk-slot-'+i;
         let slot;try {slot=JSON.parse(localStorage.getItem(key));} catch {}
