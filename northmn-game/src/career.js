@@ -763,7 +763,7 @@
         this.state.minute=(day.index+1)*DAY-1;
         this.checkShowings(this.state.minute);
         this.refreshDeals();
-        this.awardDailyGoals();
+        this.awardDailyGoals();this.settleWeeklyGoal(day.index);
         const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
           .reduce((sum,line)=>sum+line.amount,0);
         this.state.recaps.push({...day,net,worked:worked({...day,net})});
@@ -1429,6 +1429,13 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    settleWeeklyGoal(day=this.day.index){
+      const week=Math.floor(day/7),entries=this.state.ledger;
+      if(entries.some(l=>l.kind==='weekly-closing' && l.week===week) || !entries.some(l=>l.kind==='moving-day' && Math.floor(l.day/(7*DAY))===week))return false;
+      this.state.cash+=200;entries.push({kind:'weekly-closing',label:'Weekly closing goal',week,amount:200,day:this.state.minute});
+      this.trustUpdates.push('One closing this week · $200 bonus deposited.');return true;
     }
 
     get goalStreak(){

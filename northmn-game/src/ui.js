@@ -499,6 +499,7 @@
             if(Math.hypot(g.player.x-g.world.features.office.parking.x,g.player.z-g.world.features.office.parking.z)>18){this.notice('Visit the office parking bay to switch vehicles.');return;}
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
+          if(state.ledger.some(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===Math.floor(career.day.index/7)) && !state.ledger.some(l=>l.kind==='weekly-closing' && l.week===Math.floor(career.day.index/7)))actions.push(button('Collect weekly closing goal · $200',()=>{career.settleWeeklyGoal();g.changed();this.phone('ledger');}));
           actions.push(button('Career statistics',()=>this.careerStats()));
           actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
           actions.push(button('Monthly bills',()=>this.monthlyBills(Math.floor(career.day.index/30))));
