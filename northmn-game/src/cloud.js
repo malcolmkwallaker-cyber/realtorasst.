@@ -8,7 +8,7 @@
     }
     setStatus(text){
       this.state=text;
-      const el=document.getElementById('cloud-status');if(el)el.textContent=text;
+      const el=document.getElementById('cloud-status');if(el){el.setAttribute('aria-live','polite');el.textContent=text;}
     }
     remember(){try{if(this.account)localStorage.setItem(settings,JSON.stringify(this.account));else localStorage.removeItem(settings);}catch{this.setStatus('Browser storage unavailable. Copy your recovery code.');}}
     endpoint(value){
