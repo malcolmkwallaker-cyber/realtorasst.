@@ -1104,6 +1104,10 @@
       if(r.neighborTip)extra+='<p>Neighbor’s tip · '+escape(r.neighborTip)+'</p>';
       const area=ND.areaProfile(site);
       extra+='<p>Neighborhood in this simulation · School proximity '+area.access+'/5 · Pedestrian access '+area.walk+'/5 · Property approach safety '+area.safety+'/5.</p>';
+      actions.push(button('Look up nearby schools',()=>{
+        const nearby=ND.schools.map(([name,x,z,grades])=>({name,grades,mi:Math.hypot(x-site.x,z-site.z)*ND.MILES})).sort((a,b)=>a.mi-b.mi).slice(0,4);
+        this.dialog('School access near '+site.name,nearby.map(s=>s.name+' · Grades '+s.grades+' · '+s.mi.toFixed(2)+' mi straight-line').concat('Proximity score '+area.access+'/5. This score measures distance. Attendance boundaries require district confirmation.'),[button('Back to property',()=>this.phone('deal'))]);
+      }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
