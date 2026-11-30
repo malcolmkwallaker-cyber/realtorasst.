@@ -337,6 +337,10 @@
         const cx=x(view.player.x),cz=z(view.player.z),sw=w*6/view.zoom,sh=h*6/view.zoom;
         ctx.save();ctx.strokeStyle='#f3d89d';ctx.setLineDash([3,3]);ctx.strokeRect(cx-sw/2,cz-sh/2,sw,sh);ctx.restore();
       }
+      if(view.driving && view.car && onScreen(view.car)){
+        ctx.beginPath();ctx.arc(x(view.car.x),z(view.car.z),mini?7:9,0,Math.PI*2);
+        ctx.fillStyle='#5caedb';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+      }
       if (view.player && onScreen(view.player)) {
         ctx.save();
         ctx.translate(x(view.player.x),z(view.player.z));
