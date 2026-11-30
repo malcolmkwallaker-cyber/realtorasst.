@@ -21,8 +21,27 @@
     for(let i=0;i<5;i++)marker('mushroom-'+i,'mushroom','Fall mushroom patch '+(i+1),{x:woods.x+4+i*2,z:woods.z-4-i},'Hibbing',{index:i});
     const grove=g.world.townStops.Coleraine;
     for(let i=0;i<3;i++)marker('berries-'+i,'berries','Summer berry patch '+(i+1),{x:grove.x-5-i*3,z:grove.z-2-i*2},'Coleraine');
+    const coleraine=g.world.townStops.Coleraine;
+    const green=g.geo.nearest(coleraine.x,coleraine.z,5000,s=>/green way|golf course/i.test(s.name));
+    marker('golf-eagle','golf','Eagle Ridge · 3-hole game',green||coleraine,'Coleraine');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
+  }
+  function sport(ui,kind,finish){
+    const g=ui.game;let attempt=0,total=0;
+    function round(){
+      const target=[.37,.71,.48][attempt],start=performance.now();
+      ui.dialog(kind,['Round '+(attempt+1)+' of 3 · Aim and choose your power.'],[ND.button('Play shot',()=>{
+        const error=Math.abs(Number(aim.value)/100-target)+Math.abs(power()-.6)*.48;
+        const score=Math.max(1,Math.round(10-error*15));total+=score;attempt++;
+        if(attempt===3)finish(total);else round();
+      }),ND.button('Leave activity',()=>ui.close())]);
+      const box=ui.content.querySelector('.dialog-copy'),aim=document.createElement('input'),label=document.createElement('label'),meter=document.createElement('meter');
+      aim.type='range';aim.min=0;aim.max=100;aim.value=50;label.textContent='Aim · target '+Math.round(target*100)+' ';label.append(aim);box.append(label);
+      meter.max=1;meter.setAttribute('aria-label','Shot power');box.append(meter);
+      const power=()=>.5+.5*Math.sin((performance.now()-start)/380);
+      const update=()=>{if(meter.isConnected){meter.value=power();requestAnimationFrame(update);}};update();
+    }round();
   }
   function play(ui,stop){
     const g=ui.game,c=g.career;
@@ -59,6 +78,9 @@
       const year=Math.floor((c.day.index+315)/365),found=c.state.ledger.filter(l=>l.kind==='berries' && l.year===year);
       if(found.some(l=>l.item===stop.id)){ui.notice('Already picked.');return;}
       c.state.ledger.push({kind:'berries',item:stop.id,year,label:stop.label,amount:0,day:c.state.minute});if(found.length===2)c.state.ledger.push({kind:'pantry',item:'pie',label:'Homemade berry pie',amount:0,day:c.state.minute});g.changed((found.length+1)+'/3 berry baskets'+(found.length===2?' · Pie baked':''));return;
+    }
+    if(stop.activity==='golf'){
+      sport(ui,'Eagle Ridge golf',score=>{const strokes=18-Math.floor(score/3),prize=strokes<=12?15:0;c.state.cash+=prize;c.state.ledger.push({kind:'golf',score:strokes,label:'Three-hole golf · par 12',amount:prize,day:c.state.minute});g.changed();ui.dialog('Golf scorecard',[strokes+' strokes · Par 12 · '+ND.money(prize)],[ND.button('Leave course',()=>ui.close())]);});return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
