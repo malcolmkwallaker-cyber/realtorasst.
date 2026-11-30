@@ -19,6 +19,8 @@
     Object.entries(g.world.townStops).filter(([,p])=>p).slice(0,15).forEach(([town,p],i)=>marker('bird-'+i,'bird','Bird hide · '+town,{x:p.x-4,z:p.z+3},town,{species:birds[i]}));
     const woods=g.world.townStops.Hibbing;
     for(let i=0;i<5;i++)marker('mushroom-'+i,'mushroom','Fall mushroom patch '+(i+1),{x:woods.x+4+i*2,z:woods.z-4-i},'Hibbing',{index:i});
+    const grove=g.world.townStops.Coleraine;
+    for(let i=0;i<3;i++)marker('berries-'+i,'berries','Summer berry patch '+(i+1),{x:grove.x-5-i*3,z:grove.z-2-i*2},'Coleraine');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -51,6 +53,12 @@
       if(found.some(l=>l.item===stop.id)){ui.notice('Patch already collected.');return;}
       c.state.ledger.push({kind:'mushroom',item:stop.id,year,label:stop.label,amount:0,day:c.state.minute});if(found.length===4)c.state.ledger.push({kind:'pantry',item:'soup',label:'Trail soup',amount:0,day:c.state.minute});
       g.changed((found.length+1)+'/5 mushroom tokens'+(found.length===4?' · Soup ready':''));return;
+    }
+    if(stop.activity==='berries'){
+      if(ND.marketSeason(c.day.index)!=='summer'){ui.notice('Berries ripen in summer.');return;}
+      const year=Math.floor((c.day.index+315)/365),found=c.state.ledger.filter(l=>l.kind==='berries' && l.year===year);
+      if(found.some(l=>l.item===stop.id)){ui.notice('Already picked.');return;}
+      c.state.ledger.push({kind:'berries',item:stop.id,year,label:stop.label,amount:0,day:c.state.minute});if(found.length===2)c.state.ledger.push({kind:'pantry',item:'pie',label:'Homemade berry pie',amount:0,day:c.state.minute});g.changed((found.length+1)+'/3 berry baskets'+(found.length===2?' · Pie baked':''));return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
