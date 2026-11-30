@@ -2159,7 +2159,7 @@
       if(!r.staged)return this.sellerRoom();
       const moves=r.stagingMoves??=[],i=moves.length;if(i>=3)return this.sellerRoom();
       const placements=['Sofa and low table','Bed and reading light','Breakfast table'];
-      this.dialog('Stage the '+rooms[i].toLowerCase(),['Select the furniture that helps a buyer understand this room.'],placements.map((label,k)=>button(label,()=>{
+      this.dialog('Stage the '+rooms[i].toLowerCase(),['Select the furniture that helps a buyer understand this room. Current projected staging gain: '+((moves.filter((k,index)=>k===index).length/3)*5).toFixed(1)+'%. Maximum 5%.'],placements.map((label,k)=>button(label,()=>{
         if(moves.length!==i)return;moves.push(k);
         g.changed(k===i?'Furniture fits the room.':'Furniture placed.');this.stageRooms();
       })));
