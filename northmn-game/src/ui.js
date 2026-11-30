@@ -538,6 +538,11 @@
           if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · '+(career.isChampion?'Reigning title holder · weekly premium referral.':'Title held by Split Pine. A new challenge arrives next month.')+'</p>';
           const reviews=state.ledger.filter(l=>l.kind==='client-review');
           html+='<details><summary>Client reviews · '+(reviews.length?(reviews.reduce((s,l)=>s+l.stars,0)/reviews.length).toFixed(1)+'/5 · ':'')+reviews.length+' reviews</summary><p>Average ratings of four or better improve new inquiry quality.</p>'+reviews.slice().reverse().map(l=>'<p>'+escape(l.client)+' · '+l.stars+'/5 · '+escape(time(l.day,true))+'</p>').join('')+'</details>';
+          for(const review of reviews.filter(l=>!l.answered).slice(-4))actions.push(button('Reply to '+review.client+' · 5 min',()=>{
+            if(review.answered)return;review.answered=true;career.addTime(5);
+            const improved=review.stars<5 && review.trust>=50;
+            if(improved)review.stars++;g.changed(improved?'The client updated the review by one star.':'Your follow-up is recorded alongside the review.');this.phone('ledger');
+          }));
           const disputed=state.ledger.find(l=>l.kind==='disputed-review' && !l.response);
           if(disputed)actions.push(button('Respond to disputed review',()=>this.disputedReview(disputed)));
           const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);
