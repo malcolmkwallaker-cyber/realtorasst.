@@ -1782,6 +1782,7 @@
         }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);
+        this.cloud.broadcast(this.seconds);
         this.weatherOverlay();
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);

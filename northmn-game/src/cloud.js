@@ -50,6 +50,27 @@
       this.game.saved=remote.save;account.revision=remote.revision;account.paused=false;this.remember();
       this.game.start(true);this.setStatus('Synced');
     }
+    async share(enable){
+      const a=this.account;if(!a)return;
+      const result=await this.request(a,'viewer',enable?'POST':'DELETE',enable?{}:undefined);
+      if(a!==this.account)return;
+      a.viewer=result.viewer;this.remember();this.lastFrame=0;
+    }
+    broadcast(now){
+      const a=this.account,g=this.game;
+      if(!a?.viewer || this.sending || now-(this.lastFrame||0)<4 || !g.started)return;
+      this.lastFrame=now;this.sending=true;
+      try{
+        const c=g.career,p=g.player;
+        this.preview??=document.createElement('canvas');const v=this.preview;
+        v.width=384;v.height=Math.max(1,Math.round(384*g.canvas.height/g.canvas.width));
+        if(v.height>384){v.width=Math.round(v.width*384/v.height);v.height=384;}
+        v.getContext('2d').drawImage(g.canvas,0,0,v.width,v.height);
+        const scene={frame:v.toDataURL('image/jpeg',.62),x:p.x,z:p.z,yaw:p.yaw,minute:c.state.minute,trust:c.record.trust,closings:c.state.totalClosed||0,
+          volume:c.state.volume||0,agent:ND.agents[p.agent].name,town:g.geo.townFor(p.x,p.z).name,client:c.file.client,stage:ND.status[c.record.stage],file:c.file.id};
+        this.request(a,'live','PUT',scene).catch(()=>{}).finally(()=>{this.sending=false;});
+      }catch{this.sending=false;}
+    }
     disconnect(){this.account=null;this.pending=null;this.remember();this.setStatus('Disconnected');}
     queue(save){
       if(!this.account || this.account.paused)return;

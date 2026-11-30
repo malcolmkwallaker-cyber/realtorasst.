@@ -161,6 +161,9 @@ class Handler(BaseHTTPRequestHandler):
             if not all(type(body.get(k)) in (int,float) and math.isfinite(body[k]) for k in numeric):raise RequestError(400,'Invalid scene.')
             scene={k:body[k] for k in numeric}
             scene.update({k:str(body.get(k,''))[:90] for k in ('agent','town','client','stage','file')})
+            image=body.get('frame','')
+            if isinstance(image,str) and image.startswith('data:image/jpeg;base64,') and len(image)<150000:
+                scene['frame']=image
             db.execute('UPDATE careers SET live=?,updated=? WHERE owner=? AND viewer IS NOT NULL',(json.dumps(scene),int(time.time()),key));db.commit()
             return self.respond(200,{})
         if route=='/api/rankings' and method=='GET':

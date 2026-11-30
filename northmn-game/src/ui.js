@@ -1655,7 +1655,9 @@
         actions.push(button('Copy recovery code',run(async()=>{await navigator.clipboard.writeText(a.key);this.notice('Recovery code copied.');})),
           button('Load server save',()=>this.dialog('Load the server career?',['This replaces the active local career. Manual save slots are kept.'],[button('Load server career',run(()=>cloud.load())),button('Cancel',()=>this.cloudSaves())])),
           button('Disconnect this browser',()=>{cloud.disconnect();this.cloudSaves();}));
-        form='<p>Server · '+escape(a.endpoint)+'</p><details><summary>Recovery code</summary><code>'+escape(a.key)+'</code></details>';
+        actions.push(button(a.viewer?'Stop spectator sharing':'Start spectator sharing',run(()=>cloud.share(!a.viewer))));
+        if(a.viewer)actions.push(button('Copy read-only spectator link',run(async()=>{await navigator.clipboard.writeText(a.endpoint+'/watch.html#'+a.viewer);this.notice('Viewer link copied.');})));
+        form=(a.viewer?'<label>Read-only spectator link <input readonly value="'+escape(a.endpoint+'/watch.html#'+a.viewer)+'"></label>':'')+'<p>Server · '+escape(a.endpoint)+'</p><details><summary>Recovery code</summary><code>'+escape(a.key)+'</code></details>';
       }else{
         form='<label>Self-hosted server <input id="cloud-host" type="url" placeholder="https://game.example.com"></label><label>Recovery code <input id="cloud-key" type="password" autocomplete="off" placeholder="Leave blank to create a career"></label>';
         actions.push(button('Connect to server',run(()=>cloud.connect(byId('cloud-host').value,byId('cloud-key').value))));
