@@ -33,6 +33,7 @@
     for(let i=0;i<10;i++){
       const road=g.geo.nearest(office.x+45+i*34,office.z-30+i*12,200,s=>s.a.component===g.geo.network);if(road)marker('flyer-'+i,'flyer','Flyer delivery '+(i+1),{x:road.x+Math.cos(road.heading)*(road.segment.width/2+1.2),z:road.z+Math.sin(road.heading)*(road.segment.width/2+1.2)},'Grand Rapids',{index:i});
     }
+    marker('charity-5k','charityrun','Grand Rapids charity 5K',office.lobby,'Grand Rapids');
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -111,6 +112,11 @@
       const drops=c.day.flyerDrops||=[];if(drops.includes(stop.id)){ui.notice('Already delivered here.');return;}
       drops.push(stop.id);if(drops.length===10){c.state.cash+=20;c.state.ledger.push({kind:'flyer-delivery',label:'Ten flyers delivered',amount:20,day:c.state.minute});}
       g.changed(drops.length+'/10 flyers delivered'+(drops.length===10?' · $20 earned':''));if(drops.length<10){const next=Object.values(g.arcade.stops).find(p=>p.activity==='flyer' && !drops.includes(p.id));if(next)g.setGPS(next.id);}return;
+    }
+    if(stop.activity==='charityrun'){
+      if(c.day.charityFinish){ui.notice('You have finished today’s charity 5K.');return;}
+      let distance=0;const started=performance.now();
+      function lap(){ui.dialog('Grand Rapids charity 5K',[distance+' / 5,000 m · Run each leg with the pacing group.'],[ND.button('Run next leg',()=>{distance+=500;if(distance<5000){lap();return;}c.day.charityFinish=true;c.addTime(30);c.state.ledger.push({kind:'charity-run',label:'Charity 5K',standing:2,seconds:Math.round((performance.now()-started)/1000),amount:0,day:c.state.minute});g.changed('Finished the charity 5K · +2 reputation');ui.close();}),ND.button('Leave run',()=>ui.close())]);}lap();return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
