@@ -522,6 +522,12 @@
       return amount>0?{amount,fee:Math.ceil(amount*.1)}:null;
     }
 
+    thankReferrer(line){
+      if(!this.state.ledger.includes(line) || line.kind!=='client-referral' || !files.some(f=>f.id===line.source) || line.thanked || this.state.cash<200)return false;
+      line.thanked=true;this.state.cash-=200;
+      this.state.ledger.push({kind:'referral-fee',label:'Referral thank-you · '+line.from,amount:-200,day:this.state.minute});return true;
+    }
+
     drawAdvance(){
       const q=this.advanceQuote();if(!q)return false;
       this.record.advanced=true;this.state.cash+=q.amount;
