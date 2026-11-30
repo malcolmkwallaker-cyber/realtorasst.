@@ -991,6 +991,11 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && (record.fit===5 || record.fit===1)){
+        record.fitRemainder=(record.fitRemainder||0)+points;
+        const units=Math.floor(record.fitRemainder/10);record.fitRemainder%=10;
+        if(units){const delta=record.fit===5?units:-units;points+=delta;reason+=' Property fit '+(delta>0?'+':'')+delta+'.';}
+      }
       if(points>0 && this.teamMorale>=75){
         record.moraleRemainder=(record.moraleRemainder||0)+points;
         const bonus=Math.floor(record.moraleRemainder/20);record.moraleRemainder%=20;
