@@ -376,7 +376,7 @@
       const messages = reminders.map(({file,level,left,lost,closes,coveredBy}) => {
         const penalty = lost ? ' · −'+lost+' trust for arriving late' : '';
         if (level===4) return this.career.role(coveredBy)+' finished '+file.client+'’s showing. Notes are in the deal.';
-        if (level===1) return left===0 ? 'Showing due now' : 'Showing in '+left+' minutes, head to the property';
+        if (level===1) return left===0 ? 'Showing due now' : 'Showing in '+left+' minutes, head to the property · '+file.client;
         if (level===2) return 'Showing late · '+file.client+penalty+' · Arrive by '+time(closes)+'.';
         return 'Missed showing with '+file.client+penalty+' · Rebook in Phone.';
       });
