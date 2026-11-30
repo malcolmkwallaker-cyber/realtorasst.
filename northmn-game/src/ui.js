@@ -535,6 +535,7 @@
           actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
+          if(state.ledger.some(l=>l.kind==='range-champion'))html+='<p class="day-brief"><strong>Iron Range Champion</strong> · Five featured rivals beaten.</p>';
           const badges=state.ledger.filter(l=>l.kind==='rival-badge');
           html+='<details><summary>Rival badges · '+badges.length+'</summary>'+(badges.length?badges.map(b=>'<p>★ '+escape(b.label)+' · '+escape(time(b.day,true))+'</p>').join(''):'<p>Beat the featured agent at a contested showing to earn your first badge.</p>')+'</details>';
           const rivals=state.rivalScores||{office:0,pines:0};

@@ -1169,6 +1169,10 @@
         if(ND.splitPine[x.index].id===this.rivalOfWeek.id){
           this.state.ledger.push({kind:'rival-badge',label:'Beat '+this.rivalOfWeek.name,agent:this.rivalOfWeek.name,amount:0,day:this.state.minute});
           this.trustUpdates.push('Rival of the week badge earned · '+this.rivalOfWeek.name+'.');
+          if(this.state.ledger.filter(l=>l.kind==='rival-badge').length===5){
+            this.state.ledger.push({kind:'range-champion',label:'Iron Range Champion',amount:0,day:this.state.minute});
+            this.trustUpdates.push('Five rival badges · Iron Range Champion title earned!');
+          }
         }
         this.trust(10,'The client chose your pitch over Split Pine.');
         this.state.cash+=75;this.state.ledger.push({kind:'contest-bonus',label:'Contested showing won',amount:75,day:this.state.minute});
