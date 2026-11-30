@@ -69,7 +69,32 @@
       return true;
     }
 
+    parentView(){
+      const kind=this.panel,title=byId('window-title').textContent;
+      if(kind==='phone'){const tab=this.content.querySelector('[aria-current=true]')?.dataset.tab||'inbox';return ()=>this.phone(tab);}
+      if(kind==='pause')return ()=>this.pause();
+      if(title==='Graphics')return ()=>this.graphics();
+      if(kind==='map')return ()=>this.map();
+      if(kind==='cloud')return ()=>this.cloudSaves();
+      if(title==='Career saves')return ()=>this.saveSlots();
+      return null;
+    }
+
+    back(){
+      const parent=this.menuTrail?.pop();
+      if(!parent){this.close();return;}
+      this.goingBack=true;
+      try{parent.open();}finally{this.goingBack=false;}
+    }
+
     show(title, kind, html) {
+      if(!this.panel)this.menuTrail=[];
+      else if(!this.goingBack && (kind!==this.panel || title!==byId('window-title').textContent)){
+        const open=this.parentView(),id=this.panel+'|'+byId('window-title').textContent,target=kind+'|'+title;
+        const old=this.menuTrail?.findIndex(entry=>entry.id===target)??-1;
+        if(old>=0)this.menuTrail.splice(old);
+        else if(open)(this.menuTrail??=[]).push({open,id});
+      }
       this.game.keys.clear();this.game.rebinding=null;
       this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();

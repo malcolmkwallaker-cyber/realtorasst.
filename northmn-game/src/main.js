@@ -516,7 +516,7 @@
         if (code === 'Escape') {
           if (event.repeat || this.transit || this.crossing) return;
           if (document.pointerLockElement===canvas) { document.exitPointerLock(); return; }
-          if (this.ui.panel) this.ui.close();
+          if (this.ui.panel) this.ui.back();
           else if (this.tag) this.endTag(false);
           else if (this.started) this.ui.pause();
           return;
