@@ -1939,6 +1939,10 @@
       if(this.totalClosed===3 && !this.state.ledger.some(l=>l.kind==='luxury-invite')){
         this.state.ledger.push({kind:'luxury-invite',label:'Chapter 4 · Invitation to list a luxury home',amount:0,day:this.state.minute});
       }
+      const week=Math.floor(this.day.index/7);
+      if(this.state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/(7*DAY))===week).length>=3 && !this.state.ledger.some(l=>l.kind==='broker-praise' && l.week===week)){
+        this.state.ledger.push({kind:'broker-praise',week,label:'Three closings in one week',amount:0,day:this.state.minute});this.trustUpdates.push('Your broker commended three closings this week.');
+      }
       const stars=ND.clamp(Math.ceil(r.trust/20),1,5);
       this.state.ledger.push({kind:'client-review',label:f.client+' reviewed North Desk',client:f.client,site:f.id,stars,trust:r.trust,day:this.state.minute,amount:0});
       if((r.price>=350000 || r.contest?.status==='won') && !this.state.ledger.some(l=>l.kind==='rival-apology'))this.state.ledger.push({kind:'rival-apology',label:'A call from Alex Reed',amount:0,day:this.state.minute});
