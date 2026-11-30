@@ -71,7 +71,9 @@
           ctx.save();ctx.translate(a,b);ctx.rotate(-room.yaw);ctx.scale(1/scale,1/scale);
           ctx.beginPath();ctx.arc(0,0,stop.active?9:7,0,Math.PI*2);ctx.fillStyle=stop.logged?'#94dcaa':'#f4c466';ctx.fill();
           ctx.lineWidth=stop.active?2.5:1;ctx.strokeStyle=stop.active?'white':'#142e28';ctx.stroke();
-          ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);ctx.restore();
+          ctx.fillStyle='#142e28';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px system-ui';ctx.fillText(stop.number,0,0);
+          if(stop.flagged){ctx.fillStyle='#cb5447';ctx.fillRect(5,-12,1.8,9);ctx.beginPath();ctx.moveTo(6,-12);ctx.lineTo(13,-10);ctx.lineTo(6,-8);ctx.fill();}
+          ctx.restore();
         }
         if(view.parkedCar){
           const [cx,cz]=ND.local(room,view.parkedCar.x,view.parkedCar.z);

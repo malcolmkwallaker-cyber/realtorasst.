@@ -1989,7 +1989,7 @@
         this.labelObservations(this.world.level?null:tourGuide,camera);
         if(tourGuide){
           const points=this.walkPoints(tourGuide.site),record=this.career.record;
-          const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
+          const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,flagged:record.flags?.includes(key),logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
           this.footprints??=[];
           if(!this.footprints.length || distance(p,this.footprints.at(-1))>.64){
             this.footprints.push({x:p.x,z:p.z,yaw:p.yaw,level:this.world.level?.name});
