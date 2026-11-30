@@ -2291,6 +2291,9 @@
       const wait=byId('wait-appointment'),at=this.propertyAppointment();
       wait.hidden=!c.canWait(at);
       if (!wait.hidden) wait.textContent='Wait until '+time(at)+' · '+c.file.client;
+      if(this.brokerGuide && !this.practice && !this.challenge){
+        const stage=c.record.stage,hint={lead:'Meet Liz at the front desk and accept Mara’s file.',schedule:'Book a time in Phone → Deal.',booked:'Follow the map to the house, then open the lockbox.',tour:'Follow the floor trail. Inspect each feature with E.',offer:'Write an offer using your notes and comps.'}[stage];if(hint && this.brokerGuideStage!==stage){this.brokerGuideStage=stage;this.ui.notice('Broker Lee · '+hint,7000);}if(stage==='inspection')this.brokerGuide=false;
+      }
       const showing = c.nextShowing;
       const appointment = byId('showing-clock');
       appointment.hidden = !showing;

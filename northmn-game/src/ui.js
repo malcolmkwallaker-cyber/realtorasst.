@@ -430,6 +430,7 @@
     tutorial(step = 0) {
       const [title,copies] = tutorial[step];
       const finish = () => this.close();
+      if(step===0 && this.game.started)this.game.brokerGuide=true;
       const actions = step===tutorial.length-1 ?
         [button('Start workday',finish,true),button('Skip tutorial',finish)] :
         [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',finish)];
