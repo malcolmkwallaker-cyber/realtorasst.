@@ -2792,7 +2792,12 @@
       this.dialog('Listing photo shoot',[name+' · Shot '+(i+1)+' of '+frames.length+' · '+Math.round(dist)+' m. Stand 1–15 m from the subject, face it and release the shutter.'],[button('Release shutter',()=>{
         const angle=Math.atan2(p.x-g.player.x,g.player.z-p.z)-g.player.yaw;
         if(dist<.7 || dist>15 || Math.cos(angle)<.65){this.notice('Move or turn to frame '+name+'.');return;}
-        this.close();g.scenicPhoto({id:series+'-'+i,name:c.file.name+' · '+name,closing:true});
+        const score=Math.round(100*Math.cos(angle)*(1-Math.min(.4,Math.abs(5-dist)/30)));
+        const id=series+'-'+i;c.state.ledger.push({kind:'framing',item:id,label:name,score,amount:0,day:c.state.minute});
+        if(i===frames.length-1 && !c.state.ledger.some(l=>l.kind==='photo-bonus' && l.item===series)){
+          const scores=c.state.ledger.filter(l=>l.kind==='framing' && l.item.startsWith(series+'-'));const prize=Math.round(scores.reduce((n,l)=>n+l.score,0)/scores.length/4);
+          c.state.cash+=prize;c.state.ledger.push({kind:'photo-bonus',item:series,label:'Listing photography',amount:prize,day:c.state.minute});
+        }this.close();g.scenicPhoto({id,name:c.file.name+' · '+name+' · '+score+'/100',closing:true});
       }),button('Return to viewfinder',()=>this.close())]);
     }
     scrapbook(){
