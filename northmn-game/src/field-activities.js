@@ -36,7 +36,7 @@
     }
     if(stop.activity==='cache'){
       if(c.state.ledger.some(l=>l.kind==='cache' && l.item===stop.id)){ui.notice('This cache is in your logbook.');return;}
-      c.state.ledger.push({kind:'cache',item:stop.id,label:stop.label,amount:0,day:c.state.minute});g.changed('Geocache found · '+stop.town);return;
+      c.state.cash+=25;c.state.ledger.push({kind:'cache',item:stop.id,badge:stop.town+' trail finder',label:stop.label,amount:25,day:c.state.minute});g.changed('Geocache found · '+stop.town);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
