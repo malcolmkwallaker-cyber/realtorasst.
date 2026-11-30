@@ -955,7 +955,9 @@
           const [across,along]=local(parkedCar,px,pz);
           if (Math.abs(across)<1.23 && Math.abs(along)<2.55) return Math.max(0,at-.28);
         }
-        if ((stayInRoom && this.interiorAt(px,pz)!==room) || this.collides(px,pz,stayInRoom?.42:.23)) return Math.max(0,at-.35);
+        const radius=stayInRoom?.37:.23,margin=stayInRoom?.12:.055;
+        if((stayInRoom && this.interiorAt(px,pz)!==room) || this.collides(px,pz,radius) ||
+          this.collides(px-dz*margin,pz+dx*margin,radius) || this.collides(px+dz*margin,pz-dx*margin,radius))return Math.max(0,at-.35);
       }
       return distance;
     }
