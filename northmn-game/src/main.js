@@ -688,6 +688,7 @@
     openPhoto(){
       if(!this.started || this.tag || this.transit)return;
       this.ui.close();const view=this.displayedCamera||this.camera(.01),[x,y,z]=view.eye,[dx,dy,dz]=view.forward;
+      this.clockWasActive=false;
       this.photo={x,y,z,yaw:Math.atan2(dx,-dz),pitch:Math.asin(clamp(dy,-1,1))};this.autoTour=null;this.keys.clear();
       document.body.classList.add('photo-view');byId('photo-help').hidden=false;this.canvas.focus();this.frameDirty=true;
     }
