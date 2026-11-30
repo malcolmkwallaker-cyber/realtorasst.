@@ -306,7 +306,7 @@
       return closest;
     }
 
-    route(from, to) {
+    route(from, to, scenic = false) {
       const connected = (segment) => segment.a.component === this.network;
       const start = this.nearest(from.x, from.z, 4900, connected);
       const end = this.nearest(to.x, to.z, 4900, connected);
@@ -324,7 +324,7 @@
         if (node === b) break;
         if (score > dist[node.id] + estimate(node)) continue;
         for (const edge of node.edges) {
-          const candidate = dist[node.id] + edge.length * [1, 1.15, 1.55, 2][edge.type];
+          const candidate = dist[node.id] + edge.length * (scenic?[2.8,1.65,1,1.5]:[1,1.15,1.55,2])[edge.type];
           if (candidate >= dist[edge.node.id]) continue;
           dist[edge.node.id] = candidate;
           parent[edge.node.id] = node.id;
