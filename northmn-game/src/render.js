@@ -6,6 +6,7 @@
   const TAU = 2 * Math.PI;
   const white = [1, 1, 1];
   const graphicsKey = 'north-desk-graphics';
+  const autoGraphicsKey = 'north-desk-auto-graphics';
   const lightingKey = 'north-desk-lighting';
 
   function preferredGraphics() {
@@ -18,7 +19,7 @@
 
   function softwareRenderer(gl) {
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : '';
+    const renderer = gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
     return /swiftshader|llvmpipe|softpipe|software|warp/i.test(renderer);
   }
 
@@ -575,6 +576,67 @@
     }
   `;
 
+  // Software WebGL rasterizes every fragment on the CPU. Keep the existing atlas,
+  // room lighting, sun/shadows and gameplay markings in a single-sample path.
+  const softwareFragment = `#version 300 es
+    precision highp float;
+    precision highp sampler2DArray;
+    in vec3 vPosition, vNormal, vColor;
+    in vec2 vUV;
+    flat in int vMaterial;
+    uniform sampler2DArray uMaterials;
+    uniform sampler2D uSign, uPlate, uStreetLetters, uShadow;
+    uniform vec3 uEye, uSun, uSunTint, uHaze, uRoomCenter, uShadowCenter, uHeadlight, uBeam;
+    uniform vec2 uRoomAxis, uRoomHalfSize;
+    uniform mat3 uShadowBasis;
+    uniform float uDay, uRain, uSnow, uMist, uRoomCeiling, uWetness, uTime;
+    uniform bool uRoom, uHeadlights, uShadows;
+    out vec4 oColor;
+    void main() {
+      vec3 delta=vPosition-uEye;
+      float dist=length(delta);
+      vec3 n=gl_FrontFacing ? normalize(vNormal) : -normalize(vNormal);
+      vec3 base=vColor;
+      if(vMaterial>=0) {
+        vec2 uv=vMaterial==9 ? vUV+vec2(.023,.011)*uTime : vUV;
+        base*=texture(uMaterials,vec3(uv,float(vMaterial))).rgb;
+      } else if(vMaterial==-4) base=texture(uSign,vUV).rgb;
+      else if(vMaterial==-7) base=texture(uPlate,vec2(1.-vUV.x,vUV.y)).rgb;
+      else if(vMaterial==-8) base=texture(uStreetLetters,vUV).rgb;
+      else if(vMaterial==-15 || vMaterial==-16) {
+        if((vMaterial==-15 && dist>32.) || (vMaterial==-16 && dist<=32.)) discard;
+        base*=texture(uMaterials,vec3(vUV,10.)).rgb;
+      }
+      vec3 offset=vPosition-uRoomCenter;
+      vec2 local=vec2(dot(offset.xz,uRoomAxis),dot(offset.xz,vec2(-uRoomAxis.y,uRoomAxis.x)));
+      bool indoors=uRoom && all(lessThanEqual(abs(local),uRoomHalfSize)) && offset.y>=-.04 && offset.y<=uRoomCeiling;
+      float sun=max(0.,dot(n,uSun));
+      if(uShadows && !indoors && sun>.01) {
+        vec3 q=uShadowBasis*(vPosition-uShadowCenter);
+        if(all(lessThan(abs(q),vec3(.99)))) sun*=mix(.38,1.,step(q.z*.5+.4986,texture(uShadow,q.xy*.5+.5).r));
+      }
+      vec3 light=mix(vec3(.33,.38,.46),vec3(.51,.55,.60),uDay)+.13*max(n.y,0.);
+      light+=uSunTint*(sun*uDay*(1.-.62*uRain));
+      if(indoors) {
+        float depth=clamp((local.y+uRoomHalfSize.y)/max(1.,2.*uRoomHalfSize.y),0.,1.);
+        light=mix(vec3(.73,.66,.55),vec3(1.10,1.09,1.06),uDay)*(1.-.13*depth);
+      } else {
+        if(vMaterial==0 || vMaterial==8) base*=1.-.18*uWetness;
+        if(vMaterial==1 || vMaterial==4 || vMaterial==11 || vMaterial==14)
+          base=mix(base,vec3(.85,.89,.91),uSnow*max(0.,n.y)*.87);
+        if(uHeadlights && dist<67.) {
+          vec3 ray=vPosition-uHeadlight;
+          light+=vec3(.95,.85,.66)*smoothstep(.91,.98,dot(normalize(ray),uBeam))*(1.-smoothstep(3.,65.,length(ray)));
+        }
+        if(vMaterial==9 || vMaterial==-2 || vMaterial==-9) base=mix(base,uHaze,vMaterial==9?.23:.16);
+      }
+      vec3 lit=(vMaterial==-3 || vMaterial==-8) ? base : base*light;
+      if(!indoors) lit=mix(lit,uHaze,clamp(dist*(.00032+.0014*uRain+.0013*uMist),0.,.95));
+      float alpha=vMaterial==-5?.22:vMaterial==-9?.36:vMaterial==-13?(1.-.9*uDay)*.12:1.;
+      oColor=vec4(lit,alpha);
+    }
+  `;
+
   const shadowVertex = `#version 300 es
     layout(location=0) in vec3 aPosition;
     layout(location=4) in float aMaterial;
@@ -658,7 +720,7 @@
       this.quality = preferredGraphics();
       this.meshBytes=0;this.drawCalls=0;this.lastFrameCalls=0;
       this.adaptiveGraphics=true;
-      try { this.adaptiveGraphics=!localStorage.getItem(graphicsKey); } catch {}
+      try { this.adaptiveGraphics=localStorage.getItem(autoGraphicsKey)==='1' || !localStorage.getItem(graphicsKey); } catch {}
       this.software = softwareRenderer(gl);
       try{const saved=localStorage.getItem('north-desk-simple-scenery');this.simpleScenery=saved===null?this.software:saved==='1';}
       catch{this.simpleScenery=this.software;}
@@ -666,12 +728,13 @@
         const ext=gl.getExtension('WEBGL_debug_renderer_info');
         const id=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))+' / '+gl.getParameter(gl.VERSION);
         const key='north-desk-display-device',previous=localStorage.getItem(key);
-        if(previous && previous!==id){this.adaptiveGraphics=true;this.quality='high';}
+        if(previous && previous!==id){this.adaptiveGraphics=true;this.quality='high';localStorage.setItem(autoGraphicsKey,'1');localStorage.setItem(graphicsKey,'high');}
         localStorage.setItem(key,id);
       }catch{}
       this.lighting = 'natural';
       try { if (localStorage.getItem(lightingKey)==='golden') this.lighting='golden'; } catch {}
-      this.land = this.program(vertex, fragment);
+      this.landPrograms={};
+      this.selectLandProgram();
       this.sky = this.program(skyVertex, skyFragment);
       this.skyVao = gl.createVertexArray();
       gl.enable(gl.BLEND);
@@ -685,16 +748,23 @@
       return this.quality === 'low';
     }
 
+    selectLandProgram() {
+      const fast=this.software || this.low;
+      const key=fast ? 'fast' : 'detailed';
+      this.land=this.landPrograms[key]??=this.program(vertex,fast ? softwareFragment : fragment);
+    }
+
     get qualityLabel() {
       return this.quality[0].toUpperCase()+this.quality.slice(1);
     }
 
     setQuality(mode,automatic=false) {
       if (!['high','medium','low'].includes(mode)) return false;
-      if (!automatic) this.adaptiveGraphics=false;
-      try { localStorage.setItem(graphicsKey,mode); } catch {}
+      this.adaptiveGraphics=automatic;
+      try { localStorage.setItem(graphicsKey,mode);localStorage.setItem(autoGraphicsKey,automatic?'1':'0'); } catch {}
       if (this.quality===mode) return false;
       this.quality = mode;
+      this.selectLandProgram();
       return true;
     }
 
@@ -833,7 +903,7 @@
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const filter = gl.getExtension('EXT_texture_filter_anisotropic');
-      if (filter) gl.texParameterf(gl.TEXTURE_2D_ARRAY, filter.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      if (filter && !this.software) gl.texParameterf(gl.TEXTURE_2D_ARRAY, filter.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     }
 
@@ -843,7 +913,7 @@
       const buffer = gl.createBuffer();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new F32(mesh.data), gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.data instanceof F32 ? mesh.data : new F32(mesh.data), gl.STATIC_DRAW);
       for (const [id, size, offset] of [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 2, 9], [4, 1, 11]]) {
         gl.enableVertexAttribArray(id);
         gl.vertexAttribPointer(id, size, gl.FLOAT, false, 48, offset * 4);
@@ -989,8 +1059,8 @@
       color.zenith = blend(color.zenith, [.38,.47,.55], rain * .66);
       const shadow = !this.low && castShadows && solar>.08 ?
         this.renderShadows(camera,seconds,color.sun,castShadows) : null;
-      if (this.low) gl.disable(gl.BLEND);
-      else gl.enable(gl.BLEND);
+      // Windshields, halos and contact shadows use alpha on every preset.
+      gl.enable(gl.BLEND);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);
       gl.bindVertexArray(this.skyVao);

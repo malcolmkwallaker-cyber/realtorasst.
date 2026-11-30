@@ -34,6 +34,7 @@
       this.sound = new ND.Soundscape();
       this.world.trafficHorn=()=>this.sound.horn();
       this.keys = new Set();
+      this.tapRemaining = new Map();
       this.ui = new ND.Interface(this);
       this.lastActivity=0;
       try{this.usedMouseLook=localStorage.getItem('north-desk-mouse-used')==='1';}catch{}
@@ -73,7 +74,7 @@
       this.canvas.addEventListener('webglcontextlost',(event) => {
         event.preventDefault();
         this.save();
-        this.keys.clear();
+        this.clearMovement();
         this.ui.dialog('Graphics interrupted', ['Reload North Desk to restore the 3D world.'],
           [button('Reload',() => location.reload(),true)]);
       });
@@ -209,7 +210,7 @@
     async quitToTitle() {
       this.save();
       if(this.officeSession){try{await this.officeSession.drain();}catch(e){this.ui.notice(e.message);return;}this.officeSession=null;}
-      this.ui.close(false);this.keys.clear();this.sound.quiet();
+      this.ui.close(false);this.clearMovement();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
       this.world.level=null;
       this.passGame=null;this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.practice=false;this.saved=ND.restore();
@@ -231,7 +232,7 @@
       this.world.handoff=null;
       const destination = this.gps?.id;
       const report = this.career.endDay();
-      this.keys.clear();
+      this.clearMovement();
       this.driving = false;
       this.carLook = 0;
       this.driveCamera=0;
@@ -410,7 +411,10 @@
       const wasLow=this.renderer.low;
       if (this.renderer.setQuality(mode,automatic)) {
         this.graphicsSample=null;
-        if (wasLow!==this.renderer.low) this.world.refreshQuality(this.player.x,this.player.z);
+        if (wasLow!==this.renderer.low) {
+          if (!this.renderer.simpleScenery) this.world.refreshQuality(this.player.x,this.player.z);
+          else this.world.recent=null;
+        }
         this.frameDirty = true;
       }
       this.graphicsLabel();
@@ -452,7 +456,7 @@
       if(snow && ND.marketSeason(this.career.day.index)!=='winter'){this.ui.snowInvite();return;}
       this.save();
       this.ui.close(false);
-      this.keys.clear();
+      this.clearMovement();
       this.sound.update({ moving:false,driving:false,rain:0,stride:this.player.stride,speed:0,indoors:true,paved:true });
       const hud=byId('tag-hud');hud.classList.toggle('snow-course',snow);
       hud.setAttribute('aria-label',snow?'Snowbank course':'Tanya’s laser tag');
@@ -482,7 +486,7 @@
       const office=this.world.features.office;
       if(!snow && !this.driving && this.world.interiorAt(this.player.x,this.player.z)===office)this.player.yaw=direction(this.player,office.desk);
       this.frameDirty = true;
-      this.keys.clear();
+      this.clearMovement();
       if (document.pointerLockElement === this.canvas) document.exitPointerLock();
       byId('tag-hud').hidden = true;
       byId('hud').hidden = false;
@@ -575,8 +579,10 @@
           event.preventDefault();
           hold.setPointerCapture(event.pointerId);
           this.keys.add(code);
+          if(this.playing())this.bufferTap(code);
         };
-        hold.onpointerup = hold.onlostpointercapture = hold.onpointercancel = () => this.keys.delete(code);
+        hold.onpointerup = hold.onlostpointercapture = () => this.keys.delete(code);
+        hold.onpointercancel = () => {this.keys.delete(code);this.tapRemaining.delete(code);};
       }
       window.addEventListener('pointerdown',event=>{this.lastActivity=this.seconds;if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
@@ -645,10 +651,7 @@
         event.preventDefault();
         this.keys.add(code);
         if (event.repeat) return;
-        if (this.driving && ['KeyW','ArrowUp'].includes(code)) this.throttleStarted=performance.now();
-        if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(code)) {
-          (this.stepStarts??=new Map()).set(code,performance.now());
-        }
+        this.bufferTap(code);
         if(!this.driving && code==='KeyW'){
           const now=performance.now();
           this.doubleSprint=Number.isFinite(this.lastForwardTap) && now-this.lastForwardTap<290;
@@ -692,25 +695,14 @@
         const code=this.actionFor(event.code);
         this.keys.delete(code);
         if(code==='KeyW')this.doubleSprint=false;
-        if(this.playing() && this.driving && ['KeyW','ArrowUp'].includes(code) && Number.isFinite(this.throttleStarted)){
-          const remaining=.16-(performance.now()-this.throttleStarted)/1000;
-          this.throttleStarted=null;
-          if(remaining>0 && this.car.speed<3){this.keys.add(code);this.moveCar(remaining);this.keys.delete(code);}
-        }
         if(code==='KeyE')this.cancelHold();
-        if (this.playing() && !this.driving && this.stepStarts?.has(code)) {
-          const elapsed=(performance.now()-this.stepStarts.get(code))/1000;
-          const remaining=Math.max(0,.13-elapsed);
-          this.stepStarts.delete(code);
-          if (remaining) {this.keys.add(code);this.moveFoot(remaining);this.keys.delete(code);}
-        }
       });
-      window.addEventListener('blur',() => { this.autoTour=null;this.keys.clear();this.stepStarts?.clear();this.turnVelocity=0;this.save(); });
+      window.addEventListener('blur',() => { this.autoTour=null;this.clearMovement();this.save(); });
       window.addEventListener('pagehide',() => this.save());
       document.addEventListener('visibilitychange',() => {
         this.clockWasActive=false;
         if (!document.hidden) return;
-        this.keys.clear();
+        this.clearMovement();
         this.save();
       });
       let drag = null;
@@ -803,11 +795,11 @@
       if(!this.started || this.tag || this.transit)return;
       this.ui.close();const view=this.displayedCamera||this.camera(.01),[x,y,z]=view.eye,[dx,dy,dz]=view.forward;
       this.clockWasActive=false;
-      this.photo={x,y,z,yaw:Math.atan2(dx,-dz),pitch:Math.asin(clamp(dy,-1,1))};this.autoTour=null;this.keys.clear();
+      this.photo={x,y,z,yaw:Math.atan2(dx,-dz),pitch:Math.asin(clamp(dy,-1,1))};this.autoTour=null;this.clearMovement();
       document.body.classList.add('photo-view');byId('photo-help').hidden=false;this.canvas.focus();this.frameDirty=true;
     }
     closePhoto(){
-      this.photo=null;this.keys.clear();document.body.classList.remove('photo-view');byId('photo-help').hidden=true;this.frameDirty=true;
+      this.photo=null;this.clearMovement();document.body.classList.remove('photo-view');byId('photo-help').hidden=true;this.frameDirty=true;
       if(document.pointerLockElement===this.canvas)document.exitPointerLock();
     }
     photoCamera(dt,aspect){
@@ -913,12 +905,45 @@
       this.padButtons=pressed;
     }
 
+    bufferTap(code) {
+      if(!tagMovement.has(code))return;
+      // Both input events may arrive between frames. Use simulation time so a
+      // brief press still moves through the same collision checks as a hold.
+      const forward=code==='KeyW' || code==='ArrowUp';
+      const turn=code==='ArrowLeft' || code==='ArrowRight';
+      const minimum=this.driving ? (forward ? .16 : .08) : (turn ? .08 : .13);
+      this.tapRemaining.set(code,minimum);
+    }
+
+    clearMovement() {
+      this.keys.clear();
+      this.tapRemaining.clear();
+      this.turnVelocity=0;
+      this.doubleSprint=false;
+      this.lastForwardTap=null;
+    }
+
+    advanceMovement(dt) {
+      const maxStep=this.driving && Math.abs(this.car.speed)>35 ? .022 : .038;
+      while (dt>0.000001) {
+        let step=Math.min(dt,maxStep);
+        for(const left of this.tapRemaining.values()) step=Math.min(step,left);
+        if(this.driving) this.moveCar(step);
+        else this.moveFoot(step);
+        for(const [code,left] of this.tapRemaining) {
+          if(left-step<.000001) this.tapRemaining.delete(code);
+          else this.tapRemaining.set(code,left-step);
+        }
+        dt-=step;
+      }
+    }
+
     walkSpeed(){return 3.65*1.5*(this.comfort.walkPace??100)/100;}
 
     moveFoot(dt) {
       if(this.followTour(dt))return;
       const p = this.player;
-      const key = (code) => Number(this.keys.has(code));
+      const key = (code) => Number(this.keys.has(code) || this.tapRemaining.has(code));
       const sideways=key('ArrowRight')-key('ArrowLeft');
       const turn = this.comfort.turnInput==='keys'?sideways:this.comfort.matchedKeys || this.comfort.turnInput==='mouse'?0:sideways;
       const forward = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.forward||0),-1,1);
@@ -1005,7 +1030,7 @@
     moveCar(dt) {
       const car = this.car;
       const p = this.player;
-      const key = (code) => Number(this.keys.has(code));
+      const key = (code) => Number(this.keys.has(code) || this.tapRemaining.has(code));
       const push = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.gas||0)-(this.padAxes?.brake||0),-1,1);
       const steering = clamp(Number(key('KeyD')||key('ArrowRight'))-Number(key('KeyA')||key('ArrowLeft'))+(this.padAxes?.steer||0),-1,1);
       const road = this.geo.nearest(car.x,car.z,13);
@@ -1158,6 +1183,7 @@
     }
 
     enterCar() {
+      this.clearMovement();
       this.tripStart={x:this.car.x,z:this.car.z};this.carGuide=null;this.driving = true;this.rearView=false;
       this.carLook = 0;
       Object.assign(this.player,{x:this.car.x,z:this.car.z,yaw:this.car.yaw,pitch:-.05,bob:0});
@@ -1242,6 +1268,7 @@
         outside = this.findExit(this.car,toward);
         recovered = true;
       }
+      this.clearMovement();
       this.driving = false;
       this.car.speed = 0;this.car.cruise=0;this.car.signal=0;
       this.snowContact = false;
@@ -1319,7 +1346,7 @@
     async transitionDoor(position,yaw,showSwing=false) {
       if (this.crossing) return;
       this.crossing = true;
-      this.keys.clear();
+      this.clearMovement();
       const fade = byId('door-fade');
       const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       try {
@@ -1329,6 +1356,7 @@
           await fade.animate({opacity:[0,1]},{duration:105,fill:'forwards'}).finished;
         }
         Object.assign(this.player,{...position,yaw,pitch:0,bob:0});
+        this.chaseEye=null;
         this.cameraY = null;
         this.canvas.focus({preventScroll:true});
         this.frameDirty = true;
@@ -2048,7 +2076,7 @@
       const destination = this.gps?.id;
       this.transit = true;
       this.ui.close(false);
-      this.keys.clear();
+      this.clearMovement();
       const curtain = byId('transit');
       curtain.style.setProperty('--trip-duration',duration+'ms');
       const lot=this.world.features[destination];
@@ -2199,14 +2227,28 @@
           const reach=this.world.cameraDistance(p.x,p.z,dx,dz,this.closeWalkView?2.55:(this.comfort.chaseDistance||5.10),vehicle,true);
           return {x:p.x+dx*reach,z:p.z+dz*reach,reach,offset};
         };
+        const roomAtPlayer=this.world.interiorAt(p.x,p.z);
+        if (this.chaseRoom!==roomAtPlayer || !this.chaseEye) {
+          this.chaseRoom=roomAtPlayer;
+          this.chaseAngle=0;
+          this.chaseSide=0;
+          this.chaseReach=null;
+          this.chaseEye=null;
+        }
         let eye=trace(0);
         if (eye.reach<2.05) {
+          const score=probe=>probe.reach-Math.abs(probe.offset)*.52+
+            (probe.offset && Math.sign(probe.offset)===this.chaseSide ? .32 : 0);
           for (const offset of [.68,-.68,1.32,-1.32]) {
             const side=trace(offset);
-            if (side.reach-Math.abs(offset)*.52>eye.reach-Math.abs(eye.offset)*.52+.20) eye=side;
+            if (score(side)>score(eye)+.20) eye=side;
             if (eye.reach>=3.9) break;
           }
         }
+        this.chaseSide=Math.sign(eye.offset);
+        const change=eye.offset-this.chaseAngle;
+        this.chaseAngle+=clamp(change,-dt*3.2,dt*3.2);
+        if(Math.abs(change)>dt*3.2)eye=trace(this.chaseAngle);
         const previous=this.chaseReach??eye.reach;
         this.chaseReach=Math.min(eye.reach,previous+(eye.reach-previous)*(1-Math.exp(-dt*6)));
         const t=this.chaseReach/Math.max(.001,eye.reach);
@@ -2443,11 +2485,14 @@
       const myName=byId('my-name');myName.hidden=true;
       const p=this.player;
       if(this.started && this.introNameUntil>this.seconds && !this.ui.panel && !this.driving && this.walkCamera===1){const pos=ND.project(camera,[p.x,this.world.height(p.x,p.z)+1.94,p.z]);if(pos && pos.every(v=>v>.03 && v<.97)){myName.textContent=ND.agents[p.agent].name;myName.style.left=pos[0]*100+'%';myName.style.top=pos[1]*100+'%';myName.hidden=false;}}
-      for (const tag of this.nameTags.values()) tag.hidden = true;
-      if(this.world.level){byId('visitor-tag').hidden=true;return;}
       const clientTag = byId('visitor-tag');
-      clientTag.hidden = true;
-      if (this.ui.panel || !this.started || this.transit) return;
+      const previous=this.visibleNameTags??new Set();
+      if (this.world.level || this.ui.panel || !this.started || this.transit) {
+        for(const tag of previous)tag.hidden=true;
+        previous.clear();
+        return;
+      }
+      this.visibleNameTags=new Set();
       const visitor = this.world.visitor;
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
@@ -2470,8 +2515,8 @@
           this.nameTags.set(person.id,tag);
         }
         const label = (person===visitor && this.world.partnerActor?'Nora Ortiz':person.name)+(person===visitor?' · '+person.title:'');
-        tag.hidden=false;
         if (tag.textContent!==label || tag.measuredAt!==width) {
+          tag.hidden=false;
           tag.textContent=label;
           tag.tagWidth=tag.offsetWidth;tag.tagHeight=tag.offsetHeight;tag.measuredAt=width;
         }
@@ -2483,10 +2528,14 @@
           tag.hidden=true;
           continue;
         }
+        tag.hidden=false;
         tag.style.left=x+'px';
         tag.style.top=y+'px';
+        this.visibleNameTags.add(tag);
+        previous.delete(tag);
         placed.push({x,half,top:y-h,bottom:y});
       }
+      for(const tag of previous)tag.hidden=true;
     }
 
     weatherOverlay() {
@@ -2573,7 +2622,7 @@
       const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
       const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
       const photoReady=this.pendingScenicPhoto && (!this.pendingScenicPhoto.closing || !this.world.fileMotion);
-      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp>=this.nextDraw);
+      const draw=this.frameDirty || photoReady || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp+.5>=this.nextDraw);
       this.lastDialogPhone=phonePose;
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
@@ -2585,7 +2634,10 @@
           this.sceneFps=this.sceneFps?mix(this.sceneFps,sample,.08):sample;
         }
         this.lastDraw = timestamp;
-        this.nextDraw = timestamp+(1000/rate-1.5);
+        const period=1000/rate;
+        // Keep cadence across uneven refresh intervals. Drop missed render slots.
+        this.nextDraw=this.nextDraw>0 && this.nextDraw<=timestamp+.5 ?
+          this.nextDraw+(1+Math.floor((timestamp+.5-this.nextDraw)/period))*period : timestamp+period;
       }
       this.readGamepad(dt);
       this.tickHold(timestamp);
@@ -2603,11 +2655,7 @@
         this.career.tickArcade(dt);
         const disk=this.arcade.shackCoin;
         if(distance(this.player,disk)<(this.driving?2.5:.9) && !this.career.hasPrize(disk.id))this.collectPrize(disk);
-        const steps = Math.ceil(dt/(this.driving && Math.abs(this.car.speed)>35 ? .022 : .038));
-        for (let i=0;i<steps;i++) {
-          if (this.driving) this.moveCar(dt/steps);
-          else this.moveFoot(dt/steps);
-        }
+        this.advanceMovement(dt);
         if(this.gps && !this.gps.announced && distance(this.player,this.gps.target)<12 && (!this.driving || Math.abs(this.car.speed)<7)){
           this.gps.announced=true;this.sound.progress('booking');this.ui.notice('You have arrived · '+this.gps.target.label,4500);
         }
@@ -2699,7 +2747,9 @@
         this.world.drawTourPath(this.carGuide && distance(this.player,this.car)>3.3?this.carGuide:tourGuide);
         this.world.drawPlayerRing(tourGuide,p,this.seconds,this.reducedMotion);
         this.labelObservations(this.world.level?null:tourGuide,camera);
-        if(tourGuide){
+        if(tourGuide && (this.floorPlanGuide!==tourGuide.note || timestamp>=(this.floorPlanAt||0))){
+          this.floorPlanAt=timestamp+80;
+          this.floorPlanGuide=tourGuide.note;
           const points=this.walkPoints(tourGuide.site),record=this.career.record;
           const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,flagged:record.flags?.includes(key),logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
           this.footprints??=[];

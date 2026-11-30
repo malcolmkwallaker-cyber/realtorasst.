@@ -119,7 +119,7 @@
         if(old>=0)this.menuTrail.splice(old);
         else if(open)(this.menuTrail??=[]).push({open,id});
       }
-      this.game.clockWasActive=false;this.game.keys.clear();this.game.rebinding=null;
+      this.game.clockWasActive=false;this.game.clearMovement();this.game.rebinding=null;
       this.game.world.dialogSpeaker=null;
       this.game.sound.quiet();
       byId('visitor-caption').hidden = true;
@@ -2884,7 +2884,12 @@
       byId('custom-pack').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>64000)throw Error('Use a pack under 64 KB.');const added=ND.validatePack(JSON.parse(await file.text())),old=ND.validatePack(JSON.parse(localStorage.getItem('north-desk-custom-pack')||'[]'));const byId=new Map([...old,...added].map(v=>[v.id,v]));const full=ND.validatePack([...byId.values()]);localStorage.setItem('north-desk-custom-pack',JSON.stringify(full));this.notice('Saved '+added.length+' listings. Reload to visit the new parcels.');}catch(err){this.notice(err.message);}};
     }
     releaseNotes(){
-      this.dialog('What changed',['Walkthroughs now show a floor route and a Go to marker action.','Roof observations have an exterior viewing spot.','The Ledger includes visible office upgrades and competition with Split Pine.','The arcade and seasonal field stops award tickets, road coins and prizes.','Optional self-hosting supports multiplayer, watch links and cross-browser careers.','Tested scenarios and remaining limitations are available in the Known issues screen.'],[button('Done',()=>this.close())]);
+      this.dialog('What changed',[
+        'Software rendering now draws nearby streets with lighter lighting. Textures, street signs and inspection markings are still visible.',
+        'Quick keyboard and touch presses move through the usual collision checks. Opening a menu clears pending movement.',
+        'The walking camera eases around obstructions and resets its position when you enter or leave a building.',
+        'Automatic graphics keeps adjusting after you reload. Choosing a preset manually saves that choice.',
+      ],[button('Done',()=>this.close())]);
     }
     knownIssues(){
       this.dialog('Known issues',['Build · '+this.buildName(),'Software WebGL can still run slowly. Select Low and fewer background pedestrians if necessary.','Physical gamepad, phone performance and every room/camera combination still need a device playtest.','Online play requires a running North Desk server. Scores submitted by game clients are self-reported.'],[button('Back',()=>this.game.started?this.pause():this.close())]);
@@ -3065,7 +3070,7 @@
       this.dialog('Graphics',[
         'Active preset · '+g.renderer.qualityLabel+' · '+(g.sceneFps?Math.round(g.sceneFps)+' FPS in the scene':'Measuring once play starts')+'.',
         g.lockUnavailable?'Mouse look: drag anywhere on the scene. A full-width drag turns 180° at the default sensitivity.':'Mouse look: click the scene to capture your mouse, then press Escape to release it.',
-        'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
+        g.renderer.software ? 'Software rendering uses textured surfaces and simpler lighting. High draws the clearest scene, Medium reduces resolution and Low also turns off sun shadows.' : 'High uses detailed shadows, waves, and wet-road reflections. Medium keeps shadows at a lighter resolution. Low reduces scenery and turns off sun-cast shadows.',
         'Custom properties and clients · Open Phone → Ledger → Custom listing data to import a JSON pack. The mods folder contains the format.',
         'Sound design · North Desk. Original Web Audio score, synthesized character voices and location effects.',
         'Natural lighting follows the game clock. Golden hour gives you a warm late-afternoon look while the workday clock keeps its own time.',
@@ -3388,7 +3393,7 @@
     }
 
     pause() {
-      const g = this.game;g.clockWasActive=false;g.keys.clear();
+      const g = this.game;g.clockWasActive=false;g.clearMovement();
       if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Resume game',() => this.close(),true),

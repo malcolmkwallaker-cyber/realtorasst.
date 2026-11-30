@@ -219,6 +219,8 @@
       this.partnerMesh=renderer.upload(kiosk);
       this.referralBoard=this.makeReferralBoard();
       this.actorMeshes = new Map();
+      this.actorMeshBytes = 0;
+      this.actorMeshLimit = (renderer.software ? 40 : 80) * 1024 * 1024;
       this.suv = renderer.upload(Models.suv(color('#536c5d')));
       this.cockpit = renderer.upload(Models.cockpit());
       this.dashDigits=Array.from({length:10},(_,i)=>renderer.upload(Models.dashboardDigit(i)));
@@ -1578,7 +1580,8 @@
       if (tileId !== this.recent) {
         this.prepareMarketBlocks(x,z);
         this.recent = tileId;
-        const reach = this.renderer.low ? 1 : 3;
+        // The software draw distance fits inside the eight adjoining tiles.
+        const reach = this.renderer.low || this.renderer.software ? 1 : 3;
         const near = [];
         for (let i = -reach; i <= reach; i++) {
           for (let j = -reach; j <= reach; j++) {
@@ -1639,15 +1642,29 @@
       const look={'style-suit':['suit','#343d46'],'style-blazer':['blazer','#2e506d'],'style-jacket':['vest','#36614d']}[style];
       if(look)profile={...profile,outfit:look[0],shirt:look[1]};
       const key=id+':'+pose+':'+gesture+':'+phone+':'+(style||'');
-      if(!this.actorMeshes.has(key)){
+      let cached=this.actorMeshes.get(key);
+      if(cached) {
+        this.actorMeshes.delete(key);
+      } else {
         const running=gesture==='run',mesh=Models.person(profile,running?pose*1.38:pose,running?'':gesture,phone);
         if(running)for(let i=0;i<mesh.data.length;i+=12){
           const torsoHeight=Math.max(0,mesh.data[i+1]-.67);
           mesh.data[i+2]-=torsoHeight*.14;
         }
-        this.actorMeshes.set(key,this.renderer.upload(mesh));
+        cached=this.renderer.upload(mesh);
+        this.actorMeshBytes+=mesh.data.length*4;
+        // Every outfit and animation pose has a GPU buffer. Evict the least
+        // recently drawn poses as the player moves between groups of characters.
+        while(this.actorMeshBytes>this.actorMeshLimit && this.actorMeshes.size){
+          const oldest=this.actorMeshes.keys().next().value;
+          const unused=this.actorMeshes.get(oldest);
+          this.actorMeshes.delete(oldest);
+          this.actorMeshBytes-=unused.count*48;
+          this.renderer.release(unused);
+        }
       }
-      return this.actorMeshes.get(key);
+      this.actorMeshes.set(key,cached);
+      return cached;
     }
 
     drawHandset(camera,seconds) {
@@ -2663,7 +2680,7 @@
         const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
         const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated && !person.brokerGreeting?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated && !person.brokerGreeting?'seated':d>(render.software?16:42)?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){
