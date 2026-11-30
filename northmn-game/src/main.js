@@ -591,7 +591,7 @@
             }else this.interact();
             break;
           }
-          case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');}else this.ui.phone('ledger');break;
+          case 'KeyL': if (this.driving) {this.lightOverride=({off:'auto',on:'off',auto:'on'}[this.lightOverride||'auto']);this.ui.notice('Headlights · '+this.lightOverride);}else this.ui.phone('ledger');break;
           case 'KeyR': if(this.driving)this.toggleCruise();else{this.cameraY=null;this.chaseEye=null;this.chaseReach=null;this.player.pitch=0;this.walkCamera=1;this.frameDirty=true;}break;
           case 'KeyT': {const npc=this.nearby(true);if(npc?.label.startsWith('Talk'))npc.play();else this.ui.phone('team');break;}
           case 'KeyI': this.ui.phone('inbox');break;
@@ -2251,7 +2251,7 @@
 
     headlightBeam(minutes) {
       const hour = minutes%1440/60;
-      if (!this.driving || (!this.manualLights && hour>=7 && hour<18 && this.rain<.25)) return null;
+      if (!this.driving || this.lightOverride==='off' || (this.lightOverride!=='on' && hour>=7 && hour<18 && this.rain<.25)) return null;
       const front = ND.toWorld(this.car,0,-2.23);
       return {position:[front.x,this.world.height(this.car.x,this.car.z)+.99,front.z],
         forward:angle(this.car.yaw,-.065)};
