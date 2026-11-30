@@ -167,7 +167,7 @@
 
   const baseFiles = structuredClone(files);
   ND.splitPine=[
-    {id:'split-alex',name:'Alex Reed',short:'Alex',title:'Split Pine agent',hair:'#624439',shirt:'#53655c',skin:'#bb8f71',outfit:'workshirt',style:'short',line:'A paper map still works when we lose signal up the Range.'},
+    {id:'split-alex',name:'Alex Reed',short:'Alex',title:'Split Pine managing broker',hair:'#624439',shirt:'#53655c',skin:'#bb8f71',outfit:'workshirt',style:'short',line:'A paper map still works when we lose signal up the Range.'},
     {id:'split-june',name:'June Pike',short:'June',title:'Split Pine agent',hair:'#292623',shirt:'#a14a41',skin:'#a57b65',outfit:'blazer',style:'bob',line:'I keep two sets of comps. Summer cabins and year-round houses draw different buyers.'},
     {id:'split-lee',name:'Lee Finch',short:'Lee',title:'Split Pine agent',hair:'#817162',shirt:'#5b7090',skin:'#deb393',outfit:'vest',style:'short',line:'I like to see the inspection calendar before we book the showing.'}
   ];
