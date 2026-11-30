@@ -845,6 +845,7 @@
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       if(r.backupActivated)details.push(['Backup offer','Activated · 10% rescue commission bonus']);
       const photos=career.state.ledger.filter(l=>l.kind==='inspection-photo' && l.item.startsWith('evidence-'+career.visitorKey()+'-'));
+      if(r.secondFinding)details.push(['Independent inspection',r.secondFinding]);
       if(photos.length)extra+=photos.map(p=>'<figure class="listing-cover"><img alt="Inspection evidence" src="'+escape(p.photo)+'"><figcaption>'+escape(p.label)+'</figcaption></figure>').join('');
       if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
@@ -1752,7 +1753,8 @@
         if(c.state.cash<150){this.notice('A second opinion costs $150.');return;}
         if(r.secondOpinion)return;c.state.cash-=150;r.secondOpinion=true;c.addTime(20);
         c.state.ledger.push({kind:'second-opinion',label:'Independent inspection',day:c.state.minute,amount:-150});
-        r.secondFinding='A specialist found an additional exterior moisture concern.';
+        const hidden={ramble:'An abandoned sump discharge is draining back under the porch.',cabin:'A concealed supply elbow leaks slowly below the dock wash station.',range:'The attic-side flashing has an open lap behind a chimney.',hoyt:'A disconnected bathroom exhaust duct terminates inside the attic.',duluth:'A blocked uphill drain sends runoff toward the lower foundation.'};
+        r.secondFinding=hidden[f.id];
         g.changed('Second report added to the file');this.inspection();
       }));
       const defects=f.notes.filter(note=>note[3]);
