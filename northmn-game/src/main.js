@@ -1319,6 +1319,7 @@
       const el = byId('interact');
       const appeared=!!active && el.hidden;
       el.hidden = !active;
+      if(appeared && this.seconds>(this.lastPromptCue||0)+1.2){this.sound.progress('reach');this.lastPromptCue=this.seconds;}
       if(appeared && !this.reducedMotion)el.animate([{opacity:.4},{opacity:1}],{duration:170});
       if (active && el.querySelector('span').textContent!==active.label) el.querySelector('span').textContent = active.label;
       return active;

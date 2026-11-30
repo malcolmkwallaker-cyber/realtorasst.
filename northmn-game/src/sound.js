@@ -204,14 +204,14 @@
     progress(kind) {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
-      const notes = kind==='booking' ? [523,659,784] : [392,587];
+      const notes = kind==='reach'?[554]:kind==='booking' ? [523,659,784] : [392,587];
       for (const [index,freq] of notes.entries()) {
         const start = ctx.currentTime + index*.067;
         const tone = ctx.createOscillator();
         const gain = ctx.createGain();
         tone.frequency.value=freq;
         gain.gain.setValueAtTime(.001,start);
-        gain.gain.exponentialRampToValueAtTime(.13,start+.018);
+        gain.gain.exponentialRampToValueAtTime(kind==='reach'?.035:.13,start+.018);
         gain.gain.exponentialRampToValueAtTime(.001,start+.20);
         tone.connect(gain).connect(this.master);
         tone.start(start);
