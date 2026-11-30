@@ -17,6 +17,8 @@
     Object.entries(g.world.townStops).filter(([town,p])=>p && !['Duluth','Aerial Lift Bridge'].includes(town)).slice(0,10).forEach(([town,p],i)=>marker('cache-'+i,'cache','Geocache · '+town,{x:p.x+2.2,z:p.z+1.3},town,{index:i}));
     const birds=['Common loon','Bald eagle','Blue jay','Black-capped chickadee','Gray jay','Northern flicker','Pileated woodpecker','Common raven','Barred owl','Great blue heron','Trumpeter swan','Red-winged blackbird','Pine siskin','Red-breasted nuthatch','American robin'];
     Object.entries(g.world.townStops).filter(([,p])=>p).slice(0,15).forEach(([town,p],i)=>marker('bird-'+i,'bird','Bird hide · '+town,{x:p.x-4,z:p.z+3},town,{species:birds[i]}));
+    const woods=g.world.townStops.Hibbing;
+    for(let i=0;i<5;i++)marker('mushroom-'+i,'mushroom','Fall mushroom patch '+(i+1),{x:woods.x+4+i*2,z:woods.z-4-i},'Hibbing',{index:i});
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
@@ -42,6 +44,13 @@
     }
     if(stop.activity==='bird'){
       ui.dialog(stop.label,['Through the binoculars · '+stop.species+'.'],[ND.button('Log sighting and photograph',()=>{if(!c.state.ledger.some(l=>l.kind==='bird' && l.item===stop.id)){c.state.ledger.push({kind:'bird',item:stop.id,species:stop.species,label:stop.species,amount:0,day:c.state.minute});g.scenicPhoto({id:stop.id,name:stop.species+' habitat · '+stop.town});g.changed();}ui.close();}),ND.button('Lower binoculars',()=>ui.close())]);return;
+    }
+    if(stop.activity==='mushroom'){
+      if(ND.marketSeason(c.day.index)!=='fall'){ui.notice('These game tokens return in fall.');return;}
+      const year=Math.floor((c.day.index+315)/365),found=c.state.ledger.filter(l=>l.kind==='mushroom' && l.year===year);
+      if(found.some(l=>l.item===stop.id)){ui.notice('Patch already collected.');return;}
+      c.state.ledger.push({kind:'mushroom',item:stop.id,year,label:stop.label,amount:0,day:c.state.minute});if(found.length===4)c.state.ledger.push({kind:'pantry',item:'soup',label:'Trail soup',amount:0,day:c.state.minute});
+      g.changed((found.length+1)+'/5 mushroom tokens'+(found.length===4?' · Soup ready':''));return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
