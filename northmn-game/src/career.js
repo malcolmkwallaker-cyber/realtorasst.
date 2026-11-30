@@ -1868,7 +1868,8 @@
       const earningBase=file.side==='seller'?price:Math.min(price,file.reserve);
       const gross=Math.max(0,earningBase)*file.fee*(file.category==='Foreclosure'?1.15:1)*(record.lakefront?1.20:1)*(record.quality===5?1.10:1)*(record.joint?.5:1)*(record.showcase?3+Math.min(2,(record.showcase-1)*.5):1);
       const commission=Math.round(gross*.70*(record.backupActivated?1.10:1)*(record.contest?.status==='won'?1.10:1));
-      const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0));
+      const patient=Number.isFinite(record.lastClientUpdate) && this.state.minute-record.lastClientUpdate<=300;
+      const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0)*(patient?2:1));
       const withheld=Math.round(commission*.20);
       return {commission,bonus,withheld,spendable:commission+bonus-withheld};
     }
