@@ -10,7 +10,7 @@
     ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
     ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
     KeyQ:'Look at observation',KeyT:'Talk',KeyR:'Reset camera / cruise control',KeyL:'Headlights',
-    KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Next observation',KeyH:'Controls'
+    KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
   };
   const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
@@ -511,6 +511,9 @@
         }
         if(code==='KeyH' && this.started && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && (!this.ui.panel || this.ui.panel==='controls')){
           event.preventDefault();if(this.ui.panel)this.ui.close();else this.ui.controls();return;
+        }
+        if(code==='Tab' && this.started && !this.ui.panel && !this.tag && !this.crossing && !this.transit && !event.ctrlKey && !event.metaKey && (event.target===this.canvas || event.target===document.body)){
+          event.preventDefault();if(!event.repeat)this.ui.phone('deal');return;
         }
         this.ui.trap(event);
         if (code === 'Escape') {
