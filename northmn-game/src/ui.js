@@ -453,7 +453,7 @@
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
           const dailyRoute=g.arcade.featuredRoute(career);
-          if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label,()=>g.setGPS(dailyRoute.id,true)));
+          if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label+' · $25 for all six',()=>g.setGPS(dailyRoute.id,true)));
           actions.push(button('Route to snow course',()=>g.setGPS('snow-course',true)));
           actions.push(button('Road wallet · '+career.roadWallet+' coins',()=>this.dialog('Road wallet',['A full mile of manual driving earns a road coin. From 6 to 8 PM, miles and highway pickups pay double. Exchange 10 coins for $5.'],[button('Exchange 10 coins for $5',()=>{
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}

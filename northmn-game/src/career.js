@@ -734,6 +734,14 @@
         default: return '';
       }
       s.arcade.collected.push(id);
+      if (kind === 'coin' && id.startsWith('daily/')) {
+        const course = id.slice(0, id.lastIndexOf('-') + 1);
+        if (Array.from({length:6}, (_,i) => course+i).every(key => this.hasPrize(key))) {
+          s.cash += 25;
+          s.ledger.push({kind:'daily-run', label:'Daily highway coin run', amount:25, day:s.minute});
+          message += ' · Run complete! $25 bonus';
+        }
+      }
       return message;
     }
 
