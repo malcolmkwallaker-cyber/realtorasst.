@@ -2815,6 +2815,8 @@
       const logging='US 169 timber runs leave at 7 AM, noon and 4 PM. Watch for loaded trucks for the following 45 minutes.';
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       const file=ND.files.find(f=>f.id===selected.id);
+      const listingAgent=g.career.rivalListing(selected.id);
+      if(listingAgent){const card=document.createElement('p');card.className='day-brief';card.textContent='Listed by '+listingAgent.name+' · Split Pine Realty';el.append(card);}
       const cover=ND.listingPhotos[g.gps.id]?.[0];
       const photo=cover?'<img class="route-preview" src="'+cover.src+'" alt="'+escape(cover.name)+'">':'';
       el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+Math.round(estimate.minutes)+' min · '+estimate.fuel.toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+

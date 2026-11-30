@@ -1083,6 +1083,12 @@
       return true;
     }
 
+    rivalListing(id){
+      const ids=['cabin','range','hoyt','duluth','ramble'],week=Math.floor(this.day.index/7);
+      if(id!==ids[week%ids.length])return null;
+      return ND.splitPine[(week+1)%ND.splitPine.length];
+    }
+
     rivalSales(start,end){
       const totals={office:{closings:0,volume:0},pines:{closings:0,volume:0}};
       for(const l of this.state.ledger){

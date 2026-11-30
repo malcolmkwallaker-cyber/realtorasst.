@@ -1992,7 +1992,7 @@
     mapView(pose) {
       const p = this.player;
       const stops = Object.values(this.world.features).map((site) => ({
-        ...site.threshold,id:site.id,label:site.name,arrived:distance(p,site.threshold)<11,visiting:this.career.state.files[site.id]?.stage==='tour',done:this.career.state.files[site.id]?.stage==='closed',active:site.id===(this.gps?.id||this.career.file.id),
+        ...site.threshold,id:site.id,label:site.name+(this.career.rivalListing(site.id)?' · Split Pine':''),arrived:distance(p,site.threshold)<11,visiting:this.career.state.files[site.id]?.stage==='tour',done:this.career.state.files[site.id]?.stage==='closed',active:site.id===(this.gps?.id||this.career.file.id),
       }));
       for(const landing of Object.values(this.world.landings))if(pose.zoom<75 || landing.id===this.gps?.id)stops.push({...landing,access:true,active:landing.id===this.gps?.id});
       if (this.gps && !this.world.features[this.gps.id] && !this.world.landings[this.gps.id]) stops.push({ ...this.gps.target,active:true });
