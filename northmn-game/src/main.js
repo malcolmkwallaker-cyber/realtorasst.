@@ -2007,6 +2007,8 @@
         bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
       }
       const siteHere=this.unstuckSite();
+      const sign=byId('parked-suv-hint'),showCar=siteHere && !room && !this.driving && distance(p,siteHere.threshold)<6 && distance(p,this.car)<55;
+      sign.hidden=!showCar;if(showCar)sign.textContent='Parked SUV · '+Math.round(distance(p,this.car))+' m';
       byId('walk-car').hidden=!siteHere || siteHere.id==='office' || !!room || distance(p,this.car)>45 || distance(p,this.car)<3;
       const rescue=byId('unstuck-offer');
       if(!guide || !this.idleSpot || distance(p,this.idleSpot)>.30)this.idleSpot={x:p.x,z:p.z,at:this.seconds};
