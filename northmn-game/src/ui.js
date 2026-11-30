@@ -251,7 +251,7 @@
     readMail(person){
       const g=this.game,c=g.career,good=c.day.index%3!==2;
       c.state.ledger.push({kind:'mail-letter',date:c.day.index,label:good?'Letter of thanks':'A returned address label',amount:0,day:c.state.minute});
-      g.changed();this.dialog('Mail for North Desk',[good?'A past visitor wrote to thank the office for explaining the inspection.':'A mailing came back undelivered. Double-check the address on the next flyer.'],[button('File the letter',()=>this.close())]);
+      g.world.fileMotion={start:g.seconds,from:person,to:{...g.player},keys:false};g.changed();this.dialog('Mail for North Desk',[good?'A past visitor wrote to thank the office for explaining the inspection.':'A mailing came back undelivered. Double-check the address on the next flyer.'],[button('File the letter',()=>this.close())]);
     }
     homeToast(){
       const g=this.game,c=g.career;

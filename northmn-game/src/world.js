@@ -2235,6 +2235,11 @@
       if(this.photoDog && this.dogMesh && seconds<this.photoDog.end){
         const host=this.photoDog.client,pt=toWorld(host,.55,.03);render.draw(this.dogMesh,pt.x,this.height(pt.x,pt.z),pt.z,host.yaw);
       }
+      const post=this.storyCast?.get('mail-jamie');
+      if(post && Math.hypot(player.x-post.x,player.z-post.z)<20){
+        if(!this.envelopeMesh){const m=new Mesh();m.box(-.115,0,-.012,.23,.13,.015,color('#eee3c7'),M.paper);m.box(.072,.084,-.014,.03,.029,.005,color('#a86d69'));this.envelopeMesh=render.upload(m);}
+        render.draw(this.envelopeMesh,post.x+.18,post.y+1.05,post.z-.18,post.yaw);
+      }
       const event=this.seasonHost;
       if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
         const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};
