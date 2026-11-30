@@ -994,6 +994,7 @@
       if(f.brief?.title==='Downsizer' && !r.carePlan && ['offer','market','counter'].includes(r.stage))actions.push(button('Share the buyer’s plan for the home · +3 trust',()=>{
         if(r.carePlan)return;r.carePlan=true;r.moodBonus=(r.moodBonus||0)+5;career.trust(3,'The downsizer heard how the garden and home would be cared for.');g.changed();this.phone('deal');
       }));
+      if(f.brief?.title==='Income investor')extra+='<p>Income investor · Requests a rent and expense analysis before making an offer.</p>';
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
