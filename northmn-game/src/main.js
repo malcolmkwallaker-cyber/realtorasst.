@@ -954,6 +954,20 @@
       }
     }
 
+    unstuckSite(){
+      if(!this.started || this.driving || this.tag)return null;
+      return Object.values(this.world.features).find(lot=>distance(lot,this.player)<Math.max(lot.w,lot.d)+9);
+    }
+
+    unstuck(){
+      const lot=this.unstuckSite();if(!lot)return;
+      if(this.world.level)this.changeLevel(lot,null);
+      const target=ND.toWorld(lot,0,-lot.d/2-(lot.id==='office'?4.2:3.15));
+      const spot=this.world.standingSpot(target,[this.car],0,p=>this.canWalk(p.x,p.z) && !this.world.interiorAt(p.x,p.z));
+      if(!spot){this.ui.notice('The front approach is blocked. Move the SUV, then try again.');return;}
+      this.autoTour=null;this.ui.close();this.transitionDoor(spot,direction(spot,lot.threshold));
+    }
+
     propertyAppointment() {
       const c=this.career,r=c.record,site=this.world.features[c.file.id];
       if ((this.driving && Math.abs(this.car.speed)>1.9) || Math.min(distance(this.player,site.entry),distance(this.player,site.parking))>14) return null;

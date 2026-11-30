@@ -1871,6 +1871,7 @@
         }),
         button(g.sound.enabled ? 'Mute sound' : 'Turn on sound',() => { g.sound.toggle(); this.pause(); }),
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
+        ...(g.unstuckSite()?[button('I am stuck · return to front door',()=>g.unstuck())]:[]),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         button('Tanya’s laser tag',() => this.tagInvite()),
         button('Graphics · '+g.renderer.qualityLabel+(g.renderer.adaptiveGraphics?' (adaptive)':' (saved)'),() => this.graphics()),
