@@ -1167,6 +1167,11 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    quarterChallenge(day=this.day.index){
+      const quarter=Math.floor(day/90),start=90*quarter;
+      return {quarter,target:750000+quarter*50000,volume:this.rivalSales(start,start+90).office.volume,end:start+90};
+    }
+
     get walkIn(){return this.state.ledger.find(l=>l.kind==='walk-in' && !l.accepted && l.arrives<=this.state.minute);}
 
     acceptWalkIn(){

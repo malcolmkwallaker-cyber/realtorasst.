@@ -421,6 +421,8 @@
             html+='<p class="day-brief"><strong>Local TV poll · '+(poll.closed?'Final':'Voting open')+'</strong><br>North Desk '+poll.home+' · Split Pine '+poll.away+'</p>';
             if(!poll.closed && !poll.spot.poll.vote)for(const [id,name] of [['home','North Desk'],['away','Split Pine']])actions.push(button('Vote for '+name,()=>{if(!poll.spot.poll.vote)poll.spot.poll.vote=id;g.changed('Your vote was counted.');this.phone('inbox');}));
           }
+          const quarter=career.quarterChallenge();
+          html+='<p class="day-brief">Broker challenge · Quarter '+(quarter.quarter+1)+'<br>'+money(quarter.volume)+' of '+money(quarter.target)+' sold. '+(quarter.end-career.day.index)+' days remain.</p>';
           const radio=state.ledger.find(l=>l.kind==='radio-invite' && l.answers.length<3);
           if(radio)actions.push(button('Join local radio interview',()=>this.radioShow(radio)));
           if(career.slowWeek)html+='<p class="day-brief">Slow market week · New property files resume Monday. Existing contracts remain active. Your rainy-day balance is '+money(career.fundBalance('rainy-day'))+'.</p>';
