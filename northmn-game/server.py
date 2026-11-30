@@ -149,6 +149,10 @@ class Handler(BaseHTTPRequestHandler):
             day=parse_qs(url.query).get('day',[''])[0]
             scores=db.execute('SELECT name,closings,volume,trust FROM scores WHERE day=? ORDER BY closings DESC,volume DESC,trust DESC,name LIMIT 50',(day,)).fetchall()
             return self.respond(200,{'scores':[dict(zip(('name','closings','volume','trust'),s)) for s in scores]})
+        if (method,route)==('GET','/api/ratings'):
+            build=parse_qs(url.query).get('build',[''])[0]
+            avg,count=db.execute('SELECT round(avg(stars),1),count(*) FROM ratings WHERE build=?',(build,)).fetchone()
+            return self.respond(200,{'build':build,'average':avg,'count':count})
         key=self.bearer()
         if route=='/api/watch' and method=='GET':
             row=db.execute('SELECT live,updated FROM careers WHERE viewer=?',(key,)).fetchone()
