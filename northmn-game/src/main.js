@@ -1163,6 +1163,22 @@
       return this.tourPath;
     }
 
+    labelObservations(guide,camera) {
+      this.observationTags??=[];
+      const notes=guide?this.career.file.notes:[],points=guide && this.walkPoints(guide.site);
+      for(let i=0;i<Math.max(notes.length,this.observationTags.length);i++){
+        let tag=this.observationTags[i];const item=notes[i];
+        if(!tag){tag=document.createElement('span');tag.className='observation-label';byId('hud').append(tag);this.observationTags.push(tag);}
+        tag.hidden=true;
+        if(!item || item===guide.note)continue;
+        const pt=points[item[0]];
+        if(this.world.interiorAt(pt.x,pt.z)!==this.world.interiorAt(this.player.x,this.player.z) || !this.world.clearPath(this.player,pt,.12))continue;
+        const xy=ND.project(camera,[pt.x,this.world.height(pt.x,pt.z)+.88,pt.z]);
+        if(!xy || xy[0]<.08 || xy[0]>.92 || xy[1]<.14 || xy[1]>.78)continue;
+        tag.textContent=(i+1)+' · '+item[1];tag.style.left=100*xy[0]+'%';tag.style.top=100*xy[1]+'%';tag.hidden=false;
+      }
+    }
+
     walkMarker(site,target,label) {
       const player=this.player;
       if (this.world.clearPath(player,target)) return {...target,y:site.y,label,markerHeight:1.36,walkMarker:true};
@@ -1739,6 +1755,7 @@
         if (this.started) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(tourGuide);
+        this.labelObservations(tourGuide,camera);
         if(tourGuide){
           const points=this.walkPoints(tourGuide.site),record=this.career.record;
           const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
