@@ -1906,7 +1906,7 @@
 
     monthlyRankings(){
       const c=this.game.career,rows=c.monthlyRecords();
-      this.dialog('Personal monthly leaderboard',rows.map((row,i)=>(i+1)+'. Month '+(row.index+1)+' · '+row.closed+' closings · '+money(row.volume)+' in recorded sales.'),[button('Back to Ledger',()=>this.phone('ledger'))]);
+      this.dialog('Personal monthly leaderboard',rows.map((row,i)=>(i+1)+'. Month '+(row.index+1)+' · '+row.closed+' closings · '+money(row.volume)+' in recorded sales.'),[...rows.map(row=>button('Open month '+(row.index+1),()=>this.dialog('Month '+(row.index+1)+' report',[row.closed+' closings · '+money(row.volume)+' recorded volume.','Income '+money(row.income)+' · expenses '+money(row.expenses)+' · net '+money(row.income-row.expenses)+'.','Mean trust at closing · '+(row.closed?Math.round(row.trust/row.closed)+'/100':'No closed files')],[button('Monthly leaderboard',()=>this.monthlyRankings())]))),button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     careerStats(){
