@@ -974,7 +974,7 @@
         this.lightTime=seconds;this.lightHour=hour;this.snowCover=snow;this.rainAmount=rainfall;
       }
       const solar = Math.sin((hour - 5.9) / 14.8 * Math.PI);
-      const day = ND.clamp(solar * 2.6 + .15, .18, 1);
+      const day = ND.clamp(solar * 1.95 + .16, .115, 1);
       const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
       const dawn = Math.max(0, 1 - Math.abs(hour - 6.8) / 3, 1 - Math.abs(hour - 20) / 3);
       const warm = ND.clamp(dawn+(world && this.lighting==='golden'?.30:0),0,1);
@@ -982,7 +982,7 @@
         sun: angle((hour - 6) * .23 + .98, Math.max(.04, solar * .98)),
         sunTint:blend([.86,.78,.64],[1.08,.68,.39],warm),
         haze: blend(blend([.17,.22,.31], [.67,.77,.79], day), [.94,.66,.48], warm * .64),
-        zenith: blend([.035,.057,.117], [.21,.47,.72], day),
+        zenith: blend([.025,.039,.091], [.21,.47,.72], day),
         day, rain,
       };
       color.haze = blend(color.haze, [.54,.62,.67], rain * .64);
