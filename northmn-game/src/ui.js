@@ -1631,6 +1631,7 @@
         wrap.append(document.createTextNode(label+' '),input,out);this.content.prepend(wrap);
       };
       slider('walkPace','Walking pace (%)',65,135,100);
+      slider('viewAngle','Field of view (degrees)',60,90,75);
       slider('sensitivity','Mouse sensitivity',1,10,5);
       const readout=document.createElement('p');readout.textContent=metrics();readout.setAttribute('aria-label','Renderer performance');
       this.content.prepend(readout);
