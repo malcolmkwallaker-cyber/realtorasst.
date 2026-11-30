@@ -1056,6 +1056,10 @@
       const garden=career.state.ledger.findLast(l=>l.kind==='planting-day' && l.site===f.id && !l.attended);
       if(garden)actions.push(button('Help on planting day',()=>{if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>30){this.notice('Meet in the front garden at '+site.name+'.');return;}garden.attended=true;g.world.seasonHost={kind:'planting',name:garden.client,site,end:g.seconds+30};g.changed('A new perennial bed for the front garden.');this.close();}));
       if(r.incident?.stage==='open')extra+='<p class="day-brief">Client call · '+({pipe:'A pipe is leaking.',cold:'The buyer is having second thoughts.',bid:'The seller has another offer.'})[r.incident.type]+'</p>';
+      if(r.incident?.stage==='open'){
+        const choices={pipe:['Call a plumber · 10 min, +2 trust','Leave it to the buyer · −3 trust'],cold:['Talk through the closing · +3 trust','Press ahead · −3 trust'],bid:['Review and match · +1 trust','Release the file · −3 trust']};
+        choices[r.incident.type].forEach((s,i)=>actions.push(button(s,()=>{if(career.respondToIncident(i?'pass':'act'))g.changed('Client response recorded');this.phone('deal');})));
+      }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));

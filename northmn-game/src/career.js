@@ -1173,6 +1173,19 @@
       return priorities[(hash>>>0)%priorities.length];
     }
 
+    respondToIncident(choice){
+      const f=this.file,r=this.record,event=r.incident;
+      if(event?.stage!=='open' || !['act','pass'].includes(choice))return false;
+      event.stage='resolved';event.choice=choice;
+      if(event.type==='pipe'){
+        if(choice==='act'){this.addTime(10);this.trust(2,'You coordinated an emergency repair.');}
+        else this.trust(-3,'The buyer had to arrange the repair.');
+      }else if(event.type==='cold'){this.trust(choice==='act'?3:-3,choice==='act'?'You listened to the buyer’s worries.':'The buyer felt rushed.');}
+      else if(choice==='act'){r.competingMatch=Math.min(f.limit,f.reserve+1500);this.trust(1,'You reviewed a competing offer together.');}
+      else this.loseDeal('The seller chose the competing offer.',-3);
+      return true;
+    }
+
     relistFlip(){
       const f=this.file,r=this.record;
       if(!f.flip || r.stage!=='closed' || f.side==='seller' || !r.renovationSurvey?.every(Boolean) || r.renovationSurvey.length!==3)return false;
