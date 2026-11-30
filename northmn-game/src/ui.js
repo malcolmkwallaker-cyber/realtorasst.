@@ -1754,6 +1754,11 @@
       this.dialog('Northland showcase · pitch '+(i+1)+' of 3',[...(i?[event.answers[i-1]?'The seller nods. “That sounds specific to my house.”':'The seller frowns. “I need something I can check.”']:[]),'Round '+event.round+' · '+(event.round>1?'All three answers must satisfy the seller.':'Two of three answers must satisfy the seller.')+' Commission multiplier '+(3+Math.min(2,(event.round-1)*.5))+'×.',step[0]],[1,2,3].map(n=>button(step[n]||'Defer to the other brokerage',()=>{if(event.answers.length!==i)return;event.answers.push(n===1);g.changed();this.showcasePitch(event);})));
     }
 
+    seasonHall(){
+      const c=this.game.career,history=c.state.ledger.filter(l=>l.kind==='season-final');
+      this.dialog('Northland hall of fame',history.map(s=>'Season '+s.season+' · '+s.winner+' · North Desk '+s.board.office.closings+' vs. Split Pine '+s.board.pines.closings+' closings.'),[button('Back to work',()=>this.close())]);
+    }
+
     teamTalk(){
       const g=this.game,c=g.career;
       const speak=risky=>{const result=c.officeTalk(risky);g.changed(result===null?'The team has heard this week’s talk.':result?'The office is fired up.':'The room went quiet.');this.close();};
