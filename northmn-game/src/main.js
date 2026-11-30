@@ -628,7 +628,7 @@
       canvas.addEventListener('wheel',event=>{
         if(!this.playing() || this.walkCamera!==1 || this.driving)return;
         event.preventDefault();this.comfort.chaseDistance=clamp((this.comfort.chaseDistance||5.10)*Math.exp(event.deltaY*.0014),1.6,9);this.frameDirty=true;
-        clearTimeout(this.storeZoom);this.storeZoom=setTimeout(()=>{try{localStorage.setItem('north-desk-view-options',JSON.stringify(this.comfort));}catch{}},150);
+        this.comfort.cameraDistanceCm=Math.round(this.comfort.chaseDistance*100);clearTimeout(this.storeZoom);this.storeZoom=setTimeout(()=>{try{localStorage.setItem('north-desk-view-options',JSON.stringify(this.comfort));}catch{}},150);
       },{passive:false});
       canvas.ondblclick=(event)=>{if(this.comfort.clickWalk && this.playing() && !this.driving && !this.tag){this.walkToFloor(event);if(this.autoTour)this.autoTour.running=true;}};
       canvas.oncontextmenu = (event) => event.preventDefault();

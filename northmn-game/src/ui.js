@@ -1688,10 +1688,11 @@
       const slider=(key,label,min,max,fallback)=>{
         const wrap=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
         input.type='range';input.min=min;input.max=max;input.value=g.comfort[key]??fallback;out.textContent=input.value;
-        input.addEventListener('input',()=>{g.comfort[key]=Number(input.value);out.textContent=input.value;g.frameDirty=true;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}});
+        input.addEventListener('input',()=>{g.comfort[key]=Number(input.value);if(key==='cameraDistanceCm')g.comfort.chaseDistance=g.comfort[key]/100;out.textContent=input.value;g.frameDirty=true;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}});
         wrap.append(document.createTextNode(label+' '),input,out);this.content.prepend(wrap);
       };
       slider('walkPace','Walking pace (%)',65,135,100);
+      slider('cameraDistanceCm','Follow distance (cm)',160,900,Math.round((g.comfort.chaseDistance||5.1)*100));
       slider('cameraHeight','Camera height (cm)',145,300,198);
       slider('viewAngle','Field of view (degrees)',60,90,75);
       slider('sensitivity','Mouse sensitivity',1,10,5);
