@@ -358,7 +358,7 @@
         this.notice('Pull over to use your phone.');
         return;
       }
-      const career = g.career;
+      const career = g.career, state=career.state;
       const tabs = [['inbox','Inbox'],['deal','Deal'],['team','Team'],['ledger','Ledger']];
       const nav = '<nav class="tabs" aria-label="Phone">'+tabs.map(([id,label]) => '<button type="button" data-tab="'+id+
         '" aria-current="'+(id===tab)+'">'+label+'</button>').join('')+'</nav>';
@@ -386,6 +386,7 @@
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
             return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
+          html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
           break;
         case 'deal': {
           const deal = this.deal();

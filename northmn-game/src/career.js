@@ -442,7 +442,12 @@
         }
         if (!['closed','lost'].includes(r.stage) || !Number.isFinite(r.nextAt) || s.minute<r.nextAt) continue;
         const gen = (s.deals[file.id]?.gen||0)+1;
+        const waiting=s.ledger.find(l=>l.kind==='client-referral' && !l.matched && l.source!==file.id);
         s.deals[file.id] = makeDeal(file.id,gen,s.seed);
+        if(waiting){
+          waiting.matched=file.id;const next=s.deals[file.id].file;
+          next.contact=waiting.from+' · past client referral';next.intake=waiting.from+' recommended North Desk. '+next.intake;
+        }
         applyDeal(file.id,s.deals[file.id]);
         s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50 };
         this.newLeads.push(file);
@@ -1182,6 +1187,7 @@
       this.state.totalClosed = (this.state.totalClosed||0)+1;
       this.state.volume = (this.state.volume||0)+r.price;
       const f = this.file;
+      if(r.trust>=90)this.state.ledger.push({kind:'client-referral',label:'New referral from '+f.client,source:f.id,from:f.client,amount:0,day:this.state.minute});
       return { id:f.id,client:f.client,side:f.side,photo:f.photo,price:r.price,list:f.list,credit:r.credit,commission,bonus,
         earned,trust:r.trust,cashBefore,cashAfter:this.state.cash,totalClosed:this.state.totalClosed,
         volume:this.state.volume,nextAt:r.nextAt,promotions:careerRanks.slice(beforeRank+1,this.rankIndex+1) };
