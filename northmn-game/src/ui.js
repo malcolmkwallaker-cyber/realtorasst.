@@ -2909,6 +2909,9 @@
       const toggle=async()=>{try{if(account)await g.cloud.request(account,'wishlist','PUT',{selected:!selected});localStorage.setItem('north-desk-wishlist',selected?'no':'yes');this.wishlist();}catch(e){this.notice(e.message);}};
       this.dialog('Full release wishlist',[selected?'Saved to your wishlist.':'Save North Desk to your full-release wishlist.',total],[button(selected?'Remove from wishlist':'Add to wishlist',toggle),button('Done',()=>this.close())]);
     }
+    roadmap(){
+      this.dialog('North Desk release roadmap',['1. First client and closing','2. Walkable Northland and market expansion','3. Shared offices and remote saves','4. Phone and laptop certification','5. Public full release'],[button('Back to title',()=>this.close())]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
