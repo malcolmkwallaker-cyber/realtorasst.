@@ -309,6 +309,9 @@
         }
         ctx.save();
         ctx.translate(x(p.x),z(p.z));
+        if(p.active && view.driving && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+          const pulse=(performance.now()%1600)/1600;ctx.save();ctx.globalAlpha=1-pulse;ctx.strokeStyle='#b3dcff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x(p.x),z(p.z),8+pulse*7,0,Math.PI*2);ctx.stroke();ctx.restore();
+        }
         const size=p.active?(p.arrived?6.5:8):6;
         ctx.translate(0,-size);
         ctx.beginPath();ctx.moveTo(0,size);ctx.lineTo(-size,0);ctx.lineTo(-size,-size*.53);
