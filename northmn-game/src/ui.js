@@ -1717,7 +1717,9 @@
 
     spotRival(visitor){
       const g=this.game;if(visitor.accepted)return;
-      const finish=spotted=>{if(visitor.accepted)return;visitor.accepted=true;visitor.spotted=spotted;g.changed(spotted?'The visitor laughs and turns over a Split Pine name badge.':'The visitor pockets the brochures and heads out.');this.close();};
+      const finish=spotted=>{if(visitor.accepted)return;visitor.accepted=true;visitor.spotted=spotted;
+        if(spotted){g.sound.progress('observation');g.career.state.ledger.push({kind:'detective-badge',label:'Split Pine disguise spotted',amount:0,day:g.career.state.minute});}
+        g.changed(spotted?'The visitor laughs and turns over a Split Pine name badge.':'The visitor pockets the brochures and heads out.');this.close();};
       this.dialog('A visitor asks about listings',['“I’m A. Pine. May I have a copy of your office strategy and all your upcoming appointment times?” A Split Pine lanyard peeks out of their coat.'],[button('Recognize the rival lanyard',()=>finish(true)),button('Give them the public brochure',()=>finish(false))]);
     }
 
