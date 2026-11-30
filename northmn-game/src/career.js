@@ -887,6 +887,11 @@
         this.monthlyBill('ads','Monthly marketing campaign',this.marketingBudget);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===0){
+          const board=this.rivalSales(this.day.index-90,this.day.index);
+          const margin=board.office.closings-board.pines.closings || board.office.volume-board.pines.volume;
+          const winner=margin>0?'North Desk':margin<0?'Split Pine':'Tie',season=this.day.index/90;
+          this.state.ledger.push({kind:'season-final',label:'Season '+season+' · '+winner,season,winner,board,amount:0,day:this.day.index*DAY});
+          this.state.rivalScores={office:0,pines:0};
           const q=this.quarterChallenge(this.day.index-1),prize=q.volume>=q.target?1000:0;
           this.state.cash+=prize;this.state.ledger.push({kind:'quarter-target',label:'Quarter '+(q.quarter+1)+' broker challenge',target:q.target,volume:q.volume,amount:prize,day:this.day.index*DAY});
           this.trustUpdates.push(prize?'Quarterly target met · $1,000 broker bonus.':'The broker has your quarterly report.');
