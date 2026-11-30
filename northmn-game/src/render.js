@@ -1040,14 +1040,14 @@
       this.gl.depthRange(0,1);
     }
 
-    draw(mesh, x = 0, y = 0, z = 0, yaw = 0) {
+    draw(mesh, x = 0, y = 0, z = 0, yaw = 0, first = 0, count = mesh.count) {
       if (!mesh.count) return;
       this.drawCalls++;
       const gl = this.gl;
       gl.uniform3f(this.current.uniforms.uOffset, x, y, z);
       gl.uniform2f(this.current.uniforms.uYaw, Math.cos(yaw), Math.sin(yaw));
       gl.bindVertexArray(mesh.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      gl.drawArrays(gl.TRIANGLES, first, count);
     }
   }
 

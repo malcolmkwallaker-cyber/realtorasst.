@@ -1499,7 +1499,26 @@
           boxes.push({ x,z,yaw:0,w:Math.max(.5,h*.09),d:Math.max(.5,h*.09) });
         }
       }
-      const tile = { ix,iz,boxes,mesh:this.renderer.upload(mesh) };
+      // Keep one GPU buffer per tile. Software renderers can skip whole street
+      // sections behind the camera, including their matching shadow casters.
+      const batches=[];
+      if(this.renderer.software){
+        const groups=new Map(),source=mesh.data;
+        for(let offset=0;offset<source.length;offset+=36){
+          const x=(source[offset]+source[offset+12]+source[offset+24])/3,z=(source[offset+2]+source[offset+14]+source[offset+26])/3;
+          const key=Math.floor(x/48)+','+Math.floor(z/48);let group=groups.get(key);
+          if(!group){group={triangles:[],x0:Infinity,z0:Infinity,x1:-Infinity,z1:-Infinity};groups.set(key,group);}
+          group.triangles.push(offset);
+          for(let v=offset;v<offset+36;v+=12){group.x0=Math.min(group.x0,source[v]);group.x1=Math.max(group.x1,source[v]);group.z0=Math.min(group.z0,source[v+2]);group.z1=Math.max(group.z1,source[v+2]);}
+        }
+        const sorted=new Float32Array(source.length);let cursor=0;
+        for(const group of groups.values()){
+          const first=cursor/12;for(const offset of group.triangles)for(let i=0;i<36;i++)sorted[cursor++]=source[offset+i];
+          batches.push({first,count:cursor/12-first,x:(group.x0+group.x1)/2,z:(group.z0+group.z1)/2,radius:Math.hypot(group.x1-group.x0,group.z1-group.z0)/2+1});
+        }
+        mesh.data=sorted;
+      }
+      const tile = { ix,iz,boxes,batches,mesh:this.renderer.upload(mesh) };
       this.tiles.set(id,tile);
       return tile;
     }
@@ -2222,7 +2241,10 @@
           const dz=Math.max(tile.iz*CHUNK-camera.eye[2],0,camera.eye[2]-(tile.iz+1)*CHUNK);
           if(dx*dx+dz*dz>165*165)continue;
         }
-        render.draw(tile.mesh);
+        if(tile.batches.length){
+          const limit=this.interiorAt(player.x,player.z)?75:155;
+          for(const batch of tile.batches)if(Math.hypot(batch.x-camera.eye[0],batch.z-camera.eye[2])<limit+batch.radius && visibleFrom(camera,batch.x,batch.z,batch.radius))render.draw(tile.mesh,0,0,0,0,batch.first,batch.count);
+        }else render.draw(tile.mesh);
       }
       for (const tile of backdrops) render.draw(tile.water);
       for (const lot of this.fixedMeshes) {
@@ -2535,7 +2557,9 @@
       const render = this.renderer;
       const near = (x,z,radius) => Math.hypot(x-center[0],z-center[2])<123+radius;
       for (const tile of this.tiles.values()) {
-        if (near((tile.ix+.5)*CHUNK,(tile.iz+.5)*CHUNK,CHUNK*.71)) render.draw(tile.mesh);
+        if(!near((tile.ix+.5)*CHUNK,(tile.iz+.5)*CHUNK,CHUNK*.71))continue;
+        if(tile.batches.length){for(const part of tile.batches)if(near(part.x,part.z,part.radius))render.draw(tile.mesh,0,0,0,0,part.first,part.count);}
+        else render.draw(tile.mesh);
       }
       for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(lot.interior && this.interiorAt(player.x,player.z)?.id===lot.id)render.draw(lot.interior);}
       for(const entry of this.doors)if(near(entry.site.x,entry.site.z,9))this.drawEntryDoor(entry,seconds);
