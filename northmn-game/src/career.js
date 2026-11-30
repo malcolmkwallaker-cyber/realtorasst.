@@ -1083,6 +1083,9 @@
       if(won){
         this.trust(10,'The client chose your pitch over Split Pine.');
         this.state.cash+=75;this.state.ledger.push({kind:'contest-bonus',label:'Contested showing won',amount:75,day:this.state.minute});
+      }else{
+        r.stage='lost';r.outcome='Split Pine won the client at the contested appointment.';
+        r.nextAt=this.nextWorkday+4*DAY;this.day.lost++;this.trust(-5,r.outcome);
       }
       return won;
     }
