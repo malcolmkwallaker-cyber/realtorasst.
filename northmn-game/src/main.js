@@ -289,6 +289,7 @@
       }else if(!this.warnedSaveFailure){
         this.warnedSaveFailure=true;this.ui.notice('Autosave failed. Export a backup from Career saves.');
       }
+      return data;
     }
 
     syncDoors() {

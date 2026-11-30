@@ -3399,7 +3399,7 @@
     saveSlots() {
       const g=this.game,actions=[],shots=[],lines=['Three manual slots live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       actions.push(button('Cloud saves · '+g.cloud.state,()=>this.cloudSaves()));
-      if(g.saved)actions.push(button('Export career backup',()=>{g.save();this.downloadCareer(g.saved,'North Desk - career.json');}));
+      if(g.saved || g.started)actions.push(button('Export career backup',()=>this.downloadCareer(g.save()||g.saved,'North Desk - career.json')));
       let veteran;try{veteran=JSON.parse(localStorage.getItem('north-desk-broker-backup'));}catch{}if(ND.validSave(veteran))actions.push(button('Export Broker backup',()=>this.downloadCareer(veteran,'North Desk - Broker backup.json')));
       for(let i=1;i<=3;i++) {
         const key='north-desk-slot-'+i;

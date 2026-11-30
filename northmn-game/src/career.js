@@ -409,7 +409,18 @@
       const raw=JSON.stringify(data),old=localStorage.getItem(SAVE);
       if(old===raw)return true;
       // Write the playable save first. A quota error in the history must not lose progress.
-      localStorage.setItem(SAVE,raw);
+      const removed=[];
+      for(let slot=2; ;slot--){
+        try{localStorage.setItem(SAVE,raw);break;}
+        catch(error){
+          if(error.name!=='QuotaExceededError' || slot===0){
+            for(const [key,value] of removed)localStorage.setItem(key,value);
+            return false;
+          }
+          const key=autosaveKeys[slot],value=localStorage.getItem(key);
+          if(value!==null){removed.push([key,value]);localStorage.removeItem(key);}
+        }
+      }
       if(readSnapshot(old)){
         const previous=localStorage.getItem(autosaveKeys[1]);
         try{
