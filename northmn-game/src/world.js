@@ -1898,6 +1898,7 @@
           Object.assign(actor,spot,{y:this.height(spot.x,spot.z),yaw:office.yaw+Math.PI,walking:actor.progress<1,steps:actor.progress*3});
         }
       }else this.walkInActor=null;
+      this.showDog=(file.id==='cabin' || file.marketSlot && file.id.length%4===0) && ['booked','tour','sign'].includes(stage)?{site:lot,client:file.client,calm:lot.setback>=8,treat:career.record.dogTreat}:null;
       this.appointmentSoon=Math.abs(career.state.minute-(stage==='inspection'?career.record.inspectAt:career.record.showAt))<=20;
       this.rival=null;
       if(!driving && career.record.contestedAt===career.record.showAt && Number.isFinite(career.record.contestedAt) &&
@@ -2245,6 +2246,11 @@
           if(!this.grillMesh){const m=new Mesh();for(const x of [-.21,.21])m.box(x,0,-.12,.04,.68,.04,color('#626b69'));m.round(0,.60,0,.30,.26,.20,color('#333f41'),M.paint,9);m.box(-.17,.80,-.13,.34,.04,.24,color('#a97c58'));this.grillMesh=render.upload(m);}
           render.draw(this.grillMesh,pt.x+.64,this.height(pt.x,pt.z),pt.z,event.site.yaw);
         }
+      }
+      if(this.showDog && Math.hypot(player.x-this.showDog.site.x,player.z-this.showDog.site.z)<42){
+        const dog=this.showDog,lot=dog.site,pt=toWorld(lot,-2.3+Math.sin(seconds*.6)*.28,-lot.d/2-2.9),y=this.height(pt.x,pt.z);
+        if(!this.dogMesh){const m=new Mesh(),coat=color('#946545');m.ellipsoid(0,.34,0,.17,.18,.39,coat,M.cloth,8,5);m.ellipsoid(0,.54,-.29,.16,.18,.16,coat,M.cloth,8,5);for(const x of [-.12,.12])for(const z of [-.21,.22])m.box(x-.035,.012,z,.07,.24,.09,coat);m.box(-.07,.49,-.49,.14,.08,.12,color('#483e36'));m.box(.08,.64,-.30,.06,.14,.08,coat);m.box(-.14,.64,-.30,.06,.14,.08,coat);this.dogMesh=render.upload(m);}
+        render.draw(this.dogMesh,pt.x,y+(dog.calm?.015:.04)*Math.abs(Math.sin(seconds*4)),pt.z,lot.yaw+Math.sin(seconds*.5)*.3);
       }
       const openHouse=this.rivalOpenHouse;
       if(openHouse && Math.hypot(player.x-openHouse.x,player.z-openHouse.z)<65){
