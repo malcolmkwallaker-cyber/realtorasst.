@@ -986,6 +986,7 @@
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
+      if(f.side!=='seller' && ['lead','schedule','booked','tour'].includes(r.stage))extra+='<p>Client priority · '+escape(career.clientPriority())+'</p>';
       if(['lead','schedule','booked','tour'].includes(r.stage))actions.push(button('Defect difficulty · '+(g.comfort.defects||'Standard'),()=>{
         this.dialog('Defect difficulty',['Easy identifies concern types, Standard preserves the full clue, and Hard asks you to take a closer look.'],['Easy','Standard','Hard'].map(mode=>button(mode,()=>{g.comfort.defects=mode;g.saveComfort();this.phone('deal');})));
       }));

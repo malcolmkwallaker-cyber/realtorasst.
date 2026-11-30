@@ -1102,6 +1102,13 @@
       this.addTime(7);
     }
 
+    clientPriority(file=this.file){
+      const record=this.state.files[file.id];if(record.priority)return record.priority;
+      const priorities=['Room for a garden','Short commute','Lake access','Single-level rooms','Workshop space'];
+      let hash=this.state.seed;for(const char of file.client)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+      return priorities[(hash>>>0)%priorities.length];
+    }
+
     prepareSurvey(){
       const f=this.file,old=this.state.deals[f.id];
       if(old?.survey)return;
