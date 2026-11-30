@@ -406,6 +406,9 @@
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
           for(const line of state.ledger.filter(l=>l.kind==='promotion').slice(-3).reverse())html+='<p class="day-brief"><strong>From your broker · '+escape(line.label)+'</strong><br>'+escape(line.unlock)+'</p>';
+          const week=Math.floor(career.day.index/7);
+          const weeklyClosed=state.ledger.filter(l=>l.kind==='moving-day' && Math.floor(l.day/10080)===week).length;
+          html+='<p class="day-brief"><strong>'+(career.day.index%7===0?'Monday goal':'Weekly goal')+'</strong><br>Close one deal · '+Math.min(1,weeklyClosed)+'/1 · $200. Collect in the Ledger or at day-end.</p>';
           html+='<details open><summary>Today’s three goals · '+career.goalStreak+' day streak</summary><ul>'+career.dailyGoals().map(goal=>'<li>'+escape(goal.label)+' · '+goal.count+'/'+goal.target+'</li>').join('')+'</ul></details>';
           html+=this.experienceBar();
           html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
