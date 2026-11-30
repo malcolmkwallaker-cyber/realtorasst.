@@ -376,13 +376,13 @@
   }
 
   class Career {
-    constructor(agent, saved) {
+    constructor(agent, saved, seed) {
       this.state = saved || fresh(agent);
       this.showingAlerts = [];
       this.trustUpdates = [];
       this.recentTrust = new WeakMap();
       const s = this.state;
-      if (!Number.isInteger(s.seed)) s.seed = Math.floor(Math.random()*4294967296);
+      if (!Number.isInteger(s.seed)) s.seed = seed ?? Math.floor(Math.random()*4294967296);
       if (!s.ledger.some((line)=>line.kind==='opening')) s.ledger.unshift(openingEntry());
       for (const line of s.ledger) {
         if (line.kind==='office-theft') {

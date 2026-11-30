@@ -1589,7 +1589,7 @@
       if (report.delegated) marks.push(['Showings covered by the team',report.delegated]);
       if (report.lost) marks.push(['Files closed without sale',report.lost]);
       if (report.rivals || report.showingDelays) marks.push(['Showing delays',(report.rivals||0)+(report.showingDelays||0)]);
-      const actions = [next ? button('Start next workday',() => {
+      const actions = [next && g.challengeFinished() ? button('Challenge results',()=>this.challengeResults(),true) : next ? button('Start next workday',() => {
         this.close();
         this.notice(g.career.event.title+' · '+g.career.event.detail);
       },true) : button('Back to ledger',() => this.phone('ledger'),true)];
@@ -1646,6 +1646,20 @@
       return shots.find(p=>p.id===id)||shots[0];
     }
 
+    dailyChallenge(){
+      const day=new Date().toISOString().slice(0,10);
+      this.dialog('Daily Northland challenge',[
+        day+' UTC · Everyone starts as Malcolm with the same weather and lead seed.',
+        'You have three workdays. Close as many deals as you can. Ties go to volume, then client trust. Your regular career has its own save.'
+      ],[button('Play or resume today’s challenge',()=>this.game.startChallenge(day),true),button('Back',()=>this.close())]);
+    }
+
+    challengeResults(){
+      const g=this.game,c=g.career;
+      this.dialog('Challenge results',[g.challenge.day+' UTC · '+c.totalClosed+' closings · '+money(c.state.volume)+' sold · '+c.record.trust+' client trust.'],
+        [button('Return to title',()=>g.quitToTitle(),true)]);
+    }
+
     cloudSaves(){
       const g=this.game,cloud=g.cloud,a=cloud.account;
       const actions=[];
@@ -1690,6 +1704,7 @@
 
     pause() {
       const g = this.game;
+      if(g.challenge && g.challengeFinished())return this.challengeResults();
       const actions = [
         button('Back to work',() => this.close(),true),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
@@ -1709,6 +1724,7 @@
         button('New career',() => this.newCareer()),
       ];
 
+      if(g.challenge){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
           ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Run on foot or brake in the SUV'],

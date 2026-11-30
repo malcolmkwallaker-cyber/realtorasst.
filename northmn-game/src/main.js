@@ -92,14 +92,27 @@
       byId('choose-agent').hidden = false;
       byId('choose-agent').querySelector('strong').textContent = ND.agents[this.choice].name;
       byId('title-graphics').hidden = false;
+      byId('daily-challenge').hidden = false;
       this.graphicsLabel();
     }
 
-    start(resume) {
+    startChallenge(day){
+      const key='north-desk-challenge-v1';
+      let data;
+      try{const entry=JSON.parse(localStorage.getItem(key));if(entry?.day===day && ND.validSave(entry.data))data=entry.data;}catch{}
+      this.challenge={day,key,seed:Number(day.replaceAll('-',''))};
+      this.start(!!data,data);
+      if(this.challengeFinished())this.ui.challengeResults();
+    }
+
+    challengeFinished(){return !!this.challenge && this.career.state.day.index>=3;}
+
+    start(resume,challengeSave) {
       this.world.handoff=null;
-      const saved = resume && this.saved ? this.saved : null;
-      this.setupScene(saved?.career.agent || this.choice);
-      this.career = new ND.Career(this.choice,saved?.career);
+      const saved = this.challenge ? challengeSave : (resume && this.saved ? this.saved : null);
+      const agent=this.challenge?'malcolm':this.choice;
+      this.setupScene(saved?.career.agent || agent);
+      this.career = new ND.Career(agent,saved?.career,this.challenge?.seed);
       this.started = true;
       this.sound.open();
       this.driving = false;
@@ -153,7 +166,7 @@
     quitToTitle() {
       this.save();this.ui.close(false);this.keys.clear();this.sound.quiet();
       if(document.pointerLockElement===this.canvas) document.exitPointerLock();
-      this.started=false;this.driving=false;this.tag=null;this.gps=null;
+      this.started=false;this.driving=false;this.tag=null;this.gps=null;this.challenge=null;this.saved=ND.restore();
       byId('hud').hidden=true;byId('title-screen').hidden=false;
       byId('world-pin').hidden=true;byId('visitor-tag').hidden=true;byId('visitor-caption').hidden=true;
       for(const tag of this.nameTags.values())tag.hidden=true;
@@ -210,6 +223,10 @@
         driving:this.driving,
         destination:this.gps?.id || null,
       };
+      if(this.challenge){
+        try{localStorage.setItem(this.challenge.key,JSON.stringify({day:this.challenge.day,data}));}catch{this.ui.notice('Challenge save could not be written.');}
+        return;
+      }
       if (ND.persist(data)) {
         this.saved=data;
         this.cloud.queue(data);
@@ -381,6 +398,7 @@
       byId('start-game').onclick = () => this.ui.newCareer();
       byId('resume-game').onclick = () => this.start(true);
       byId('choose-agent').onclick = () => this.ui.choose();
+      byId('daily-challenge').onclick = () => this.ui.dailyChallenge();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
       byId('wait-appointment').onclick=()=>{
