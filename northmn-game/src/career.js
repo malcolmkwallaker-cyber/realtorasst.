@@ -428,7 +428,7 @@
         const r = s.files[file.id];
         if(['offer','counter'].includes(r.stage)){
           if(!Number.isFinite(r.decisionAt))r.decisionAt=(Math.floor(s.minute/DAY)+(this.negotiationDifficulty==='Standard'?2:1))*DAY+17*60;
-          if(file.side!=='seller' && this.event.id==='bidding' && !r.competition){
+          if(file.side!=='seller' && (this.event.id==='bidding'||this.negotiationDifficulty==='Cutthroat') && !r.competition){
             r.competition={amount:Math.min(file.limit,Math.round((file.reserve+1000)/250)*250),until:s.minute+120,responded:false};
           }
           if(s.minute>r.decisionAt || (r.competition && !r.competition.responded && s.minute>r.competition.until)){
@@ -959,6 +959,7 @@
       if(!['Standard','Tough','Cutthroat'].includes(level)||this.record.round || level===this.negotiationDifficulty)return;
       if(level!=='Standard' && Number.isFinite(this.record.decisionAt))this.record.decisionAt=Math.min(this.record.decisionAt,(this.day.index+1)*DAY+17*60);
       this.state.ledger.push({kind:'difficulty',label:'Negotiation difficulty',item:level,amount:0,day:this.state.minute});
+      this.refreshDeals();
     }
 
     get sellerStyle() {

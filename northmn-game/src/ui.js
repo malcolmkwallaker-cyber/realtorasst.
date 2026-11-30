@@ -800,7 +800,7 @@
         actions.push(button('Call '+career.role(f.advisor),() => this.person(f.advisor,true,true)));
       }
       const details = [[ 'List price', money(seller?(r.ask||f.list):f.list) ],['Comparable sales',money(f.low)+'–'+money(f.high)]];
-      if(['offer','counter'].includes(r.stage) && r.competition && !r.competition.responded)details.push(['Competing offer',money(r.competition.amount)+' · '+Math.max(0,Math.ceil(r.competition.until-career.state.minute))+' game minutes to respond']);
+      if(['offer','counter'].includes(r.stage) && r.competition && !r.competition.responded)details.push([career.negotiationDifficulty==='Cutthroat'?'Split Pine competing bid':'Competing offer',money(r.competition.amount)+' · '+Math.max(0,Math.ceil(r.competition.until-career.state.minute))+' game minutes to respond']);
       if(['offer','counter'].includes(r.stage) && Number.isFinite(r.decisionAt))details.push(['Seller decision deadline',time(r.decisionAt,true)]);
       if(['offer','counter'].includes(r.stage) && !r.compReviewed){
         actions.push(button('Review a suggested comparison',()=>{
