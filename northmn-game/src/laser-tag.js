@@ -137,8 +137,10 @@
       this.updateHud();
     }
 
+    get remaining(){return Math.max(0,Math.ceil(secondsPerRound-this.elapsed));}
+
     get finished() {
-      return this.tagged === this.rivals.length || this.elapsed >= secondsPerRound;
+      return this.tagged === this.rivals.length || this.remaining===0;
     }
 
     look(dx,dy) {
@@ -195,8 +197,8 @@
     }
 
     updateHud() {
-      const remaining = String(Math.max(0,Math.ceil(secondsPerRound-this.elapsed)));
-      if (this.timer.textContent !== remaining) this.timer.textContent=remaining;
+      const remaining = String(this.remaining);
+      if (this.timer.textContent !== remaining){this.timer.textContent=remaining;this.timer.setAttribute('aria-label',remaining+' seconds remaining');}
       const score = this.tagged+' / '+this.rivals.length+' tagged';
       if(this.score.textContent!==score)this.score.textContent=score;
       const slots=document.getElementById('tag-vests'),state=this.rivals.map(r=>r.tagged?'1':'0').join('');
