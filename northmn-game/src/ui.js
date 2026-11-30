@@ -913,6 +913,11 @@
       }).join('')+'</ol>';
     }
 
+    dealStory(receipt){
+      const town=this.game.world.features[receipt.id].town;
+      return receipt.client+' closed in '+town+' at '+money(receipt.price)+'. The inspection credit was '+money(receipt.credit)+'. The office earned '+money(receipt.earned)+'.';
+    }
+
     celebrate(s) {
       const g = this.game;
       const site = g.world.features[s.id];
@@ -941,6 +946,11 @@
         if(state.ledger.some(l=>l.kind==='office-post' && l.item===photoId)){this.notice('Your SOLD photo is already posted.');return;}
         state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,followers:10,amount:0,day:state.minute});
         g.changed('Posted to the North Desk feed · +10 local followers');this.phone('inbox');
+      }));
+      const story=this.dealStory(s);
+      actions.push(button('Copy deal story',async()=>{
+        try{await navigator.clipboard.writeText(story);this.notice('Deal story copied.');}
+        catch{this.dialog('Your deal story',[story],[button('Back to work',()=>this.close())]);}
       }));
       if(s.promotions?.length)actions.push(button('Attend office promotion',()=>{
         this.close();const office=g.world.features.office,point=office.deskApproach;
