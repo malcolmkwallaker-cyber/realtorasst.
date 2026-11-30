@@ -1246,6 +1246,7 @@
       if(r.stage==='lead' && !r.placedSign)actions.push(button('Install the yard sign · earn $15',()=>{
         if(Math.hypot(g.player.x-site.x,g.player.z-site.z)>18){g.setGPS(site.id,true);return;}r.placedSign=true;g.world.freshSign={site,start:g.seconds};career.state.cash+=15;career.state.ledger.push({kind:'placed-sign',label:site.name+' yard sign',site:f.id,amount:15,day:career.state.minute});g.changed('For-sale sign installed · $15');this.close();
       }));
+      if(r.stage==='booked')extra+='<p>Showing file · Lockbox code '+String(1000+Math.abs(f.list+site.houseNumber*17)%9000)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
@@ -2206,6 +2207,7 @@
       requestAnimationFrame(tick);
     }
 
+    wrongCode(){this.notice('That code didn’t open the box.');}
     lockbox() {
       const g = this.game;
       const c = g.career;
@@ -2220,6 +2222,11 @@
         return;
       }
       g.atShowing();
+      if(c.file.marketSlot && !r.codeOpened && c.state.minute>=r.showAt){
+        const code=String(1000+Math.abs(c.file.list+site.houseNumber*17)%9000);
+        this.dialog('Enter the four-digit lockbox code',['The code is in the Deal tab under Showing file.'],[button('Check the code',()=>{const entered=this.content.querySelector('input')?.value;if(entered===code){r.codeOpened=true;g.changed('Lockbox opened');this.lockbox();}else this.wrongCode();}),button('Read client file',()=>this.phone('deal'))]);
+        const input=document.createElement('input');input.inputMode='numeric';input.maxLength=4;input.setAttribute('aria-label','Four digit lockbox code');this.content.querySelector('.dialog-copy').append(input);input.focus();return;
+      }
       if (c.state.minute<r.showAt) {
         const actions = [button('Back to work',() => this.close())];
         if (c.canWait(r.showAt)) actions.unshift(this.appointmentWait(r.showAt,() => this.lockbox()));
