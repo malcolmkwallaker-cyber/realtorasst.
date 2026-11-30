@@ -771,6 +771,10 @@
           this.state.ledger.push({kind:'tax-payment',label:'Quarterly taxes paid from reserve · '+money(paid),reserved:paid,amount:0,day:this.day.index*DAY});
           this.trustUpdates.push('Quarterly taxes paid from your reserve: '+money(paid)+'.');
         }
+        if(this.day.index%30===0 && this.state.ledger.some(l=>l.kind==='gala-gift' && l.month===Math.floor(this.day.index/30)-1)){
+          this.state.ledger.push({kind:'client-referral',label:'Community gala referral',from:'Northland community volunteers',source:'gala',amount:0,day:this.day.index*DAY+480});
+          this.trustUpdates.push('A gala volunteer sent you a referral for the new month.');
+        }
         if(this.day.index%30===27)this.trustUpdates.push('Office reminder · $500 rent is due in three days.');
         if(this.day.index%7===0){
           for(const [id,name,salary] of [['assistant','Transaction coordinator',110],['showing-assistant','Showing assistant',85]]){

@@ -426,7 +426,7 @@
           if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
-          if(career.day.index%30===5)actions.push(button('Community gala',()=>this.dialog('Northland community gala',['Local volunteers are gathering at the office. A $500 contribution earns three reputation points, up to twelve total.'],[button('Donate $500',()=>{const paid=career.donateAtGala();g.changed(paid?'The volunteers thank you for supporting the community.':'Each monthly gala accepts one donation of $500.');this.phone('ledger');}),button('Return to Ledger',()=>this.phone('ledger'))])));
+          if(career.day.index%30===5)actions.push(button('Community gala',()=>this.dialog('Northland community gala',['Local volunteers are gathering at the office. A $500 contribution earns three reputation points, up to twelve total. The volunteers also send a referral next month.'],[button('Donate $500',()=>{const paid=career.donateAtGala();g.changed(paid?'The volunteers thank you for supporting the community.':'Each monthly gala accepts one donation of $500.');this.phone('ledger');}),button('Return to Ledger',()=>this.phone('ledger'))])));
           const opening = state.ledger.find((line)=>line.kind==='opening');
           const record = state.ledger.filter(line=>!['visited-floor','travel-time'].includes(line.kind)).reverse().map((line) => '<div class="row"><span class="row-text"><strong>'+
             escape(line.label)+'</strong><small>'+time(line.day,true)+'</small></span><span>'+
