@@ -2764,6 +2764,7 @@
       const g=this.game,names=['North Desk','Ore Dock','North Shore'],limit=Math.min(2,g.career.rankIndex);
       if((g.arenaIndex||0)>limit)g.arenaIndex=0;
       const actions = [
+        ...(g.career.day.index%7===4 && !g.career.state.ledger.some(l=>l.kind==='tag-tournament' && l.date===g.career.day.index && l.result)?[button('Enter Friday tournament · eight players, $100 prize',()=>{let round=g.career.state.ledger.findLast(l=>l.kind==='tag-tournament' && l.date===g.career.day.index);if(!round){round={kind:'tag-tournament',date:g.career.day.index,round:0,label:'Friday arena championship',amount:0,day:g.career.state.minute};g.career.state.ledger.push(round);}g.tagTournament=true;g.save();g.startTag();})]:[]),
         ...names.slice(0,limit+1).map((name,i)=>button((i===(g.arenaIndex||0)?'✓ ':'')+'Arena · '+name,()=>{g.arenaIndex=i;this.tagInvite();})),
         button('Start match',() => this.game.startTag(),true),
         button('Back to work',() => this.close()),
@@ -2780,6 +2781,10 @@
 
     tagResult(count,total) {
       const c=this.game.career;
+      if(this.game.tagTournament){
+        this.game.tagTournament=false;const entry=c.state.ledger.findLast(l=>l.kind==='tag-tournament' && !l.result);
+        if(entry){if(count>=entry.round+2){entry.round++;if(entry.round===3){entry.result='Champion';entry.amount=100;c.state.cash+=100;}else this.notice('Tournament round won. Return to the bracket for the next match.');}else entry.result='Eliminated';this.game.save();}
+      }
       const officeBest=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-round').map(l=>l.score));
       if(count>officeBest)c.state.ledger.push({kind:'tag-trophy',label:'Arena office record · '+count,agent:c.state.agent,score:count,amount:0,day:c.state.minute});
       c.state.ledger.push({kind:'tag-round',agent:c.state.agent,score:count,label:'Laser tag result',amount:0,day:c.state.minute});
