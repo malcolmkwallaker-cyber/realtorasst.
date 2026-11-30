@@ -1088,7 +1088,10 @@
       return true;
     }
 
-    get rivalWeakness(){return {key:'timing',label:'Slow appointment paperwork'};}
+    get rivalWeakness(){
+      const options=[{key:'timing',label:'Slow appointment paperwork'},{key:'condition',label:'Rushed first-time buyer explanations'},{key:'price',label:'Thin local comparable-sale research'}];
+      return options[Math.floor(this.day.index/7)%options.length];
+    }
 
     rivalListing(id){
       const ids=['cabin','range','hoyt','duluth','ramble'],week=Math.floor(this.day.index/7);
