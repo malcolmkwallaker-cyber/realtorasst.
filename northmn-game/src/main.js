@@ -518,7 +518,7 @@
             break;
           }
           case 'KeyL': if (this.driving) {this.manualLights=!this.manualLights;this.ui.notice(this.manualLights?'Headlights on':'Automatic headlights');} break;
-          case 'KeyR': this.toggleCruise(); break;
+          case 'KeyR': if(this.driving)this.toggleCruise();else{this.cameraY=null;this.chaseEye=null;this.chaseReach=null;this.player.pitch=0;this.walkCamera=1;this.frameDirty=true;}break;
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM':
