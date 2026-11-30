@@ -151,6 +151,10 @@
       this.obstacles = new Grid(CHUNK);
       this.paving = new Grid(CHUNK);
       this.features = Object.fromEntries(sites.map((site) => [site.id, this.makeSite(site)]));
+      this.propertyIndex=new Grid(CHUNK);
+      for(const lot of Object.values(this.features)){
+        const reach=Math.hypot(lot.w,lot.d)/2+4;this.propertyIndex.add(lot,lot.x-reach,lot.z-reach,lot.x+reach,lot.z+reach);
+      }
       this.unlocked = new Set();
       this.doors = Object.values(this.features).filter((site) => site.type !== 'office').map((site) => ({
         site, pivot:toWorld(site,1.06,-site.d/2+.035), openSince:null, mesh:renderer.upload(Models.lockedDoor(site)),
@@ -866,7 +870,7 @@
     }
 
     interiorAt(x,z) {
-      return Object.values(this.features).find((lot) => contains(lot,x,z,-.06));
+      return this.propertyIndex.at(x,z).find((lot) => contains(lot,x,z,-.06));
     }
 
     inside(x,z) {
@@ -939,7 +943,7 @@
       if(this.hasReferralBoard && this.partnerDesk && contains(this.partnerDesk,x,z,0))return this.partnerDesk.y+.04;
       const deck = this.officeDeck(x,z);
       if (deck!==null) return deck;
-      for (const lot of Object.values(this.features)) {
+      for (const lot of this.propertyIndex.at(x,z)) {
         if (contains(lot, x, z, .5)){
           const [lx,lz]=local(lot,x,z),step=Math.floor((lz-lot.d/2+3.1)/.27);
           if(lot.id!=='office' && Math.abs(lx-lot.hallX+.35)<.50 && step>=0 && step<5)return lot.y+(1+step)*.145;
@@ -965,7 +969,7 @@
       if (this.collides(x,z,radius)) return false;
       if (driving) {
         if (this.officeDeck(x,z)!==null) return false;
-        if (Object.values(this.features).some((lot) => contains(lot,x,z,.5))) return false;
+        if (this.propertyIndex.at(x,z).some((lot) => contains(lot,x,z,.5))) return false;
         if (this.roadBlocker(x,z)) return false;
       }
       return true;
