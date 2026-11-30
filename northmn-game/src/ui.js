@@ -471,6 +471,7 @@
             career.day.morningPrep=true;career.addTime(15);g.changed();
             this.dialog('Morning briefing',[career.file.intake,career.file.guidance],[button('Open client file',()=>this.phone('deal'),true)]);
           }));
+          if(career.owns('starter-home'))actions.push(button('Visit your starter home',()=>this.homeVisit()));
           const outfits=['style-suit','style-blazer','style-jacket'].filter(id=>career.owns(id));
           if(outfits.length)actions.push(button('Wardrobe',()=>this.dialog('Wear to the next showing',['Select a purchased outfit or return to your original clothes.'],[...outfits,'original'].map(id=>button(id.replace('style-',''),()=>{career.equipStyle(id);g.changed('Outfit selected');this.phone('ledger');})))));
           if(career.owns('sedan'))actions.push(button('Select '+(career.activeVehicle==='suv'?'touring sedan':'SUV'),()=>{
@@ -1853,6 +1854,11 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    homeVisit(){
+      const c=this.game.career,decor=c.owns('home-furniture'),actions=[button('Back to Ledger',()=>this.phone('ledger'))];
+      this.show('Your Grand Rapids home','dialog','<figure class="listing-cover"><img src="'+ND.listingPhotos.ramble[0].src+'" alt="Grand Rapids starter home"><figcaption>'+ (decor?'Your new rug, reading table and sofa are set up.':'You have the keys. There is room for a sofa and a table.')+'</figcaption></figure>'+this.actions(actions));this.listen(actions);
     }
 
     soldWall(){

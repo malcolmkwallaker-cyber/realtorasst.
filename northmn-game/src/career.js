@@ -589,8 +589,9 @@
 
     get shop() {
       const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
+      const home=[{id:'starter-home',name:'Starter home down payment',price:4500,detail:'Own and visit a small Grand Rapids home.'},...(this.owns('starter-home')?[{id:'home-furniture',name:'Starter home furnishings',price:800,detail:'Add a sofa, a rug and a reading table at home.'}]:[])];
       const clothing=[{id:'style-suit',name:'Sharp suit',price:240,detail:'A tailored charcoal suit. Wear it to your next showing for +1 trust.'},{id:'style-blazer',name:'Lake blazer',price:165,detail:'A navy blazer with bright lapels.'},{id:'style-jacket',name:'Branded jacket',price:115,detail:'North Desk green work jacket.'}];
-      return [...this.officeShop,...gallery,...clothing,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+      return [...this.officeShop,...gallery,...clothing,...home,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...this.fleet.filter(v=>v.price && (v.id!=='sedan' || this.totalClosed>=10)).map(v=>({...v,detail:'Base fuel cost $'+(.36*.48*v.rate).toFixed(2)+' per mile.'})),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
