@@ -955,8 +955,8 @@
       const ink = canvas.getContext('2d');
       const colors = ['#f1ca88','#b3cdc0','#e3725f','#f4f0e4','#8fb3d9'];
       const bits = Array.from({length:110},(_,i) => ({
-        x:canvas.width*(i%2?.90:.10), y:canvas.height*.27,
-        vx:(i%2?1:-1)*(Math.random()-.30)*canvas.width*.19, vy:-(.35+Math.random()*.75)*canvas.height*1.4,
+        x:canvas.width*Math.random(), y:-Math.random()*canvas.height*1.55,
+        vx:(Math.random()-.5)*canvas.width*.10,vy:canvas.height*(.16+Math.random()*.11),
         spin:Math.random()*6, size:(4+Math.random()*5)*ratio, color:colors[i%colors.length],
       }));
       let previous = performance.now();
@@ -967,9 +967,9 @@
         const age = (now-begin)/1000;
         ink.clearRect(0,0,canvas.width,canvas.height);
         if(age<.45){requestAnimationFrame(fall);return;}
-        ink.globalAlpha = Math.max(0,Math.min(1,(3.4-age)/.8));
+        ink.globalAlpha = Math.max(0,Math.min(1,(5-age)/.8));
         for (const bit of bits) {
-          bit.vy += canvas.height*2.2*dt;
+          bit.vy += canvas.height*.062*dt;
           bit.vx *= 1-.9*dt;
           bit.x += bit.vx*dt;
           bit.y += bit.vy*dt;
@@ -982,7 +982,7 @@
           ink.fillRect(-bit.size/2,-bit.size/4,bit.size,bit.size/2);
           ink.restore();
         }
-        if (age<3.4) requestAnimationFrame(fall);
+        if (age<5) requestAnimationFrame(fall);
         else ink.clearRect(0,0,canvas.width,canvas.height);
       };
       requestAnimationFrame(fall);
