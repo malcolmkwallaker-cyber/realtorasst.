@@ -1564,7 +1564,7 @@
         caption.textContent='Northland tour complete · Grand Rapids to Duluth';postcard.append(image,caption);page.after(postcard);
       }
       this.listen(actions);
-      g.sound.celebrate?.();
+      g.sound.celebrate?.();if(g.sound.enabled && g.sound.volume>0 && globalThis.speechSynthesis && typeof SpeechSynthesisUtterance!=='undefined'){const paid=new SpeechSynthesisUtterance('Payout '+money(s.net??s.payout??(s.commission+s.bonus)));paid.volume=g.sound.volume;speechSynthesis.speak(paid);}
       if (reduce) return;
       const begin = performance.now();
       const canvas = this.content.querySelector('.confetti');
