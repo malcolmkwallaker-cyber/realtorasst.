@@ -157,6 +157,12 @@
         ctx.strokeStyle=[palette.highway,palette.secondary,palette.local,palette.local][type];
         ctx.stroke();
       }
+      if(!mini && view.coinRoutes)for(const route of view.coinRoutes){
+        const points=route.coins;if(!points.length || !points.some(p=>onScreen(p,30)))continue;
+        ctx.save();ctx.strokeStyle='#ffcf74';ctx.lineWidth=3;ctx.setLineDash([2,4]);ctx.beginPath();
+        for(const [i,p] of points.entries())i?ctx.lineTo(x(p.x),z(p.z)):ctx.moveTo(x(p.x),z(p.z));
+        ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff2cb';ctx.font='bold 11px system-ui';ctx.fillText(route.remaining+' coins',x(points[0].x)+5,z(points[0].z)-7);ctx.restore();
+      }
       if(!mini && view.traffic){
         ctx.save();ctx.lineWidth=4;ctx.lineCap='round';
         for(const vehicle of view.traffic){
