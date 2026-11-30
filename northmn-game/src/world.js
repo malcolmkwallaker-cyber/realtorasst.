@@ -2399,6 +2399,10 @@
         people.push(this.visitor);
         if(this.visitor.seated && visible(this.visitor.x,this.visitor.z,1.5))render.draw(chair.mesh,this.visitor.x,this.visitor.y,this.visitor.z,this.visitor.yaw);
       }
+      if(this.settlementScene && seconds<this.settlementScene.until){
+        people.push(this.settlementScene.from);
+        if(!this.visitor || this.visitor.id!==this.settlementScene.buyer.id)people.push(this.settlementScene.buyer);
+      }else this.settlementScene=null;
       if(this.rival)people.push(this.rival);
       for (const person of people) {
         if(this.fewPeople && person!==this.visitor && person!==this.rival && Math.hypot(person.x-player.x,person.z-player.z)>18)continue;

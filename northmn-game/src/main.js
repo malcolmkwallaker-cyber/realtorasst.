@@ -1336,7 +1336,10 @@
       if(!handoff || handoff.site!==c.file.id || distance(this.player,handoff.client)>3.5)return;
       const receipt=c.close();
       if(!receipt)return;
-      this.world.fileMotion={start:this.seconds,from:{...this.player},to:{...handoff.client},keys:true};
+      const representative={...ND.visitors.inspector,...ND.toWorld(handoff.client,0,-1.4),id:'closing-representative',name:'Seller’s representative',title:'Closing',seated:false,steps:0};
+      representative.y=this.world.height(representative.x,representative.z);representative.yaw=direction(representative,handoff.client);
+      this.world.settlementScene={from:representative,buyer:{...handoff.client,signing:false},until:this.seconds+5};
+      this.world.fileMotion={start:this.seconds,from:representative,to:{...handoff.client},keys:true};
       this.soldPhotoView={client:{...handoff.client},start:this.seconds};this.frameDirty=true;
       this.world.handoff=null;this.clearRoute();this.changed();
       this.ui.celebrate(receipt);
