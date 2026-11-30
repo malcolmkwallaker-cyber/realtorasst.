@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const titles={ring:'Ring toss',claw:'Claw machine',race:'Cabinet racing',trivia:'Real estate trivia'};
-  const questionBank=[['What does MLS mean?','Multiple Listing Service','Mortgage Lending Standard','Monthly Listing Sheet']];
+  const questionBank=[['What does MLS mean?','Multiple Listing Service','Mortgage Lending Standard','Monthly Listing Sheet'],['What does an inspection contingency give a buyer?','Time to investigate condition','A guaranteed appraisal','The seller’s commission'],['What reduces the buyer’s cash due at settlement?','An agreed seller credit','A higher asking price','Changing the listing photo']];
   function start(ui,kind){
     const g=ui.game,c=g.career;
     if(!c.state.ledger.some(l=>l.kind==='arcade-pass' && l.item===c.day.index)){ui.arcadeLobby();return;}
