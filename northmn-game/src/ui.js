@@ -390,7 +390,10 @@
           for(const move of state.ledger.filter(l=>l.kind==='moving-day' && !l.visited && l.at<=state.minute)){
             html+='<div class="day-brief"><strong>Moving day · '+escape(move.client)+'</strong><button type="button" data-dialog="'+actions.length+'">Check in after the move</button></div>';
             actions.push(button('Check in after the move',()=>{
-              if(move.visited)return;move.visited=true;career.addTime(10);
+              if(move.visited)return;
+              const lot=g.world.features[move.site];if(Math.hypot(g.player.x-lot.threshold.x,g.player.z-lot.threshold.z)>18){g.setGPS(move.site,true);this.notice('Meet the moving van at the property and open the moving-day message.');return;}
+              move.visited=true;career.addTime(10);
+              const place=ND.toWorld(lot,2,-lot.d/2-2);g.world.movingScene={...place,site:lot,id:move.site,name:move.client,until:g.seconds+15};
               if(move.trust>=85)state.ledger.push({kind:'client-referral',label:'Moving day referral',from:move.client,source:move.site,day:state.minute,amount:0});
               g.changed(move.trust>=85?'Moving-day check-in earned a referral.':'Your client appreciated the check-in.');this.phone('inbox');
             }));

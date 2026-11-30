@@ -2395,6 +2395,18 @@
       const render = this.renderer;
       const chair=this.deskChair;if(visible(chair.x,chair.z,1.5))render.draw(chair.mesh,chair.x,chair.y,chair.z,chair.yaw);
       const people=[...this.people];
+      if(this.movingScene && seconds<this.movingScene.until){
+        const scene=this.movingScene,site=scene.site;
+        if(!this.movingBoxes){
+          const boxes=new Mesh();for(const [x,y,z] of [[-.4,0,0],[.3,0,.1],[-.35,.45,0]]){
+            boxes.box(x,y,z,.55,.44,.45,color('#ad8352'));boxes.box(x+.22,y+.44,z,.09,.008,.45,color('#dfc79b'));
+          }
+          this.movingBoxes=render.upload(boxes);
+        }
+        render.draw(this.movingBoxes,scene.x,site.y,scene.z,site.yaw);
+        const at=toWorld(site,3.2,-site.d/2-2.5);
+        people.push({...ND.visitors[scene.id],...at,id:'moving-'+scene.id,name:scene.name,y:site.y,steps:0,yaw:site.yaw,waveUntil:scene.until});
+      }
       if(this.meetingUntil>seconds){
         const office=this.features.office;
         for(const [i,id] of ['liz','scotty','joel'].entries()){
