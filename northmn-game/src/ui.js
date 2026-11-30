@@ -1575,8 +1575,10 @@
     recruitRival(applicant){
       const g=this.game,c=g.career,p=ND.splitPine.find(a=>a.id===applicant.agent);
       if(!p || applicant.decided)return;
-      this.dialog('Meet '+p.name,[p.line,'“I’d like to bring my clients to North Desk. Do you have room on the team?”'],[button('Offer a place',()=>{
-        if(applicant.decided)return;applicant.decided=true;applicant.signed=true;applicant.joinAt=c.nextWorkday;
+      this.dialog('Meet '+p.name,[p.line,'“I’d like to bring my clients to North Desk. Do you have room on the team?”'],[button('Offer a place · $1,000 signing bonus',()=>{
+        if(applicant.decided)return;if(c.state.cash<1000){this.notice('The signing bonus requires $1,000.');return;}
+        c.state.cash-=1000;c.state.ledger.push({kind:'signing-bonus',label:'Signing bonus · '+p.name,amount:-1000,day:c.state.minute});
+        applicant.decided=true;applicant.signed=true;applicant.joinAt=c.nextWorkday;
         for(const amount of [185000,290000])c.state.ledger.push({kind:'client-referral',label:'Recruited client · '+p.name,source:'recruit',from:p.name,pipeline:amount,amount:0,day:c.state.minute});
         g.changed(p.name+' accepted and brought two referrals worth $475,000 in potential volume.');this.phone('ledger');
       }),button('Decline',()=>{applicant.decided=true;g.changed('The agent is staying at Split Pine.');this.phone('ledger');})]);
