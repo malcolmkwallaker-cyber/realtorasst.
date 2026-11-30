@@ -521,6 +521,7 @@
             g.world.meetingUntil=g.seconds+8;g.sound.applause();g.changed();
             this.dialog('Monthly office trophy',['The broker gathers the team at the table to present the Month '+(award.month+1)+' trophy.','North Desk closed '+award.board.office.closings+' files. Your $500 prize is already in the Ledger.'],[button('Back to work',()=>this.close())],'liz');
           }));
+          actions.push(button('Split Pine intel · '+(state.ledger.some(l=>l.kind==='intel' && l.week===Math.floor(career.day.index/7))?'Read report':'$50'),()=>this.rivalIntel()));
           actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const rivals=state.rivalScores||{office:0,pines:0};
           html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
@@ -1543,6 +1544,17 @@
           error.hidden = false;
         }
       };
+    }
+
+    rivalIntel(){
+      const g=this.game,c=g.career,week=Math.floor(c.day.index/7);
+      let report=c.state.ledger.find(l=>l.kind==='intel' && l.week===week);
+      if(!report){
+        if(c.state.cash<50){this.notice('The weekly report costs $50.');return;}
+        c.state.cash-=50;report={kind:'intel',label:'Split Pine weekly intel',week,amount:-50,day:c.state.minute};c.state.ledger.push(report);g.changed();
+      }
+      const listing=ND.files.find(f=>c.rivalListing(f.id)),rival=c.rivalListing(listing.id);
+      this.dialog('Split Pine intel · Week '+(week+1),[rival.name+' is covering '+g.world.features[listing.id].town+'.'],[button('Route to open house',()=>g.setGPS('split-open-house',true)),button('Back to Ledger',()=>this.phone('ledger'))]);
     }
 
     rivalBoard(){
