@@ -2438,7 +2438,7 @@
         const pose=person.turning?.25:person.walking && person.indoor?Math.round(fullStride*3)/4:fullStride;
         const front=person.site && this.features[person.site],sill=front && Math.abs(local(front,person.x,person.z)[1]+front.d/2)<1.2;
         const lift=person.walking ? (sill?.044:.024)*Math.abs(Math.sin(person.steps*Math.PI/2)) : Math.sin(seconds*1.9+person.x)*.007;
-        render.draw(this.actor(person.id,pose,person,person.seated?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
+        render.draw(this.actor(person.id,pose,person,person.signing?(['seated-sign-a','seated-sign-b'][Math.floor(seconds*3)%2]):person.seated?'seated':d>42?'distance':gesture,seconds),person.x,person.y+(person.seated?0:lift),person.z,person.seated?person.yaw:facing);
       }
       this.partnerActor=null;
       if(this.visitor?.site==='cabin' || (this.visitor && this.visitor.id===ND.visitors.cabin.id)){

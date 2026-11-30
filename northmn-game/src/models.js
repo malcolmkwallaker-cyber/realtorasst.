@@ -1220,7 +1220,8 @@
     const heavy = agent.style === 'heavy';
     const usesPhone=agent.id==='malcolm';
     const nod=!usesPhone && gesture==='nod';if(nod)gesture='';
-    const seated=gesture==='seated';if(seated)gesture='file';
+    const signing=gesture.startsWith('seated-sign'),stroke=gesture==='seated-sign-b'?.045:0;
+    const seated=gesture==='seated'||signing;if(seated)gesture=signing?'sign':'file';
     const carryingTV = agent.id === 'brother-malcolm';
     mesh.ellipsoid(0,.014,0,.144,.006,.125,c('#655f54'),M.shade,8,3);
     const h = short ? .78 : heavy ? 1.065 : agent.id === 'gaige' ? 1.045 : agent.id==='parker'?1.08:agent.id==='inspector'?.95:1;
@@ -1268,7 +1269,7 @@
       } else if(gesture && (side===1 || gesture==='cold' || gesture==='file')){
         const shoulder=[side*torso,1.25*h,-.012];
         const poses={
-          sign:[[torso+.07,.992,-.079],[.091,.827,-.239]],
+          sign:[[torso+.07,.992,-.079],[.091+stroke,.827,-.239]],
           sketch:[[torso+.03,1.095,-.16],[-.055,1.116,-.27]],
           phone:[[torso+.046,1.015,-.058],[.16,1.19,-.22]],
           call:[[torso+.105,1.204,-.042],[.133,1.527,-.037]],
@@ -1291,7 +1292,7 @@
         if(side===1 && gesture==='file'){mesh.box(-.125,1.03*h,-.242,.26,.19,.026,c('#b69668'),M.paint);
           mesh.box(-.126,1.04*h,-.247,.244,.159,.006,c('#e0dac6'),M.paper);
           mesh.ellipsoid(.122,1.118*h,-.249,.024,.045,.018,skin,M.skin,6,4);mesh.box(.039,1.214*h,-.244,.079,.035,.024,c('#c5a579'));}
-        if(side===1 && gesture==='sign')mesh.box(.085,.805*h,-.27,.014,.087,.016,steel);
+        if(side===1 && gesture==='sign')mesh.box(.085+stroke,.805*h,-.27,.014,.087,.016,steel);
         if(side===1 && gesture==='sketch'){mesh.box(-.13,1.075*h,-.297,.244,.013,.169,c('#e5dec8'),M.paper);mesh.box(-.061,1.090*h,-.28,.103,.003,.011,c('#846e51'));}
         if(side===1 && gesture==='watch')mesh.box(p[0]+.022,p[1]*h+.026,p[2]+.008,.043,.014,.05,steel);
       } else {
@@ -1300,6 +1301,10 @@
         mesh.round(side*(torso+.034),.831*h,-.024-stride*.59,.055,.061,.035*h,sleeve.map(v=>v*.74),M.garment,8);
         mesh.ellipsoid(side*(torso+.038),.795*h,-.026-stride*.67,heavy?.060:.048,.078*h,.041,skin,-1,8,5);
       }
+    }
+    if(signing){
+      beam(mesh,[-.028,1.491*h,-.109],[0,1.482*h,-.118],.008,c('#764d42'));
+      beam(mesh,[0,1.482*h,-.118],[.028,1.491*h,-.109],.008,c('#764d42'));
     }
     if (agent.id==='mara') {
       mesh.ellipsoid(0,1.294*h,-.043,.092,.063,.089,c('#c98654'),M.garment,10,5);
