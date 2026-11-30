@@ -770,6 +770,7 @@
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
       if(!seller && ['offer','counter'].includes(r.stage) && !r.coffeeMeeting)actions.push(button('Bring coffee · $5 · +6 seller mood',()=>{
+        if(r.coffeeMeeting || !['offer','counter'].includes(r.stage))return;
         if(career.state.cash<5){this.notice('Coffee costs $5.');return;}
         career.state.cash-=5;r.coffeeMeeting=true;r.moodBonus=(r.moodBonus||0)+6;
         career.state.ledger.push({kind:'seller-coffee',label:'Offer meeting coffee',amount:-5,day:career.state.minute});
@@ -827,6 +828,7 @@
       }
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
+      if(r.coffeeMeeting)details.push(['Meeting coffee','Delivered · once per file']);
       if(!seller && ['offer','counter'].includes(r.stage))details.push(['Seller mood',career.sellerMood+'/100 · '+(career.sellerMood<40?'Guarded':career.sellerMood>65?'Receptive':'Listening')]);
       let compChart='';
       if(['offer','counter'].includes(r.stage)){
