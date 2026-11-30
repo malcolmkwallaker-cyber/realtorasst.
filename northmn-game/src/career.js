@@ -1350,7 +1350,7 @@
       return [...days.values()].sort((a,b)=>b.day-a.day);
     }
 
-    tripFuel(miles) { return Math.max(0,miles)*.36*(this.activeVehicle==='sedan'?.5:1)*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
+    tripFuel(miles) { return Math.max(0,miles)*.36*({sedan:.5,'new-suv':.80,truck:1.18}[this.activeVehicle]||1)*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
     travelFee(miles){const fare=miles<10?6:miles<=30?10:15;return this.activeVehicle==='sedan'?Math.ceil(fare/2):fare;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
