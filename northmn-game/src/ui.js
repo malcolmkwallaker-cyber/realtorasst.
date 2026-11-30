@@ -585,6 +585,7 @@
           html+='<details><summary>Past clients · '+career.sphere.length+'</summary>'+career.sphere.map(l=>'<p>'+escape(l.client)+' · '+l.trust+'/100 closing trust</p>').join('')+'</details>';
           break;
         case 'ledger': {
+          actions.push(button('Today’s recap',()=>{const net=state.ledger.filter(l=>!['opening','travel-time'].includes(l.kind) && Math.floor(l.day/1440)===career.day.index).reduce((n,l)=>n+(l.amount||0),0);this.dailyReport({...career.day,worked:true,net},false);}));
           actions.push(button('Search past transactions',()=>this.searchLedger()));
           if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
           const state = career.state;
