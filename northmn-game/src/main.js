@@ -667,6 +667,7 @@
     }
 
     captureLook() {
+      if(this.comfort.turnInput==='keys' && !this.tag)return;
       if (!this.canLook() || document.pointerLockElement===this.canvas) return;
       this.canvas.focus({preventScroll:true});
       if (!this.canvas.requestPointerLock) { this.mouseLockFallback(); return; }
@@ -703,6 +704,7 @@
     }
 
     look(dx,dy,yawPerPixel=.0028) {
+      if(this.comfort.turnInput==='keys' && !this.tag)return;
       this.lastActivity=this.seconds;
       const gain=Math.pow(1.28,(this.comfort.sensitivity||5)-5);
       dx*=gain;dy*=gain*(this.comfort.invertY?-1:1);
@@ -754,9 +756,9 @@
       const p = this.player;
       const key = (code) => Number(this.keys.has(code));
       const sideways=key('ArrowRight')-key('ArrowLeft');
-      const turn = this.comfort.matchedKeys || this.comfort.turnInput==='mouse'?0:sideways;
+      const turn = this.comfort.turnInput==='keys'?sideways:this.comfort.matchedKeys || this.comfort.turnInput==='mouse'?0:sideways;
       const forward = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.forward||0),-1,1);
-      const right = clamp(key('KeyD')-key('KeyA')+(this.comfort.matchedKeys?sideways:0)+(this.padAxes?.right||0),-1,1);
+      const right = clamp(key('KeyD')-key('KeyA')+(this.comfort.matchedKeys && this.comfort.turnInput!=='keys'?sideways:0)+(this.padAxes?.right||0),-1,1);
       this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
