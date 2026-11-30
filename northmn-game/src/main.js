@@ -504,6 +504,9 @@
       window.addEventListener('pointerdown',event=>{this.lastActivity=this.seconds;if(!event.target.closest?.('#walk-marker'))this.autoTour=null;},true);
       window.addEventListener('keydown',(event) => {
         const code=this.actionFor(event.code);
+        if(event.code==='F12' && this.started && !event.ctrlKey && !event.metaKey && !event.altKey){
+          event.preventDefault();this.pendingPhoto=true;this.frameDirty=true;return;
+        }
         if(this.photo){
           if(code==='Escape'){event.preventDefault();this.closePhoto();return;}
           if(tagMovement.has(code) || ['Space','ShiftLeft','ShiftRight'].includes(code)){event.preventDefault();this.keys.add(code);}return;
@@ -671,6 +674,15 @@
       document.addEventListener('mousemove',(event) => {
         if (document.pointerLockElement === canvas && this.canLook()) this.look(event.movementX,event.movementY);
       });
+    }
+
+    savePhoto(){
+      this.pendingPhoto=false;
+      this.canvas.toBlob(blob=>{
+        if(!blob){this.ui.notice('The browser could not capture this frame.');return;}
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='North Desk - '+new Date().toISOString().replace(/[:.]/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      },'image/png');
     }
 
     openPhoto(){
@@ -2275,6 +2287,7 @@
         if (this.started && !this.ui.panel) this.updateHUD();
         this.pin(camera);
         this.visitorTag(camera);
+        if(this.pendingPhoto)this.savePhoto();
       }
       requestAnimationFrame((t) => this.loop(t));
     }
