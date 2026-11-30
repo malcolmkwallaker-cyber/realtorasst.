@@ -479,6 +479,15 @@
       return careerRanks.findLastIndex(rank=>this.totalClosed>=rank.closings && (this.state.volume||0)>=rank.volume);
     }
 
+    pendingPayouts(){
+      return files.flatMap(file=>{
+        const r=this.state.files[file.id];
+        if(!Number.isFinite(r.price)||!['inspection','title','sign'].includes(r.stage))return [];
+        const p=this.payout(r.price,r.trust,file,r);
+        return [{client:file.client,amount:p.commission+p.bonus,date:r.closeAt}];
+      });
+    }
+
     get reputation(){
       const deals=this.state.ledger.filter(l=>l.kind==='moving-day');
       const average=deals.length?deals.reduce((n,l)=>n+l.trust,0)/deals.length:50;
