@@ -703,8 +703,7 @@
           if (rivals.pines>0) actions.push(button('Recover a rival appointment · 15 min',()=>{
             if(!rivals.pines)return;rivals.pines--;rivals.office++;career.addTime(15);g.changed('You confirmed the client and recovered an appointment.');this.phone('ledger');
           }));
-          const trustLog=[...state.recaps,state.day].flatMap(day=>day.trustLog||[]).reverse();
-          if (trustLog.length) html+='<details><summary>Client trust history</summary>'+trustLog.map(item=>'<p>'+escape((/^[−-]/.test(item.line)?'▼ ':'')+time(item.minute,true)+' · '+item.client+' · '+item.line)+'</p>').join('')+'</details>';
+          html+=this.trustHistory();
           const collected=career.state.arcade.collected||[];
           const groups=new Map();for(const prize of g.arcade.items){
             if(!prize.id || !ND.pickupArt[prize.kind])continue;
