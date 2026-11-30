@@ -115,7 +115,7 @@
         ...rival,slot,tagged:false,mesh:renderer.upload(rivalMesh({...rival,slot})),dim:renderer.upload(rivalMesh({...rival,slot},true)),
       }));
       const spots=[[-2.1,3.2],[4,4.1],[-6.6,-1.3],[1.1,-12.1]],spot=spots[Math.floor(Math.random()*spots.length)];
-      this.pickups=[{kind:'Shield',x:spot[0],z:spot[1]}];
+      this.pickups=[{kind:'Shield',x:spot[0],z:spot[1]},{kind:'Rapid fire',x:6.1,z:-3.5}];
       this.rings=[];
       for(let stage=0;stage<5;stage++){
         const ring=new Mesh(),radius=.20+stage*.062;
@@ -186,7 +186,7 @@
           if(Math.abs(rival.x-cx)>1.08)rival.z=z;
         }
       }
-      for(const pickup of this.pickups)if(!pickup.used && Math.hypot(view.x-pickup.x,view.z-pickup.z)<1.05){pickup.used=true;if(pickup.kind==='Shield')this.shield=true;this.feedback.textContent=pickup.kind+' collected';this.sound.progress('reach');}
+      for(const pickup of this.pickups)if(!pickup.used && Math.hypot(view.x-pickup.x,view.z-pickup.z)<1.05){pickup.used=true;if(pickup.kind==='Shield')this.shield=true;else this.rapidUntil=this.elapsed+10;this.feedback.textContent=pickup.kind+' collected';this.sound.progress('reach');}
       if(!this.incoming && this.elapsed>(this.nextReturn||4)){
         const shooter=this.rivals.find(r=>!r.tagged && this.visibleRival(r));
         if(shooter){this.incoming={x:view.x,z:view.z,due:this.elapsed+1.0,name:shooter.name};this.feedback.textContent=shooter.name+' lights up your vest · move to dodge.';}
@@ -244,7 +244,7 @@
 
     fire() {
       if (this.finished || this.elapsed < this.readyAt) return;
-      this.readyAt = this.elapsed+.25;
+      this.readyAt = this.elapsed+(this.rapidUntil>this.elapsed?.125:.25);
       this.pulseUntil = this.elapsed+.11;
       const nearest=this.aimedRival(),camera=this.camera();
       const muzzle=camera.eye.map((v,i)=>v+camera.forward[i]*.65+camera.right[i]*.20-camera.up[i]*.18);
