@@ -266,7 +266,7 @@
       this.dialog(person.name,[line,...(introduction?[introduction]:[])],[
         button('Back to the property',() => this.close(),true),
         ...[['What matters to you?',c.clientPriority()],['What have we recorded?',c.record.notes.length+' observations are on file.'],['Where are we headed?',c.goal?.title||c.file.guidance]].map(([q,a])=>button(q,()=>this.dialog(person.name,[a],[button('Back to conversation',()=>this.talkToVisitor(person))],person.id))),
-        ...(person.id==='inspector'?[button('How did you become an inspector?',()=>this.dialog('Riley Morgan',['I started helping my uncle repair miners’ cottages. A patch of fresh paint once hid a soaked rim joist. That house is why I follow water back to the source.'],[button('Back to Riley',()=>this.talkToVisitor(person))],person.id))]:[]),
+        ...(person.id==='inspector'?[button('Check in with Riley',()=>{const day=c.day.index;if(!c.state.ledger.some(l=>l.kind==='riley-chat' && l.date===day))c.state.ledger.push({kind:'riley-chat',person:'inspector',rapport:1,date:day,label:'Riley check-in',amount:0,day:c.state.minute});this.game.changed(c.relationship('inspector')+' · Riley Morgan');this.close();}),button('How did you become an inspector?',()=>this.dialog('Riley Morgan',['I started helping my uncle repair miners’ cottages. A patch of fresh paint once hid a soaked rim joist. That house is why I follow water back to the source.'],[button('Back to Riley',()=>this.talkToVisitor(person))],person.id))]:[]),
         ...(c.record.stage==='tour'?[button(person.leading?'I’ll lead again':'Lead me to the next observation',()=>this.clientLead(person)),button(person.waitHere?'Follow me again':'Wait here, please',()=>{person.waitHere=!person.waitHere;person.station=null;person.route=[];this.close();this.notice(person.waitHere?person.name+' will wait here.':person.name+' is following again.');})]:[]),
         button('Replay voice',() => this.game.sound.say(line,person.id)),
       ]);
@@ -2480,10 +2480,11 @@
       if(!c.state.ledger.some(l=>l.item===evidenceId))actions.push(button('Photograph this condition · +$500 evidence',()=>{
         this.close();g.scenicPhoto({id:evidenceId,name:f.client+' · '+(f.notes.find(n=>n[0]===currentFocus)?.[1]||currentFocus),evidence:true});
       }));
-      if(!r.secondOpinion)actions.push(button('Commission a second opinion · $150',()=>{
-        if(c.state.cash<150){this.notice('A second opinion costs $150.');return;}
-        if(r.secondOpinion)return;c.state.cash-=150;r.secondOpinion=true;c.addTime(20);
-        c.state.ledger.push({kind:'second-opinion',label:'Independent inspection',day:c.state.minute,amount:-150});
+      const month=Math.floor(c.day.index/30),freeOpinion=c.relationship('inspector')==='Trusted' && !c.state.ledger.some(l=>l.kind==='second-opinion' && l.freeMonth===month),opinionPrice=freeOpinion?0:150;
+      if(!r.secondOpinion)actions.push(button('Commission a second opinion · '+money(opinionPrice),()=>{
+        if(c.state.cash<opinionPrice){this.notice('A second opinion costs '+money(opinionPrice)+'.');return;}
+        if(r.secondOpinion)return;c.state.cash-=opinionPrice;r.secondOpinion=true;c.addTime(20);
+        c.state.ledger.push({kind:'second-opinion',label:'Independent inspection',freeMonth:freeOpinion?month:null,day:c.state.minute,amount:-opinionPrice});
         const hidden={ramble:'An abandoned sump discharge is draining back under the porch.',cabin:'A concealed supply elbow leaks slowly below the dock wash station.',range:'The attic-side flashing has an open lap behind a chimney.',hoyt:'A disconnected bathroom exhaust duct terminates inside the attic.',duluth:'A blocked uphill drain sends runoff toward the lower foundation.'};
         r.secondFinding=hidden[f.baseId||f.id];
         g.changed('Second report added to the file');this.inspection();
