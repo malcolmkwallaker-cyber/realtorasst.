@@ -24,7 +24,7 @@
       ui.dialog(stop.label,[recorded?'Already in your hiking scrapbook.':'Look across the Tioga approach and record the view.'],[ND.button('Take trail photo',()=>{if(!recorded){c.state.ledger.push({kind:'viewpoint',item:stop.id,label:stop.label,amount:0,day:c.state.minute});g.scenicPhoto({id:stop.id,name:stop.label});}ui.close();}),ND.button('Leave viewpoint',()=>ui.close())]);return;
     }
     if(stop.activity==='photo'){
-      ui.dialog(stop.label,['Frame the town from this stop.'],[ND.button('Photograph the view',()=>{g.scenicPhoto({id:stop.id,name:stop.label});ui.close();}),ND.button('Back to the street',()=>ui.close())]);return;
+      ui.dialog(stop.label,['Frame the town from this stop.'],[ND.button('Photograph the view',()=>{if(!c.state.ledger.some(l=>l.kind==='photo-discovery' && l.item===stop.id)){c.state.cash+=10;c.state.ledger.push({kind:'photo-discovery',item:stop.id,label:stop.label,amount:10,day:c.state.minute});}g.scenicPhoto({id:stop.id,name:stop.label});g.save();ui.close();}),ND.button('Back to the street',()=>ui.close())]);return;
     }
     if(stop.activity==='fishing'){
       ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Rest at the lake · 30 min',()=>{c.addTime(30);c.state.ledger.push({kind:'day-off',restThrough:c.day.index,label:'Rest at Pokegama Lake',amount:0,day:c.state.minute});g.changed('Rest restored at the lake.');ui.close();}),ND.button('Cast',()=>{
