@@ -2853,6 +2853,14 @@
     dailyTip(day){
       const tips=['Book a showing in Deal.','On Phone → Deal, read the advisor range and compare seller net before you submit an offer.','Use Go to marker to follow a walkable route.','Review the settlement credit.','Call your lender before writing.','Park at the marked property bay.','Review your weekly Ledger.','Follow the outdoor sign to view flashing.','Check the repair allowance before accepting.','Ask a teammate to cover a conflicting appointment.','Compare driving and fast travel costs.','At the front door, choose Open lockbox when the prompt names the active property.','Check regional referrals after promotion.','Call past clients for a referral.','Visit the arcade for office prizes.','Use the camera reset when entering a new room.','Review the trust log after an inspection.','Check the next deadline in your agenda.','Build a reserve for monthly rent.','Look up the route before leaving the office.','Visit a geocache along a showing route.','Check the buyer’s approval ceiling.','Read the inspector’s finding before choosing a credit.','Save an original listing photograph.','Read the rival’s weak spot before a pitch.','Check your fuel level before a long drive.','Use the office shop to improve your desk.','Claim your daily goals before going home.','Confirm that your save is current.','Review your monthly costs before upgrading.'];return tips[Math.max(0,Math.min(tips.length-1,day))];
     }
+    newCareerPlus(){
+      const g=this.game,c=g.career;
+      this.dialog('Start new career plus?',['A backup of the Broker career stays in this browser. Your office furnishings carry into the fresh career.'],[button('Start new career plus',()=>{
+        g.save();try{localStorage.setItem('north-desk-broker-backup',JSON.stringify(g.saved));}catch{this.notice('There is no space for a Broker backup.');return;}
+        const office=new Set(c.officeShop.map(a=>a[0]||a.id));office.add('office-desk');const carry=c.state.ledger.filter(l=>l.kind==='upgrade' && office.has(l.item)).map(l=>({...l,amount:0,day:480}));
+        g.start(false);g.career.state.ledger.push(...carry,{kind:'new-career-plus',label:'Broker legacy',amount:0,day:g.career.state.minute});g.changed('New career plus · Office upgrades carried forward.');
+      }),button('Keep Broker career',()=>this.pause())]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
@@ -3304,6 +3312,7 @@
       const g=this.game,actions=[],shots=[],lines=['Three manual slots live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       actions.push(button('Cloud saves · '+g.cloud.state,()=>this.cloudSaves()));
       if(g.saved)actions.push(button('Export career backup',()=>{g.save();this.downloadCareer(g.saved,'North Desk - career.json');}));
+      let veteran;try{veteran=JSON.parse(localStorage.getItem('north-desk-broker-backup'));}catch{}if(ND.validSave(veteran))actions.push(button('Export Broker backup',()=>this.downloadCareer(veteran,'North Desk - Broker backup.json')));
       for(let i=1;i<=3;i++) {
         const key='north-desk-slot-'+i;
         let slot;try {slot=JSON.parse(localStorage.getItem(key));} catch {}
@@ -3354,6 +3363,7 @@
         button('Choose agent',() => this.choose()),
         button('Replay first-day tutorial',() => this.tutorial(0)),
         ...(g.brokerGuide?[button('Skip guided tour',()=>{g.brokerGuide=false;this.close();})]:[]),
+        ...(g.career.rankIndex===ND.careerRanks.length-1 && !g.challenge && !g.officeSession?[button('New career plus',()=>this.newCareerPlus())]:[]),
         button('Tips log',()=>this.tipLog()),
         button('Playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
