@@ -2770,6 +2770,7 @@
       ];
       this.dialog('Tanya’s Laser Tag',[
         ...(this.firstOpen('laser') ? ['Take an optional 45-second arcade break. Your real estate workday pauses during the match.'] : []),
+        ...(g.career.state.ledger.some(l=>l.kind==='tag-trophy')?['🏆 Arena trophy · '+g.career.state.ledger.findLast(l=>l.kind==='tag-trophy').label]:[]),
         'Personal best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round' && l.agent===g.career.state.agent).map(l=>l.score))+' · Office best '+Math.max(0,...g.career.state.ledger.filter(l=>l.kind==='tag-round').map(l=>l.score))+'.',
         'Good Lord, that scoreboard owes me a rematch. Step up here, sugar, and tag all five opponents in 45 seconds.',
         'Move with WASD. Aim with the mouse or arrow keys. Click or press F to fire. On touch screens, drag to aim and tap Fire.',
@@ -2779,6 +2780,8 @@
 
     tagResult(count,total) {
       const c=this.game.career;
+      const officeBest=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-round').map(l=>l.score));
+      if(count>officeBest)c.state.ledger.push({kind:'tag-trophy',label:'Arena office record · '+count,agent:c.state.agent,score:count,amount:0,day:c.state.minute});
       c.state.ledger.push({kind:'tag-round',agent:c.state.agent,score:count,label:'Laser tag result',amount:0,day:c.state.minute});
       if(count>0)c.state.ledger.push({kind:'arcade-tickets',label:'Laser tag tickets',tickets:count,amount:0,day:c.state.minute});
       const previous=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-record').map(l=>l.score));
