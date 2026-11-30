@@ -888,7 +888,8 @@
       const brake = key('Space') || !usable;
       const grip = 1-(this.weather.snow?.48:this.weather.label==='Rain'?.25:0)*this.rain;
       const previousSpeed = car.speed;
-      const thrust = 8.4*(1-.42*Math.max(0,previousSpeed)/topSpeed);
+      const launch=push>0 && previousSpeed>=0 && previousSpeed<3?1+(paved?.16:.36)*(1-previousSpeed/3):1;
+      const thrust = 8.4*launch*(1-.42*Math.max(0,previousSpeed)/topSpeed);
       if (brake || push<0) car.cruise=0;
       const throttle=push || (car.cruise && car.speed<Math.min(limit,car.cruise)?1:0);
       const acceleration = throttle*(previousSpeed*push<-.4?12:thrust)*grip*(push>0?coffee:1);
