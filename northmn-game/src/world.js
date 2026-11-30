@@ -2023,7 +2023,9 @@
         if (road && m(player,road.a) > 37 && m(player,road.a) < 300 && !this.traffic.some((car) => m(car,road.a) < 15)) {
           const flip = s() < .5;
           const [from,to] = flip ? [road.b,road.a] : [road.a,road.b];
-          const truck=road.type<2 && s()<.30;
+          const minute=Math.floor((this.trafficMinute||0)%1440);
+          const scheduled=/169/.test(road.name||'') && [420,720,960].some(t=>minute>=t && minute<t+45);
+          const truck=road.type<2 && (scheduled || s()<.30);
           this.traffic.push({ x:from.x,z:from.z,from,to,t:0,type:road.type,
             model:Math.floor(s()*this.trafficModels.length),yaw:road.heading+(flip?Math.PI:0),speed:0,
             truck,kind:truck?'logging truck':'traffic',w:truck?2.6:1.9,d:truck?10.8:4.06 });

@@ -2211,6 +2211,7 @@
       }
       const miles = selected.route.meters * ND.MILES;
       const estimate=g.career.tripEstimate(miles),foot=g.pedestrianRoute();
+      const logging='US 169 timber runs leave at 7 AM, noon and 4 PM. Watch for loaded trucks for the following 45 minutes.';
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       const file=ND.files.find(f=>f.id===selected.id);
       const cover=ND.listingPhotos[g.gps.id]?.[0];
@@ -2227,6 +2228,7 @@
         const summary=document.createElement('p');summary.textContent='Walk '+(foot.meters*ND.MILES).toFixed(1)+' mi · '+Math.max(1,Math.ceil(foot.meters/84))+' minutes · $0 fuel';el.append(summary);
         const preview=document.createElement('button');preview.textContent=this.showFootRoute?'Show driving route':'Preview walking route';preview.className='small';preview.onclick=()=>{this.showFootRoute=!this.showFootRoute;this.mapRoute();this.drawMap();};el.append(preview);
       }
+      if(selected.route.path.some(p=>/169/.test(p.name||'')) || selected.id==='coin-run-169'){const schedule=document.createElement('p');schedule.className='detail';schedule.textContent=logging;el.append(schedule);}
       const record=g.career.state.files[selected.id];
       const visit=record && ({booked:record.showAt,inspection:record.inspectAt})[record.stage];
       if (Number.isFinite(visit) && visit>g.career.state.minute) {
