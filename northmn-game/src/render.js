@@ -666,7 +666,7 @@
         const ext=gl.getExtension('WEBGL_debug_renderer_info');
         const id=String(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))+' / '+gl.getParameter(gl.VERSION);
         const key='north-desk-display-device',previous=localStorage.getItem(key);
-        if(previous && previous!==id)this.adaptiveGraphics=true;
+        if(previous && previous!==id){this.adaptiveGraphics=true;this.quality='high';}
         localStorage.setItem(key,id);
       }catch{}
       this.lighting = 'natural';
