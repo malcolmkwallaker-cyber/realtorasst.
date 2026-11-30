@@ -986,6 +986,9 @@
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
+      if(['lead','schedule','booked','tour'].includes(r.stage))actions.push(button('Defect difficulty · '+(g.comfort.defects||'Standard'),()=>{
+        this.dialog('Defect difficulty',['Easy identifies concern types, Standard preserves the full clue, and Hard asks you to take a closer look.'],['Easy','Standard','Hard'].map(mode=>button(mode,()=>{g.comfort.defects=mode;g.saveComfort();this.phone('deal');})));
+      }));
       if(r.stage==='offer' && !r.round)actions.push(button('Negotiation difficulty · '+career.negotiationDifficulty,()=>{
         const levels=['Standard','Tough','Cutthroat'];
         this.dialog('Seller difficulty',['Standard uses normal concessions. Tough sellers concede less and set an earlier deadline. Cutthroat also brings a competing agent.'],levels.map(level=>button(level,()=>{
@@ -2087,8 +2090,12 @@
       fig.className='survey-image';fig.append(canvas,label);return fig;
     }
 
-    observation(note) {
+    observation(note,closer=false) {
       const g = this.game;
+      if(g.comfort.defects==='Hard' && !closer){
+        this.dialog(note[1],['From a few steps away you can only see the outline. Inspect the surface in side light.'],[button('Take a closer look',()=>this.observation(note,true)),button('Keep looking',()=>this.close())]);return;
+      }
+      if(g.comfort.defects==='Easy')this.notice(note[3]?'A condition here merits a closer professional inspection.':'This observation records routine upkeep.');
       const visitor = ND.visitors[g.career.file.id];
       const lot=g.world.features[g.career.file.id],look=g.world.evidence(lot,note[0])||g.world.walkPoints(lot)[note[0]];
       if(look)g.world.fixtureLook={point:look,key:note[0],until:g.seconds+9};
