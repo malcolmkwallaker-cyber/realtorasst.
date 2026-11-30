@@ -610,7 +610,7 @@
       const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
       const home=[{id:'starter-home',name:'Starter home down payment',price:4500,detail:'Move into a Grand Rapids home. Mortgage is $650 every 30-day game month.'},...(this.owns('starter-home')?[{id:'home-furniture',name:'Starter home furnishings',price:800,detail:'Add a sofa, a rug and a reading table at home.'}]:[])];
       const clothing=[{id:'style-suit',name:'Sharp suit',price:240,detail:'A tailored charcoal suit. Wear it to your next showing for +1 trust.'},{id:'style-blazer',name:'Lake blazer',price:165,detail:'A navy blazer with bright lapels.'},{id:'style-jacket',name:'Branded jacket',price:115,detail:'North Desk green work jacket.'}];
-      const cabin=[{id:'boat',name:'Lake showing boat',price:5000,detail:'Unlock boat-access lakefront referrals in the White Spruce cabin file.'},{id:'lake-retreat',name:'Private lake cabin',price:25000,detail:'Your own cabin retreat with its own furnishing collection.'}];
+      const cabin=[{id:'boat',name:'Lake showing boat',price:5000,detail:'Unlock boat-access lakefront referrals in the White Spruce cabin file with a 20% commission premium.'},{id:'lake-retreat',name:'Private lake cabin',price:25000,detail:'Your own cabin retreat with its own furnishing collection.'}];
       if(this.owns('lake-retreat'))cabin.push({id:'retreat-quilt',name:'Lake cabin star quilt',price:140,detail:'Hang a hand-pieced star quilt above the bench.'},{id:'retreat-paddles',name:'Crossed ash paddles',price:190,detail:'Mount a pair of lake paddles on the cabin wall.'},{id:'retreat-lamp',name:'Amber reading lamp',price:90,detail:'Light the window bench in the evening.'});
       return [...this.officeShop,...gallery,...clothing,...home,...cabin,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
         ...this.fleet.filter(v=>v.price && (v.id!=='sedan' || this.totalClosed>=10)).map(v=>({...v,detail:'Base fuel cost $'+(.36*.48*v.rate).toFixed(2)+' per mile.'})),
@@ -1357,7 +1357,7 @@
 
     payout(price=this.record.price, trust=this.record.trust, file=this.file, record=this.record) {
       const earningBase=file.side==='seller'?price:Math.min(price,file.reserve);
-      const gross=Math.max(0,earningBase)*file.fee;
+      const gross=Math.max(0,earningBase)*file.fee*(record.lakefront?1.20:1);
       const commission=Math.round(gross*.70*(record.backupActivated?1.10:1));
       const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0));
       const withheld=Math.round(commission*.20);

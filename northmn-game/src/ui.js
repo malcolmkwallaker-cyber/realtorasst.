@@ -720,7 +720,7 @@
       }
       if (f.gen) extra+='<p class="detail">Return listing · A new client inquiry at this address has opened a separate transaction.</p>';
       if(career.owns('boat') && f.id==='cabin' && r.stage==='lead' && !r.lakefront)actions.push(button('Take boat-access lakefront inquiry',()=>{
-        if(career.requestLakefront())g.changed('Lakefront file opened. Check dock access and the boat lift.');this.phone('deal');
+        if(career.requestLakefront())g.changed('Lakefront file opened · 20% commission premium. Check dock access and the boat lift.');this.phone('deal');
       }));
       if (career.canRequestPremium) actions.push(button('Request a premium referral',()=>{
         this.dialog('Premium referral book',['Replace the unaccepted '+f.client+' inquiry with a new '+site.town+' client in the $650,000–$850,000 price band?'],[
