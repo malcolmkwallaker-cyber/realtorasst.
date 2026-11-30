@@ -274,7 +274,7 @@
         return;
       }
       if (ND.persist(data)) {
-        this.saved=data;
+        this.saved=data;try{localStorage.setItem('north-desk-last-saved',new Date().toISOString());}catch{}
         this.cloud.queue(data);
         this.savedAt=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
         const indicator=byId('saved-career');
