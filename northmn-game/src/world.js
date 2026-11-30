@@ -2266,6 +2266,10 @@
         if(!this.pressPage){const m=new Mesh();m.box(-.22,0,-.006,.44,.49,.026,color('#d7cda9'),M.paint);m.box(-.18,.39,.025,.36,.045,.01,color('#504338'),M.paint);for(let i=0;i<5;i++)m.box(-.18,.1+i*.047,.025,.16,.012,.01,color('#776e5d'),M.paint);m.box(.025,.11,.025,.15,.23,.015,color('#8e9185'),M.paint);this.pressPage=render.upload(m);}
         for(let i=0;i<Math.min(4,this.pressCount);i++){const pos=toWorld(office,office.w/2-2.8-i*.51,-office.d/2+.125);render.draw(this.pressPage,pos.x,office.y+1.42,pos.z,office.yaw);}
       }
+      if(this.hasReferralBoard && Math.hypot(player.x-office.x,player.z-office.z)<18){
+        if(!this.childArt){const m=new Mesh();m.box(-.23,0,0,.46,.36,.014,color('#f0e9cd'),M.paper);m.box(-.13,.06,-.009,.23,.14,.008,color('#78987e'));m.triangle([-.17,.19,-.012],[.01,.31,-.012],[.15,.19,-.012],color('#638457'));m.box(-.10,.11,-.016,.06,.05,.009,color('#a5c6dd'));m.box(.04,.11,-.016,.06,.05,.009,color('#a5c6dd'));this.childArt=render.upload(m);}
+        const pt=toWorld(office,-4.5,office.d/2-.17);render.draw(this.childArt,pt.x,office.y+1.45,pt.z,office.yaw);
+      }
       if(this.testimonialCount && Math.hypot(player.x-office.x,player.z-office.z)<20){
         if(!this.testimonialMesh){const m=new Mesh();m.box(-.20,0,0,.4,.23,.018,color('#e9e2c5'),M.paper);for(let i=0;i<3;i++)m.box(-.15,.05+i*.043,-.005,.22+i*.02,.008,.005,color('#677067'));this.testimonialMesh=render.upload(m);}
         for(let i=0;i<Math.min(12,this.testimonialCount);i++){const pt=toWorld(office,-3.65+i%4*.44,office.d/2-.15);render.draw(this.testimonialMesh,pt.x,office.y+1.15+Math.floor(i/4)*.26,pt.z,office.yaw);}
