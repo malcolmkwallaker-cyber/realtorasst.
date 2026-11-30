@@ -1318,6 +1318,10 @@
         const bonus = result.bonus ? ' Includes an agent-perk bonus.' : '';
         g.world.exitLook=g.career.record.notes.length===g.career.file.notes.length;
         g.changed(reason+scoring+bonus);
+        if(g.career.record.stage==='offer'){
+          const lines=g.career.file.notes.map(n=>n[1]+' · '+(g.career.record.flags?.includes(n[0])?'Flagged for inspection':'Logged as routine'));
+          this.dialog('Walkthrough complete',lines,[button('Review the offer',()=>this.phone('deal'),true),button('Back to property',()=>this.close())]);
+        }
         this.visitorLine(visitor,visitor.reactions?.[note[0]] ??
           (result.important ? 'Thanks for pointing that out. I want the inspector to look at it.' :
             'Thanks. That helps me understand the condition.'));
