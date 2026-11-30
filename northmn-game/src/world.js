@@ -370,7 +370,8 @@
       if (geo.nearest(park.x, park.z, 8)?.distance < 3.4 || geo.wet(park.x,park.z)) {
         park = toWorld(lot, -site.w * .5 - 2.7, -site.d / 2 - 3.7);
       }
-      lot.parking = { ...park, yaw: road.heading, label: lot.name, id: lot.id };
+      const facing=site.id==='office'?Math.atan2(road.x-park.x,park.z-road.z):road.heading;
+      lot.parking = { ...park, yaw: facing, label: lot.name, id: lot.id };
       return lot;
     }
 
