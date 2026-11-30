@@ -535,6 +535,8 @@
           actions.push(button('Weekly office leaderboard',()=>this.rivalBoard()));
           const featured=career.rivalOfWeek,rivalSales=state.ledger.filter(l=>l.kind==='rival-sale' && l.agent===featured.name);
           html+='<section class="day-brief"><strong>Rival of the week · '+escape(featured.name)+'</strong><p>'+escape(featured.title)+' · '+rivalSales.length+' closings · '+money(rivalSales.reduce((n,l)=>n+l.price,0))+' sold</p><p>Contests won against North Desk · '+state.ledger.filter(l=>l.kind==='rival-contest' && !l.won && l.rival===featured.name).length+'</p></section>';
+          const badges=state.ledger.filter(l=>l.kind==='rival-badge');
+          html+='<details><summary>Rival badges · '+badges.length+'</summary>'+(badges.length?badges.map(b=>'<p>★ '+escape(b.label)+' · '+escape(time(b.day,true))+'</p>').join(''):'<p>Beat the featured agent at a contested showing to earn your first badge.</p>')+'</details>';
           const rivals=state.rivalScores||{office:0,pines:0};
           html+='<p><strong>Regional showing board</strong><br>North Desk '+rivals.office+' · Split Pine '+rivals.pines+' contested appointments.</p>';
           if (rivals.pines>0) actions.push(button('Recover a rival appointment · 15 min',()=>{
