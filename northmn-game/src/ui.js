@@ -1508,8 +1508,8 @@
     warpShack() {
       const available = ND.arcadeDestinations.filter((name) => this.game.world.townStops[name]);
       this.dialog('Ice-fishing shack',[
-        'Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
-      ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Snowbank course',()=>this.snowInvite())]);
+        'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
+      ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
     }
 

@@ -1302,7 +1302,7 @@
           const station=rank.town==='Nashwauk'?this.world.partnerDesk:this.world.townStops[rank.town];
           objective(station,3.4,(title||'Read referrals')+' · '+rank.town+' partner desk',()=>title?this.ui.desk():this.ui.phone('inbox'));
         }
-        add(this.arcade.shackDoor,2.1,'Open the ice-fishing shack',() => this.ui.warpShack());
+        add(this.arcade.shackDoor,3.1,'Use the ice shack GPS kiosk',() => this.ui.warpShack());
       }
       const prize = this.arcade.roomAt(p,c);
       if (prize) add(prize,1.5,'Read inspection folder',() => this.collectPrize(prize));
