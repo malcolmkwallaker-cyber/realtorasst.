@@ -2196,7 +2196,7 @@
       const q = byId('map-search').value.trim().toLowerCase();
       const presets = Object.values(g.world.features).map((site) => [site.id,site.name,site.town]);
       const coinRuns = [...Object.values(g.arcade.stops),...Object.values(g.world.landings)].map((stop) => [stop.id,stop.label,stop.town]);
-      const towns=Object.keys(g.world.townStops).sort((a,b)=>a.localeCompare(b)).map(name=>[name,name,'Town']);
+      const towns=Object.keys(g.world.townStops).sort((a,b)=>Number(g.comfort.favoriteTowns?.includes(b)||false)-Number(g.comfort.favoriteTowns?.includes(a)||false)||a.localeCompare(b)).map(name=>[name,name,g.comfort.favoriteTowns?.includes(name)?'Favorite town':'Town']);
       const matches = [...presets,...coinRuns,...towns].filter((p)=>p.slice(1).join(' ').toLowerCase().includes(q));
       byId('map-places').innerHTML = matches.map(([id,label,town]) => '<button type="button" class="row" data-place="'+escape(id)+
         '" aria-current="'+(g.gps?.id===id)+'">'+escape(label)+(town?'<span class="tag">'+escape(town)+'</span>':'')+'</button>').join('') ||
@@ -2241,6 +2241,12 @@
       }
       if(selected.scenicOption){const choice=document.createElement('button');choice.className='small';choice.textContent=selected.scenic?'Use fastest route':'Double-coin scenic route · '+(selected.scenicOption.meters*ND.MILES).toFixed(1)+' mi';choice.onclick=()=>{selected.scenic=!selected.scenic;selected.route=selected.scenic?selected.scenicOption:selected.preferred;g.walkPreview=null;this.mapRoute();this.drawMap();};el.append(choice);}
       if(g.world.townStops[selected.id]){
+        const favorite=document.createElement('button');favorite.className='small';
+        const favorites=g.comfort.favoriteTowns??=[];const saved=favorites.includes(selected.id);
+        favorite.textContent=saved?'Remove favorite town':'Save favorite town';favorite.onclick=()=>{
+          g.comfort.favoriteTowns=saved?favorites.filter(id=>id!==selected.id):[...favorites,selected.id];
+          try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.mapRoute();this.mapPlaces();
+        };el.append(favorite);
         const list=document.createElement('p'),town=selected.id;
         const local=ND.files.filter(f=>g.world.features[f.id]?.town===town && !['lost','closed'].includes(g.career.state.files[f.id]?.stage));
         list.textContent=local.length?'Listings in '+town+' · '+local.map(f=>g.world.features[f.id].name).join(', '):'No active listings in '+town+' today.';el.append(list);
