@@ -292,6 +292,8 @@
         const origin=ND.toWorld(lot,x,z),point=this.world.standingSpot(origin,[...this.world.people,...this.world.storyCast.values()])||origin;
         this.world.storyCast.set(id,{...profile,id,name,title,line,...point,home:point,lot,y:lot.y,yaw:lot.yaw,steps:0});
       };
+      if(this.career.file.id!=='cabin' || this.career.file.gen || !['booked','tour'].includes(this.career.record.stage))this.world.storyCast.delete('ortiz-child');
+      else storyActor('ortiz-child','Alexis Ortiz','Nora and Ben’s child',{...ND.visitors.cabin,style:'small'},this.world.features.cabin,-2.5,-6.3,'Can we visit this cabin when the snow gets deep?');
       const lobby=this.world.features.office;
       storyActor('mentor-brad','Brad Halvorsen','Office mentor',ND.agents.scotty,lobby,-4.7,.35,'Tell me what you know about the seller, the repair allowance and your buyer’s ceiling.');
       this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
