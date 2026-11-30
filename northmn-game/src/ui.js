@@ -1109,7 +1109,11 @@
       const html=file.notes.map(note=>{
         const [key,title]=note,logged=record.notes.includes(key),markedRisk=logged && record.flags?.includes(key);
         const pic=photos.find(p=>p.id===key)||photos[0],marked=this.noteBookmark===id+':'+key;
-        actions.push(button('View '+title,()=>{this.noteBookmark=id+':'+key;this.album(id,photos.indexOf(pic),()=>this.notebook(id));}));
+        actions.push(button('View '+title,()=>{
+          this.noteBookmark=id+':'+key;
+          if(!logged && g.tourRoute()){this.close();g.selectMarker(key);g.faceObservation();g.canvas.focus();return;}
+          this.album(id,photos.indexOf(pic),()=>this.notebook(id));
+        }));
         return '<button type="button" class="note-entry '+(logged?(markedRisk?'risk-note':'routine-note'):'')+'" data-dialog="'+(actions.length-1)+'"><img src="'+pic.src+'" alt=""><span><strong>'+escape(title)+
           '</strong><small>'+(logged?(markedRisk?'⚑ Flagged for inspection':'✓ Logged as routine'):'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
       }).join('');
