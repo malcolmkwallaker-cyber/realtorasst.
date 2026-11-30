@@ -1060,6 +1060,12 @@
       return safe?.point || null;
     }
 
+    nearBay(meters){
+      let nearest=null,best=meters;
+      for(const site of Object.values(this.world.features)){const d=distance(this.car,site.parking);if(d<best){nearest=site;best=d;}}
+      return nearest;
+    }
+
     canPark(car) {
       return [-1.58,0,1.58].every((z)=>{
         const point = ND.toWorld(car,0,z);
@@ -2394,7 +2400,7 @@
         this.world.fewPeople=!!this.comfort.fewPeople;
         if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
         else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
-        else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && this.world.features[this.gps?.id]?.parking);
+        else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && (this.world.features[this.gps?.id]?.parking||this.nearBay(75)?.parking));
         if(this.started && this.driving && this.gps)this.world.drawTurnGuide(this.turnGuide,this.car);
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
