@@ -46,6 +46,7 @@
       try{const v=JSON.parse(localStorage.getItem('north-desk-map-view'));if(v && [v.x,v.z,v.zoom].every(Number.isFinite) && v.zoom>0)this.mapPose=v;}catch{}
       byId('close-window').onclick = () => this.close();
       this.overlay.addEventListener('click', (event) => {
+        if(event.target.closest('button') && this.game.sound?.enabled)this.game.sound.progress('reach');
         if (event.target === this.overlay) this.close();
       });
       window.addEventListener('resize', () => this.drawMap());
