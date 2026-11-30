@@ -562,6 +562,10 @@
           if(g.world.pressCount)actions.push(button('Read office clippings',()=>this.pressWall()));
           const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);
           if(recruited.length)html+='<p>Recruited pipeline · '+recruited.length+' unplaced referrals · '+money(recruited.reduce((v,l)=>v+l.pipeline,0))+' potential volume.</p>';
+          const review=state.ledger.find(l=>l.kind==='quarter-target' && !l.discussed && l.volume<l.target*.65);
+          if(review)actions.push(button('Meet the broker about last quarter',()=>{review.discussed=true;g.changed();
+            this.dialog('Quarterly broker check-in',['“We finished well short of the target. Let’s look at what was in the pipeline.”','Closed volume '+money(review.volume)+' of '+money(review.target)+'.'],[button('Review the pipeline',()=>this.phone('inbox'))],'liz');
+          }));
           const applicant=state.ledger.find(l=>l.kind==='rival-recruit' && !l.decided);
           if(applicant)actions.push(button('Interview '+ND.splitPine.find(p=>p.id===applicant.agent).name,()=>this.recruitRival(applicant)));
           const defense=state.ledger.find(l=>l.kind==='title-defense' && !l.result);
