@@ -503,6 +503,9 @@
 
     get shop() {
       return [{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
+        {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
+        {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
+        {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
         {id:'assistant',name:'Transaction coordinator',price:1100,detail:'Cut inspection paperwork by ten minutes.'},
         {id:'marketing',name:'Regional advertising',price:450,detail:'Request premium referrals earlier.'}];
     }
@@ -1117,7 +1120,7 @@
       entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
-    tripFuel(miles) { return Math.max(0,miles)*.36*(this.owns('tires')?.85:1); }
+    tripFuel(miles) { return Math.max(0,miles)*.36*(this.owns('tires')?.85:1)/(this.owns('tank')?1.25:1); }
     travelFee(miles){return miles<10?6:miles<=30?10:15;}
     tripEstimate(miles){return {fare:this.travelFee(miles),fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 

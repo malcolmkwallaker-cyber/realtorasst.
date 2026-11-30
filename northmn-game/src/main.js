@@ -2429,6 +2429,7 @@
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
+        this.world.roofRack=this.career?.owns('rack');this.world.bluePaint=this.career?.owns('paint');
         const condition=this.career?.tripCondition();this.world.carClean=!!condition?.washed && condition.trips<5;
         if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
         else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
