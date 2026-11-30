@@ -1086,6 +1086,7 @@
       this.dialog(site.name,copies,[
         button('Open lockbox',() => {
           if (!c.openShowing()) return;
+          g.footprints=[];g.selectedMarker=null;g.planZoom=1;g.tourPath=null;
           this.close();
           g.changed(c.file.side === 'seller' ? 'Lockbox open. Review the home for the listing.' : 'Lockbox open. Walk the house with the buyer.');
           g.enterBuilding(site);

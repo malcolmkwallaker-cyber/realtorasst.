@@ -108,7 +108,7 @@
     challengeFinished(){return !!this.challenge && this.career.state.day.index>=3;}
 
     start(resume,challengeSave) {
-      this.world.handoff=null;this.world.level=null;
+      this.world.handoff=null;this.world.level=null;this.footprints=[];this.tourPath=null;this.autoTour=null;
       const saved = this.challenge || this.officeSession ? challengeSave : (resume && this.saved ? this.saved : null);
       const agent=this.challenge?'malcolm':this.choice;
       this.setupScene(saved?.career.agent || agent);
