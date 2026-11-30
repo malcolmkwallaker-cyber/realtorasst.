@@ -1991,6 +1991,7 @@
         button(g.sound.musicEnabled ? 'Turn off music' : 'Turn on music',() => { g.sound.toggleMusic(); this.pause(); }),
         ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
+        button('Drive to office',()=>g.driveTo('office')),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         ...(!g.driving && !g.world.interiorAt(g.player.x,g.player.z)?[button('Walk back to parked SUV',()=>g.walkToCar())]:[]),
         button('Tanya’s laser tag',() => this.tagInvite()),
