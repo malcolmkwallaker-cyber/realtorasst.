@@ -1768,7 +1768,7 @@
       if(g.challenge){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
-          ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Run on foot or brake in the SUV'],
+          ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Hold Shift to run at double pace. Space brakes the SUV.'],
           ['E','Interact or enter and exit the SUV'], ['C','Switch camera'], ['P / M','Open phone or regional map'],
         ].map(([keys,description]) => '<li><kbd>'+keys+'</kbd><span>'+description+'</span></li>').join('')+
         '</ul>'+this.actions(actions));

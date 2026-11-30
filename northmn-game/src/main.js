@@ -616,6 +616,8 @@
       this.cameraY = null;
     }
 
+    walkSpeed(){return 3.65;}
+
     moveFoot(dt) {
       if(this.followTour(dt))return;
       const p = this.player;
@@ -628,7 +630,7 @@
       const d = Math.hypot(right,forward) || 1;
       const run = key('ShiftLeft') || key('ShiftRight');
       const coffee = this.career.state.arcade.coffee>0 ? 1.24 : 1;
-      const step = (run?5.8:3.65)*coffee*dt/d;
+      const step = this.walkSpeed()*(run?2:1)*coffee*dt/d;
       const sin = Math.sin(p.yaw);
       const cos = Math.cos(p.yaw);
       const dx = (sin*forward+cos*right)*step;
@@ -1180,7 +1182,7 @@
       if(this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0])){
         this.autoTour=null;return false;
       }
-      let budget=3.65*dt,moved=0;
+      let budget=this.walkSpeed()*dt,moved=0;
       while(route.index<route.path.length && budget>.0001){
         const next=route.path[route.index],dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);
         if(d<.003){route.index++;continue;}
