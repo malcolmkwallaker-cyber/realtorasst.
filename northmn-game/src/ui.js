@@ -1930,8 +1930,9 @@
       if(g.practice || g.challenge || g.officeSession){for(let i=actions.length-1;i>=0;i--){if(/^(Career saves|Choose agent|New career)/.test(actions[i].label))actions.splice(i,1);}}
       this.show('North Desk','pause','<p>'+escape(ND.agents[g.career.state.agent].name)+' · '+time(g.career.state.minute,true)+'</p>'+
         '<ul class="control-list">'+[
-          ['W A S D','Walk or drive'], ['Mouse / ← →','Look around or steer'], ['Shift / Space','Hold Shift to run at double pace. Space brakes the SUV.'],
-          ['E','Interact or enter and exit the SUV'], ['C','Switch camera'], ['P / M','Open phone or regional map'],
+          ...[['KeyW','KeyA','KeyS','KeyD'],['ArrowLeft','ArrowRight'],['ShiftLeft','Space'],['KeyE'],['KeyC'],['KeyP','KeyM']].map((group,i)=>[
+            group.map(code=>g.keyMap().find(row=>row.code===code).binding).join(' / '),
+            ['Walk or drive','Turn or steer','Sprint / handbrake','Interact or enter and exit the SUV','Switch camera','Phone / map'][i]]),
         ].map(([keys,description]) => '<li><kbd>'+keys+'</kbd><span>'+description+'</span></li>').join('')+
         '</ul>'+this.actions(actions));
       this.listen(actions);
