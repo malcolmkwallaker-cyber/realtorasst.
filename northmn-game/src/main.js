@@ -628,7 +628,12 @@
       this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
       p.yaw += this.turnVelocity*dt;
       const d = Math.hypot(right,forward) || 1;
-      const run = key('ShiftLeft') || key('ShiftRight');
+      const wantsRun=key('ShiftLeft') || key('ShiftRight');
+      const indoors=!!this.world.interiorAt(p.x,p.z);
+      this.stamina??=100;
+      const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
+      this.stamina=clamp(this.stamina+(run && !indoors?-8.5:8)*dt,0,100);
+      p.running=!!run;
       const coffee = this.career.state.arcade.coffee>0 ? 1.24 : 1;
       const step = this.walkSpeed()*(run?2:1)*coffee*dt/d;
       const sin = Math.sin(p.yaw);
@@ -1493,6 +1498,8 @@
       drone.hidden=!(guide?.note[0]==='roof' && distance(p,guide.target)<=5 && !this.world.interiorAt(p.x,p.z));
       drone.textContent=this.roofDrone?'Land roof drone':'Roof drone';drone.setAttribute('aria-pressed',String(!!this.roofDrone));
       const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
+      byId('run-status').hidden=this.driving || (!p.running && (this.stamina??100)>=99.9);
+      byId('stamina').value=this.stamina??100;
       byId('speedometer').hidden = !this.driving;
       byId('speed').textContent = String(Math.round(Math.abs(this.car.speed)*milesPerHour));
       const gauge=byId('speedometer').querySelector('.tank-gauge');
