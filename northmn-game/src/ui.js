@@ -3296,7 +3296,7 @@
       }
       actions.push(button('Back to saves',()=>this.saveSlots()));
       this.show('Cloud saves','cloud',form+'<p role="status" id="cloud-status">'+escape(cloud.state)+'</p>'+this.actions(actions));this.listen(actions);
-      this.detailTip('cloud','Keep your recovery code private. Use the separate viewer link to share a live game.');
+      this.detailTip('cloud','Connect to a self-hosted North Desk server. Keep your recovery code private and share only the separate viewer link.');
       if(!a && location.protocol.startsWith('http'))byId('cloud-host').value=location.origin;
     }
 
