@@ -1051,7 +1051,7 @@
       this.driving = false;
       this.car.speed = 0;
       this.snowContact = false;
-      this.exitedAt=this.seconds;
+      this.exitedAt=this.seconds;this.chaseEye=null;this.chaseReach=null;this.carLook=0;this.rearView=false;this.frameDirty=true;
       Object.assign(this.player,{...outside,yaw:toward?direction(outside,toward):this.car.yaw,pitch:0});
       this.cameraY = null;
       if (update) this.changed(recovered ? 'SUV moved to a clear spot.' : '');
