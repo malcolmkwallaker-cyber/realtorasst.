@@ -2298,7 +2298,7 @@
         const {state,file,left,at} = showing;
         const when = state==='attended' ? (left>0?'Checked in · Showing in '+left+' min':'Checked in · Open lockbox') : state==='covered' ? 'Teammate covering' : state==='missed' ? 'Showing missed · Rebook' : state==='due' ? 'Showing due now' :
           state==='late' ? 'Showing late' : 'Showing in '+left+' min';
-        appointment.dataset.state = state;
+        appointment.dataset.state = state;const go=byId('go-showing');go.hidden=!['soon','due','late'].includes(state);if(!go.hidden)go.onclick=()=>this.setGPS(file.id,true);
         if (byId('showing-when').textContent!==when) byId('showing-when').textContent = when;
         const who=file.client+' · '+this.world.features[file.id].name;
         if (byId('showing-who').textContent!==who) byId('showing-who').textContent=who;
