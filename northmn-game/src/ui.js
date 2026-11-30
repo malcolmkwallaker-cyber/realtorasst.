@@ -1235,6 +1235,8 @@
       if(f.brief?.title==='Old friend' && ['schedule','tour','offer'].includes(r.stage))actions.push(button('Practice a counter with your friend · no stakes',()=>{
         this.dialog('Negotiation practice',['List '+money(f.list)+' · The buyer can spend '+money(f.limit)+'. How would you open?'],[button('Start with a comparable price',()=>this.dialog(f.client,['That gives us a reason for the price and room to respond.'],[button('Back to file',()=>this.phone('deal'))])),button('Offer the entire approval',()=>this.dialog(f.client,['That uses up the whole budget without testing the seller’s position. Try again.'],[button('Back to practice file',()=>this.phone('deal'))]))]);
       }));
+      const soup=career.state.ledger.find(l=>l.kind==='pantry' && l.item==='soup' && !l.used);
+      if(soup && !['lead','closed','lost'].includes(r.stage))actions.push(button('Give trail soup · +2 trust',()=>{if(soup.used)return;soup.used=true;career.trust(2,'The client enjoyed your trail soup.');g.changed();this.phone('deal');}));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
