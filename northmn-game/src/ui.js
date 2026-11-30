@@ -818,6 +818,10 @@
           button(r.final ? 'Counter anyway' : 'Counter back',() => { r.stage = 'offer'; g.changed(); this.phone('deal'); }));
       }
       if(!seller && ['offer','counter'].includes(r.stage)){
+        if(career.owns('mentor') && !r.retainedAdvice)actions.push(button('Use retained mentor · one hint this deal',()=>{
+          if(r.retainedAdvice)return;r.retainedAdvice=true;
+          g.changed();this.dialog('Your retained mentor',[career.moodReason,'Try '+money(career.mentorPrice())+' with no seller-paid costs.'],[button('Back to negotiation',()=>this.phone('deal'))]);
+        }));
         const remaining=3-career.state.ledger.filter(l=>l.kind==='mentor-hint').length;
         if(remaining>0)actions.push(button('Call mentor · '+remaining+' career hints left',()=>{
           if(career.state.ledger.filter(l=>l.kind==='mentor-hint').length>=3)return;
