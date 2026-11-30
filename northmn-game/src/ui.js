@@ -1896,7 +1896,7 @@
 
     experienceBar(){
       const c=this.game.career,rank=ND.careerRanks[c.rankIndex],next=ND.careerRanks[c.rankIndex+1];
-      return '<p class="career-experience"><label>'+escape(rank.title+(next?' → '+next.title:' · Highest rank'))+'<progress aria-label="Career rank progress" max="100" value="'+c.rankProgress+'"></progress></label></p>';
+      return '<p class="career-experience"><label>'+escape(rank.title+(next?' → '+next.title:' · Highest rank'))+'<progress aria-label="Career rank progress" max="100" value="'+c.rankProgress+'"></progress></label><small>'+c.rankProgress+'%'+(next?' · '+c.totalClosed+' / '+next.closings+' closings · '+money(c.state.volume||0)+' / '+money(next.volume)+' sold':'')+'</small></p>';
     }
 
     savingsTarget(){
