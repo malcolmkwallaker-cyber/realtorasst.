@@ -1409,7 +1409,9 @@
         const toward=guide.path.findLast(q=>distance(p,q)<2.4 && this.world.clearPath(p,q,.30)) || guide.path[0];
         const octant=toward?Math.round((direction(p,toward)-p.yaw)/(Math.PI/4)):0;
         const meters=guide.path.reduce((sum,q,i)=>sum+distance(q,i?guide.path[i-1]:p),0);
-        bearing.textContent=(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
+        const number=c.file.notes.indexOf(guide.note)+1;
+        byId('objective-title').textContent='Walkthrough · '+c.record.notes.length+' of '+c.file.notes.length+' logged';
+        bearing.textContent=number+'. '+(toward?['↑','↗','→','↘','↓','↙','←','↖'][(octant%8+8)%8]+'  ':'')+guide.note[1]+' · '+Math.round(meters)+' m';
       }
       const go=byId('walk-marker');go.hidden=!guide;go.textContent=this.autoTour?'Stop walking':'Go to marker';
       byId('speedometer').hidden = !this.driving;
