@@ -1503,6 +1503,7 @@
       }
       actions.push(button(onPhone ? 'Back to phone' : 'Back to work',() => onPhone ? this.phone(relevant ? 'deal' : 'team') : this.close()));
       const lines = ND.conversation(person,career,g.world.features[f.id]);
+      const staffActor=g.world.people.find(p=>p.id===real);if(staffActor?.routine)lines.push('Today · '+staffActor.routine+'.');
       if (real==='jordan' && !onPhone) lines.unshift('I’m checking the drainage and the foundation. Bring me any repair questions before you write.');
       if (relevant && (advise || !career.record.reviewed) && !lines.includes(f.guidance)) lines.push(f.guidance);
       if(!onPhone){const actor=g.world.people.find(p=>p.id===real);if(actor){actor.walking=false;actor.dwell=Math.max(actor.dwell||0,3);}}

@@ -2570,7 +2570,7 @@
         this.world.trafficMinute=this.career.state.minute;
         this.world.winterPlow=!!this.weather.snow;
         this.world.updateTraffic(this.player,dt);
-        const wallBump = this.world.updatePeople(this.player,dt);
+        const wallBump = this.world.updatePeople(this.player,dt,this.career.state.minute);
         if (wallBump && this.seconds>=this.geneTalkAt) {
           this.geneTalkAt=this.seconds+18;
           this.sound.speak(wallBump.id);

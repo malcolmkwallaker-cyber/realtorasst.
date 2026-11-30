@@ -2022,10 +2022,21 @@
       bridger.late = visit.late;
     }
 
-    updatePeople(player,dt) {
+    scheduleFor(person,hour){
+      const office=person.base==='rapids';
+      if(!office)return hour<12?'Morning site check':'Afternoon client visits';
+      if(person.id==='liz' && hour<10)return 'Morning desk';
+      if(person.id==='joel' && hour===10)return 'Coffee break';
+      if(hour<10)return 'Morning files';
+      if(hour<12)return person.name.length%2?'Client calls':'Team room';
+      return hour<14?'Lunch break':'Afternoon paperwork';
+    }
+
+    updatePeople(player,dt,minute=480) {
       let wallBump;
       for (const person of this.people) {
         person.walking=false;
+        person.routine=this.scheduleFor(person,Math.floor(minute/60)%24);
         const separation=Math.hypot(player.x-person.x,player.z-person.z);
         const door=separation<3.2 && !person.seated && !person.yieldTo && this.interiorAt(person.x,person.z);
         if(door && Math.hypot(person.x-door.threshold.x,person.z-door.threshold.z)<2){
