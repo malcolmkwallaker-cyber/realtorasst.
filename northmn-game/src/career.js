@@ -422,6 +422,11 @@
       this.refreshDeals();
     }
 
+    get tired(){
+      const last=this.state.ledger.findLast(l=>l.kind==='day-off' || l.kind==='vacation');
+      return this.day.index-(last?Math.floor(last.day/DAY)+1:0)>=3;
+    }
+
     weekendShift(){
       if(this.day.index%7!==5 || this.day.sideShift)return false;
       this.day.sideShift=true;this.state.cash+=100;this.state.ledger.push({kind:'side-shift',label:'Saturday open house shift',amount:100,day:this.state.minute});
@@ -846,6 +851,11 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && this.tired){
+        record.fatigueRemainder=(record.fatigueRemainder||0)+points;
+        const loss=Math.floor(record.fatigueRemainder/10);record.fatigueRemainder%=10;points-=loss;
+        if(loss)reason+=' Fatigue −'+loss+'.';
+      }
       if(points>0 && this.owns('office-desk')){
         const accumulated=(record.deskTrustRemainder||0)+points*5;
         const boost=Math.floor(accumulated/100);record.deskTrustRemainder=accumulated%100;points+=boost;
