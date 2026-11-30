@@ -1072,6 +1072,12 @@
         extra+='<label>Client patience · '+patience+'/100 <meter min="0" max="100" value="'+patience+'"></meter></label><p>One point drains every 15 game minutes without an update. Close with 80 or more patience to double the trust payout.</p>';
         actions.push(button('Call with a progress update · 3 min',()=>{career.addTime(3);r.lastClientUpdate=career.state.minute;g.changed('The client appreciates the update.');this.phone('deal');}));
       }
+      if(!r.closingGift && ['inspection','title','sign'].includes(r.stage))actions.push(button('Shop for a closing gift · $25–$100',()=>{
+        this.dialog('Closing gifts',['Choose one gift for '+f.client+'.'],ND.giftMenu.map(item=>button(item.name+' · '+money(item.price),()=>{
+          if(r.closingGift)return;if(career.state.cash<item.price){this.notice('Insufficient cash for this gift.');return;}
+          r.closingGift=item.name;career.state.cash-=item.price;career.state.ledger.push({kind:'closing-gift',label:item.name+' for '+f.client,amount:-item.price,day:career.state.minute});g.changed('Gift reserved for the closing.');this.phone('deal');
+        })));
+      }));
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
