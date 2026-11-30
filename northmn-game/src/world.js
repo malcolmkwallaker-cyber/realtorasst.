@@ -595,6 +595,9 @@
           mesh.triangle([-.13,0,-.14],[.13,0,-.14],[0,0,.12],color('#b8aa87'),M.concrete);
         });
       }
+      const [across]=local(lot,lot.road.x,lot.road.z);
+      const sidewalk=toWorld(lot,across,-lot.d/2-lot.setback+1.46);
+      if(!this.geo.wet(sidewalk.x,sidewalk.z))this.pavedStrip(mesh,sidewalk,street,1.65,walk,.13);
       this.pavedStrip(mesh,street,front,1.75,walk,.13);
       this.pavedStrip(mesh,front,door,1.75,walk,.13);
     }
