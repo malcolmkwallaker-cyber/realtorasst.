@@ -577,6 +577,10 @@
           this.doubleSprint=Number.isFinite(this.lastForwardTap) && now-this.lastForwardTap<290;
           this.lastForwardTap=now;
         }
+        if(this.driving && (code==='KeyQ' || code==='KeyE' && Math.abs(this.car.speed)>1.9)){
+          const side=code==='KeyQ'?-1:1;this.car.signal=this.car.signal===side?0:side;
+          this.ui.notice(this.car.signal?(side<0?'Left turn signal':'Right turn signal'):'Turn signal off');return;
+        }
         switch (code) {
           case 'ShiftLeft': case 'ShiftRight': if(this.comfort.toggleSprint && !this.driving)this.sprintLatched=!this.sprintLatched;break;
           case 'KeyE': {
@@ -2297,6 +2301,7 @@
         const attended=this.atShowing();
         if(!attended && this.clockWasActive){const minutes=elapsed*2/60;if(this.driving && Math.abs(this.car.speed)>.15)this.career.logTravelTime(minutes);this.career.addTime(minutes);}
         this.clockWasActive=true;
+        this.player.signal=this.driving?this.car.signal:0;
         this.world.trafficMinute=this.career.state.minute;
         this.world.updateTraffic(this.player,dt);
         const wallBump = this.world.updatePeople(this.player,dt);

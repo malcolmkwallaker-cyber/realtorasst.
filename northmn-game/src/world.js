@@ -2044,7 +2044,7 @@
           const fwd = dx*hx+dz*hz;
           return fwd > 0 && fwd < 12 && Math.abs(dx*hz-dz*hx) < 2.3;
         };
-        const yielding=ahead(player);
+        const yielding=ahead(player) || (player.signal && m(car,player)<15 && Math.abs(Math.atan2(Math.sin(car.yaw-player.yaw),Math.cos(car.yaw-player.yaw)))<1.4);
         if (yielding && !car.yielding && car.speed>2) this.trafficHorn?.();
         car.yielding=yielding;
         const gap = !yielding && !this.traffic.some((other) => car !== other && ahead(other));
@@ -2493,6 +2493,10 @@
         }
         for(const s of [-1,1]){const wheel=toWorld(car,s*.931,-2.26*.632);render.draw(this.frontWheel,wheel.x,base,wheel.z,car.yaw+(car.steer||0)*.50);}
         if(car.braking)render.draw(this.brakeLamps,car.x,base,car.z,car.yaw);
+        if(car.signal && Math.floor(seconds*2)%2===0){
+          if(!this.indicatorLamp){const lamp=new Mesh();lamp.box(-.09,0,0,.18,.10,.035,color('#ffad41'),M.lamp);this.indicatorLamp=render.upload(lamp);}
+          for(const end of [-2.3,2.34]){const at=toWorld(car,car.signal*.86,end);render.draw(this.indicatorLamp,at.x,base+.82,at.z,car.yaw);}
+        }
         if(car.speed<-.15){
           if(!this.reverseLamps){const lamps=new Mesh();for(const side of [-1,1])lamps.box(side*.71-.07,.83,2.34,.14,.08,.022,color('#eaf2e4'),M.lamp);this.reverseLamps=render.upload(lamps);}
           render.draw(this.reverseLamps,car.x,base,car.z,car.yaw);
