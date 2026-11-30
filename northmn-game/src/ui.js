@@ -1167,7 +1167,7 @@
       } else if (r.stage === 'title') {
         const checklist=[['title','Title clear'],['financing','Lender approved'],['insurance','Insurance bound']];
         const pending=checklist.filter(([key])=>!r.clearance?.includes(key));
-        const checklistActions=pending.map(([key,label])=>button('Verify · '+label,()=>{
+        const checklistActions=pending.map(([key,label])=>button('Verify · '+label+' · '+(key==='insurance'?Math.max(1,(career.perk.titleTime??31)-20):10)+' min',()=>{
           if(career.checkClosingFile(key)){g.changed(label);this.desk();}
         }));
         this.dialog('Title and lender review', [
