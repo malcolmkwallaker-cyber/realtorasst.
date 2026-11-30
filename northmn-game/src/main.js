@@ -932,7 +932,12 @@
         } else {
           car.speed = 0;car.cruise=0;
           const obstacle=this.world.roadBlocker(x+hx*nose,z+hz*nose) || this.world.roadBlocker(x,z);
-          if (obstacle && !obstacle.stopped) {
+          if(obstacle && ['traffic','logging truck'].includes(obstacle.kind) && Math.abs(previousSpeed)>1.8 && this.seconds>=(this.trafficHitAt||0)){
+            this.trafficHitAt=this.seconds+4;const c=this.career;
+            c.state.cash-=20;c.state.ledger.push({kind:'traffic-repair',label:'Collision repair',amount:-20,day:c.state.minute});
+            if(['booked','tour'].includes(c.record.stage))c.trust(-1,'The client was shaken by a traffic collision.');
+            this.sound.roadBump();this.changed('Traffic collision · $20 repair');
+          }else if (obstacle && !obstacle.stopped) {
             obstacle.stopped=true;
             this.career.day.roadNotes++;
             this.ui.notice(obstacle.kind==='deer crossing'?'Stopped for a deer crossing.':'Stopped for '+obstacle.kind+' ahead.');
