@@ -26,6 +26,7 @@
       this.world.trafficHorn=()=>this.sound.horn();
       this.keys = new Set();
       this.ui = new ND.Interface(this);
+      this.lastActivity=0;
       this.saved = ND.restore();
       this.cloud=new ND.CareerCloud(this);
       try{document.body.classList.toggle('left-handed',localStorage.getItem('north-desk-left-handed')==='1');}catch{}
@@ -122,6 +123,7 @@
     challengeFinished(){return !!this.challenge && this.career.state.day.index>=3;}
 
     start(resume,challengeSave) {
+      this.lastActivity=this.seconds;
       this.world.handoff=null;this.world.level=null;this.footprints=[];this.tourPath=null;this.autoTour=null;
       const saved = this.challenge || this.officeSession ? challengeSave : (resume && this.saved ? this.saved : null);
       const agent=this.challenge?'malcolm':this.choice;
@@ -1648,7 +1650,9 @@
       const eased = this.cameraY ?? ground;
       this.cameraY = mix(eased,ground,Math.min(1,dt*11));
       ground = this.cameraY;
-      const yaw = p.yaw+(this.driving && !this.comfort.fixedLens ? (this.carLook || 0) : 0);
+      const idle=!this.driving && this.walkCamera===1 && !this.ui.panel && !this.reducedMotion && this.seconds-(this.lastActivity??this.seconds)>10;
+      const idleAngle=idle?Math.sin((this.seconds-this.lastActivity-10)*.13)*.21:0;
+      const yaw = p.yaw+idleAngle+(this.driving && !this.comfort.fixedLens ? (this.carLook || 0) : 0);
       const pitch = p.pitch;
       const [fx,,fz] = angle(yaw);
       const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
