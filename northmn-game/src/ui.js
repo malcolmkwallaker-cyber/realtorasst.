@@ -852,6 +852,7 @@
         }
       }
       if (f.gen) extra+='<p class="detail">Return listing · A new client inquiry at this address has opened a separate transaction.</p>';
+      if(r.stage==='lead' && !r.joint && career.state.ledger.some(l=>l.kind==='rival-apology' && l.friendly))actions.push(button('Accept joint premium file with Alex',()=>{if(career.jointListing())g.changed('Joint premium file received.');this.phone('deal');}));
       if(career.owns('boat') && f.id==='cabin' && r.stage==='lead' && !r.lakefront)actions.push(button('Take boat-access lakefront inquiry',()=>{
         if(career.requestLakefront())g.changed('Lakefront file opened · 20% commission premium. Check dock access and the boat lift.');this.phone('deal');
       }));

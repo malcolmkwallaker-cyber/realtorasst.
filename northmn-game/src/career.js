@@ -599,6 +599,14 @@
       return true;
     }
 
+    jointListing(){
+      const r=this.record,f=this.file;
+      if(r.stage!=='lead' || !this.state.ledger.some(l=>l.kind==='rival-apology' && l.friendly))return false;
+      const gen=(this.state.deals[f.id]?.gen||0)+1,deal=makeDeal(f.id,gen,this.state.seed,true);
+      deal.file.contact='North Desk and Split Pine · joint listing';deal.file.intake+=' Alex Reed is sharing the client work and commission on this file.';
+      this.state.deals[f.id]=deal;applyDeal(f.id,deal);r.joint=true;return true;
+    }
+
     requestLakefront(){
       const f=this.file,r=this.record;
       if(!this.owns('boat') || f.id!=='cabin' || r.stage!=='lead' || r.lakefront)return false;
