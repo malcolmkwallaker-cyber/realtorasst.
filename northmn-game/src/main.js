@@ -891,6 +891,7 @@
       const launch=push>0 && previousSpeed>=0 && previousSpeed<3?1+(paved?.16:.36)*(1-previousSpeed/3):1;
       const thrust = 8.4*launch*(1-.42*Math.max(0,previousSpeed)/topSpeed);
       if (brake || push<0) car.cruise=0;
+      if(push>0 && usable && Math.abs(car.speed)<.02)car.speed=.025;
       const throttle=push || (car.cruise && car.speed<Math.min(limit,car.cruise)?1:0);
       const acceleration = throttle*(previousSpeed*push<-.4?12:thrust)*grip*(push>0?coffee:1);
       car.speed += brake ? -Math.sign(car.speed)*Math.min(Math.abs(car.speed),dt*17*grip) :
