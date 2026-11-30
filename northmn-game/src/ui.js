@@ -421,7 +421,9 @@
       }
       if(tab==='inbox' && career.state.minute%1440<540 && !career.day.morningPrep) html+='<p class="day-brief">Before 9 AM · Open Ledger for today’s client preparation.</p>';
       const hint = this.firstOpen('phone') ? '<p class="day-brief">Use Inbox to pick a client, Deal to book or negotiate, Team to call, and Ledger to check earnings.</p>' : '';
-      this.show('Phone','phone',nav+hint+html);
+      const bindings=Object.fromEntries(g.keyMap().map(row=>[row.code,row.binding]));
+      const shortcuts=[['KeyP','Close'],['Tab','Deal'],['KeyL','Ledger'],['KeyI','Inbox'],['KeyT','Team']].map(([key,label])=>escape(bindings[key])+' '+label).join(' · ');
+      this.show('Phone','phone',nav+hint+html+'<small class="phone-shortcuts">'+shortcuts+'</small>');
       this.content.querySelectorAll('[data-tab]').forEach((item) => {
         item.onclick = () => this.phone(item.dataset.tab);
       });
