@@ -4,7 +4,7 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','Escape']);
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
   const turnRate = 3.05;
   const milesPerHour = 2.23694;
@@ -517,6 +517,12 @@
             if(this.tourRoute()){this.compactPlan=!this.compactPlan;this.updateHUD(true);this.frameDirty=true;}
             else this.ui.map();
             break;
+          case 'KeyF': {
+            const v=this.world.visitor;
+            if(v && distance(this.player,v)<3 && this.career.record.stage==='tour')this.ui.clientLead(v);
+            else if(!this.driving)this.faceObservation();
+            break;
+          }
           case 'KeyQ': if(!this.driving)this.faceObservation(); break;
           case 'KeyC': this.toggleView(); break;
         }
