@@ -1788,14 +1788,14 @@
       const speaker=this.world.dialogSpeaker;
       const phoneInConversation=this.ui.panel==='dialog' && speaker && (speaker==='malcolm' || this.player.agent==='malcolm');
       const phonePose=phoneInConversation?ND.Models.phoneActivity(this.seconds):null;
-      const draw=this.frameDirty || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.world.fileMotion) && timestamp>=this.nextDraw);
+      const draw=this.frameDirty || phonePose!==this.lastDialogPhone || ((!this.ui.panel || this.ui.graphicsOpen || this.world.fileMotion) && timestamp>=this.nextDraw);
       this.lastDialogPhone=phonePose;
       const frameDt = Math.min(.15,(timestamp-(this.lastDraw||timestamp))/1000);
       if (draw && !this.transit) {
         const rate = this.renderer.low ? (this.started?30:16) :
           (this.started && !this.renderer.software ? 60 : 30);
         this.frameDirty = false;
-        if(this.started && !this.ui.panel && this.lastDraw && timestamp-this.lastDraw<500) {
+        if(this.started && (!this.ui.panel || this.ui.graphicsOpen) && this.lastDraw && timestamp-this.lastDraw<1500) {
           const sample=1000/Math.max(1,timestamp-this.lastDraw);
           this.sceneFps=this.sceneFps?mix(this.sceneFps,sample,.08):sample;
         }

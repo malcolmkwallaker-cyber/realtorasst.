@@ -76,6 +76,7 @@
       byId('visitor-caption').hidden = true;
       if (document.pointerLockElement) document.exitPointerLock();
       if (!this.panel) this.prevFocus = document.activeElement;
+      this.graphicsOpen=title==='Graphics';
       this.panel = kind;
       this.window.dataset.panel=kind;
       this.window.classList.remove('speaking');
@@ -103,7 +104,7 @@
       if(focus && this.game.challengeFinished() && this.game.started){this.challengeResults();return;}
       this.game.sound.stopVoice();
       this.game.world.dialogSpeaker=null;
-      this.panel = '';
+      this.panel = '';this.graphicsOpen=false;
       this.overlay.hidden = true;
       byId('game').classList.remove('has-panel');
       byId('hud').inert = false;
