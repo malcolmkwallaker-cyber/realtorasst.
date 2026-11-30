@@ -480,6 +480,7 @@
             career.selectVehicle(career.activeVehicle==='suv'?'sedan':'suv');g.changed('Vehicle selected');this.phone('ledger');
           }));
           actions.push(button('What-if offer calculator',()=>this.offerCalculator(()=>this.phone('ledger'))));
+          actions.push(button('Monthly bills',()=>this.monthlyBills(Math.floor(career.day.index/30))));
           actions.push(button('Mileage log',()=>{
             const lines=career.mileageReport().map(d=>'Day '+(d.day+1)+' · '+d.miles.toFixed(1)+' mi · Fuel '+money(d.fuel)+' · Travel fees '+money(d.fees));
             const options=[button('Back to Ledger',()=>this.phone('ledger'))],week=career.weeklyMileage();
@@ -998,6 +999,15 @@
         return '<li class="'+escape(entry.by)+(entry.kind==='accept'?' signed':'')+'"><span>'+escape(label(entry))+'</span><strong>'+money(entry.amount)+
           '</strong><small class="'+(prev && !delta?'unchanged':'')+'">'+change+'</small><small class="'+(prev && (entry.credit||0)===(prev.credit||0)?'unchanged':'')+'">Trust '+(entry.trustDelta>0?'+':'')+(entry.trustDelta||0)+' · Seller costs '+money(entry.credit||0)+(prev && (entry.credit||0)!==(prev.credit||0)?' (was '+money(prev.credit||0)+')':'')+'</small></li>';
       }).join('')+'</ol>';
+    }
+
+    monthlyBills(month){
+      const c=this.game.career,entries=c.state.ledger.filter(l=>Math.floor(l.day/(30*1440))===month);
+      const expenses=entries.filter(l=>l.amount<0),lines=expenses.map(l=>time(l.day,true)+' · '+l.label+' · '+money(-l.amount));
+      const current=Math.floor(c.day.index/30),actions=[button('Back to Ledger',()=>this.phone('ledger'))];
+      if(month>0)actions.push(button('Previous month',()=>this.monthlyBills(month-1)));
+      if(month<current)actions.push(button('Next month',()=>this.monthlyBills(month+1)));
+      this.dialog('Bills · Month '+(month+1),lines.length?lines:['No expenses recorded this month.'],actions);
     }
 
     offerCalculator(back){
