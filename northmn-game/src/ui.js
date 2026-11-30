@@ -243,6 +243,10 @@
       this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
     }
 
+    brokerRecovery(){
+      const c=this.game.career;c.record.recovery||=[];this.game.changed('Broker recovery plan added.');this.phone('deal');
+    }
+
     brokerCheckIn(person){
       const g=this.game,c=g.career,week=Math.floor(c.day.index/7);
       const prior=c.state.ledger.find(l=>l.kind==='broker-checkin' && l.week===week);
@@ -253,6 +257,7 @@
     storyPerson(person){
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
+      if(person.id==='office-broker' && c.record.trust<40)actions.push(button('Discuss the broker’s concern',()=>this.dialog(person.name,['Your client’s trust is '+c.record.trust+'. Let’s agree on a way back.'],[button('Review the recovery plan',()=>this.brokerRecovery())])));
       if(person.id==='office-broker' && c.file.id==='ramble' && c.record.stage==='lead' && !c.totalClosed)actions.push(button('Accept Mara’s first file',()=>this.acceptFile()));
       if(person.id==='office-broker')actions.push(button('Weekly broker check-in',()=>this.brokerCheckIn(person)));
       const traineeFile=c.state.ledger.findLast(l=>l.kind==='trainee-file' && !l.finished);
