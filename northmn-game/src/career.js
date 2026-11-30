@@ -516,6 +516,18 @@
       return Math.floor(100*ND.clamp(Math.min(count,volume),0,1));
     }
 
+    advanceQuote(){
+      const r=this.record;if(r.advanced || !Number.isFinite(r.price) || !['inspection','title','sign'].includes(r.stage))return null;
+      const amount=Math.floor(this.payout().spendable*.4);
+      return amount>0?{amount,fee:Math.ceil(amount*.1)}:null;
+    }
+
+    drawAdvance(){
+      const q=this.advanceQuote();if(!q)return false;
+      this.record.advanced=true;this.state.cash+=q.amount;
+      this.state.ledger.push({kind:'commission-advance',label:'Advance · '+this.file.client,amount:q.amount,fee:q.fee,remaining:q.amount+q.fee,day:this.state.minute});return true;
+    }
+
     pendingPayouts(){
       return files.flatMap(file=>{
         const r=this.state.files[file.id];

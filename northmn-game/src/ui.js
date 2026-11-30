@@ -482,6 +482,10 @@
           html+='<p>Licence classes loan · '+money(career.loanBalance('licence'))+' remaining · $150 monthly.</p>';
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+career.stockMarket().reduce((v,s)=>v+s.count*s.price,0)+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
+          const advance=career.advanceQuote();
+          if(advance)actions.push(button('Commission advance · '+money(advance.amount)+' · '+money(advance.fee)+' fee',()=>{
+            if(career.drawAdvance())g.changed('Advance received. Principal and fee come out of the next closing.');this.phone('ledger');
+          }));
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
           html += '<h3>'+money(state.cash)+'</h3><p>'+career.totalClosed+' closing'+(career.totalClosed===1?'':'s')+' · '+money(state.volume||0)+' sold · '+
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
