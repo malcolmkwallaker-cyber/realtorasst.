@@ -1903,7 +1903,7 @@
       if(!driving && career.record.contestedAt===career.record.showAt && Number.isFinite(career.record.contestedAt) &&
         ['booked','tour'].includes(stage) && Math.hypot(player.x-lot.x,player.z-lot.z)<50) {
         const pt=toWorld(lot,-2.1,-lot.d/2-1.3);
-        const agent=ND.splitPine[(career.day.index+ND.files.indexOf(file))%ND.splitPine.length];
+        const agent=ND.splitPine[career.record.contest?.index??(career.day.index+ND.files.indexOf(file))%ND.splitPine.length];
         this.rival={...ND.visitors.range,...agent,...pt,y:this.height(pt.x,pt.z),yaw:lot.yaw,steps:0};
       }
       if(this.handoff && (this.handoff.site!==file.id || stage!=='sign' || driving || Math.hypot(player.x-this.handoff.client.x,player.z-this.handoff.client.z)>8))this.handoff=null;

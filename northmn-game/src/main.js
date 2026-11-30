@@ -1559,7 +1559,7 @@
         if (person.late) add(person,2.05,'Check for Bridger',() => g.ui.waitForBridger(),true);
         else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
-      if(this.world.rival){const rival=this.world.rival;add(rival,2.6,'Talk to '+rival.short+' · Split Pine',()=>this.ui.dialog(rival.name+' · Split Pine',[rival.line],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);}
+      if(this.world.rival){const rival=this.world.rival;add(rival,2.6,'Talk to '+rival.short+' · Split Pine',()=>this.ui.dialog(rival.name+' · Split Pine',[c.state.minute%1440>=17*60?'Off the clock I like walking the old rail grade. We can leave the scoreboard at work.':rival.line],[button('Ask about life outside work',()=>this.ui.dialog(rival.name,['My dad kept maps of every rail spur. We still try a new trail together on Sundays.'],[button('Back to the property',()=>this.ui.close())])),button('Open showing board',()=>this.ui.phone('ledger'))]),true);}
       for(const person of this.world.storyCast?.values()||[])add(person,3,'Talk to '+person.name,()=>this.ui.storyPerson(person),true);
       for(const neighbor of this.world.residents)if(Number.isFinite(neighbor.x))add(neighbor,3,'Talk to neighbor '+neighbor.name,()=>this.ui.neighbor(neighbor),true);
       const visitor = this.world.visitor;
