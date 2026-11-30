@@ -245,7 +245,7 @@
 
     townEvent(person){
       const g=this.game,c=g.career,week=Math.floor(c.day.index/7);if(c.state.ledger.some(l=>l.kind==='town-event' && l.week===week)){this.notice('You attended this week’s event.');return;}
-      this.dialog(person.name,['Welcome the visitors at the Northland community drive.'],[button('Work the welcome table · 20 min',()=>{c.state.ledger.push({kind:'town-event',week,label:'Community welcome table',day:c.state.minute,amount:0});c.addTime(20);g.changed('Community event complete');this.close();})]);
+      this.dialog(person.name,['Welcome the visitors at the Northland community drive.'],[button('Work the welcome table · 20 min',()=>{c.state.ledger.push({kind:'town-event',week,standing:2,label:'Community welcome table',day:c.state.minute,amount:0},{kind:'client-referral',label:'Community event lead',from:person.name,source:'town-event',amount:0,day:c.state.minute});c.addTime(20);g.changed('Community event complete');this.close();})]);
     }
 
     brokerRecovery(){
