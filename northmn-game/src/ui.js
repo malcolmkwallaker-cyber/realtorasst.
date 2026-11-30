@@ -1265,6 +1265,11 @@
         const vehicle=vehicles.find(v=>v.id===id),perMile=.36*vehicle.rate*(c.owns('tires')?.85:1)*.48;
         return vehicle.name+' · '+Math.round(fuel)+'% fuel · '+(condition.trips>=5?'Due for a wash':'Clean')+' · $'+perMile.toFixed(2)+'/mi base fuel cost';
       });
+      for(const vehicle of vehicles.filter(v=>v.price && !c.owns(v.id))){
+        const locked=vehicle.id==='sedan' && c.totalClosed<10;
+        lines.push(vehicle.name+' · '+money(vehicle.price)+' · $'+(.36*.48*vehicle.rate).toFixed(2)+'/mi'+(vehicle.id==='sedan'?' · half the SUV fuel cost':'')+(locked?' · unlocks at 10 closings':''));
+        if(!locked)choices.push(button('Buy '+vehicle.name+' · '+money(vehicle.price),()=>{const bought=c.purchase(vehicle.id);g.changed(bought?'Added to motor pool':'Insufficient funds');this.motorPool();}));
+      }
       this.dialog('Office motor pool',lines,[...choices,button('Body shop · '+money(c.vehicleDamage*35),()=>this.repairShop()),button('Done',()=>this.close())]);
     }
 
