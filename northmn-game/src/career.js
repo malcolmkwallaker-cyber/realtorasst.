@@ -426,6 +426,10 @@
       const s = this.state;
       for (const file of files) {
         const r = s.files[file.id];
+        if(r.disclosure==='summary' && r.complaintAt && s.minute>=r.complaintAt){
+          delete r.complaintAt;r.disclosure='complaint';this.trust(-10,'A client complaint followed an incomplete inspection disclosure.',r);
+          s.cash-=200;s.ledger.push({kind:'disclosure-complaint',label:file.client+' · incomplete report complaint',amount:-200,day:s.minute});
+        }
         if(r.stage==='lost' && r.backup && s.minute>=r.backupAt){
           r.backup=false;
           if(ND.rng(s.seed^file.list^Math.floor(r.backupAt))()<.55){

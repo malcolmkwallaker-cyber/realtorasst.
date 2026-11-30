@@ -1774,7 +1774,7 @@
         if(!r.disclosure){
           actions.unshift(button('Share full report and proceed as-is · +3 trust, no repair credit',()=>{
             r.disclosure='full';c.trust(3,'You shared the independent report before moving forward.');resolve('as-is');
-          }),button('Share the summary only · possible complaint',()=>{
+          }),button('Share the summary only · complaint risks −10 trust and $200',()=>{
             if(r.disclosure)return;r.disclosure='summary';r.complaintAt=c.nextWorkday+60;g.changed('Summary delivered. Full independent finding is still in the file.');this.inspection();
           }));
         }
