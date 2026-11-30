@@ -1711,7 +1711,8 @@
       if(c.day.teamLunch || c.state.cash<100){this.notice('One team lunch per day, $100 required.');return;}
       c.day.teamLunch=true;c.state.cash-=100;
       c.state.ledger.push({kind:'team-lunch',label:'Team lunch',morale:6,amount:-100,day:c.state.minute});
-      c.addTime(30);g.changed('Team lunch · +6 morale.');this.phone('team');
+      c.addTime(30);g.changed('Team lunch · +6 morale.');
+      this.dialog('Lunch in Grand Rapids',['At a café off Pokegama Avenue, the team pushes two tables together.',c.role('scotty')+' takes the booth by the window. “Everybody tell me one thing that went right this week.”',c.totalClosed?'The table raises coffee mugs for the most recent closing.':'Liz pulls out a paper napkin and sketches a route for the next showing.'],[button('Back to work',()=>this.close())],'scotty');
     }
 
     teamTalk(){
