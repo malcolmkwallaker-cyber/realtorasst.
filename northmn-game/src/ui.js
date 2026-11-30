@@ -543,6 +543,8 @@
             const improved=review.stars<5 && review.trust>=50;
             if(improved)review.stars++;g.changed(improved?'The client updated the review by one star.':'Your follow-up is recorded alongside the review.');this.phone('ledger');
           }));
+          const war=career.reviewCampaign();
+          if(war)for(const p of career.sphere)actions.push(button('Request verified review · '+p.client,()=>{g.changed(career.solicitReview(p)?'Verified review added.':'This client already responded.');this.phone('ledger');}));
           const disputed=state.ledger.find(l=>l.kind==='disputed-review' && !l.response);
           if(disputed)actions.push(button('Respond to disputed review',()=>this.disputedReview(disputed)));
           const recruited=state.ledger.filter(l=>l.kind==='client-referral' && l.source==='recruit' && !l.matched);

@@ -1162,6 +1162,20 @@
       this.state.ledger.push({kind:'rival-sale',label:'Split Pine closing · '+agent.name,agent:agent.name,price,amount:0,day:day*DAY+15*60});
     }
 
+    reviewCampaign(){
+      const age=this.day.index%30;
+      if(age<12 || age>=15)return null;
+      const start=this.day.index-age+12;
+      const responses=this.state.ledger.filter(l=>l.kind==='review-verified' && l.day>=start*DAY);
+      return {day:age-11,start,real:responses.length,fake:age-11};
+    }
+
+    solicitReview(contact){
+      const war=this.reviewCampaign();if(!war || !this.sphere.includes(contact))return false;
+      const exists=this.state.ledger.some(l=>l.kind==='review-verified' && l.client===contact.client && l.day>=war.start*DAY);
+      if(exists)return false;this.addTime(5);this.state.ledger.push({kind:'review-verified',label:'Verified review · '+contact.client,client:contact.client,amount:0,day:this.state.minute});return true;
+    }
+
     defendClient(){
       const r=this.record;if(r.poach?.status!=='open')return false;
       r.poach.status='retained';this.addTime(10);
