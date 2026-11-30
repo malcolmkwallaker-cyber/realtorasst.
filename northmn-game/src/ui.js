@@ -1256,14 +1256,14 @@
     }
 
     motorPool(){
-      const g=this.game,c=g.career,items=['suv',...(c.owns('sedan')?['sedan']:[])];
-      const choices=items.map(i=>button((i==='suv'?'North Desk SUV':'Touring sedan')+(i===c.activeVehicle?' · Active':''),()=>{
+      const g=this.game,c=g.career,vehicles=c.fleet,items=vehicles.filter(v=>!v.price || c.owns(v.id)).map(v=>v.id);
+      const choices=items.map(i=>button(vehicles.find(v=>v.id===i).name+(i===c.activeVehicle?' · Active':''),()=>{
         if(c.selectVehicle(i))g.changed('Vehicle selected');this.motorPool();
       },i===c.activeVehicle));
       const condition=c.tripCondition(),lines=items.map(id=>{
         const fuel=id===c.activeVehicle?c.state.tank:c.state.ledger.findLast(l=>l.kind==='vehicle-fuel' && l.item===id)?.fuel??100;
-        const perMile=.36*(id==='sedan'?.5:1)*(c.owns('tires')?.85:1)*.48;
-        return (id==='sedan'?'Touring sedan':'SUV')+' · '+Math.round(fuel)+'% fuel · '+(condition.trips>=5?'Due for a wash':'Clean')+' · $'+perMile.toFixed(2)+'/mi base fuel cost';
+        const vehicle=vehicles.find(v=>v.id===id),perMile=.36*vehicle.rate*(c.owns('tires')?.85:1)*.48;
+        return vehicle.name+' · '+Math.round(fuel)+'% fuel · '+(condition.trips>=5?'Due for a wash':'Clean')+' · $'+perMile.toFixed(2)+'/mi base fuel cost';
       });
       this.dialog('Office motor pool',lines,[...choices,button('Body shop · '+money(c.vehicleDamage*35),()=>this.repairShop()),button('Done',()=>this.close())]);
     }

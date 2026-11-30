@@ -557,6 +557,13 @@
       return events[this.day.event] || events[0];
     }
 
+    get fleet(){
+      return [{id:'suv',name:'North Desk SUV',price:0,rate:1},
+        {id:'new-suv',name:'Northland hybrid SUV',price:15000,rate:.80},
+        {id:'sedan',name:'Touring sedan',price:8000,rate:.50},
+        {id:'truck',name:'Range pickup',price:12000,rate:1.18}];
+    }
+
     get officeShop(){
       return [
         ['espresso','Office coffee machine',325,'Coffee for each showing. The client arrives comfortable and gains 1 trust.'],
@@ -574,7 +581,7 @@
     get shop() {
       const gallery=this.owns('gallery')?[{id:'gallery-2',name:'Gallery expansion',price:600,detail:'Expand the photo wall from 12 to 21 frames.'}]:[];
       return [...this.officeShop,...gallery,{id:'office-desk',name:'Oak client desk',price:700,detail:'An oak workstation. Each 20 positive trust points accrues one extra point.'},{id:'tires',name:'Touring tires',price:650,detail:'Use 15% less fuel on every drive.'},
-        ...(this.totalClosed>=10?[{id:'sedan',name:'Touring sedan',price:8000,detail:'Add a second vehicle that uses half the SUV’s fuel.'}]:[]),
+        ...this.fleet.filter(v=>v.price && (v.id!=='sedan' || this.totalClosed>=10)).map(v=>({...v,detail:'Base fuel cost $'+(.36*.48*v.rate).toFixed(2)+' per mile.'})),
         {id:'tank',name:'Extended-range tank',price:850,detail:'A 25% larger fuel tank extends your range.'},
         {id:'rack',name:'Cargo roof rack',price:325,detail:'A steel cargo basket above the SUV.'},
         {id:'paint',name:'Lake blue paint',price:240,detail:'Refinish the SUV in deep lake blue.'},
@@ -1372,11 +1379,11 @@
 
     get activeVehicle(){return this.state.ledger.findLast(l=>l.kind==='selected-car')?.item||'suv';}
     selectVehicle(id){
-      if(!['suv','sedan'].includes(id) || (id!=='suv' && !this.owns(id)) || this.activeVehicle===id)return false;
+      if(!this.fleet.some(v=>v.id===id) || (id!=='suv' && !this.owns(id)) || this.activeVehicle===id)return false;
       const ledger=this.state.ledger,previous=ledger.findLast(l=>l.kind==='vehicle-fuel' && l.item===id);
       ledger.push({kind:'vehicle-fuel',label:'Parked vehicle fuel',item:this.activeVehicle,fuel:this.state.tank,amount:0,day:this.state.minute});
       this.state.tank=previous?.fuel??100;
-      ledger.push({kind:'selected-car',label:id==='suv'?'Selected SUV':'Selected touring sedan',item:id,amount:0,day:this.state.minute});
+      ledger.push({kind:'selected-car',label:'Selected '+this.fleet.find(v=>v.id===id).name,item:id,amount:0,day:this.state.minute});
       return true;
     }
 

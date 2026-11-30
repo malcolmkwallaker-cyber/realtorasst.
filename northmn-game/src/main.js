@@ -1421,7 +1421,7 @@
       const bridge=this.world.townStops['Aerial Lift Bridge'];
       if(!talkOnly && bridge)add(bridge,55,'Photograph the Aerial Lift Bridge',()=>this.scenicPhoto({id:'duluth-bridge',name:'Duluth lift bridge'}));
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
-      if(!talkOnly && c.owns('sedan'))add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
+      if(!talkOnly)add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
       if(!talkOnly)add(this.arcade.hallDoor,3.1,'Enter Northland Arcade',()=>this.ui.arcadeLobby());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
@@ -2556,9 +2556,12 @@
         });
         const shown=showAvatar;
         this.world.fewPeople=!!this.comfort.fewPeople;
-        if(this.career && this.vehicleVisualLedger!==this.career.state.ledger.length){this.world.visualDamage=this.career.vehicleDamage;this.vehicleVisualLedger=this.career.state.ledger.length;}
-        this.world.activeVehicle=this.career?.activeVehicle;this.world.roofRack=this.career?.owns('rack');this.world.bluePaint=this.career?.owns('paint');
-        const condition=this.career?.tripCondition();this.world.carClean=!!condition?.washed && condition.trips<5;
+        if(this.career && (this.fleetLedger!==this.career.state.ledger || this.vehicleVisualLedger!==this.career.state.ledger.length)){
+          const career=this.career,condition=career.tripCondition();
+          this.world.visualDamage=career.vehicleDamage;this.world.activeVehicle=career.activeVehicle;
+          this.world.roofRack=career.owns('rack');this.world.bluePaint=career.owns('paint');this.world.carClean=!!condition.washed && condition.trips<5;
+          this.fleetLedger=career.state.ledger;this.vehicleVisualLedger=this.fleetLedger.length;
+        }
         if(this.walkCamera===2 && !this.driving && this.tourRoute())this.world.drawCutaway(this.tourRoute().site,p,this.seconds);
         else if(this.world.level)this.world.drawLevel(p,this.seconds,shown);
         else this.world.draw(camera,p,this.car,this.seconds,shown,this.driving && this.driveCamera===1,this.driving && (this.world.features[this.gps?.id]?.parking||this.nearBay(75)?.parking));
