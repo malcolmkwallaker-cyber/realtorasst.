@@ -1289,6 +1289,8 @@
       const log = (flag) => {
         const result = g.career.observe(note[0],flag);
         if (!result) return;
+        g.sound.progress(flag?'booking':'lead');
+        if(!g.reducedMotion && !g.comfort.quietRewards)byId('tour-progress').animate([{backgroundColor:'#387849'},{backgroundColor:'#19362d'}],{duration:650});
         this.close();
         const reason = note[4] || (result.important ? 'This condition can affect the inspection or repair estimate.' :
           'This is a routine condition to document for the client.');
