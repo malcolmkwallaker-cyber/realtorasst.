@@ -397,7 +397,7 @@
           row.classList.toggle('new-file',r.stage==='lead');
           row.dataset.fileState=r.stage==='closed'?'complete':r.stage==='lead'?'new':'active';
           if(file.id===career.file.id){
-            const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent=file.intake+' · '+file.notes.length+' walkthrough observations';
+            const preview=document.createElement('small');preview.className='inbox-preview';preview.textContent=file.intake+' · '+file.notes.length+' walkthrough observations · about '+(file.notes.length*2)+' minutes';
             row.querySelector('.row-text').append(preview);
           }
           if(r.stage==='counter' || r.stage==='market'){
@@ -646,7 +646,7 @@
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       const html = '<div class="message"><span class="contact">'+escape(f.contact)+'</span><h3>'+escape(site.name)+
         '</h3><p>'+escape(site.town+' · '+site.road.segment.name+' · '+f.beds)+'</p>'+photo+
-        '<p>'+escape(f.intake)+'</p><small>'+f.notes.length+' walkthrough observations</small></div>'+
+        '<p>'+escape(f.intake)+'</p><small>'+f.notes.length+' walkthrough observations · about '+(f.notes.length*2)+' minutes</small></div>'+
         '<dl class="details">'+details.map(([key,val])=>'<div><dt>'+escape(key)+'</dt><dd>'+escape(val)+'</dd></div>').join('')+
         '</dl>'+(career.recentTrust.has(r)?'<p class="detail">'+escape(career.recentTrust.get(r))+'</p>':'')+extra+this.actions(actions);
       return { html:html+((r.stage==='lost' || ['inspection','title','sign','closed'].includes(r.stage))?this.negotiationLog(r):''), actions };
