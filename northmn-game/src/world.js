@@ -2168,6 +2168,10 @@
         if(!this.rivalStand){const m=new Mesh();m.box(-.035,0,0,.07,1.57,.07,color('#79674d'),M.oak);m.box(-.53,.89,-.025,1.06,.54,.12,color('#954936'),M.paint);m.box(-.38,1.11,.10,.64,.05,.015,color('#f7dfad'),M.paint);this.rivalStand=render.upload(m);}
         render.draw(this.rivalStand,openHouse.x,this.height(openHouse.x,openHouse.z),openHouse.z,openHouse.yaw);
       }
+      if(this.pressCount && Math.hypot(player.x-office.x,player.z-office.z)<19){
+        if(!this.pressPage){const m=new Mesh();m.box(-.22,0,-.006,.44,.49,.026,color('#d7cda9'),M.paint);m.box(-.18,.39,.025,.36,.045,.01,color('#504338'),M.paint);for(let i=0;i<5;i++)m.box(-.18,.1+i*.047,.025,.16,.012,.01,color('#776e5d'),M.paint);m.box(.025,.11,.025,.15,.23,.015,color('#8e9185'),M.paint);this.pressPage=render.upload(m);}
+        for(let i=0;i<Math.min(4,this.pressCount);i++){const pos=toWorld(office,office.w/2-2.8-i*.51,-office.d/2+.125);render.draw(this.pressPage,pos.x,office.y+1.42,pos.z,office.yaw);}
+      }
       if(this.trophyCount && Math.hypot(player.x-office.x,player.z-office.z)<18){
         if(!this.trophyShelf){const wood=new Mesh(),cup=new Mesh();wood.box(-1.3,0,-.14,2.6,.09,.28,color('#73563b'),M.oak);cup.round(0,.02,0,.11,.16,.13,color('#cfa24e'),M.paint,10);cup.round(0,.14,0,.035,.04,.12,color('#e3bd67'),M.paint,8);cup.round(0,.25,0,.055,.20,.16,color('#dfb961'),M.paint,10);this.trophyShelf=render.upload(wood);this.trophyCup=render.upload(cup);}
         const count=Math.min(this.trophyCount,15);
