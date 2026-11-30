@@ -542,6 +542,7 @@
       byId('daily-challenge').onclick = () => this.ui.dailyChallenge();
       byId('pass-play').onclick=()=>this.ui.passPlay();
       byId('release-notes').onclick=()=>this.ui.releaseNotes();
+      byId('game-credits').onclick=()=>this.ui.dialog('North Desk credits',['Concept and office direction · Malcolm Wallaker and the North Desk team.','Design and testing · North Desk browser playtests 1–4. Development assistance · Codex.','Geography · U.S. Census Bureau, U.S. Geological Survey and Minnesota Department of Education.','Music and effects · Original North Desk procedural audio.'],[button('Back to title',()=>this.ui.close())]);
       byId('title-guide').onclick=()=>this.ui.firstDayFilm();
       byId('title-graphics').onclick = () => this.ui.graphics();
       window.addEventListener('resize',() => { this.frameDirty = true; });
