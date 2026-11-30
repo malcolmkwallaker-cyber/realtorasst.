@@ -869,6 +869,7 @@
           })));
         }));
       }
+      if(['offer','counter','market'].includes(r.stage))details.push(['Agent commission',(f.fee*.70*100).toFixed(3).replace(/0+$/,'')+'% before any trust bonus']);
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       details.push(['Stage',status[r.stage]],[seller?'Seller trust':'Buyer trust',r.trust+' / 100']);
       if(r.backupActivated)details.push(['Backup offer','Activated · 10% rescue commission bonus']);
