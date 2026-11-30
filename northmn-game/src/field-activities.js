@@ -99,7 +99,7 @@
       if(r.coffeeRun==='done'){ui.notice('Today’s order is complete.');return;}
       if(stop.step==='order' && !r.coffeeRun){r.coffeeRun='ordered';r.coffeeUntil=c.state.minute+10;g.changed('Coffee order · 10 game minutes to return');g.setGPS('coffee-counter',true);return;}
       if(r.coffeeRun && c.state.minute>r.coffeeUntil){delete r.coffeeRun;g.changed('The order expired. Start a fresh run at the office.');return;}
-      if(stop.step==='collect' && r.coffeeRun==='ordered'){r.coffeeRun='carrying';g.changed('Coffee picked up');g.setGPS('coffee-order',true);return;}
+      if(stop.step==='collect' && r.coffeeRun==='ordered'){if(!g.driving){ui.notice('Collect the office order in your vehicle.');return;}r.coffeeRun='carrying';g.changed('Coffee picked up');g.setGPS('coffee-order',true);return;}
       if(stop.step==='order' && r.coffeeRun==='carrying'){r.coffeeRun='done';c.state.ledger.push({kind:'coffee-run',label:'Office coffee delivery',morale:3,amount:0,day:c.state.minute});g.changed('Coffee delivered · +3 morale');return;}
       ui.notice('Check your marked coffee stop.');return;
     }

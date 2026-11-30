@@ -1191,6 +1191,7 @@
       }));
       if(!['lost','closed'].includes(r.stage))actions.push(button('Gift guide · '+f.client,()=>this.dialog('Closing gift guide',[career.clientPriority()+' · '+career.giftPreference()+' is a good match. A matched gift earns +3 trust at closing.'],[button('Back to file',()=>this.phone('deal'))])));
       if(r.neighborTip)extra+='<p>Neighbor’s tip · '+escape(r.neighborTip)+'</p>';
+      if(['carrying','ordered'].includes(career.day.coffeeRun))extra+='<p>Coffee run · '+Math.max(0,Math.ceil(career.day.coffeeUntil-career.state.minute))+' game min left.</p>';
       const area=ND.areaProfile(site);
       extra+='<p>Neighborhood in this simulation · School proximity '+area.access+'/5 · Pedestrian access '+area.walk+'/5 · Property approach safety '+area.safety+'/5.</p>';
       actions.push(button('Look up nearby schools · 5 min',()=>{

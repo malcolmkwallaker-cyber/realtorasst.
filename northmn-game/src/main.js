@@ -1440,6 +1440,7 @@
     nearby(talkOnly=false) {
       if (talkOnly && this.driving) return null;
       if(this.driving){
+        const coffee=this.arcade.stops['coffee-counter'];if(coffee && this.career.day.coffeeRun==='ordered' && distance(this.car,coffee)<8 && Math.abs(this.car.speed)<1.9)return {label:'Collect office coffee',play:()=>ND.fieldActivities.play(this.ui,coffee)};
         const bay=Math.abs(this.car.speed)<=1.9 && this.nearBay(5);
         if(bay && distance(this.car,bay.parking)>.35 && this.canPark(bay.parking))return {label:'Park here · '+bay.name,play:()=>this.parkAtBay(bay)};
         return {label:Math.abs(this.car.speed)>1.9?'Stop SUV before exiting':'Exit SUV',play:()=>this.exitCar()};
