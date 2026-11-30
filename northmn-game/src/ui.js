@@ -437,8 +437,11 @@
             if(!sent){this.phone('team');return;}
             const lot=g.world.features[person.site];
             if(!lot){this.phone('team');return;}
-            g.world.movingScene={id:person.site,name:person.client,until:g.seconds+9,...lot.entry};
-            this.dialog('A birthday note from '+person.client,['“Your card made my day. I still remember getting the keys!”'],[button('Back to Team',()=>this.phone('team'))]);
+            g.world.movingScene={id:person.site,site:lot,name:person.client,until:g.seconds+9,...ND.toWorld(lot,2,-lot.d/2-2)};
+            const photos=state.ledger.filter(l=>l.kind==='scenic-photo' && l.label.includes(person.client) && l.photo?.startsWith('data:image/jpeg;base64,'));
+            const photo=photos.at(-1)?.photo||ND.listingPhotos[person.site]?.[0]?.src;
+            const back=[button('Back to Team',()=>this.phone('team'))];
+            this.show('A birthday note from '+person.client,'dialog','<figure class="listing-cover"><img src="'+escape(photo)+'" alt="'+escape(person.client+'’s homecoming')+'"><figcaption>“Your card made my day. I still remember getting the keys!”</figcaption></figure>'+this.actions(back));this.listen(back);
           }));
           for(const person of career.sphere.filter(l=>l.lastCallWeek!==Math.floor(career.day.index/7)))actions.push(button('Check in with '+person.client+' · 10 min · '+Math.round(ND.clamp((person.trust||50)/125-.15,.1,.65)*100)+'% referral',()=>{
             const referred=career.pastClientCall(person.client);g.changed(referred?person.client+' introduced a friend.':'Client check-in logged.');this.phone('team');
