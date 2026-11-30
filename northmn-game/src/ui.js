@@ -1022,6 +1022,14 @@
       this.dialog(brother.name,copies,actions,brother.id);
     }
 
+    motorPool(){
+      const g=this.game,c=g.career,items=['suv',...(c.owns('sedan')?['sedan']:[])];
+      const choices=items.map(i=>button((i==='suv'?'North Desk SUV':'Touring sedan')+(i===c.activeVehicle?' · Active':''),()=>{
+        if(c.selectVehicle(i))g.changed('Vehicle selected');this.motorPool();
+      },i===c.activeVehicle));
+      this.dialog('Office motor pool',['Choose a vehicle for the next trip.'],[...choices,button('Done',()=>this.close())]);
+    }
+
     refuel(station=false) {
       const g = this.game;
       if(station && Math.hypot(g.car.x-g.arcade.pump.x,g.car.z-g.arcade.pump.z)>8){this.notice('Park your SUV beside the pump first.');return;}

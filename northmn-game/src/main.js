@@ -1359,6 +1359,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(!talkOnly && c.owns('sedan'))add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly)add(this.arcade.pump,3.3,'Refuel at the pump',()=>this.ui.refuel(true));
       if (inOffice) {
