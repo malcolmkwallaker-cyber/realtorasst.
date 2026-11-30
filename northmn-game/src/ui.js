@@ -3310,6 +3310,7 @@
         const label='Slot '+i;
         if(slot?.career)shots.push({slot:i,photo:this.locationPhoto(slot),hour:slot.career.minute%1440/60});
         lines.push(label+' · '+(slot?.career?(ND.agents[slot.career.agent]?.name||'Agent')+' · '+time(slot.career.minute,true)+' · '+money(slot.career.cash)+' · '+(slot.career.totalClosed||0)+' closed · '+money(slot.career.volume||0)+' sold':'Empty'));
+        if(slot?.career)actions.push(button('Delete '+label,()=>this.dialog('Delete '+label+'?',['This removes this manual snapshot.'],[button('Delete snapshot',()=>{localStorage.removeItem(key);if(this.activeSlot===i)this.activeSlot=0;this.saveSlots();}),button('Keep snapshot',()=>this.saveSlots())])));
         const write=()=>{g.save();try{localStorage.setItem(key,JSON.stringify(g.saved));this.activeSlot=i;this.saveSlots();}catch{this.notice('Browser storage is full or unavailable.');}};
         actions.push(button('Save to '+label,()=>slot?this.dialog('Replace '+label+'?',['The existing snapshot will be replaced.'],[button('Replace snapshot',write),button('Cancel',()=>this.saveSlots())]):write()));
         if(slot?.career)actions.push(button('Load '+label,()=>this.dialog('Load '+label+'?',['Resume the saved location, game time and active deal from this snapshot.'],[
