@@ -1657,6 +1657,14 @@
             }
             offset-=len;from=to;
           }
+          const site=guide.site,fromZ=local(site,guide.start.x,guide.start.z)[1],toZ=local(site,guide.target.x,guide.target.z)[1];
+          if(!guide.viaStairs && (fromZ-site.partitionZ)*(toZ-site.partitionZ)<0){
+            const pt=toWorld(site,site.hallX,site.partitionZ);
+            mesh.at(pt.x-guide.start.x,.03,pt.z-guide.start.z,site.yaw,()=>{
+              for(const edge of [-1.20,1.20])mesh.box(edge,0,-.10,.035,2.26,.20,tint,M.lamp);
+              mesh.floor(-1.20,0,-.12,2.4,.24,tint,M.lamp);
+            });
+          }
           if(guide.note[0]==='roof' && !guide.viaStairs){
             if(this.interiorAt(guide.start.x,guide.start.z)===guide.site){
               const point=ND.toWorld(guide.site,0,-guide.site.d/2+.23);
