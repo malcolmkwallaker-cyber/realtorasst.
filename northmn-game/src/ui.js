@@ -755,6 +755,9 @@
           html+='<p class="detail">'+career.followers+' local followers · 25 unlock premium requests on eligible Coleraine and Duluth leads.</p>';
           const dailyRoute=g.arcade.featuredRoute(career);
           if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label+' · $25 for all six',()=>g.setGPS(dailyRoute.id,true)));
+          for(const [cost,id,label] of [[100,'fare-voucher','Free fast travel'],[500,'wash-voucher','Car wash'],[1000,'style-suit','Sharp suit']]){
+            actions.push(button(label+' · '+cost+' road coins',()=>{if(id==='style-suit' && career.owns(id)){this.notice('Suit already owned.');return;}if(!career.roadCoins(-cost,label)){this.notice('Insufficient road coins.');return;}state.ledger.push({kind:id==='style-suit'?'upgrade':'coin-voucher',item:id,label,amount:0,day:state.minute});g.changed(label+' redeemed.');this.phone('ledger');}));
+          }
           actions.push(button('Route to snow course',()=>g.setGPS('snow-course',true)));
           actions.push(button('Road wallet · '+career.roadWallet+' coins',()=>this.dialog('Road wallet',['A full mile of manual driving earns a road coin. From 6 to 8 PM, miles and highway pickups pay double. Exchange 10 coins for $5.'],[button('Exchange 10 coins for $5',()=>{
             if(!career.roadCoins(-10,'Road coin exchange')){this.notice('Collect 10 road coins first.');return;}

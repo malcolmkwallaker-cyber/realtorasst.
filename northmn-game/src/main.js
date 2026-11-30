@@ -972,8 +972,9 @@
       const c=this.career;
       if(distance(this.car,this.arcade.wash)>8){this.ui.notice('Park your vehicle in the wash bay.');return;}
       if(c.state.cash<10){this.ui.notice('The wash costs $10.');return;}
-      c.state.cash-=10;c.state.ledger.push({kind:'car-wash',label:'Grand Rapids car wash',amount:-10,day:c.state.minute});
-      this.world.carClean=true;this.changed('Vehicle washed · $10');
+      const voucher=c.state.ledger.find(l=>l.item==='wash-voucher' && !l.used);if(voucher)voucher.used=true;const price=voucher?0:10;
+      c.state.cash-=price;c.state.ledger.push({kind:'car-wash',label:'Grand Rapids car wash',amount:-price,day:c.state.minute});
+      this.world.carClean=true;this.changed('Vehicle washed · '+money(price));
     }
 
     requestTow(){
@@ -1992,6 +1993,7 @@
         duration:1750,advance:() => {
           const state=this.career.state;
           state.ledger.push({kind:'vehicle-trip',label:'Fast travel trip',amount:0,day:state.minute});
+          if(!fare){const voucher=state.ledger.find(l=>l.item==='fare-voucher' && !l.used);if(voucher)voucher.used=true;}
           state.cash-=fare;state.ledger.push({label:'Fast Travel · '+target.label,amount:-fare,day:state.minute});
           this.career.addTime(walkMinutes);
           this.career.drive(route.meters,true);
