@@ -2206,6 +2206,10 @@
       if(event && seconds<event.end && Math.hypot(player.x-event.site.x,player.z-event.site.z)<40){
         const pt=toWorld(event.site,1.35,-event.site.d/2-2.8),host={...ND.visitors[event.site.id],name:event.name,id:'host-'+event.site.id};
         render.draw(this.actor(host.id,0,host,'',seconds),pt.x,this.height(pt.x,pt.z),pt.z,event.site.yaw+.56);
+        if(event.kind==='planting'){
+          if(!this.gardenMesh){const m=new Mesh();m.box(-.68,.01,-.22,1.36,.06,.45,color('#73573d'));for(let i=0;i<5;i++){m.box(-.52+i*.24,.07,-.02,.038,.20,.038,color('#61724d'));m.round(-.5+i*.24,.24,0,.065,.05,.05,color(i%2?'#d8a65e':'#b594b7'),M.cloth,6);}this.gardenMesh=render.upload(m);}
+          render.draw(this.gardenMesh,pt.x+.72,this.height(pt.x,pt.z),pt.z,event.site.yaw);
+        }
         if(event.kind==='campfire'){
           if(!this.campMesh){const m=new Mesh();m.round(0,.02,0,.40,.38,.13,color('#66676a'),M.granite,10);m.round(0,.15,0,.23,.04,.40,color('#e8913e'),M.lamp,7);this.campMesh=render.upload(m);}
           render.draw(this.campMesh,pt.x+.75,this.height(pt.x,pt.z),pt.z,event.site.yaw);
