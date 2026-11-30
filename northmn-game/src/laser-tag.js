@@ -170,7 +170,7 @@
         if (rival.tagged) continue;
         const [cx,cz]=barriers[rival.slot%barriers.length],side=rival.slot%2?1:-1;
         const cycle=(Math.sin(this.elapsed*rival.pace+rival.phase)+1)/2;
-        const targetX=cx+side*(.35+2.25*cycle),targetZ=cz-.90-(rival.slot>=3?.86:0);
+        const targetX=cx+side*(.35+2.55*cycle),targetZ=cz-.90-(rival.slot>=3?.86:0)-.78*Math.sin(this.elapsed*.52+rival.phase);
         const step=1-Math.exp(-dt*2.8);
         const x=rival.x+(targetX-rival.x)*step,z=rival.z+(targetZ-rival.z)*step;
         if(!behindCover(x,z,.22)){rival.x=x;rival.z=z;}
