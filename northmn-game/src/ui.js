@@ -441,6 +441,7 @@
           html+='<p>Ongoing career · Five opening properties, then new client files continue to arrive. Completed deals · '+career.totalClosed+'.</p>';
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
+          if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
           html += '<h3>'+money(state.cash)+'</h3><p>'+career.totalClosed+' closing'+(career.totalClosed===1?'':'s')+' · '+money(state.volume||0)+' sold · '+
             state.mileage.toFixed(1)+' mi driven · '+Math.round(state.tank)+'% fuel</p>'+
             '<p class="detail">The Pemberton office started your ledger with a '+money(opening.amount)+' expense float for work on the road.</p>'+
