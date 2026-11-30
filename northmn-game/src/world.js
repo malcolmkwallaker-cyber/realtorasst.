@@ -1589,6 +1589,15 @@
             }
             offset-=len;from=to;
           }
+          if(guide.note[0]==='roof'){
+            const yard=guide.target;
+            for(let i=0;i<16;i++){
+              const angle=i*Math.PI/8,x=yard.x+.80*Math.sin(angle),z=yard.z+.80*Math.cos(angle);
+              mesh.at(x-guide.start.x,this.height(x,z)-guide.site.y+.045,z-guide.start.z,-angle,()=>{
+                mesh.floor(-.12,0,-.045,.24,.09,color('#f5bd57'),M.lamp);
+              });
+            }
+          }
           if(mesh.data.length)this.floorMesh=this.renderer.upload(mesh);
         }
       }
