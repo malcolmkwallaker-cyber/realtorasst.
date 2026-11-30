@@ -4,13 +4,13 @@
   const ND = globalThis.ND;
   const { byId, clamp, angle, time, money, button } = ND;
   const controls = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight',
-    'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','KeyI','Escape']);
+    'ShiftLeft','ShiftRight','Space','KeyF','KeyQ','KeyT','KeyR','KeyL','KeyE','KeyC','KeyM','KeyP','KeyI','KeyV','Escape']);
   const keyActions = {
     KeyW:'Move forward / accelerate',KeyS:'Move back / brake',KeyA:'Step left / steer left',KeyD:'Step right / steer right',
     ArrowUp:'Move forward / accelerate (alternate)',ArrowDown:'Move back / brake (alternate)',ArrowLeft:'Turn left',ArrowRight:'Turn right',
     ShiftLeft:'Sprint',ShiftRight:'Sprint (alternate)',Space:'Handbrake / tag',KeyE:'Interact',KeyF:'Ask client to lead / aim at marker / tag',
     KeyQ:'Look at observation',KeyT:'Team / talk to a nearby person',KeyR:'Reset camera / cruise control',KeyL:'Ledger / headlights',
-    KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
+    KeyV:'Rear view while driving',KeyI:'Inbox',KeyC:'Change camera',KeyM:'Map / enlarge walkthrough plan',KeyP:'Phone',Tab:'Deal tab / next walkthrough observation',KeyH:'Controls'
   };
   const keyName=code=>code.replace(/^Key/,'').replace(/^Digit/,'').replace('Arrow','Arrow ').replace('ShiftLeft','Left Shift').replace('ShiftRight','Right Shift');
   const tagMovement = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
@@ -596,6 +596,7 @@
             break;
           }
           case 'KeyQ': if(!this.driving)this.faceObservation(); break;
+          case 'KeyV': if(this.driving){this.rearView=!this.rearView;this.ui.notice(this.rearView?'Rear view · V to face the road':'Forward view');this.frameDirty=true;}break;
           case 'KeyC': this.toggleView(); break;
         }
       });
@@ -980,7 +981,7 @@
     }
 
     enterCar() {
-      this.driving = true;
+      this.driving = true;this.rearView=false;
       this.carLook = 0;
       Object.assign(this.player,{x:this.car.x,z:this.car.z,yaw:this.car.yaw,pitch:-.05,bob:0});
       this.cameraY = null;
@@ -1821,6 +1822,10 @@
       const pitch = p.pitch+pulse;
       const [fx,,fz] = angle(yaw);
       const speedFov = this.driving && !this.comfort.fixedLens && !this.reducedMotion ? Math.abs(this.car.speed)/topSpeed*.24 : 0;
+      if(this.driving && this.rearView){
+        const rear=ND.toWorld(this.car,0,2.60);
+        return ND.frame([rear.x,this.world.height(this.car.x,this.car.z)+1.85,rear.z],this.car.yaw+Math.PI,-.06,aspect,lens());
+      }
       if (this.driving && this.driveCamera === 0) {
         const back = this.world.cameraDistance(p.x,p.z,-fx,-fz,7.65+(this.comfort.fixedLens||this.reducedMotion?0:Math.min(2.4,Math.abs(this.car.speed)*.083)));
         const x = p.x-fx*back;
