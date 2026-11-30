@@ -465,7 +465,7 @@
             }
             this.dialog('Daily mileage and expenses',lines,options);
           }));
-          actions.push(button('Iron Range road tour · 5 towns · $100',()=>g.startRangeTour()));
+          actions.push(button(career.totalClosed<3?'Iron Range tour · '+career.totalClosed+'/3 closings':'Iron Range road tour · 5 towns · $100',()=>g.startRangeTour()));
           const dailyRoute=g.arcade.featuredRoute(career);
           if(dailyRoute)actions.push(button('Daily challenge · '+dailyRoute.label+' · $25 for all six',()=>g.setGPS(dailyRoute.id,true)));
           actions.push(button('Route to snow course',()=>g.setGPS('snow-course',true)));

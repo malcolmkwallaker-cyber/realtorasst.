@@ -1794,6 +1794,7 @@
     }
 
     startRangeTour() {
+      if(this.career.totalClosed<3){this.ui.notice('Iron Range road tour unlocks at three closings.');return;}
       const names=['Grand Rapids','Coleraine','Nashwauk','Hibbing','Virginia'];
       if(!names.every(name=>this.world.townStops[name]))return;
       this.rangeTour={names,index:0};this.driveTo(names[0]);this.ui.notice('Iron Range tour · Stop 1 of 5 · Grand Rapids');
