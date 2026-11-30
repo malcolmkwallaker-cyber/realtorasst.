@@ -43,6 +43,7 @@
       this.toastTimer = null;
       this.captionTimer = null;
       this.mapPose = null;
+      try{const v=JSON.parse(localStorage.getItem('north-desk-map-view'));if(v && [v.x,v.z,v.zoom].every(Number.isFinite) && v.zoom>0)this.mapPose=v;}catch{}
       byId('close-window').onclick = () => this.close();
       this.overlay.addEventListener('click', (event) => {
         if (event.target === this.overlay) this.close();
@@ -147,6 +148,7 @@
 
     close(focus = true) {
       if (!this.panel) return;
+      if(this.panel==='map' && this.mapPose){try{localStorage.setItem('north-desk-map-view',JSON.stringify(this.mapPose));}catch{}}
       if(focus && this.game.challengeFinished() && this.game.started){this.challengeResults();return;}
       this.game.sound.stopVoice();
       this.game.world.dialogSpeaker=null;
