@@ -1185,7 +1185,7 @@
         if(choice==='act'){this.addTime(10);this.trust(2,'You coordinated an emergency repair.');}
         else{this.state.cash-=500;this.state.ledger.push({kind:'water-damage',label:'Uncontained pipe damage',amount:-500,day:this.state.minute});this.trust(-10,'A burst pipe was left unattended.');}
        }else if(event.type==='cold'){if(choice==='listen'){this.addTime(5);return true;}this.trust(choice==='act'?3:-3,choice==='act'?'You listened to the buyer’s worries.':'The buyer felt rushed.');}
-      else if(choice==='act'){r.competingMatch=Math.min(f.limit,f.reserve+1500);this.trust(1,'You reviewed a competing offer together.');}
+      else if(choice==='act'){r.competingMatch=Math.min(f.limit,f.reserve+1500);r.competition={amount:r.competingMatch,until:this.state.minute+120,responded:false};this.trust(1,'You reviewed a competing offer together.');}
       else this.loseDeal('The seller chose the competing offer.',-3);
       return true;
     }
