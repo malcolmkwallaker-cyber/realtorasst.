@@ -3398,6 +3398,7 @@
         ...(g.career.rankIndex===ND.careerRanks.length-1 && !g.challenge && !g.officeSession?[button('New career plus',()=>this.newCareerPlus())]:[]),
         button('Known issues',()=>this.knownIssues()),
         button('Report a bug',()=>this.bugReport()),
+        button('Patch notes',()=>this.releaseNotes()),
         button('Tips log',()=>this.tipLog()),
         button('Give playtest feedback',()=>this.feedback()),
         button('End workday',() => this.endWorkday()),
