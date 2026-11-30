@@ -1943,7 +1943,7 @@
           const points=this.walkPoints(tourGuide.site),record=this.career.record;
           const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
           const layer=this.world.level,room=layer?{...tourGuide.site,w:6,d:6,partitionZ:-100}:tourGuide.site;
-          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room,planZoom:this.planZoom||1,level:layer?.name,player:p,observations:layer?[]:observations});
+          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room,furniture:layer?[]:this.world.mapFurniture(room),planZoom:this.planZoom||1,level:layer?.name,player:p,observations:layer?[]:observations});
         }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);

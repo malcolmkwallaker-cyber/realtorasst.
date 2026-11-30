@@ -800,6 +800,20 @@
       return box;
     }
 
+    mapFurniture(room){
+      if(room.mapFurniture)return room.mapFurniture;
+      const boxes=new Set();
+      for(let x=-room.w/2;x<=room.w/2+1;x+=2)for(let z=-room.d/2;z<=room.d/2+1;z+=2){
+        const pt=toWorld(room,x,z);
+        for(const box of this.obstacles.at(pt.x,pt.z)){
+          if(box.w<.28 || box.d<.28 || box.w>=room.w-.2 || box.d>=room.d-.2)continue;
+          const [bx,bz]=local(room,box.x,box.z);
+          if(Math.abs(bx)<room.w/2-.2 && Math.abs(bz)<room.d/2-.2)boxes.add(box);
+        }
+      }
+      return room.mapFurniture=[...boxes].map(box=>[...local(room,box.x,box.z),box.w,box.d]);
+    }
+
     interiorAt(x,z) {
       return Object.values(this.features).find((lot) => contains(lot,x,z,-.06));
     }

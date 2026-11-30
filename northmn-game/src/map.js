@@ -48,6 +48,7 @@
         ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.rotate(room.yaw);
         ctx.fillStyle='#425650';ctx.fillRect(-room.w/2,-room.d/2,room.w,room.d);
         ctx.strokeStyle='#e6e1c6';ctx.lineWidth=2/scale;ctx.strokeRect(-room.w/2,-room.d/2,room.w,room.d);
+        ctx.fillStyle='#78877d';for(const [x,z,w,d] of view.furniture||[])ctx.fillRect(x-w/2,z-d/2,w,d);
         const hall=room.hallX||0,partition=room.id==='office'?1.26:room.partitionZ;
         ctx.beginPath();ctx.moveTo(-room.w/2,partition);ctx.lineTo(hall-(room.id==='office'?.95:1.25),partition);
         ctx.moveTo(hall+(room.id==='office'?.95:1.25),partition);ctx.lineTo(room.w/2,partition);ctx.stroke();
