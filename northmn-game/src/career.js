@@ -483,6 +483,10 @@
         const existing=s.files[home.id];
         if(existing.stage!=='upcoming' || (home.season && home.season!==ND.marketSeason(this.day.index)) || this.slowWeek || this.day.index<home.week*7 || this.rankIndex<home.minRank)continue;
         const deal=makeDeal(home.id,1,s.seed);
+        if(home.season==='winter' && new Date(Date.UTC(2026,10,23+this.day.index)).getUTCMonth()===11 && home.id==='winter-0'){
+          const current=new Date(Date.UTC(2026,10,23+this.day.index)),days=24-current.getUTCDate();
+          if(days>=0){existing.holidayDue=(this.day.index+days)*DAY+17*60;deal.file.loan=null;deal.file.intake+=' Our family would like the keys before Christmas Eve.';}
+        }
         if(home.season){deal.file.season=home.season;deal.file.intake+= ' This '+home.season+' listing is showing now.';}
         s.deals[home.id]=deal;applyDeal(home.id,deal);existing.stage='lead';
         this.newLeads.push(files.find(f=>f.id===home.id));

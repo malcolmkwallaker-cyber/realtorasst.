@@ -1048,6 +1048,7 @@
       if(r.primaryReview && !r.backupArranged && !['lost','closed'].includes(r.stage))actions.push(button('Arrange backup offer · +1 trust',()=>{
         if(!r.backupArranged){r.backupArranged=true;career.trust(1,'You secured a backup position before the primary file released.');career.refreshDeals();g.changed();}this.phone('deal');
       }));
+      if(r.holidayDue)extra+='<p>Holiday wish · Keys by '+time(r.holidayDue,true)+'</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
