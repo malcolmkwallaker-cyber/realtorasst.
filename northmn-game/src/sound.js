@@ -2,9 +2,9 @@
 
 (() => {
   function fieldMusic(context,arrangement='field') {
-    const chords = arrangement==='road'?[[43,55,62,67],[48,55,64,67],[50,57,62,65],[43,55,59,62]]:[[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
+    const chords = arrangement==='lake'?[[50,57,65,69],[46,58,62,65],[53,60,65,69],[48,55,64,67]]:arrangement==='road'?[[43,55,62,67],[48,55,64,67],[50,57,62,65],[43,55,59,62]]:[[48,55,64,59],[45,52,60,55],[41,48,57,52],[43,50,62,57]];
     const pattern = [[0,0],[.5,2],[1,1],[1.75,3],[2.5,2],[3.25,1]];
-    const beat = arrangement==='road'?.56:.74;
+    const beat = arrangement==='lake'?.82:arrangement==='road'?.56:.74;
     const rate = context.sampleRate;
     const buffer = context.createBuffer(1,Math.ceil(chords.length*4*beat*rate),rate);
     const samples = buffer.getChannelData(0);
@@ -293,11 +293,11 @@
       tone.stop(now+.17);
     }
 
-    update({ moving, driving, rain, stride, speed, indoors, paved, surface }) {
+    update({ moving, driving, rain, stride, speed, indoors, paved, surface, town }) {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
-      this.selectTrack(driving?'road':'field');
+      this.selectTrack(driving?(['Duluth','Canal Park','Aerial Lift Bridge'].includes(town)?'lake':'road'):'field');
       const movementSpeed = Math.abs(speed);
       this.setMusicVolume(this.currentVoice || this.utterance ? .07 : driving ? .27 : .19);
       this.motor.frequency.setTargetAtTime(47+movementSpeed*2.6,now,.14);
