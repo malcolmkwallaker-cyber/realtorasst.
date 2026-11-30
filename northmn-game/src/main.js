@@ -532,6 +532,9 @@
           }
           return;
         }
+        if(this.ui.panel==='phone' && code==='KeyP' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat && !event.target.matches('input,textarea,[contenteditable=true]')){
+          event.preventDefault();this.ui.close();return;
+        }
         if (!this.started || this.transit || this.crossing || event.altKey || event.metaKey || event.ctrlKey ||
           !controls.has(code) || /INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
         if (code === 'Space' && event.target.tagName === 'BUTTON' && !this.driving) return;
