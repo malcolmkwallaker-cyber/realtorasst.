@@ -1644,7 +1644,7 @@
         if(this.floorMesh)this.renderer.release(this.floorMesh);
         this.floorRoute=guide;this.floorMesh=null;
         if(guide?.path.length){
-          const mesh=new Mesh(),tint=color('#ffe39a');
+          const mesh=new Mesh(),tint=color('#e8b757');
           let from=guide.start,offset=.16;
           for(const to of guide.path){
             const dx=to.x-from.x,dz=to.z-from.z,len=Math.hypot(dx,dz);
