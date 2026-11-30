@@ -480,6 +480,14 @@
       return careerRanks.findLastIndex(rank=>this.totalClosed>=rank.closings && (this.state.volume||0)>=rank.volume);
     }
 
+    get rankProgress(){
+      const i=this.rankIndex,current=careerRanks[i],next=careerRanks[i+1];
+      if(!next)return 100;
+      const count=(this.totalClosed-current.closings)/(next.closings-current.closings);
+      const volume=((this.state.volume||0)-current.volume)/(next.volume-current.volume);
+      return Math.floor(100*ND.clamp(Math.min(count,volume),0,1));
+    }
+
     pendingPayouts(){
       return files.flatMap(file=>{
         const r=this.state.files[file.id];

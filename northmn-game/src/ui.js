@@ -405,6 +405,7 @@
             const photo=state.ledger.find(l=>l.kind==='scenic-photo' && l.item===post.item);
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
+          html+=this.experienceBar();
           html+=state.ledger.filter(l=>l.kind==='client-referral' && !l.matched).map(l=>'<p class="day-brief">New referral from '+escape(l.from)+' · Waiting for a different listing to open.</p>').join('');
           break;
         case 'deal': {
@@ -437,6 +438,7 @@
             (next?'<p>Next · '+escape(next.title)+' at '+next.closings+' closings and '+money(next.volume)+' sold.</p><p>'+
               escape(next.unlock)+'</p>':'<p>Broker · All office upgrades earned.</p>')+
             (unlocked.length?'<p>Office upgrades</p><ul>'+unlocked.map(r=>'<li>'+escape(r.unlock)+'</li>').join('')+'</ul>':'')+'</section>';
+          html+=this.experienceBar();
           html+='<p><strong>'+escape(currentAgent.name+' · '+currentAgent.perk.name)+'</strong><br>'+escape(currentAgent.perk.description)+'</p>';
           for (const r of unlocked) if (r.town) actions.push(button('Route to '+r.town+' partner desk',()=>g.setGPS(r.town,true)));
           html+='<p>Ongoing career · Five opening properties, then new client files continue to arrive. Completed deals · '+career.totalClosed+'.</p>';
@@ -1890,6 +1892,11 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    experienceBar(){
+      const c=this.game.career,rank=ND.careerRanks[c.rankIndex],next=ND.careerRanks[c.rankIndex+1];
+      return '<p class="career-experience"><label>'+escape(rank.title+(next?' → '+next.title:' · Highest rank'))+'<progress aria-label="Career rank progress" max="100" value="'+c.rankProgress+'"></progress></label></p>';
     }
 
     savingsTarget(){
