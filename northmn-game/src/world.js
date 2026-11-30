@@ -2208,7 +2208,7 @@
       for (const tile of this.tiles.values()) {
         if (near((tile.ix+.5)*CHUNK,(tile.iz+.5)*CHUNK,CHUNK*.71)) render.draw(tile.mesh);
       }
-      for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(lot.interior)render.draw(lot.interior);}
+      for(const lot of this.fixedMeshes)if(near(lot.x,lot.z,lot.radius)){render.draw(lot.mesh);if(lot.interior && this.interiorAt(player.x,player.z)?.id===lot.id)render.draw(lot.interior);}
       for(const entry of this.doors)if(near(entry.site.x,entry.site.z,9))this.drawEntryDoor(entry,seconds);
       for (const { site,mesh } of this.soldSigns) {
         if (this.sold.has(site.id) && near(site.x,site.z,12)) render.draw(mesh);

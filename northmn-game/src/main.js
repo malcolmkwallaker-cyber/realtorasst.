@@ -1867,7 +1867,7 @@
         this.displayedCamera=camera;
         const onFoot = this.started && !this.driving;
         const showAvatar=onFoot && this.walkCamera && distance(p,{x:camera.eye[0],z:camera.eye[2]})>1;
-        const castShadows=this.renderer.low?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
+        const castShadows=this.renderer.low || this.comfort.noShadows?null:(center)=>this.world.drawShadows(center,p,this.car,this.seconds,showAvatar);
         const snow = this.weather.snow ? this.rain : 0;
         const mist = this.weather.label==='Lake mist' ? this.rain : 0;
         const eye={x:camera.eye[0],z:camera.eye[2]};
