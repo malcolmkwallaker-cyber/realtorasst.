@@ -950,7 +950,9 @@
         state.ledger.push({kind:'office-post',item:photoId,label:'SOLD · '+s.client,followers:10,amount:0,day:state.minute});
         g.changed('Posted to the North Desk feed · +10 local followers');this.phone('inbox');
       }));
-      const story=this.dealStory(s);
+      const losses=[...g.career.state.recaps,g.career.day].flatMap(d=>d.trustLog||[]).filter(l=>l.client===s.client && /^[−-]/.test(l.line));
+      const story=this.dealStory(s)+(losses.length?' One setback was '+losses.at(-1).line+'.':'');
+      if(losses.length)stats.push(['What went wrong',losses.at(-1).line]);
       actions.push(button('Copy deal story',async()=>{
         try{await navigator.clipboard.writeText(story);this.notice('Deal story copied.');}
         catch{this.dialog('Your deal story',[story],[button('Back to work',()=>this.close())]);}
