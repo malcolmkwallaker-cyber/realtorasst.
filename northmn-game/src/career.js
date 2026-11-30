@@ -1039,6 +1039,7 @@
       this.record.flags ||= [];
       if (flag) this.record.flags.push(item);
       this.record.notes.push(item);
+      this.day.observations=(this.day.observations||0)+1;
       if (this.record.stage==='tour' && this.record.notes.length === this.file.notes.length) this.record.stage = 'offer';
       this.addTime(this.perk.noteTime??5);
       return { matched,gained,important:Boolean(note[3]),bonus:matched ? regional+structural : 0 };
@@ -1427,6 +1428,13 @@
       const miles=this.mileageReport().filter(row=>Math.floor(row.day/7)===period).reduce((n,row)=>n+row.miles,0);
       const paid=this.state.ledger.some(line=>line.kind==='mileage-allowance' && line.week===period);
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
+    }
+
+    dailyGoals(day=this.day){
+      const sets=[[['files',1,'Accept a client file'],['observations',2,'Log two walkthrough observations'],['offers',1,'Submit an offer']],
+        [['miles',1,'Drive one mile'],['inspections',1,'Finish an inspection'],['trust',3,'Earn three net client trust']],
+        [['files',1,'Pick up a new file'],['showings',1,'Attend or cover a showing'],['observations',2,'Log two walkthrough observations']]];
+      return sets[day.index%sets.length].map(([key,target,label])=>({label,target,count:Math.max(0,Math.min(target,Math.floor(day[key]||0)))}));
     }
 
     careerStats(){
