@@ -974,6 +974,12 @@
       return ND.clamp(Math.round(61+distance*450-(r.lowballCount||0)*7+(r.moodBonus||0)),0,100);
     }
 
+    mentorPrice(){
+      const r=this.record,round=Math.min((r.round||0)+1,3);
+      if(r.final)return r.counter;
+      return Math.min(this.file.limit,Math.max(r.competition?.amount||0,Math.min(r.sellerAsk??Infinity,this.reserve()+[3000,1500,0][round-1])));
+    }
+
     get moodReason(){
       return {Firm:'The seller has a firm payoff amount on the current mortgage.',
         Flexible:'An extra week on the market would interfere with the move.',
