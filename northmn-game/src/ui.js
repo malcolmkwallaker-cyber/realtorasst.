@@ -1819,9 +1819,10 @@
     sellerRoom(){
       const g=this.game,c=g.career,r=c.record;if(c.file.side!=='seller')return;
       const actions=[button('Review list price and offers',()=>this.phone('deal'))];
-      if(!r.staged)actions.push(button('Prepare listing for visitors',()=>{r.staged=true;c.addTime(10);g.changed('The listing is staged.');this.sellerRoom();}));
+      if(!r.staged)actions.push(button('Stage the listing · $150',()=>{if(r.staged)return;if(c.state.cash<150){this.notice('Staging costs $150.');return;}
+        c.state.cash-=150;c.state.ledger.push({kind:'staging',label:'Listing staging · '+c.file.client,amount:-150,day:c.state.minute});r.staged=true;c.addTime(10);g.changed('The listing is staged.');this.sellerRoom();}));
       if(r.ask && !r.openHouse)actions.push(button('Hold open house',()=>{r.openHouse=true;c.addTime(15);g.changed('Visitors toured your listing.');this.sellerRoom();}));
-      this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Staging · '+(r.staged?'Prepared':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
+      this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Agent commission · '+(c.file.fee*.70*100).toFixed(2)+'% of sale price before any bonuses.','Staging · '+(r.staged?'Prepared':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
     }
 
     scoutRival(){
