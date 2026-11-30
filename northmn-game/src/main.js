@@ -1825,6 +1825,23 @@
       });
     }
 
+    callRide() {
+      const gps = this.gps, career = this.career;
+      if (!gps || this.transit) return;
+      if (career.state.cash < 12) { this.ui.notice('A local ride costs $12.'); return; }
+      const route = this.geo.route(this.player,gps.target);
+      if (!route) { this.ui.notice('No pickup route found.'); return; }
+      const minutes = career.driveMinutes(route.meters*ND.MILES);
+      this.travelTo(gps.target,route.end,{
+        mode:'LOCAL RIDE', detail:'$12 · Your vehicle stays parked', duration:1700, passenger:true,
+        advance:() => {
+          career.state.cash -= 12;
+          career.state.ledger.push({kind:'local-ride',label:'Ride to '+gps.target.label,amount:-12,day:career.state.minute});
+          career.addTime(minutes);
+        }
+      });
+    }
+
     warpTo(name) {
       const target = this.world.townStops[name];
       if (this.transit || this.driving || !ND.arcadeDestinations.includes(name) || !target ||
@@ -1835,7 +1852,7 @@
       });
     }
 
-    travelTo(target, fallback, { mode,detail,duration,advance,keepRoute,departurePhoto }) {
+    travelTo(target, fallback, { mode,detail,duration,advance,keepRoute,departurePhoto,passenger=false }) {
       if(this.world.level)this.changeLevel(this.world.level.site,null);
       const destination = this.gps?.id;
       this.transit = true;
@@ -1858,14 +1875,19 @@
         if (fallback && !this.world.allowed(target.x,target.z,.85,true)) {
           position = { ...target,x:fallback.x,z:fallback.z,yaw:fallback.heading };
         }
-        this.car={ ...position,speed:0 };
-        this.enterCar();
+        if(passenger){
+          this.car.speed=0;this.car.cruise=0;this.driving=false;
+          Object.assign(this.player,{x:position.x,z:position.z,yaw:position.yaw||0,pitch:0,bob:0});
+          this.tripStart=null;this.cameraY=null;
+        }else{
+          this.car={ ...position,speed:0 };this.enterCar();
+        }
         this.gps = null;
         this.transit = false;
         this.frameDirty = true;
         curtain.hidden = true;
         const site = this.world.features[target.id];
-        this.exitCar(false,site?.entry);
+        if(!passenger)this.exitCar(false,site?.entry);
         if (site && !this.driving) this.player.yaw = direction(this.player,site.entry);
         this.atShowing();
         if (keepRoute && destination && destination!==target.name) this.setGPS(destination);

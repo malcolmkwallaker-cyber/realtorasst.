@@ -2348,6 +2348,8 @@
         if(!g.driving){if(g.world.level)g.changeLevel(g.world.level.site,null);g.enterCar();}
         g.frameDirty=true;g.ui.notice('Manual drive · hold W to accelerate, use A and D to steer.');
       };
+      const ride=document.createElement('button');ride.className='small';ride.textContent='Call a ride · $12';
+      ride.onclick=()=>g.callRide();el.append(ride);
       const assist=byId('assist-gps');
       if(g.career.weather(false).storm){assist.disabled=true;assist.textContent='Fast travel suspended until 10 AM';}
       assist.onclick=()=>g.assistedDrive();
