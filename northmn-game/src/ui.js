@@ -2882,7 +2882,7 @@
       byId('custom-pack').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>64000)throw Error('Use a pack under 64 KB.');const added=ND.validatePack(JSON.parse(await file.text())),old=ND.validatePack(JSON.parse(localStorage.getItem('north-desk-custom-pack')||'[]'));const byId=new Map([...old,...added].map(v=>[v.id,v]));const full=ND.validatePack([...byId.values()]);localStorage.setItem('north-desk-custom-pack',JSON.stringify(full));this.notice('Saved '+added.length+' listings. Reload to visit the new parcels.');}catch(err){this.notice(err.message);}};
     }
     releaseNotes(){
-      this.dialog('What changed',['Walkthroughs now show a floor route and a Go to marker action.','Roof observations have an exterior viewing spot.','The Ledger includes visible office upgrades and competition with Split Pine.','The arcade and seasonal field stops award tickets, road coins and prizes.','Optional self-hosting supports multiplayer, watch links and cross-browser careers.'],[button('Done',()=>this.close())]);
+      this.dialog('What changed',['Walkthroughs now show a floor route and a Go to marker action.','Roof observations have an exterior viewing spot.','The Ledger includes visible office upgrades and competition with Split Pine.','The arcade and seasonal field stops award tickets, road coins and prizes.','Optional self-hosting supports multiplayer, watch links and cross-browser careers.','Tested scenarios and remaining limitations are available in the Known issues screen.'],[button('Done',()=>this.close())]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
