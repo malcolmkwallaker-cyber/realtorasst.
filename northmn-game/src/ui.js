@@ -974,7 +974,7 @@
           })));
         }));
       }
-      if(['offer','counter','market'].includes(r.stage))details.push(['Agent commission',(f.fee*.70*100).toFixed(3).replace(/0+$/,'')+'% before any trust bonus'],['File agreement',(f.fee*100).toFixed(2)+'% brokerage fee × 70% agent share. Each listing has its own negotiated fee.']);
+      if(['offer','counter','market'].includes(r.stage))details.push(['Agent commission',(f.fee*.70*100*(r.lakefront?1.20:1)*(r.quality===5?1.10:1)*(r.contest?.status==='won'?1.10:1)*(r.backupActivated?1.10:1)).toFixed(3).replace(/0+$/,'')+'% before any trust bonus'],['File agreement',(f.fee*100).toFixed(2)+'% brokerage fee × 70% agent share. Each listing has its own negotiated fee.']);
       if (!seller) details.push(['Buyer approval',money(f.limit)],['Seller personality',career.sellerStyle]);
       if(!['lost','closed'].includes(r.stage)){
         const estimate=career.payout(r.price||r.counter||f.list);details.push(['Projected payout',money(estimate.spendable)+' after withholding at current trust']);
@@ -1562,7 +1562,7 @@
       if(x?.status!=='open')return this.lockbox();
       const needs={condition:'Which inspection would tell me what I am buying?',timing:'I need to move before my lease expires.',price:'My biggest worry is paying above the comps.'};
       const pitches=[['condition','Walk the condition report'],['timing','Compare move-in dates'],['price','Show comparable sales']];
-      this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch. Win: +10 client trust and $75. Losing costs the file and 5 trust.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
+      this.dialog('Two agents at the showing',[ND.splitPine[x.index].name+' from Split Pine is here with another pitch. Win: +10 client trust, $75 and a 10% commission premium at closing. Losing costs the file and 5 trust.',c.file.client+' asks, “'+needs[x.need]+'”'],pitches.map(([key,label])=>button(label,()=>{
         const won=c.resolveContest(key);if(won===null)return;g.changed(won?'The client chose North Desk.':'The client chose Split Pine.');if(won)this.lockbox();else this.phone('deal');
       })));
       const timer=document.createElement('p');timer.setAttribute('role','timer');this.content.prepend(timer);
