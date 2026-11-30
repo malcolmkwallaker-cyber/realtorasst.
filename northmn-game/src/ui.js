@@ -2748,7 +2748,7 @@
     }
 
     snowInvite() {
-      this.dialog('Snowbank course',['Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
+      this.dialog('Snowbank course',['Timed slalom: pass all six gates to collect the cash prize. Each gate also earns a road coin.','Cross four gaps to reach the crossed stakes. Use A and D, the arrows or the touch pad to shift sideways. Press F, Space or Jump to take off. The workday pauses here.'],[
         button('Drive the timed slalom',()=>this.game.startTag(true,true),true),button('Start the course',()=>this.game.startTag(true)),button('Back to the shack',()=>this.warpShack())]);
       const plan=document.createElement('div');plan.className='course-plan';plan.setAttribute('aria-label','Four jumps. The second landing is left and the third is right.');
       for(const [i,x] of [0,.48,-.63,.75,.06].entries()){const bank=document.createElement('span');bank.style.transform='translateY('+(-x*12)+'px)';bank.textContent=i===4?'⚑':String(i);plan.append(bank);}
