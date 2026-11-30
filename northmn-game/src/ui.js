@@ -2213,7 +2213,8 @@
 
     keyHunt(){
       const g=this.game,c=g.career,r=c.record;if(r.keyFound)return;
-      this.dialog('Missing site key',['A note points to a holder at the gate.'],[button('Check the gate post',()=>{r.keyFound=true;g.changed('Found the spare site key.');this.close();})]);
+      const clues=[['Follow the boundary paint.','Survey flag','Driveway'],['Find the page with a parcel stamp.','Survey binder','Coffee tin'],['The hinge casts a shadow over me.','Gate post','Window box']],index=r.keyClue||0,q=clues[index];
+      this.dialog('Site key · clue '+(index+1)+'/3',[q[0]],q.slice(1).map((answer,i)=>button(answer,()=>{if(i){this.notice('Try the other clue.');return;}r.keyClue=index+1;if(r.keyClue<3){g.save();this.keyHunt();return;}r.keyFound=true;c.state.cash+=15;c.state.ledger.push({kind:'found-key',label:'Vacant parcel spare key',amount:15,day:c.state.minute});g.changed('Found the spare key · $15');this.close();})));
     }
     wrongCode(){this.game.career.addTime(1);this.game.sound.arcade(false);this.game.changed('Incorrect lockbox code · 1 game minute.');}
     lockbox() {
