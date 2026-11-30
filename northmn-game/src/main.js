@@ -901,7 +901,7 @@
       }
       car.speed = clamp(car.speed,-7.4,Math.min(topSpeed,Math.max(limit*coffee,previousSpeed-dt*6)));
       car.braking=brake || push<0 || (car.speed>2 && push===0 && !car.cruise);
-      car.steer=mix(car.steer||0,steering,1-Math.exp(-dt*12));
+      car.steer=steering?mix(car.steer||0,steering,1-Math.exp(-dt*12)):0;
       car.yaw += car.steer * Math.sign(car.speed) * Math.min(1,Math.abs(car.speed)/.55) * dt *
         (1.60-Math.min(.93,Math.abs(car.speed)*.027))*grip;
       const [hx,,hz] = angle(car.yaw);
