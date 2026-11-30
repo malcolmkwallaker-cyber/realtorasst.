@@ -1249,6 +1249,7 @@
     accept() {
       if (this.record.stage !== 'lead') return;
       this.prepareSurvey();
+      if(this.file.brief?.title==='Demanding client')this.record.lastClientUpdate=this.state.minute;
       if(this.file.marketSlot && !this.record.incident && this.file.side!=='seller'){
         const random=ND.rng(this.state.seed^this.file.list^Math.imul(this.file.gen||1,8713)),roll=random();
         if(roll<.68)this.record.incident={type:['pipe','cold','bid'][Math.floor(random()*3)],stage:'waiting'};

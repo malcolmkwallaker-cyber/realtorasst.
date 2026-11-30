@@ -142,6 +142,7 @@
   ND.buyerBriefs['tower-hill']={title:'Contingent buyer',detail:'Our purchase depends on selling our current home. Call our listing agent before the contingency expires.'};
   ND.buyerBriefs['virginia-west']={title:'Backup buyer',detail:'Another buyer has the primary contract. Please arrange a backup and tell me when the first file is released.'};
   ND.buyerBriefs['north-pier']={title:'Private appointment',detail:'Please keep my name off the public showing board until we meet.'};
+  ND.buyerBriefs['virginia-arch']={title:'Demanding client',detail:'Please check in regularly. I want an update even when nothing has changed.'};
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   const bySeason={"spring":["Garden beds","Greenhouse bungalow","Orchard corner"],"summer":["Birch dock","Swimmers’ cove","Summer landing"],"fall":["Hunting camp","Tamarack retreat","Maple trail cabin"],"winter":["Ski trail cottage","Snowshoe bungalow","Winter hearth"]};
   for(const [season,names] of Object.entries(bySeason)){

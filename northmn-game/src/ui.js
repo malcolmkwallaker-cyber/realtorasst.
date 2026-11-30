@@ -1067,6 +1067,11 @@
         extra+='<p>Match price '+money(match)+' · Projected commission '+money(career.payout(match,r.trust,f,r).commission)+' · Contract trust '+(delta>0?'+':'')+delta+'.</p>';
       }
       if(r.revealed)extra+='<p>Client introduction · '+escape(f.client)+', Northland morning radio host.</p>';
+      if(Number.isFinite(r.lastClientUpdate)){
+        const patience=Math.max(0,100-Math.floor((career.state.minute-r.lastClientUpdate)/15));
+        extra+='<p>Client patience · '+patience+' / 100</p>';
+        actions.push(button('Call with a progress update · 3 min',()=>{career.addTime(3);r.lastClientUpdate=career.state.minute;g.changed('The client appreciates the update.');this.phone('deal');}));
+      }
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
