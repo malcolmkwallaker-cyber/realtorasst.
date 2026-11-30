@@ -3301,7 +3301,7 @@
     }
 
     saveSlots() {
-      const g=this.game,actions=[],shots=[],lines=['Saves live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
+      const g=this.game,actions=[],shots=[],lines=['Three manual slots live in this browser profile. Autosaved '+(g.savedAt||'on last visit')+'.'];
       actions.push(button('Cloud saves · '+g.cloud.state,()=>this.cloudSaves()));
       if(g.saved)actions.push(button('Export career backup',()=>{g.save();this.downloadCareer(g.saved,'North Desk - career.json');}));
       for(let i=1;i<=3;i++) {
