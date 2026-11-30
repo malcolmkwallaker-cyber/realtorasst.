@@ -441,6 +441,9 @@
           html+='<p>Ongoing career · Five opening properties, then new client files continue to arrive. Completed deals · '+career.totalClosed+'.</p>';
           html+='<p class="detail">Housing · '+(career.owns('starter-home')?'$650 mortgage':'$800 apartment rent')+' due on day 1 of each 30-day month.</p>';
           html+='<p>Tax reserve · '+money(career.taxReserve)+' set aside. Next quarterly payment in '+(90-career.day.index%90)+' days.</p>';
+          const goal=career.savingsGoal;
+          if(goal)html+='<p>Savings goal · '+money(state.cash)+' of '+money(goal.target)+'</p><progress aria-label="Savings goal" max="'+goal.target+'" value="'+Math.max(0,state.cash)+'"></progress>';
+          actions.push(button(goal?'Change savings goal':'Set a savings goal',()=>this.savingsTarget()));
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
           if(pending.length)html+='<h4>Pending payouts</h4>'+pending.map(p=>'<p>'+escape(p.client)+' · '+money(p.amount)+' · '+(Number.isFinite(p.date)?time(p.date,true):'Closing date pending title clearance')+'</p>').join('');
@@ -1869,6 +1872,16 @@
         'The GPS kiosk shows nearby destinations and highway coin runs. Choose a shortcut. Your SUV comes with you and the workday advances '+ND.shortcutMinutes+' minutes.',
       ],[...available.map((name) => button(name,() => this.game.warpTo(name),name===available[0])),button('Show coin runs on map',()=>{this.map();}),button('Snowbank course',()=>this.snowInvite())]);
       this.activityImage('shack');
+    }
+
+    savingsTarget(){
+      const c=this.game.career,minimum=Math.max(1,Math.floor(c.state.cash)+1);
+      const back=[button('Back to Ledger',()=>this.phone('ledger'))];
+      this.show('Savings goal','dialog','<form id="savings-goal" class="offer-form"><label>Target balance in dollars<input name="target" type="number" required min="'+minimum+'" max="100000000" step="1" value="'+Math.max(minimum,c.savingsGoal?.target||50000)+'"></label><button>Save target</button></form>'+this.actions(back));
+      this.listen(back);
+      this.content.querySelector('#savings-goal').onsubmit=event=>{
+        event.preventDefault();if(c.setSavingsGoal(event.currentTarget.elements.target.valueAsNumber)){this.game.changed();this.phone('ledger');}
+      };
     }
 
     homeVisit(){

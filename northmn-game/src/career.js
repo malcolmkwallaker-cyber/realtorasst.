@@ -1359,6 +1359,16 @@
       return {period,miles,amount:miles>=50?Math.min(50,Math.floor(miles/5)):0,paid};
     }
 
+    get savingsGoal(){
+      return this.state.ledger.findLast(line=>line.kind==='savings-goal');
+    }
+
+    setSavingsGoal(target){
+      if(!Number.isSafeInteger(target) || target<=Math.max(0,this.state.cash) || target>100000000)return false;
+      this.state.ledger.push({kind:'savings-goal',label:'Savings target · '+money(target),target,amount:0,day:this.state.minute});
+      return true;
+    }
+
     get taxReserve(){
       return this.state.ledger.reduce((balance,line)=>line.kind==='tax-hold'?balance-line.amount:line.kind==='tax-payment'?balance-(line.reserved||0):balance,0);
     }
