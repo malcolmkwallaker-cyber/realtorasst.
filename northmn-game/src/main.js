@@ -507,6 +507,7 @@
         this.save();
       });
       let drag = null;
+      canvas.ondblclick=(event)=>{if(this.comfort.clickWalk && this.playing() && !this.driving && !this.tag){this.walkToFloor(event);if(this.autoTour)this.autoTour.running=true;}};
       canvas.oncontextmenu = (event) => event.preventDefault();
       canvas.onpointerdown = (event) => {
         if (!this.canLook() || !event.isPrimary || event.button!==0) return;
@@ -1212,7 +1213,7 @@
       if(!route.floor && (this.career.record.stage!=='tour' || this.career.file.id!==route.site.id || this.career.record.notes.includes(route.note[0]))){
         this.autoTour=null;return false;
       }
-      let budget=this.walkSpeed()*dt,moved=0;
+      let budget=this.walkSpeed()*(route.running?2:1)*dt,moved=0;
       while(route.index<route.path.length && budget>.0001){
         const next=route.path[route.index],dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);
         if(d<.003){route.index++;continue;}
