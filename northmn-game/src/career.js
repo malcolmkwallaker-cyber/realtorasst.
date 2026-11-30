@@ -910,6 +910,7 @@
 
     trust(points, reason, record = this.record) {
       const before = record.trust;
+      if(points>0 && record.quality===5 && points>=3){points++;reason+=' Five-star lead +1.';}
       if(points>0 && this.day.creative){
         this.day.creative=false;points++;reason+=' Rested creativity +1.';
       }
@@ -1462,7 +1463,7 @@
 
     payout(price=this.record.price, trust=this.record.trust, file=this.file, record=this.record) {
       const earningBase=file.side==='seller'?price:Math.min(price,file.reserve);
-      const gross=Math.max(0,earningBase)*file.fee*(record.lakefront?1.20:1);
+      const gross=Math.max(0,earningBase)*file.fee*(record.lakefront?1.20:1)*(record.quality===5?1.10:1);
       const commission=Math.round(gross*.70*(record.backupActivated?1.10:1));
       const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0));
       const withheld=Math.round(commission*.20);
