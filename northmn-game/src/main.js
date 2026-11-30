@@ -286,6 +286,14 @@
       this.world.showingSite=this.career.record.stage==='booked'?this.career.file.id:null;
       this.world.hasReferralBoard=this.career.rankIndex>=1;
       this.world.brokerOffice=this.career.rankIndex>=4;
+      this.world.storyCast=this.world.storyCast||new Map();
+      const storyActor=(id,name,title,profile,lot,x,z,line)=>{
+        if(this.world.storyCast.has(id))return;
+        const origin=ND.toWorld(lot,x,z),point=this.world.standingSpot(origin,[...this.world.people,...this.world.storyCast.values()])||origin;
+        this.world.storyCast.set(id,{...profile,id,name,title,line,...point,home:point,lot,y:lot.y,yaw:lot.yaw,steps:0});
+      };
+      const lobby=this.world.features.office;
+      storyActor('mentor-brad','Brad Halvorsen','Office mentor',ND.agents.scotty,lobby,-4.7,.35,'Tell me what you know about the seller, the repair allowance and your buyer’s ceiling.');
       this.world.pressCount=this.career.state.ledger.filter(l=>l.kind==='press-clipping').length;
       this.world.trophyCount=this.career.state.ledger.filter(l=>['office-month','season-trophy'].includes(l.kind) && l.winner==='North Desk').length;
       const office=this.world.features.office;
@@ -1552,6 +1560,7 @@
         else add(person,2.65,person.id==='jordan'?'Ask Jordan about property condition':'Talk to '+person.short,() => g.ui.person(person.id,false),true);
       }
       if(this.world.rival){const rival=this.world.rival;add(rival,2.6,'Talk to '+rival.short+' · Split Pine',()=>this.ui.dialog(rival.name+' · Split Pine',[rival.line],[button('Open showing board',()=>this.ui.phone('ledger'))]),true);}
+      for(const person of this.world.storyCast?.values()||[])add(person,3,'Talk to '+person.name,()=>this.ui.storyPerson(person),true);
       for(const neighbor of this.world.residents)if(Number.isFinite(neighbor.x))add(neighbor,3,'Talk to neighbor '+neighbor.name,()=>this.ui.neighbor(neighbor),true);
       const visitor = this.world.visitor;
       if (visitor) add(visitor,1.85,'Talk to '+visitor.name,() => this.ui.talkToVisitor(visitor),true);
@@ -2405,6 +2414,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      people.push(...(this.world.storyCast?.values()||[]));
       if(this.world.walkInActor)people.push(this.world.walkInActor);
       if(this.world.newHire)people.push(this.world.newHire);
       if(this.world.coordinator)people.push(this.world.coordinator);

@@ -240,6 +240,12 @@
       this.close();this.notice(person.leading?'Follow '+person.name+' to each observation.':'You’re leading again.');
     }
 
+    storyPerson(person){
+      const g=this.game,c=g.career,actions=[];
+      c.meetPerson(person);
+      this.dialog(person.name,[person.title,person.line],actions.concat(button('Back to work',()=>this.close())),person.id);
+    }
+
     neighbor(person){
       const site=person.lot;
       if(site.id==='range'){this.dialog(person.name,['I owned this place when the mine was running three shifts. We added the back room in 1978. Look for the old threshold where the joists change.'],[button('Record house history',()=>{const g=this.game;if(g.career.file.id==='range'){g.career.record.ownerStory=true;g.changed('Ellis’s account is in the file.');}this.close();}),button('Ask about the neighborhood',()=>this.neighborQuestion(person))]);return;}

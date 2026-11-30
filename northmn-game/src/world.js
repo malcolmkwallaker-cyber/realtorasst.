@@ -2505,7 +2505,7 @@
     drawPeopleAndVehicles(player, car, seconds, showPlayer, carView, visible) {
       const render = this.renderer;
       const chair=this.deskChair;if(visible(chair.x,chair.z,1.5))render.draw(chair.mesh,chair.x,chair.y,chair.z,chair.yaw);
-      const people=[...this.people];
+      const people=[...this.people,...(this.storyCast?.values()||[])];
       if(this.jointCelebration && seconds<this.jointCelebration.end){
         const a=this.jointCelebration,p=a.point,t=ND.splitPine[0],pt=toWorld({...p,yaw:p.yaw||0},1.1,.6);
         people.push({...ND.visitors.range,...t,...pt,y:this.height(pt.x,pt.z),yaw:(p.yaw||0)+Math.PI,steps:0,waveUntil:a.end});
