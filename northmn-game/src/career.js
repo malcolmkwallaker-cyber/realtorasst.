@@ -691,6 +691,12 @@
         this.trustUpdates.push(file.client+' · '+line);
         this.recentTrust.set(record,line);
       }
+      if(change<0 && before>=30 && record.trust<30 && !['closed','lost','lead'].includes(record.stage)){
+        record.withdrawnForTrust=true;
+        record.outcome='Your client withdrew after trust fell below 30.';
+        record.stage='lost';record.nextAt=this.nextWorkday;this.day.lost++;
+        this.trustUpdates.push(record.outcome);
+      }
       return change;
     }
 
@@ -853,7 +859,7 @@
       if(r.stage!=='tour' || r.notes.includes(key) || !this.file.notes.some(n=>n[0]===key) || this.state.ledger.some(l=>l.kind==='skipped-note' && l.item===this.visitorKey()))return false;
       this.state.ledger.push({kind:'skipped-note',item:this.visitorKey(),label:'Skipped observation · '+key,amount:0,day:this.state.minute});
       this.trust(-3,'One walkthrough observation was skipped.');r.notes.push(key);
-      if(r.notes.length===this.file.notes.length)r.stage='offer';
+      if(r.stage==='tour' && r.notes.length===this.file.notes.length)r.stage='offer';
       return true;
     }
 
@@ -872,7 +878,7 @@
       this.record.flags ||= [];
       if (flag) this.record.flags.push(item);
       this.record.notes.push(item);
-      if (this.record.notes.length === this.file.notes.length) this.record.stage = 'offer';
+      if (this.record.stage==='tour' && this.record.notes.length === this.file.notes.length) this.record.stage = 'offer';
       this.addTime(this.perk.noteTime??5);
       return { matched,gained,important:Boolean(note[3]),bonus:matched ? regional+structural : 0 };
     }
@@ -1012,7 +1018,7 @@
       const r = this.record;
       if (!['offer','counter','inspection','sign'].includes(r.stage)) return null;
       const lost = -this.trust(points,reason);
-      this.day.lost++;
+      if(!r.withdrawnForTrust)this.day.lost++;
       r.stage = 'lost';
       r.outcome = reason;
       const ledger=this.state.ledger;
