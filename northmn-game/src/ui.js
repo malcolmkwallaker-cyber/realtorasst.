@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Listing photo shoot',()=>this.listingShoot()));
           if(career.day.index%7===4)actions.push(button('Friday team bowling · map',()=>g.setGPS('range-lanes',true)));
           actions.push(button('Monthly treasure clue',()=>this.dialog('Search the Northland',[['At the Rapids where the office opens.','Follow Howard Street to the Range city.','Seek the port beneath the lift bridge.','Look in the Queen City of the North.'][Math.floor(career.day.index/30)%4]],Object.values(g.arcade.stops).filter(p=>p.activity==='stash').map(p=>button('Search '+p.town,()=>g.setGPS(p.id,true))))));
           actions.push(button('Photo scrapbook',()=>this.scrapbook()));
@@ -2782,6 +2783,18 @@
       this.content.querySelector('.dialog-copy')?.prepend(pic);
     }
 
+    listingShoot(){
+      const g=this.game,c=g.career,s=g.world.features[c.file.id],points=g.walkPoints(s),series='listing-'+c.file.id+'-'+(c.state.deals[c.file.id]?.cycle||0)+'-'+c.file.client;
+      const frames=[['Front elevation',s.entry],['Living room',points.living],['Kitchen',points.kitchen],['Rear approach',points.rear||s.entry],['Exterior detail',s]].filter(x=>x[1]);
+      const i=frames.findIndex((_,n)=>!c.state.ledger.some(l=>l.item===series+'-'+n));
+      if(i<0){this.dialog('Listing portfolio',['Five listing photos are in your scrapbook.'],[button('See photos',()=>this.scrapbook())]);return;}
+      const [name,p]=frames[i],dist=Math.hypot(p.x-g.player.x,p.z-g.player.z);
+      this.dialog('Listing photo shoot',[name+' · Shot '+(i+1)+' of '+frames.length+' · '+Math.round(dist)+' m. Stand 1–15 m from the subject, face it and release the shutter.'],[button('Release shutter',()=>{
+        const angle=Math.atan2(p.x-g.player.x,g.player.z-p.z)-g.player.yaw;
+        if(dist<.7 || dist>15 || Math.cos(angle)<.65){this.notice('Move or turn to frame '+name+'.');return;}
+        this.close();g.scenicPhoto({id:series+'-'+i,name:c.file.name+' · '+name,closing:true});
+      }),button('Return to viewfinder',()=>this.close())]);
+    }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
       this.show('Northland scrapbook','dialog',(shots.length?shots.slice().reverse().map(s=>'<figure class="listing-cover"><img src="'+escape(s.photo)+'" alt="'+escape(s.label)+'"><figcaption>'+escape(s.label)+'</figcaption></figure>').join(''):'<p>Visit a photo stop to add a picture.</p>')+this.actions(back));this.listen(back);
