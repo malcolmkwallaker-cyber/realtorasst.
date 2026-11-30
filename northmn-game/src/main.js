@@ -479,6 +479,7 @@
           case 'KeyT': this.nearby(true)?.play(); break;
           case 'KeyP': this.ui.phone(); break;
           case 'KeyM': this.ui.map(); break;
+          case 'KeyQ': if(!this.driving)this.faceObservation(); break;
           case 'KeyC': this.toggleView(); break;
         }
       });
@@ -1179,8 +1180,23 @@
         if(step>=d)route.index++;
       }
       p.walking=moved>0;p.stride+=moved*5.5;p.bob=this.reducedMotion?0:Math.sin(p.stride)*.019;
-      if(route.index>=route.path.length){this.autoTour=null;p.yaw=direction(p,route.target);this.updateInteraction();}
+      if(route.index>=route.path.length){
+        this.autoTour=null;
+        if(route.note[0]==='roof')this.faceObservation(route);
+        else p.yaw=direction(p,route.target);
+        this.updateInteraction();
+      }
       return true;
+    }
+
+    faceObservation(guide=this.tourRoute()){
+      if(!guide)return;
+      const p=this.player,inYard=!this.world.interiorAt(p.x,p.z);
+      const clue=this.world.evidence(guide.site,guide.note[0]);
+      const point=clue && (inYard===(guide.note[0]==='roof'))?clue:(guide.path[0]||guide.target);
+      p.yaw=direction(p,point);
+      p.pitch=clamp(Math.atan2((point.y??guide.site.y)+(point.markerHeight??1)-this.world.height(p.x,p.z)-1.6,Math.max(.2,distance(p,point))),-.40,.49);
+      this.frameDirty=true;
     }
 
     tourRoute() {
