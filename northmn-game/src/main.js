@@ -1897,7 +1897,7 @@
       const way=guide?.path?.find(q=>distance(q,p)>.38);
       const targetHeading=way?Math.round((direction(p,way)*180/Math.PI+360)%360):null;
       byId('heading').textContent = heading+' '+String(deg).padStart(3,'0')+'°'+
-        (targetHeading!==null?' · ◆ '+['N','NE','E','SE','S','SW','W','NW'][Math.round(targetHeading/45)%8]:'')+
+        (targetHeading!==null?' · ◆ '+['N','NE','E','SE','S','SW','W','NW'][Math.round(targetHeading/45)%8]+' '+Math.round(Math.max(0,guide.meters+(guide.path.length?distance(p,guide.path[0])-distance(guide.start,guide.path[0]):0)))+' m':'')+
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');
       if (!this.tourRoute() && (quick || this.seconds>=(this.minimapAt||0))) {
         this.minimapAt = this.seconds+(this.renderer.low?.40:.24);
