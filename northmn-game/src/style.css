@@ -602,6 +602,7 @@ body.photo-view #hud,body.photo-view #rain,body.photo-view #tag-hud,body.photo-v
 .window .row[data-file-state] > .tag { flex: 0 0 auto; max-width: none; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .window .row[data-file-state] .row-text { flex: 1 1 10rem; min-width: 0; overflow-wrap: break-word; }
 @media(max-width: 520px){.window .row[data-file-state]{flex-wrap:wrap}.window .row[data-file-state] > .tag{margin-inline-start:auto;line-height:1.5}}
+.window.phone .actions button,.window .actions [data-dialog]{max-inline-size:100%;white-space:normal;overflow-wrap:break-word}.window-content select,.window-content input{max-inline-size:100%;box-sizing:border-box}
 .row-text { min-width: 0; }
 .row-text strong { display: block; font-size: .87rem; color: var(--ink); }
 .row-text small { display: block; color: var(--faint); margin-top: 3px; line-height: 1.25; }
