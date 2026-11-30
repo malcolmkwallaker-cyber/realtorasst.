@@ -454,7 +454,7 @@
       switch (tab) {
         case 'inbox':
           html = '<div class="day-brief"><strong>Now · '+escape(career.weather(g.nearLake(g.player)).label)+'</strong><p>'+escape(ND.marketSeason(career.day.index))+' market · Today’s forecast and office bulletin</p><strong>'+escape(career.event.title)+'</strong><p>'+escape(career.event.detail)+'</p></div>'+
-            (career.day.index%4===2 && !state.ledger.some(l=>l.kind==='phone-repair' && l.date===career.day.index)?'<p>Duplicate reminder alert · Parker can repair the notification queue.</p>':'')+'<p class="detail">'+[8,13,18].map((hour,i)=>['Morning','Afternoon','Evening'][i]+' · '+escape(career.weather(g.nearLake(g.player),Math.floor(career.state.minute/1440)*1440+hour*60).label)).join(' / ')+'</p>'+this.agenda()+
+            (career.day.index%4===2 && !state.ledger.some(l=>l.kind==='phone-repair' && l.date===career.day.index)?'<p>Duplicate reminder alert · Parker can repair the notification queue.</p>':'')+'<p class="detail">Road coins · '+career.roadWallet+'</p><p class="detail">'+[8,13,18].map((hour,i)=>['Morning','Afternoon','Evening'][i]+' · '+escape(career.weather(g.nearLake(g.player),Math.floor(career.state.minute/1440)*1440+hour*60).label)).join(' / ')+'</p>'+this.agenda()+
             '<label>Status <select id="inbox-filter">'+['All','Open','Booked','Closed'].map(v=>'<option '+(v===this.inboxFilter?'selected':'')+'>'+v+'</option>').join('')+'</select></label> '+
             '<label>Sort <select id="inbox-sort">'+['Office order','Next appointment','Client name'].map(v=>'<option '+(v===this.inboxSort?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
             '<div class="rows">'+ND.files.filter(f=>{
