@@ -2621,7 +2621,7 @@
       }
       if (this.started && draw) {
         const p = this.player;
-        this.sound.update({moving:active,driving:this.driving,town:this.driving?this.geo.townFor(p.x,p.z).name:'',rain:this.rain,stride:p.stride,speed:this.car.speed,
+        this.sound.update({moving:active,office:this.world.interiorAt(p.x,p.z)?.id==='office',driving:this.driving,town:this.driving?this.geo.townFor(p.x,p.z).name:'',rain:this.rain,stride:p.stride,speed:this.car.speed,
           indoors:this.world.inside(p.x,p.z),surface:this.footSurface(),paved:!!this.geo.nearest(p.x,p.z,4.4)});
       }
       if (!this.transit && draw) {

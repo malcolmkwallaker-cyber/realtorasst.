@@ -308,10 +308,15 @@
       tone.stop(now+.17);
     }
 
-    update({ moving, driving, rain, stride, speed, indoors, paved, surface, town }) {
+    update({ moving, driving, rain, stride, speed, indoors, paved, surface, town,office }) {
       const ctx = this.context;
       if (!this.enabled || !ctx || ctx.state !== 'running') return;
       const now = ctx.currentTime;
+      if(office && !this.quietOffice && now>(this.officeCueAt||0)){
+        const ring=Math.floor(now/6)%3===0;this.officeCueAt=now+(ring?8:4);
+        this.officeBus??=ctx.createGain();if(!this.officeRouted){this.officeBus.gain.value=.3;this.officeBus.connect(this.master);this.officeRouted=true;}
+        for(let i=0;i<(ring?2:4);i++){const tone=ctx.createOscillator(),gain=ctx.createGain(),at=now+i*(ring?.19:.075);tone.type=ring?'sine':'triangle';tone.frequency.value=ring?790:115+i*13;gain.gain.setValueAtTime(.025,at);gain.gain.exponentialRampToValueAtTime(.0001,at+(ring?.13:.027));tone.connect(gain).connect(this.officeBus);tone.start(at);tone.stop(at+.18);}
+      }
       this.selectTrack(driving?(['Duluth','Canal Park','Aerial Lift Bridge'].includes(town)?'lake':'road'):'field');
       const movementSpeed = Math.abs(speed);
       this.setMusicVolume(this.currentVoice || this.utterance ? .07 : driving ? .27 : .19);
