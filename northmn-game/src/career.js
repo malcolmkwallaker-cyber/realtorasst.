@@ -1056,8 +1056,9 @@
       if (this.record.stage!=='schedule') return false;
       this.record.showAt = at;
       const weekday=Math.floor(at/DAY)%7;
+      this.record.rivalListing=!!this.rivalListing(this.file.id);
       delete this.record.contest;
-      if([2,4].includes(weekday)){
+      if(this.record.rivalListing || [2,4].includes(weekday)){
         const index=(Math.floor(at/DAY)+files.indexOf(this.file))%ND.splitPine.length;
         this.record.contestedAt=at;this.record.contest={index,status:'open',need:['condition','timing','price'][index]};
       }
