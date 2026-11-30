@@ -1904,7 +1904,10 @@
       for(const item of c.shop.filter(i=>i.id.startsWith('retreat-') && !c.owns(i.id)))actions.push(button(item.name+' · '+money(item.price),()=>{
         if(!c.purchase(item.id)){this.notice('Insufficient funds.');return;}this.game.changed();this.lakeRetreat();
       }));
-      this.show('Your lake cabin','dialog','<figure class="listing-cover"><img src="'+ND.listingPhotos.cabin[0].src+'" alt="Your lake retreat"><figcaption>Private cabin · Coleraine</figcaption></figure>'+this.actions(actions));this.listen(actions);
+      const quilt=c.owns('retreat-quilt'),paddles=c.owns('retreat-paddles'),lamp=c.owns('retreat-lamp');
+      const furnishings=[quilt && 'star quilt',paddles && 'ash paddles',lamp && 'amber lamp'].filter(Boolean);
+      const photo=ND.listingPhotos.cabin.find(p=>p.id==='front')||ND.listingPhotos.cabin[0];
+      this.show('Your lake cabin','dialog','<div class="retreat-room" role="img" aria-label="'+escape('Window bench'+(furnishings.length?' with '+furnishings.join(', '):''))+'"><img class="retreat-window" alt="" src="'+photo.src+'"><i class="retreat-bench"></i>'+(quilt?'<i class="retreat-quilt"></i>':'')+(paddles?'<i class="retreat-paddles"></i>':'')+(lamp?'<i class="retreat-lamp"></i>':'')+'</div>'+this.actions(actions));this.listen(actions);
     }
 
     homeVisit(){

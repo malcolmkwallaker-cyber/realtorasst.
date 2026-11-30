@@ -243,6 +243,15 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
 
 #hud { position: absolute; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
 .appointment-wait { position:absolute; top:23%; left:50%; transform:translateX(-50%); }
+.retreat-room {position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:repeating-linear-gradient(0deg,#795139 0 1px,#ae7c54 2px 20px,#9e6e4c 21px 22px);border:3px solid #4b392b}
+.retreat-room:after {content:"";position:absolute;inset:83% 0 0;background:repeating-linear-gradient(100deg,#805a3d 0 3px,#956d4f 4px 48px);z-index:-1}
+.retreat-window {position:absolute;left:35%;top:9%;width:32%;height:48%;object-fit:cover;border:6px solid #543826;box-shadow:0 0 0 2px #c49e76}
+.retreat-bench {position:absolute;left:20%;right:15%;bottom:13%;height:13%;border-bottom:8px solid #61442c;background:#44625b;border-radius:10% 10% 1px 1px;box-shadow:0 5px 5px #563e32}
+.retreat-quilt {position:absolute;left:7%;top:17%;width:21%;aspect-ratio:1;background:repeating-conic-gradient(from 45deg,#a34c40 0 25%,#edce91 0 50%) 50% / 25% 25%;border:4px solid #ded2ab}
+.retreat-paddles:before,.retreat-paddles:after {content:"";position:absolute;right:14%;top:9%;height:45%;width:5%;background:#dbc885;clip-path:polygon(25% 0,75% 0,55% 52%,92% 69%,89% 93%,47% 100%,8% 94%,4% 70%,44% 52%);transform:rotate(35deg)}
+.retreat-paddles:after {transform:rotate(-35deg)}
+.retreat-lamp {position:absolute;left:11%;bottom:17%;height:19%;width:3px;background:#67452b;box-shadow:0 -13px 40px 17px #ffd983}
+.retreat-lamp:before {content:"";position:absolute;top:-8px;left:-13px;width:30px;height:21px;background:#e6b76f;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
 #world-pin.evidence-pin { pointer-events:auto;cursor:pointer;outline:2px solid #ffdb83;outline-offset:2px; }
 .evidence-pin::before {content:'◎';font-size:1.25rem;color:#ffdb83;margin-right:.4rem;}
 #hud button, #standalone-look { pointer-events: auto; }
