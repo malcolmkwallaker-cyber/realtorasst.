@@ -1735,9 +1735,14 @@
       this.dialog('Alex Reed · Split Pine',['“I pushed hard at that showing. You did the work and your client saw it. Congratulations. I owed you that call.”'],[button('Invite Alex for coffee',()=>{call.heard=true;call.friendly=true;g.changed('Alex accepted your coffee invitation.');this.phone('inbox');}),button('Thank Alex and keep it professional',()=>{call.heard=true;call.friendly=false;g.changed('Alex appreciated the conversation.');this.phone('inbox');})]);
     }
 
+    showcaseLoss(event){
+      this.dialog('Split Pine wins the showcase',['The seller signs with Alex Reed. Across the room the Split Pine team raises a SOLD sign for their announcement photo.'],[button('Return to the office',()=>this.phone('inbox'))]);
+    }
+
     showcasePitch(event){
       const g=this.game,c=g.career;
-      const decide=won=>{if(event.result)return;event.result=won?'won':'lost';g.changed(won?'North Desk won the listing.':'Split Pine won the listing.');this.phone('inbox');};
+      const decide=won=>{if(event.result)return;event.result=won?'won':'lost';g.changed(won?'North Desk won the listing.':'Split Pine won the listing.');
+        if(won)this.phone('inbox');else this.showcaseLoss(event);};
       const steps=[['How would you price this listing?','Use adjusted comparable sales','Promise a bidding war'],['What will buyers notice on the tour?','Prepare a condition and staging plan','Cover up the rough edges'],['How would you launch?','Arrange verified showings with a dated plan','Put out a sign and wait']];
       event.answers??=[];const i=event.answers.length,step=steps[i];if(!step)return decide(event.answers.filter(Boolean).length>=2);
       this.dialog('Northland showcase · pitch '+(i+1)+' of 3',[...(i?[event.answers[i-1]?'The seller nods. “That sounds specific to my house.”':'The seller frowns. “I need something I can check.”']:[]),step[0]],[1,2,3].map(n=>button(step[n]||'Defer to the other brokerage',()=>{if(event.answers.length!==i)return;event.answers.push(n===1);g.changed();this.showcasePitch(event);})));
