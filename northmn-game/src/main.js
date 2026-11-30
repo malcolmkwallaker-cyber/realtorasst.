@@ -470,7 +470,7 @@
 
     endTag(showResult) {
       if (!this.tag) return;
-      const { tagged, rivals, snow, hops,slalom,passed,difficulty,streakTags=0 } = this.tag;
+      const { tagged, rivals, snow, hops,slalom,passed,difficulty,streakTags=0,hitsTaken=0 } = this.tag;
       this.tag.dispose();
       this.tag = null;
       const office=this.world.features.office;
@@ -490,7 +490,7 @@
         if(prize){c.state.cash+=prize;c.state.ledger.push({kind:'slalom',label:'Snow slalom · '+difficulty,item:passed,amount:prize,day:c.state.minute});}
         this.changed();this.ui.dialog('Snow slalom result',[passed+' of 6 gates · '+passed+' road coins · '+money(prize)+' prize.'],[button('Race again',()=>this.startTag(true,true,difficulty),true),button('Back to work',()=>this.ui.close())]);
       }else if (showResult && snow)this.ui.courseResult(hops);
-      else if (showResult)this.ui.tagResult(tagged,rivals.length,streakTags);
+      else if (showResult)this.ui.tagResult(Math.max(0,tagged-hitsTaken),rivals.length,streakTags);
     }
 
     keyMap(){return Object.entries(keyActions).map(([code,action])=>({code,action,binding:keyName(this.comfort.bindings?.[code]||code)}));}

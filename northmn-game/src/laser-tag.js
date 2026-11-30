@@ -201,7 +201,7 @@
     updateHud() {
       const remaining = String(this.remaining);
       if (this.timer.textContent !== remaining){this.timer.textContent=remaining;this.timer.setAttribute('aria-label',remaining+' seconds remaining');}
-      const score = this.tagged+' / '+this.rivals.length+' tagged';
+      const score = Math.max(0,this.tagged-(this.hitsTaken||0))+' / '+this.rivals.length+' tagged';
       if(this.score.textContent!==score)this.score.textContent=score;
       const slots=document.getElementById('tag-vests'),state=this.rivals.map(r=>r.tagged?'1':'0').join('');
       if(slots.dataset.state!==state){
