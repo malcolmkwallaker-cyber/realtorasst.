@@ -1611,7 +1611,7 @@
         },true),button('Leave',()=>this.close())]);return;
       }
       const tickets=s.ledger.reduce((n,l)=>n+(l.tickets||0),0);
-      this.dialog('Northland Arcade',['Choose an activity. Your appointments pause while you play.'],[button('Laser tag',()=>this.tagInvite()),button('Snow slalom',()=>this.snowInvite()),button('Tickets '+tickets+' · Office plant costs 8',()=>{if(tickets<8 || c.owns('arcade-plant')){this.notice(c.owns('arcade-plant')?'Your plant is at the office.':'Earn 8 tickets first.');return;}s.ledger.push({kind:'upgrade',item:'arcade-plant',label:'Arcade prize plant',amount:0,tickets:-8,day:s.minute});g.changed('Office plant unlocked');this.arcadeLobby();}),button('Leave arcade',()=>this.close())]);
+      this.dialog('Northland Arcade',['Choose an activity. Your appointments pause while you play.'],[button('Scoreboard',()=>{const lines=[];for(const [kind,title] of [['tag-round','Laser tag'],['slalom-record','Slalom']]){const best=new Map();for(const v of s.ledger.filter(l=>l.kind===kind))best.set(v.agent,Math.max(best.get(v.agent)||0,v.score));lines.push(title+' · '+([...best].sort((a,b)=>b[1]-a[1]).map(([id,count])=>ND.agents[id].name+' '+count).join(', ')||'No scores yet'));}this.dialog('Arcade scoreboard',lines,[button('Back',()=>this.arcadeLobby())]);}),button('Laser tag',()=>this.tagInvite()),button('Snow slalom',()=>this.snowInvite()),button('Tickets '+tickets+' · Office plant costs 8',()=>{if(tickets<8 || c.owns('arcade-plant')){this.notice(c.owns('arcade-plant')?'Your plant is at the office.':'Earn 8 tickets first.');return;}s.ledger.push({kind:'upgrade',item:'arcade-plant',label:'Arcade prize plant',amount:0,tickets:-8,day:s.minute});g.changed('Office plant unlocked');this.arcadeLobby();}),button('Leave arcade',()=>this.close())]);
     }
 
     snowInvite() {
@@ -1642,6 +1642,7 @@
 
     tagResult(count,total) {
       const c=this.game.career;
+      c.state.ledger.push({kind:'tag-round',agent:c.state.agent,score:count,label:'Laser tag result',amount:0,day:c.state.minute});
       if(count>0)c.state.ledger.push({kind:'arcade-tickets',label:'Laser tag tickets',tickets:count,amount:0,day:c.state.minute});
       const previous=Math.max(0,...c.state.ledger.filter(l=>l.kind==='tag-record').map(l=>l.score));
       const reward=Math.max(0,count-previous)*15;
