@@ -1660,7 +1660,7 @@
           person.y=this.height(person.x,person.z);
           person.yaw=Math.atan2(dx,-dz);person.steps=(person.steps||0)+step*5;person.walking=true;
         }
-        if (step>=span) {person.yieldTo=null;person.route=[];}
+        if (step>=span) {person.yieldTo=null;person.route=[];person.dwell=Math.max(person.dwell||0,2);}
       }
     }
 

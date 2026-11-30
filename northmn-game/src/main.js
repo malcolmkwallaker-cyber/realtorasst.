@@ -915,6 +915,8 @@
       if (this.driving || this.world.handoff) return;
       const c=this.career,site=this.world.features[c.file.id],office=this.world.features.office;
       const markers=[];
+      const entry=this.world.interiorAt(this.player.x,this.player.z) || (distance(this.player,office.threshold)<5?office:null);
+      if(entry)markers.push(entry.threshold,ND.toWorld(entry,0,-entry.d/2-.7));
       if (['lead','title','sign'].includes(c.record.stage) && distance(this.player,office)<14) markers.push(office.deskApproach);
       if (distance(this.player,site)<site.d+10) {
         markers.push(site.threshold,ND.toWorld(site,site.hallX,site.partitionZ));
