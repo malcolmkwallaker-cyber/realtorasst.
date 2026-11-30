@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          if(career.day.index%7===4)actions.push(button('Friday team bowling · map',()=>g.setGPS('range-lanes',true)));
           actions.push(button('Monthly treasure clue',()=>this.dialog('Search the Northland',[['At the Rapids where the office opens.','Follow Howard Street to the Range city.','Seek the port beneath the lift bridge.','Look in the Queen City of the North.'][Math.floor(career.day.index/30)%4]],Object.values(g.arcade.stops).filter(p=>p.activity==='stash').map(p=>button('Search '+p.town,()=>g.setGPS(p.id,true))))));
           actions.push(button('Photo scrapbook',()=>this.scrapbook()));
           actions.push(button('Biggest fish',()=>{const catches=state.ledger.filter(l=>l.kind==='fish-catch').sort((a,b)=>b.length-a.length);this.dialog('Pokegama catch board',catches.length?catches.slice(0,10).map(l=>l.fish+' · '+l.length+' in · '+money(l.amount)):['No catch recorded. Visit the Pokegama landing.'],[button('Back to Team',()=>this.phone('team'))]);}));
