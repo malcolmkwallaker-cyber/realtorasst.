@@ -1997,6 +1997,10 @@
 
     storyBook(){
       const c=this.game.career;
+      const events=c.chapters.filter(ch=>ch.done && !c.state.ledger.some(l=>l.kind==='chapter-keepsake' && l.chapter===ch.number));
+      if(events.length){const chapter=events[0];
+        this.dialog('Chapter '+chapter.number+' · '+chapter.title,['The broker opens the closing book. “We’ll remember this one.”'],[button('Accept the chapter keepsake',()=>{c.state.ledger.push({kind:'chapter-keepsake',chapter:chapter.number,label:chapter.title,amount:0,day:c.state.minute});this.game.changed('Chapter keepsake added to your career.');this.storyBook();})]);return;
+      }
       this.dialog('Your first year at North Desk',c.chapters.map(ch=>(ch.done?'✓ ':'')+'Chapter '+ch.number+' · '+ch.title),[button('Back to the file',()=>this.phone('deal'))]);
     }
 
