@@ -97,6 +97,8 @@
       byId('start-game').hidden = false;
       byId('start-game').firstChild.textContent = this.saved ? 'New career ' : 'Start workday ';
       const resume=byId('resume-game');resume.hidden=!this.saved;
+      const summary=byId('resume-summary');summary.hidden=!this.saved;
+      if(this.saved){const s=this.saved.career;summary.textContent=ND.agents[s.agent].name+' · '+money(s.cash)+' cash · '+s.totalClosed+' closings · '+money(s.volume)+' sold';}
       resume.querySelector('img')?.remove();
       if(this.saved){const photo=this.ui.locationPhoto(this.saved),img=document.createElement('img');
         img.src=photo.src;img.alt=photo.name;img.className='resume-preview';resume.append(img);}
