@@ -505,7 +505,8 @@
         }
         applyDeal(file.id,s.deals[file.id]);
         const campaign=s.ledger.findLast(l=>l.kind==='monthly-bill' && l.item==='ads' && l.month===Math.floor(this.day.index/30));
-        const quality=Math.min(5,1+Math.floor(-(campaign?.amount||0)/125));
+        const reviews=s.ledger.filter(l=>l.kind==='client-review'),avg=reviews.length?reviews.reduce((n,l)=>n+l.stars,0)/reviews.length:3;
+        const quality=ND.clamp(1+Math.floor(-(campaign?.amount||0)/125)+(avg>=4?1:avg<2?-1:0),1,5);
         s.files[file.id] = { stage:'lead', notes:[], attempt:0, reviewed:false, trust:50,quality };
         this.newLeads.push(file);
       }
