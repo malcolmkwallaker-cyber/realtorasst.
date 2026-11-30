@@ -804,6 +804,7 @@
         if(this.owns('starter-home'))this.monthlyBill('mortgage','Starter home mortgage',650);
         else this.monthlyBill('apartment','Apartment rent',800);
         this.monthlyBill('office','Office rent',500);
+        this.monthlyBill('vehicle','SUV loan payment',Math.min(300,this.loanBalance('vehicle')));
         if(this.owns('fuel-pass'))this.monthlyBill('fuel-pass','Fuel delivery subscription',30);
         if(this.owns('mentor'))this.monthlyBill('mentor','Negotiation mentor retainer',200);
         if(this.day.index%90===83 && this.taxReserve>0)this.trustUpdates.push('Quarter ends in seven days. '+money(this.taxReserve)+' is already set aside.');
@@ -1571,6 +1572,12 @@
 
     get taxReserve(){
       return this.state.ledger.reduce((balance,line)=>line.kind==='tax-hold'?balance-line.amount:line.kind==='tax-payment'?balance-(line.reserved||0):balance,0);
+    }
+
+    loanBalance(item){
+      const initial={vehicle:3000,licence:1500}[item]||0;
+      const payments=this.state.ledger.filter(l=>l.kind==='monthly-bill' && l.item===item);
+      return Math.max(0,initial+payments.reduce((n,l)=>n+l.amount,0));
     }
 
     monthlyBill(item,label,amount){
