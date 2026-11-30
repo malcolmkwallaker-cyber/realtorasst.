@@ -292,6 +292,12 @@
         const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
         this.world.coordinator={...ND.agents.liz,...point,id:'coordinator',name:'Casey Reed',title:'Transaction coordinator',shirt:'#667485',y:office.y,steps:0,yaw:office.yaw};
       }else if(!this.career.owns('assistant'))this.world.coordinator=null;
+      const signed=this.career.state.ledger.find(l=>l.kind==='rival-recruit' && l.signed && l.joinAt<=this.career.state.minute);
+      if(!signed)this.world.newHire=null;
+      else if(this.world.newHire?.id!=='hired-'+signed.agent){
+        const person=ND.splitPine.find(p=>p.id===signed.agent),pt=this.world.standingSpot(ND.toWorld(office,2.2,2.7),this.world.people)||office.deskApproach;
+        this.world.newHire={...ND.visitors.range,...person,...pt,id:'hired-'+person.id,title:'North Desk agent',steps:0,y:office.y,yaw:office.yaw};
+      }
       const listed=ND.files.find(f=>this.career.rivalListing(f.id)),week=Math.floor(this.career.day.index/7);
       if(listed && this.world.rivalOpenHouse?.week!==week){
         const lot=this.world.features[listed.id],road=lot.road;
@@ -1436,6 +1442,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(inOffice && this.world.newHire)add(this.world.newHire,2.9,'Welcome '+this.world.newHire.short,()=>this.ui.dialog(this.world.newHire.name,['“It’s good to be on this side of the desk. I brought my client files.”'],[button('View team',()=>this.ui.phone('team'))]),true);
       if(inOffice && this.world.coordinator)add(this.world.coordinator,2.7,'Review paperwork with Casey',()=>this.ui.dialog('Casey Reed · transaction coordinator',[c.file.client+'’s file is on my desk.','Inspection paperwork takes '+c.inspectionMinutes+' minutes with me handling the addendum.'],[]),true);
       if(!talkOnly && this.world.rivalOpenHouse)add(this.world.rivalOpenHouse,4,'Scout Split Pine open house',()=>this.ui.scoutRival());
       const overlook=this.arcade.stops['hibbing-overlook'];
@@ -2361,6 +2368,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      if(this.world.newHire)people.push(this.world.newHire);
       if(this.world.coordinator)people.push(this.world.coordinator);
       if(this.world.partnerActor)people.push(this.world.partnerActor);
       if(this.world.rival)people.unshift(this.world.rival);

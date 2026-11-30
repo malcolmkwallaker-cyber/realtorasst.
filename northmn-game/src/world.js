@@ -2444,6 +2444,7 @@
         people.push(this.settlementScene.from);
         if(!this.visitor || this.visitor.id!==this.settlementScene.buyer.id)people.push(this.settlementScene.buyer);
       }else this.settlementScene=null;
+      if(this.newHire)people.push(this.newHire);
       if(this.coordinator)people.push(this.coordinator);
       if(this.rival)people.push(this.rival);
       for (const person of people) {
