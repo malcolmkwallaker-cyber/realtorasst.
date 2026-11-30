@@ -479,12 +479,16 @@
       return careerRanks.findLastIndex(rank=>this.totalClosed>=rank.closings && (this.state.volume||0)>=rank.volume);
     }
 
+    get anniversaryScore(){
+      return this.state.ledger.filter(l=>l.kind==='moving-day' && this.state.minute>=l.day+365*DAY).reduce((n,l)=>n+(l.trust>=75?3:-3),0);
+    }
+
     get followers() {
       return this.state.ledger.reduce((sum,line)=>sum+(Number(line.followers)||0),0);
     }
 
     get canRequestPremium() {
-      return (this.rankIndex>=2 || this.owns('marketing') || this.followers>=25) && ['cabin','duluth'].includes(this.file.id) &&
+      return (this.rankIndex>=2 || this.owns('marketing') || this.followers>=25 || this.anniversaryScore>=6) && ['cabin','duluth'].includes(this.file.id) &&
         this.record.stage==='lead' && !this.file.contact.endsWith(' · premium referral');
     }
 
