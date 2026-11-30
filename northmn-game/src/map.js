@@ -297,6 +297,11 @@
         ctx.restore();
         if (!mini && p.active) label(p.label,x(p.x)+8,z(p.z)-2,palette.route,'700',11);
       }
+      if(mini && view.officeDoor && onScreen(view.officeDoor)){
+        const dx=x(view.officeDoor.x),dz=z(view.officeDoor.z);
+        ctx.fillStyle='#263d38';ctx.fillRect(dx-4,dz-5,8,10);
+        ctx.strokeStyle='#e9c47c';ctx.lineWidth=1.2;ctx.strokeRect(dx-4,dz-5,8,10);ctx.fillStyle='#e9c47c';ctx.fillRect(dx+1,dz,1.5,1.5);
+      }
       if (view.car && !view.driving && onScreen(view.car)) {
         ctx.fillStyle='#d6dfd6';
         ctx.strokeStyle='#142826';
