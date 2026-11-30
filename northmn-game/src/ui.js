@@ -935,6 +935,7 @@
             (r.final?' and says that is final.':'.')+'</p>'+this.negotiationLog(r);
         }
       }
+      if(seller && ['offer','market','counter'].includes(r.stage))actions.push(button('Seller workroom',()=>this.sellerRoom()));
       if (r.stage === 'market') {
         extra = '<p>Listed at '+money(r.ask)+'. Your first offer review is '+time(r.offerAt,true)+'.</p>'+
           '<p class="detail">You can work another file while the listing is live.</p>';
@@ -1813,6 +1814,14 @@
         if(r.poach?.status!=='open')return;r.poach.status='lost';r.stage='lost';r.outcome='The client switched to Split Pine.';r.nextAt=c.nextWorkday+4*1440;c.day.lost++;c.addTime(10);
         c.state.ledger.push({kind:'poach-loss',label:'Client moved to Split Pine · '+c.file.client,amount:0,day:c.state.minute});g.changed(r.outcome);this.phone('deal');
       }),button('Call back later',()=>this.phone('deal'))]);
+    }
+
+    sellerRoom(){
+      const g=this.game,c=g.career,r=c.record;if(c.file.side!=='seller')return;
+      const actions=[button('Review list price and offers',()=>this.phone('deal'))];
+      if(!r.staged)actions.push(button('Prepare listing for visitors',()=>{r.staged=true;c.addTime(10);g.changed('The listing is staged.');this.sellerRoom();}));
+      if(r.ask && !r.openHouse)actions.push(button('Hold open house',()=>{r.openHouse=true;c.addTime(15);g.changed('Visitors toured your listing.');this.sellerRoom();}));
+      this.dialog('Seller workroom',[c.file.client+' · '+g.world.features[c.file.id].name,'Staging · '+(r.staged?'Prepared':'Available')+' / List price · '+(r.ask?money(r.ask):'Set price')+' / Open house · '+(r.openHouse?'Held':'Available after listing')],actions);
     }
 
     scoutRival(){
