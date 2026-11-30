@@ -616,7 +616,7 @@
       this.cameraY = null;
     }
 
-    walkSpeed(){return 3.65;}
+    walkSpeed(){return 3.65*1.5;}
 
     moveFoot(dt) {
       if(this.followTour(dt))return;
