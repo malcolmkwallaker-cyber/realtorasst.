@@ -1011,7 +1011,7 @@
         const remaining=c.file.notes.filter((note)=>!r.notes.includes(note[0]));
         for (const note of remaining) {
           if ((inListing && note[0]!=='roof') || (!inside && note[0]==='roof')) {
-            if (this.world.clearPath(p,points[note[0]])) objective(points[note[0]],note[0]==='roof'?4.5:4.0,'Inspect '+note[1].toLowerCase(),() => this.ui.observation(note));
+            if (this.world.clearPath(p,points[note[0]])) objective(points[note[0]],note[0]==='roof'?5:4,'Inspect '+note[1].toLowerCase(),() => this.ui.observation(note));
           }
         }
       }
