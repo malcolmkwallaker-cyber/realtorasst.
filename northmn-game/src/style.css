@@ -342,6 +342,11 @@ h1 em { padding-right: .10em; color: #ead4a8; font-weight: 400; }
   border-radius: 5px;
   box-shadow: 0 3px 14px #0c16106a;
 }
+.tour-plan {--tour-map-width:min(440px,46vw);--tour-map-height:min(272px,34dvh)}
+#hud.tour-plan .mini {width:var(--tour-map-width);height:var(--tour-map-height)}
+@media(pointer:fine) {#hud.tour-plan .objective {bottom:calc(var(--tour-map-height) + 34px)}}
+@media(pointer:coarse) {#hud.tour-plan {--tour-map-width:min(280px,66vw);--tour-map-height:min(200px,26dvh)}}
+@media(pointer:coarse) and (max-height:480px){#hud.tour-plan {--tour-map-width:min(232px,35vw);--tour-map-height:min(154px,35dvh)}}
 .mini canvas { display: block; width: 100%; height: 100%; }
 .mini > span { position: absolute; bottom: 7px; left: 9px; font-size: .70rem; }
 .hud-tools {

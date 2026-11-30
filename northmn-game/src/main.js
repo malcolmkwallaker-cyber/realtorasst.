@@ -1399,6 +1399,7 @@
         if(this.driving && !this.reducedMotion)townLabel.animate([{opacity:.55},{opacity:1}],{duration:620,easing:'ease-out'});
       }
       byId('hud').dataset.touring=c.record.stage==='tour'?'yes':'no';
+      byId('hud').classList.toggle('tour-plan',!!guide);
       byId('hud-street').textContent = this.labelForRoad;
       byId('hud-clock').textContent = time(c.state.minute,true)+' · '+
         (!this.driving && this.world.inside(p.x,p.z) ? 'Indoors' : this.weather.label);
