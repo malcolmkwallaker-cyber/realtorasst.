@@ -1599,6 +1599,7 @@
         this.close();
       };
       const actions = [button('Proceed at contract terms',() => resolve('as-is'),!credit)];
+      if(credit)actions.push(button('Request seller repair · no cash credit',()=>resolve('repair')));
       if (r.inspectionOffer) actions.unshift(button('Accept '+money(r.inspectionOffer)+' credit',() => resolve('counter'),true));
       else if (credit) actions.unshift(button((f.side==='seller'?'Authorize ':'Request ')+money(credit)+' credit',() => resolve('full'),true));
       if (credit>1) actions.push(button('Propose a partial credit',()=>{

@@ -1095,7 +1095,7 @@
       const r = this.record;
       const partial=Number.isInteger(decision) && decision>0 && decision<=Math.min(this.repairCredit,r.inspectionOffer||this.repairCredit);
       if (r.stage!=='inspection' || !r.inspectionWalk || this.state.minute<r.inspectAt ||
-          (!partial && !['as-is','full','counter'].includes(decision)) || (decision==='counter' && !r.inspectionOffer) ||
+          (!partial && !['as-is','full','counter','repair'].includes(decision)) || (decision==='counter' && !r.inspectionOffer) ||
           (decision==='full' && r.inspectionOffer)) return null;
       const credit = this.repairCredit;
       if ((decision==='full' || (partial && decision>credit/2 && !r.inspectionOffer)) && credit && !this.creditSupported) {
@@ -1104,13 +1104,15 @@
         this.trust(-3,'The request lacked evidence for the full credit.');
         return { counter:r.inspectionOffer };
       }
+      const repair=decision==='repair';
+      if(repair && !credit)return null;
       const agreed = partial?decision:decision==='full' ? credit : decision==='counter' ? r.inspectionOffer : 0;
       this.addTime(Math.max(7,(this.perk.inspectionTime??28)-(this.owns('assistant')?10:0)-(this.event.id==='contractor'?9:0)));
       r.credit += agreed;
       r.inspectionCredit=agreed;
-      r.inspection = agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
-      this.trust(agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
-        agreed ? 'You secured a documented repair credit.' : credit && this.file.side!=='seller' ? 'The buyer took on the repair cost.' : 'You resolved the inspection terms.');
+      r.inspection = repair?'Seller signed a written repair agreement':agreed ? 'Seller credit confirmed in writing' : 'Buyer accepted condition after review';
+      this.trust(repair?5:agreed ? 5 : credit && this.file.side!=='seller' ? -3 : 3,
+        repair?'You secured a written repair commitment.':agreed ? 'You secured a documented repair credit.' : credit && this.file.side!=='seller' ? 'The buyer took on the repair cost.' : 'You resolved the inspection terms.');
       this.day.inspections++;
       r.stage = 'title';
       return { agreed };
