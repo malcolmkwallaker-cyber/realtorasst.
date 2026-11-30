@@ -466,6 +466,17 @@
       }
       if(tab==='inbox' && career.state.minute%1440<540 && !career.day.morningPrep) html+='<p class="day-brief">Before 9 AM · Open Ledger for today’s client preparation.</p>';
       const hint = this.firstOpen('phone') ? '<p class="day-brief">Use Inbox to pick a client, Deal to book or negotiate, Team to call, and Ledger to check earnings.</p>' : '';
+      if(tab==='inbox' && career.event.id==='snow'){
+        const extra=ND.files.find(f=>f.id!==career.file.id && career.state.files[f.id]?.stage==='lead'),day=career.day.index;
+        if(extra && !career.state.ledger.some(l=>l.kind==='snow-day-slot' && l.item===day)){
+          html+='<button type="button" data-dialog="'+actions.length+'">Schools closed · book a bonus showing</button>';
+          actions.push(button('Book snow day showing',()=>{
+            const old=career.state.active;career.state.active=extra.id;career.accept();const slot=career.showingSlot(10);career.book(slot);
+            career.state.ledger.push({kind:'snow-day-slot',label:'School closure showing · '+extra.client,item:day,amount:0,day:career.state.minute});
+            career.state.active=old;g.changed('Bonus showing booked for '+extra.client);this.phone('inbox');
+          }));
+        }
+      }
       const bindings=Object.fromEntries(g.keyMap().map(row=>[row.code,row.binding]));
       const shortcuts=[['KeyP','Close'],['Tab','Deal'],['KeyL','Ledger'],['KeyI','Inbox'],['KeyT','Team']].map(([key,label])=>escape(bindings[key])+' '+label).join(' · ');
       this.show('Phone','phone',nav+hint+html+'<small class="phone-shortcuts">'+shortcuts+'</small>');
