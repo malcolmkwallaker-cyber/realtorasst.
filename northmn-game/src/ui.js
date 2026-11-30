@@ -189,6 +189,7 @@
         c.record.stage==='inspection' && c.record.inspectionWalk?'The estimate is ready. Let’s review the repair terms.':person.greeting;
       this.dialog(person.name,[line],[
         button('Back to the property',() => this.close(),true),
+        ...(c.record.stage==='tour'?[button(person.waitHere?'Follow me again':'Wait here, please',()=>{person.waitHere=!person.waitHere;person.station=null;person.route=[];this.close();this.notice(person.waitHere?person.name+' will wait here.':person.name+' is following again.');})]:[]),
         button('Replay voice',() => this.game.sound.say(line,person.id)),
       ]);
       this.game.world.dialogSpeaker=person.id;

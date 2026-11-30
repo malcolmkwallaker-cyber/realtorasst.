@@ -1752,6 +1752,7 @@
         if (away){visitor.yieldTo=away;visitor.route=[];visitor.retrySpace=0;return;}
         visitor.retrySpace=gap;
       } else if(gap>2.35) visitor.retrySpace=0;
+      if(visitor.waitHere && stage==='tour')return;
       if (stage==='tour' || (stage==='inspection' && career.record.inspectionWalk && indoor)) {
         const points=this.walkPoints(lot);
         const next=stage==='tour' ? file.notes.find(n=>!career.record.notes.includes(n[0])) :
