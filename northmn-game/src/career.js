@@ -956,7 +956,7 @@
     sellerMove() {
       const style=this.sellerStyle,terms=this.record.offerTerm;
       return {Firm:.28,Flexible:.55,Sentimental:terms==='Personal letter'?.53:.31,
-        Investor:terms==='Proof of funds'?.55:.32,Relocating:terms==='Quick close'?.58:.33}[style];
+        Investor:terms==='Proof of funds'?.55:.32,Relocating:terms==='Quick close'?.58:terms==='Flexible closing date'?.53:.33}[style];
     }
 
     reserve() {
