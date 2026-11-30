@@ -11,8 +11,8 @@
 <body>
 <main id="game" aria-label="North Desk">
   <div id="photo-help" hidden>Escape to exit</div>
-  <canvas id="scene" tabindex="0" aria-label="North Desk 3D world"></canvas>
-  <canvas id="rain" aria-hidden="true"></canvas>
+  <canvas id="scene" tabindex="0" aria-describedby="scene-description" aria-label="North Desk 3D world"></canvas>
+  <span id="scene-description" class="sr-game">Use the objective, Go to marker, and the interact button to navigate a walkthrough. P opens the phone, M the regional map, and H the controls.</span><canvas id="rain" aria-hidden="true"></canvas>
   <div class="lens" aria-hidden="true"></div>
   <div id="door-fade" aria-hidden="true" hidden></div>
   <div id="hud" hidden>
@@ -34,7 +34,7 @@
       <span id="hud-agent"></span>
       <small id="saved-career" hidden></small>
     </div>
-    <div class="objective" id="objective">
+    <div class="objective" id="objective" aria-live="polite" aria-atomic="true">
       <span class="objective-mark" aria-hidden="true"></span>
       <div><strong id="objective-title"></strong><span id="objective-detail"></span><span id="room-name" hidden></span><span id="walk-bearing" hidden></span><button type="button" id="walk-marker" hidden>Go to marker</button><button type="button" id="unstuck-offer" hidden>Return to front door</button><button type="button" id="walk-car" hidden>Walk back to SUV</button><button type="button" id="roof-drone" hidden>Roof drone</button></div>
     </div>
@@ -55,7 +55,7 @@
     <small id="parked-suv-hint" hidden></small>
     <div id="player-outline" hidden aria-hidden="true"></div>
     <div class="visitor-tag" id="visitor-tag" hidden></div>
-    <button id="interact" class="interact" type="button" hidden><kbd>E</kbd><span></span></button>
+    <button id="interact" class="interact" aria-keyshortcuts="E" type="button" hidden><kbd>E</kbd><span></span></button>
     <button id="wait-appointment" class="appointment-wait" type="button" hidden></button>
     <button id="mouse-look" class="mouse-look" type="button" hidden>Click to use mouse look</button>
     <nav class="hud-tools" aria-label="Game controls">
