@@ -987,6 +987,9 @@
         career.addTime(5);g.changed();
         this.dialog('Seller mood',[career.sellerStyle+' seller · '+career.sellerMood+'/100',career.moodReason,career.sellerMood<40?'The distance between the bids is wearing on the seller.':'The seller is willing to hear terms that address that concern.'],[button('Back to negotiation',()=>this.phone('deal'))]);
       }));
+      if(f.brief?.title==='First-time buyer' && !r.firstTimeHelp && !['closed','lost'].includes(r.stage))actions.push(button('Explain the first purchase · +4 trust',()=>{
+        this.dialog('Your first purchase',['Your approval ceiling is '+money(f.limit)+'. Inspection lets you ask about repair costs before moving forward.'],[button('Walk through the numbers together',()=>{if(!r.firstTimeHelp){r.firstTimeHelp=true;career.trust(4,'You coached a first-time buyer through approval and inspection.');g.changed();}this.phone('deal');})]);
+      }));
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];

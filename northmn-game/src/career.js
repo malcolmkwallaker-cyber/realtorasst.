@@ -290,7 +290,7 @@
     const pick = (list) => list[Math.floor(roll()*list.length)];
     const range = (a,b) => a+(b-a)*roll();
     const step = (value,size=500) => Math.round(value/size)*size;
-    const sellerRoll=roll(),seller=id==='quarry-row'?false:base.category==='Foreclosure'?false:sellerRoll<.32;
+    const sellerRoll=roll(),seller=id==='quarry-row' || ND.buyerBriefs[id]?false:base.category==='Foreclosure'?false:sellerRoll<.32;
     const list = premium ? step(range(650000,850000)) : step(base.list*(base.category==='Foreclosure'?.72:1)*(1+.035*Math.min(gen,8))*range(.92,1.1));
     const low = step(list*range(.925,.96));
     const high = step(list*range(1.012,1.035));
@@ -330,6 +330,7 @@
         'Recent closes cluster near '+money(mid)+'. Keep the inspection contingency, and don’t show the seller your client’s full approval.',
       gen,
     };
+    if(ND.buyerBriefs[id]){file.brief=ND.buyerBriefs[id];file.intake+=' '+file.brief.detail;}
     if(id==='quarry-row'){
       delete file.side;file.flip=true;file.intake=client+' wants to buy this fixer, renovate it and list it again through North Desk.';
     }
