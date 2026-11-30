@@ -1757,9 +1757,10 @@
         const next=stage==='tour' ? file.notes.find(n=>!career.record.notes.includes(n[0])) :
           file.notes.find(n=>n[3] && n[0]!=='roof') || ['rear'];
         if (!next) return;
-        if (visitor.station!==next[0]) {
-          visitor.station=next[0];
-          const marker=points[next[0]];
+        const station=stage==='tour' && indoor && !next[3]?'living':next[0];
+        if (visitor.station!==station) {
+          visitor.station=station;
+          const marker=points[station];
           const side=this.standingSpot(marker,[player,...this.people.filter(o=>!o.late && o.id!==player.agent)],next[0]==='roof'?1.62:1,
             p=>{const [lx,lz]=local(lot,p.x,p.z);return this.clearPath(marker,p,.16) && Math.hypot(p.x-player.x,p.z-player.z)>=2 && (Math.abs(lx)>1.32 || Math.abs(lz+lot.d/2)>1.50);});
           visitor.route=side ? this.walkingRoute(lot,visitor,side,.30) : [];
