@@ -544,6 +544,7 @@
             if(improved)review.stars++;g.changed(improved?'The client updated the review by one star.':'Your follow-up is recorded alongside the review.');this.phone('ledger');
           }));
           const war=career.reviewCampaign();
+          if(war)html+='<p class="day-brief"><strong>Review dispute · Day '+war.day+' of 3</strong><br>Verified client reviews '+war.real+' · disputed posts '+war.fake+'</p>';
           if(war)for(const p of career.sphere)actions.push(button('Request verified review · '+p.client,()=>{g.changed(career.solicitReview(p)?'Verified review added.':'This client already responded.');this.phone('ledger');}));
           const disputed=state.ledger.find(l=>l.kind==='disputed-review' && !l.response);
           if(disputed)actions.push(button('Respond to disputed review',()=>this.disputedReview(disputed)));

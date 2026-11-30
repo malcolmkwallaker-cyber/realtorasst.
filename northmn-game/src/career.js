@@ -835,6 +835,8 @@
         this.state.minute=(day.index+1)*DAY-1;
         this.checkShowings(this.state.minute);
         this.refreshDeals();
+        const reviewWar=this.reviewCampaign();
+        if(reviewWar?.day===3)this.state.ledger.push({kind:'review-result',label:'Verified reviews '+reviewWar.real+' · disputed posts '+reviewWar.fake,real:reviewWar.real,fake:reviewWar.fake,amount:0,day:this.state.minute});
         this.simulateRivalSale(day.index);
         this.awardDailyGoals();this.settleWeeklyGoal(day.index);
         const net = this.state.ledger.filter((line)=>line.kind!=='opening' && line.kind!=='travel-time' && Math.floor(line.day/DAY)===day.index)
