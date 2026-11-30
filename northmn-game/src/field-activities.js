@@ -1,0 +1,25 @@
+'use strict';
+(() => {
+  const fish=['Walleye','Northern pike','Yellow perch','Black crappie','Bluegill','Pumpkinseed','Smallmouth bass','Largemouth bass','Rock bass','White sucker'];
+  function install(g){
+    const shore=g.world.landings['tioga-lake'];if(!shore)return;
+    g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
+  }
+  function play(ui,stop){
+    const g=ui.game,c=g.career;
+    if(stop.activity==='fishing'){
+      ui.dialog('Pokegama Lake',['Cast from the landing and reel in when the float dips.'],[ND.button('Cast',()=>{
+        const cast=performance.now(),bite=1.3+Math.random()*2.2;
+        ui.dialog('Watch the float',['The float rests on the water.'],[ND.button('Reel in',()=>{
+          const t=(performance.now()-cast)/1000;
+          if(t<bite || t>bite+3.5){ui.dialog('The fish slipped away',[t<bite?'You reeled in before the bite.':'The bite passed.'],[ND.button('Cast again',()=>play(ui,stop)),ND.button('Leave the shore',()=>ui.close())]);return;}
+          const species=fish[Math.floor(Math.random()*fish.length)],length=8+Math.round(Math.random()*26);
+          c.state.ledger.push({kind:'fish-catch',fish:species,length,label:species,amount:0,day:c.state.minute});
+          g.changed('Caught a '+length+' inch '+species+'.');ui.dialog('Landed the fish',[length+' in · '+species],[ND.button('Cast again',()=>play(ui,stop)),ND.button('Leave the shore',()=>ui.close())]);
+        }),ND.button('Put away the rod',()=>ui.close())]);
+        const copy=ui.content.querySelector('.dialog-copy p');setTimeout(()=>{if(copy?.isConnected){copy.textContent='The float dips. Reel in now!';g.sound.progress('reach');}},bite*1000);
+      }),ND.button('Back to work',()=>ui.close())]);
+    }
+  }
+  ND.fieldActivities={install,play,fish};
+})();

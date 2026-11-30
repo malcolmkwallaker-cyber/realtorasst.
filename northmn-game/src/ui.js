@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Northland field activities',()=>this.fieldGuide()));
           if(state.ledger.some(l=>l.kind==='family-drawing'))actions.push(button('Open the drawing from home',()=>this.dialog('A drawing from home',['Your child drew the office with a green roof, two enormous windows and a smiling agent by the door.'],[button('Back to Team',()=>this.phone('team'))])));
           if(career.totalClosed && !state.ledger.some(l=>l.kind==='home-toast' && l.milestone===career.totalClosed))actions.push(button('Celebrate at home with your partner',()=>this.homeToast()));
           const familyMilestone=career.totalClosed;
@@ -2736,6 +2737,10 @@
       this.content.querySelector('.dialog-copy')?.prepend(pic);
     }
 
+    fieldGuide(){
+      const g=this.game,stops=Object.values(g.arcade.stops).filter(s=>s.kind==='field-activity');
+      this.dialog('Northland field activities',['Visit the marked site to start an activity.'],stops.map(s=>button(s.label+' · '+s.town,()=>{if(Math.hypot(g.player.x-s.x,g.player.z-s.z)<=7)ND.fieldActivities.play(this,s);else g.setGPS(s.id,true);})).concat(button('Back to Team',()=>this.phone('team'))));
+    }
     arcadeLobby(){
       const g=this.game,c=g.career,s=c.state,day=c.day.index;
       if(!s.ledger.some(l=>l.kind==='arcade-pass' && l.item===day)){

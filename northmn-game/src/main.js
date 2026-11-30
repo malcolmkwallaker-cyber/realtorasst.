@@ -29,6 +29,7 @@
       this.world = new ND.World(geo,renderer);
       this.nameTags = new Map();
       this.arcade = new ND.Arcade(this.world);
+      ND.fieldActivities.install(this);
       this.maps = new ND.MapPainter(geo);
       this.sound = new ND.Soundscape();
       this.world.trafficHorn=()=>this.sound.horn();
@@ -1480,6 +1481,7 @@
       if(!talkOnly && c.hasFlat)add(ND.toWorld(this.car,0,2.72),2.8,'Open trunk · fit spare tire',()=>this.ui.fitSpare());
       if(!talkOnly)add(ND.toWorld(o.parking,2.75,2.62),3.1,'Office motor pool · select vehicle',()=>this.ui.motorPool());
       if(!talkOnly)add(this.arcade.courseEntrance,2.4,'Read winter slalom sign',()=>this.ui.snowInvite());
+      if(!talkOnly)for(const stop of Object.values(this.arcade.stops))if(stop.kind==='field-activity')add(stop,5,stop.label,()=>ND.fieldActivities.play(this.ui,stop),true);
       if(!talkOnly)add(this.arcade.hallDoor,3.1,'Enter Northland Arcade',()=>this.ui.arcadeLobby());
       if(!talkOnly)add(this.arcade.wash,4,'Wash SUV · $10',()=>this.washCar());
       if(!talkOnly && c.vehicleDamage>0)add(this.arcade.wash,5,'Repair vehicle · '+money(c.vehicleDamage*35),()=>this.ui.repairShop());
