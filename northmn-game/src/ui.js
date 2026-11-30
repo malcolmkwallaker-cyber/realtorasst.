@@ -2436,6 +2436,8 @@
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
+      const previous=c.state.ledger.findLast(l=>l.kind==='moving-day' && l.site!==f.id);
+      if(previous)copies.push('Riley remembers '+g.world.features[previous.site].name+' · “Compare the inspection scope to that one. This time our lead item is '+inspected[1].toLowerCase()+'.“');
       if(r.secondFinding){
         copies.push('Second opinion · '+r.secondFinding);
         if(!r.disclosure){
