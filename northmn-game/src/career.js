@@ -497,6 +497,9 @@
         if(incident?.stage==='waiting' && ((incident.type==='pipe' && r.stage==='tour')||(incident.type==='cold' && r.stage==='sign' && s.minute>=r.closeAt-1440)||(incident.type==='bid' && r.stage==='offer'))){
           incident.stage='open';incident.at=s.minute;this.trustUpdates.push(file.client+' called about '+({pipe:'a burst pipe',cold:'closing worries',bid:'a competing offer'})[incident.type]+'. Open the Deal tab.');
         }
+        if(incident?.stage==='open' && incident.type==='pipe' && s.minute>incident.at+10){
+          incident.stage='resolved';incident.choice='timeout';s.cash-=500;s.ledger.push({kind:'water-damage',label:'Uncontained pipe damage · '+file.client,amount:-500,day:s.minute});this.trust(-10,'The ten-minute emergency repair window passed.',r);
+        }
         if(r.backupArranged && r.primaryReview && !r.primaryReleased && s.minute>=r.primaryReview){
           r.primaryReleased=true;this.trustUpdates.push('The primary buyer withdrew. '+file.client+' can now submit the backup contract.');
         }
@@ -1178,6 +1181,7 @@
       if(event?.stage!=='open' || !['act','pass'].includes(choice))return false;
       event.stage='resolved';event.choice=choice;
       if(event.type==='pipe'){
+        if(this.state.minute>event.at+10)choice='pass';
         if(choice==='act'){this.addTime(10);this.trust(2,'You coordinated an emergency repair.');}
         else{this.state.cash-=500;this.state.ledger.push({kind:'water-damage',label:'Uncontained pipe damage',amount:-500,day:this.state.minute});this.trust(-10,'A burst pipe was left unattended.');}
       }else if(event.type==='cold'){this.trust(choice==='act'?3:-3,choice==='act'?'You listened to the buyer’s worries.':'The buyer felt rushed.');}

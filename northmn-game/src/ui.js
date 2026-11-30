@@ -1060,6 +1060,7 @@
         const choices={pipe:['Call a plumber · 10 min, +2 trust','Let the pipe leak · −$500, −10 trust'],cold:['Talk through the closing · +3 trust','Press ahead · −3 trust'],bid:['Review and match · +1 trust','Release the file · −3 trust']};
         choices[r.incident.type].forEach((s,i)=>actions.push(button(s,()=>{if(career.respondToIncident(i?'pass':'act'))g.changed('Client response recorded');this.phone('deal');})));
       }
+      if(r.incident?.type==='pipe' && r.incident.stage==='open')extra+='<p>Plumber response · '+Math.max(0,Math.ceil(r.incident.at+10-career.state.minute))+' game min remaining</p>';
       if(r.stage==='offer' && !seller)actions.push(button('What-if calculator',()=>this.offerCalculator(()=>this.phone('deal'))));
       if(f.side!=='seller' && r.stage==='lead')actions.push(button('Match buyer to available homes',()=>{
         const choices=ND.files.filter(other=>(!r.oneLevelFilter || (other.oneLevel??['ramble','cabin','hoyt'].includes(other.id))) && other.id!==f.id && other.side!=='seller' && career.state.files[other.id].stage==='lead' && other.list<=(f.brief?.title==='Starter-home couple'?Math.min(f.limit,199999):f.limit*1.10));
