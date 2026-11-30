@@ -3058,7 +3058,7 @@
         const file=ND.files.find(f=>f.client===entry.client);
         return {...entry,photo:ND.listingPhotos[file?.id]?.[0]};
       });
-      const marks = [['Files accepted',report.files],['Showings',report.showings],['Offers',report.offers],
+      const marks = [['Appointments attended',(report.showings||0)+(report.inspections||0)+(report.closings||0)],['Files accepted',report.files],['Showings',report.showings],['Offers',report.offers],
         ['Inspections',report.inspections||0],['Title files cleared',report.titles||0],['Closings',report.closings],
         ['Miles driven',report.miles.toFixed(1)],['Net cash change',money(report.net)],
         ['Trust change',(report.trust>0?'+':'')+report.trust],['Road delays',report.roadNotes]];
