@@ -1116,7 +1116,8 @@
       entry.item=String((Number(entry.item)||entry.amount||0)+minutes);entry.amount=0;
     }
 
-    tripFuel(miles) { return miles*.36*(this.owns('tires')?.85:1); }
+    tripFuel(miles) { return Math.max(0,miles)*.36*(this.owns('tires')?.85:1); }
+    tripEstimate(miles){return {fuel:this.tripFuel(miles),minutes:this.driveMinutes(miles)};}
 
     drive(meters, assisted = false) {
       const miles = meters * ND.MILES;

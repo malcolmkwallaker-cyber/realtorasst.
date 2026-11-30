@@ -2203,14 +2203,14 @@
         return;
       }
       const miles = selected.route.meters * ND.MILES;
-      const foot=g.pedestrianRoute();
+      const estimate=g.career.tripEstimate(miles),foot=g.pedestrianRoute();
       const walk=g.driving?0:Math.ceil(Math.hypot(g.player.x-g.car.x,g.player.z-g.car.z)/84);
       const file=ND.files.find(f=>f.id===selected.id);
       const cover=ND.listingPhotos[g.gps.id]?.[0];
       const photo=cover?'<img class="route-preview" src="'+cover.src+'" alt="'+escape(cover.name)+'">':'';
-      el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+g.career.tripFuel(miles).toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
+      el.innerHTML = photo+'<strong>'+escape(selected.target.label)+'</strong><p>'+miles.toFixed(1)+' mi by road · '+estimate.fuel.toFixed(1)+'% tank · about '+money(Math.ceil(g.career.tripFuel(miles)*.48*(g.career.perk.fuelFactor??1)))+' to replace fuel</p>'+
         '<p class="detail">Drive it yourself follows the route with you at the wheel. Fast Travel costs $6, arrives parked and uses about '+
-        Math.round(g.career.driveMinutes(miles))+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
+        Math.round(estimate.minutes)+' driving minutes plus '+walk+' minutes to reach the SUV.</p>'+
         '<div class="actions"><button type="button" class="small primary" id="follow-gps">Drive it yourself</button>'+
         '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · $6</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
