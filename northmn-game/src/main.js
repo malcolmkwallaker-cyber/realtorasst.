@@ -1025,9 +1025,10 @@
           add(doorAt(lot),3.05,'Enter house · '+lot.name,() => this.enterBuilding(lot));
         }
       } else if (!inOffice) {
-        add(inside.threshold,1.65,'Step outside',() => {
-          this.transitionDoor(ND.toWorld(inside,0,-inside.d/2-2.62),inside.yaw);
-        });
+        const roofExit=inListing && stage==='tour' && this.tourRoute()?.note[0]==='roof';
+        const outside=ND.toWorld(inside,0,-inside.d/2-2.62);
+        const useHandle=()=>{this.autoTour=null;this.transitionDoor(outside,direction(inside.threshold,outside));};
+        add(inside.threshold,3.05,'Step outside · open front door',useHandle,true,roofExit?objectives:picks);
       }
       if (stage === 'tour') {
         const points = this.walkPoints(s);
