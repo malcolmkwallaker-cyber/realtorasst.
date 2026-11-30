@@ -205,7 +205,7 @@
     updateHud() {
       const remaining = String(this.remaining);
       if (this.timer.textContent !== remaining){this.timer.textContent=remaining;this.timer.setAttribute('aria-label',remaining+' seconds remaining');}
-      const score = Math.max(0,this.tagged-(this.hitsTaken||0))+' / '+this.rivals.length+' tagged';
+      const score = Math.max(0,this.tagged-(this.hitsTaken||0))+' / '+this.rivals.length+' tagged'+(this.shield?' · Shield':'')+(this.rapidUntil>this.elapsed?' · Rapid '+Math.ceil(this.rapidUntil-this.elapsed)+'s':'');
       if(this.score.textContent!==score)this.score.textContent=score;
       const slots=document.getElementById('tag-vests'),state=this.rivals.map(r=>r.tagged?'1':'0').join('');
       if(slots.dataset.state!==state){
@@ -274,7 +274,7 @@
       const camera = this.camera();
       render.begin(camera,this.elapsed,14*60,0,null,{arcade:true});
       render.draw(this.arena);
-      for(const pickup of this.pickups)if(!pickup.used)render.draw(this.rings[2],pickup.x,-.44,pickup.z,this.elapsed);
+      for(const pickup of this.pickups)if(!pickup.used)render.draw(this.rings[pickup.kind==='Shield'?1:4],pickup.x,-.44+Math.sin(this.elapsed*2)*.11,pickup.z,this.elapsed);
 
       if(this.beamMesh && this.elapsed<this.pulseUntil)render.draw(this.beamMesh);
       for (const rival of this.rivals) {
