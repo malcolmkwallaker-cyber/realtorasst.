@@ -711,8 +711,8 @@
       const image=document.createElement('canvas');image.width=240;image.height=144;
       const context=image.getContext('2d');context.drawImage(this.canvas,0,0,image.width,image.height);
       const s=this.career.state;
-      s.ledger.push({kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),amount:0,day:s.minute});
-      this.sound.progress('observation');this.changed(spot.name+' · added to your Northland photo collection');
+      s.ledger.push({kind:'scenic-photo',item:spot.id,label:spot.name,photo:image.toDataURL('image/jpeg',.62),followers:25,amount:0,day:s.minute});
+      this.sound.progress('observation');this.changed(spot.name+' · +25 local followers');
     }
 
     savePhoto(){
