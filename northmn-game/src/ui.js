@@ -498,7 +498,7 @@
               g.changed(move.trust>=85?'Moving-day check-in earned a referral.':'Your client appreciated the check-in.');this.phone('inbox');
             }));
           }
-          for(const post of state.ledger.filter(l=>l.kind==='office-post').slice(-4).reverse()){
+          for(const post of state.ledger.filter(l=>['office-post','social-post'].includes(l.kind)).slice(-4).reverse()){
             const photo=state.ledger.find(l=>l.kind==='scenic-photo' && l.item===post.item);
             html+='<figure class="listing-cover"><figcaption>Office feed · '+escape(post.label)+'</figcaption>'+(photo?.photo?.startsWith('data:image/jpeg;base64,')?'<img alt="Closing portrait" src="'+escape(photo.photo)+'">':'')+'</figure>';
           }
@@ -547,6 +547,7 @@
           break;
         }
         case 'team':
+          actions.push(button('Compose a photo post',()=>this.composePost()));
           actions.push(button('Record a 30-second video tour',()=>this.videoTour()));
           actions.push(button('Listing photo shoot',()=>this.listingShoot()));
           if(career.day.index%7===4)actions.push(button('Friday team bowling · map',()=>g.setGPS('range-lanes',true)));
@@ -2814,6 +2815,10 @@
           if(g.career===c && g.started && !c.state.ledger.some(l=>l.kind==='video-tour' && l.item===file && l.client===name)){c.state.ledger.push({kind:'video-tour',item:file,client:name,label:'Listing video tour',followers:10,amount:0,day:c.state.minute});g.changed('Listing tour saved · +10 followers toward your next referral.');}};
         rec.start();this.notice('Recording your listing for 30 seconds');setTimeout(()=>{if(rec.state==='recording')rec.stop();},30000);
       }),button('Cancel',()=>this.close())]);
+    }
+    composePost(){
+      const g=this.game,c=g.career,photos=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo && !c.state.ledger.some(p=>p.kind==='social-post' && p.item===l.item));
+      this.dialog('Choose a photo',photos.length?['Choose an unpublished photo from your scrapbook.']:['Photograph a listing or a town to make your first post.'],[...photos.map(photo=>button(photo.label,()=>this.dialog('Choose a caption',[photo.label],['A closer look at '+photo.label,'An ordinary day up north','What would you like to see next?'].map((caption,i)=>button(caption,()=>{c.state.ledger.push({kind:'social-post',item:photo.item,label:caption,amount:0,day:c.state.minute});g.changed('Posted to your in-game feed.');this.phone('inbox');}))))),button('Back to Team',()=>this.phone('team'))]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];
