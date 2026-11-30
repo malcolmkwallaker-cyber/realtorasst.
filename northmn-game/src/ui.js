@@ -1092,6 +1092,12 @@
     notebook(id) {
       const file=this.game.career.file,record=this.game.career.record,photos=ND.listingPhotos[id];
       const actions=[button('Back to deal',()=>this.phone('deal'))];
+      const g=this.game;
+      const next=g.tourRoute()?.note;
+      if(next && !g.career.state.ledger.some(l=>l.kind==='skipped-note' && l.item===g.career.visitorKey())){
+        actions.push(button('Skip '+next[1]+' · −3 trust',()=>{if(g.career.skipObservation(next[0])){this.close();g.changed('Skipped '+next[1]+' · −3 trust');}}));
+      }
+      const tools=this.actions(actions);
       const html=file.notes.map(note=>{
         const [key,title]=note,logged=record.notes.includes(key),markedRisk=logged && record.flags?.includes(key);
         const pic=photos.find(p=>p.id===key)||photos[0],marked=this.noteBookmark===id+':'+key;
@@ -1100,7 +1106,7 @@
           '</strong><small>'+(logged?(markedRisk?'⚑ Flagged for inspection':'✓ Logged as routine'):'□ Open')+(marked?' · Bookmarked':'')+'</small></span></button>';
       }).join('');
       const report=record.inspection?'<section class="inspector-paper"><strong>Inspector’s report</strong><p>'+escape(record.inspection)+'</p></section>':'';
-      this.show('Inspection notebook','notebook',html+report+'<div class="actions"><button data-dialog="0">Back to deal</button></div>');this.listen(actions);
+      this.show('Inspection notebook','notebook',html+report+tools);this.listen(actions);
     }
 
     fieldSheet(id,key) {

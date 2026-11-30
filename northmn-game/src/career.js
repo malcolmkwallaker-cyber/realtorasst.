@@ -815,6 +815,17 @@
       return true;
     }
 
+    skipObservation(key){
+      const r=this.record;
+      if(r.stage!=='tour' || r.notes.includes(key) || !this.file.notes.some(n=>n[0]===key) || this.state.ledger.some(l=>l.kind==='skipped-note' && l.item===this.visitorKey()))return false;
+      this.state.ledger.push({kind:'skipped-note',item:this.visitorKey(),label:'Skipped observation · '+key,amount:0,day:this.state.minute});
+      this.trust(-3,'One walkthrough observation was skipped.');r.notes.push(key);
+      if(r.notes.length===this.file.notes.length)r.stage='offer';
+      return true;
+    }
+
+    visitorKey(){return this.file.id+'~'+(this.file.gen||0);}
+
     observe(item, flag) {
       const note = this.file.notes.find((entry)=>entry[0]===item);
       if (!note || this.record.stage !== 'tour' || this.record.notes.includes(item)) return null;
