@@ -692,7 +692,7 @@
         const covered = r.coveredBy ? '<p class="detail">'+escape(career.role(r.coveredBy))+
           ' sent a walkthrough summary. Brief Riley yourself if you want evidence for a repair request.</p>' : '';
         const band=Math.floor(career.reserve()/5000)*5000;
-        extra = covered+'<p>Advisor estimate for seller net · '+money(band)+'–'+money(band+5000)+'. Credits reduce the net. The seller can still walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your buyer wants an inspection contingency. Price and seller-paid costs affect trust, from +6 for strong value to −15 for overpayment.</p>'+
+        extra = covered+'<p>Advisor estimate for seller net · '+money(band)+'–'+money(band+5000)+'. Credits reduce the net. The seller can still walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your inspection contingency stays in place. You have three rounds. Buying near the seller’s bottom line can earn up to 6 trust. Paying too much can cost up to 15 trust. A very low bid can end negotiations.</p>'+
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
           '<label>Seller paid costs<select name="credit"><option value="0">$0</option><option value="1500">$1,500</option>'+
