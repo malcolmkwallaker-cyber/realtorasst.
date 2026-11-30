@@ -38,6 +38,10 @@ A Chrome check started three careers with different seeds. It accepted all five 
 
 A second Chrome check loaded a version 1 career with no weekly listing records, advanced a fresh career to week two, and found three new listings. After advancing the test career's rank and calendar, the market exposed 25 different mapped parcels. Duluth, Tower and Virginia supplied five each. Nine specialty surveys produced three observations with two defects each. The test materialized a listing on Canal Street, checked its working door and opened the client file. Starter residences are fictional properties on mapped roads.
 
+## Arcade, collections and phone checks
+
+Chrome played the four arcade cabinets, completed three rounds of golf, bowling and darts, landed a fish, delivered ten flyers and claimed a geocache. The score ledger recorded six trivia tickets, nine claw tickets, two racing tickets, a $20 flyer route and one $25 cache reward across two visits. Phone status labels fit at viewport widths of 375, 800, 1366 and 1920 pixels. The Deal tab exposed the trust breakdown, and a Ledger search found Mara's events.
+
 ## Self-hosted multiplayer
 
 Tested two Chrome profiles claiming separate files, sharing their progress on the office Ledger and handing a file to the partner. Both local solo careers were preserved. A separate browser test recovered a career from its code, watched a live frame in a third profile, revoked access and posted a daily challenge score. The server tests use a temporary SQLite database and real HTTP requests.
