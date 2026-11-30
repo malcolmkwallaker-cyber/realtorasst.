@@ -1453,7 +1453,13 @@
       this.addTime(45);
       const { commission,bonus,withheld,spendable:earned } = this.payout();
       const cashBefore = this.state.cash;
-      this.state.cash += earned;
+      let repaid=0;
+      for(const advance of this.state.ledger.filter(l=>l.kind==='commission-advance' && l.remaining>0)){
+        const payment=Math.min(earned-repaid,advance.remaining);
+        advance.remaining-=payment;repaid+=payment;
+      }
+      this.state.cash += earned-repaid;
+      if(repaid)this.state.ledger.push({kind:'advance-repayment',label:'Commission advance repayment',amount:-repaid,day:this.state.minute});
       this.state.ledger.push({ label:this.file.client+' closing',amount:commission,day:this.state.minute });
       if (bonus) this.state.ledger.push({ label:this.file.client+' trust bonus',amount:bonus,day:this.state.minute });
       if(withheld)this.state.ledger.push({kind:'tax-hold',label:'Quarterly tax reserve · '+this.file.client,amount:-withheld,day:this.state.minute});
@@ -1469,7 +1475,7 @@
       if(referralEarned)this.state.ledger.push({kind:'client-referral',label:'New referral from '+f.client,source:f.id,from:f.client,amount:0,day:this.state.minute});
       for(const rank of careerRanks.slice(beforeRank+1,this.rankIndex+1))this.state.ledger.push({kind:'promotion',label:rank.title,unlock:rank.unlock,day:this.state.minute,amount:0});
       return { id:f.id,client:f.client,side:f.side,photo:f.photo,price:r.price,list:f.list,credit:r.credit,commission,bonus,
-        earned,withheld,referralOdds,referralEarned,trust:r.trust,cashBefore,cashAfter:this.state.cash,totalClosed:this.state.totalClosed,
+        earned:earned-repaid,withheld,repaid,referralOdds,referralEarned,trust:r.trust,cashBefore,cashAfter:this.state.cash,totalClosed:this.state.totalClosed,
         volume:this.state.volume,nextAt:r.nextAt,promotions:careerRanks.slice(beforeRank+1,this.rankIndex+1) };
     }
 

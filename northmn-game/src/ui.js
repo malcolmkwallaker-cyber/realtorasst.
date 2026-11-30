@@ -482,6 +482,8 @@
           html+='<p>Licence classes loan · '+money(career.loanBalance('licence'))+' remaining · $150 monthly.</p>';
           const pending=career.pendingPayouts();
           html+='<p>Projected net worth · '+money(state.cash+career.stockMarket().reduce((v,s)=>v+s.count*s.price,0)+career.fundBalance('investment')+career.fundBalance('rainy-day')+pending.reduce((sum,p)=>sum+p.amount,0))+' including unsettled deals.</p>';
+          const owed=state.ledger.filter(l=>l.kind==='commission-advance').reduce((n,l)=>n+(l.remaining||0),0);
+          if(owed)html+='<p>Commission advance outstanding · '+money(owed)+' including fees.</p>';
           const advance=career.advanceQuote();
           if(advance)actions.push(button('Commission advance · '+money(advance.amount)+' · '+money(advance.fee)+' fee',()=>{
             if(career.drawAdvance())g.changed('Advance received. Principal and fee come out of the next closing.');this.phone('ledger');
@@ -1109,7 +1111,7 @@
       const rate=s.trust>=90?10:s.trust>=80?6:s.trust>=70?3:0;
       const stats = [['Trust bonus formula',rate+'% of gross brokerage fee at '+s.trust+' trust. Agent commission is 70% of gross.'],['Client referral',(s.referralEarned?'Received':'No referral this time')+' · '+Math.round(s.referralOdds*100)+'% chance'],['Sale price',money(s.price)],['Commission',money(s.commission)],
         ['Trust bonus',s.bonus ? money(s.bonus) : 'None this time'],['Client trust',s.trust+' / 100'],
-        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Reserved for quarterly taxes',money(s.withheld||0)+' · 20% of agent commission'],['Cash after payout',money(s.cashAfter)]];
+        ['Career closings',String(s.totalClosed)],['Career volume',money(s.volume)],['Commission advance repaid',money(s.repaid||0)],['Reserved for quarterly taxes',money(s.withheld||0)+' · 20% of agent commission'],['Cash after payout',money(s.cashAfter)]];
       const next=ND.careerRanks[g.career.rankIndex+1];
       if(next)stats.push(['Next · '+next.title,Math.max(0,next.closings-s.totalClosed)+' more closings and '+money(Math.max(0,next.volume-s.volume))+' more volume · '+next.unlock]);
       const actions = [button('Keep payout in cash',() => this.close()),button('Spend on an office upgrade',()=>this.phone('ledger')),button('Invest payout · '+money(s.earned),()=>{
