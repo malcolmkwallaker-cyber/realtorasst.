@@ -342,8 +342,16 @@
     }
 
     draw(camera, career, car, seconds, carView) {
-      for(const scene of this.fieldScenes||[])if(Math.hypot(camera.eye[0]-scene.x,camera.eye[2]-scene.z)<48)
-        this.world.renderer.draw(scene.mesh,scene.x,this.world.height(scene.x,scene.z),scene.z,Math.sin(seconds*.27+scene.x)*.14);
+      for(const scene of this.fieldScenes||[]){
+        if(Math.hypot(camera.eye[0]-scene.x,camera.eye[2]-scene.z)>48)continue;
+        let z=scene.z,yaw=0;
+        if(scene.kind==='float'){
+          const date=new Date(Date.UTC(2026,10,23+career.day.index));
+          if(date.getUTCMonth()!==6 || date.getUTCDate()!==4 || scene.theme!==(career.day.floatTheme||'pine bough'))continue;
+          if(career.day.floatRidden)z+=Math.sin(seconds*.12)*3.3;
+        }else if(scene.kind==='bird')yaw=Math.sin(seconds*.27+scene.x)*.14;
+        this.world.renderer.draw(scene.mesh,scene.x,this.world.height(scene.x,z),z,yaw);
+      }
       const renderer = this.world.renderer;
       const sparkle=this.sparkle;
       if(sparkle && seconds-sparkle.at<.65 && !matchMedia('(prefers-reduced-motion: reduce)').matches){

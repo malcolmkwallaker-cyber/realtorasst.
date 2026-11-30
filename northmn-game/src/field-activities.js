@@ -57,6 +57,15 @@
       for(const side of [-1,1]){m.ellipsoid(side*size*.36,1.20,.025,size*.13,size*.37,size*.64,ND.color(i===11?'#a94232':i===2?'#30547d':'#575755'));m.ellipsoid(side*size*.26,1.28+neck,-size*.78,.025,.025,.025,ND.color('#161919'));}
       stop.subject={x:stop.x+1.6,z:stop.z-2.8};g.arcade.fieldScenes.push({stop,x:stop.subject.x,z:stop.subject.z,mesh:g.renderer.upload(m),kind:'bird'});
     }
+    const parade=g.arcade.stops.parade;
+    for(const [theme,tone] of [['pine bough','#487359'],['red canoe','#a64b3d'],['loon and reeds','#517690']]){
+      const m=new ND.Mesh();m.box(-1.05,.48,-1.85,2.1,.32,3.7,ND.color(tone));m.box(-1.03,.32,-1.82,2.06,.16,3.64,ND.color('#ecddb1'));
+      for(const x of [-1,1])for(const z of [-1.12,1.12])m.ellipsoid(x,.32,z,.17,.31,.31,ND.color('#383b39'),-1,8,4);
+      if(theme==='red canoe'){m.ellipsoid(0,1.04,0,.42,.34,1.3,ND.color('#a9463a'));m.ellipsoid(0,1.28,0,.28,.12,1.13,ND.color('#d6be8c'));}
+      else if(theme==='loon and reeds'){m.ellipsoid(0,1.13,.12,.42,.36,.80,ND.color('#252b2b'));m.ellipsoid(0,1.53,-.51,.23,.32,.25,ND.color('#24282c'));m.ellipsoid(0,1.52,-.84,.08,.065,.20,ND.color('#b4aa82'));}
+      else for(const z of [-.9,0,.9]){m.ellipsoid(0,1.18,z,.36,.45,.36,ND.color('#476e49'));m.ellipsoid(0,1.55,z,.24,.39,.24,ND.color('#4b8055'));}
+      g.arcade.fieldScenes.push({kind:'float',theme,x:parade.x,z:parade.z,mesh:g.renderer.upload(m)});
+    }
     const shore=g.world.landings['tioga-lake'];if(!shore)return;
     g.arcade.stops['pokegama-fishing']={...shore,id:'pokegama-fishing',kind:'field-activity',label:'Pokegama Lake fishing',activity:'fishing'};
   }
