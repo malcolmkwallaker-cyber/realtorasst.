@@ -247,7 +247,7 @@
       const g=this.game,c=g.career,actions=[];
       c.meetPerson(person);
       const traineeFile=c.state.ledger.findLast(l=>l.kind==='trainee-file' && !l.finished);
-      if(person.id==='trainee-kim' && traineeFile?.mistake && !traineeFile.corrected)actions.push(button('Review the missing disclosure',()=>{traineeFile.corrected=true;c.addTime(5);g.changed('Kim obtained the signed disclosure.');this.storyPerson(person);}));
+      if(person.id==='trainee-kim' && traineeFile?.mistake && !traineeFile.corrected)actions.push(button('Review the missing disclosure',()=>this.dialog(person.name,['Can I rely on the seller’s verbal answer?'],[button('Request and file the signed form',()=>{traineeFile.corrected=true;c.addTime(5);g.changed('Kim obtained the signed disclosure.');this.storyPerson(person);}),button('Talk through why a verbal answer is insufficient',()=>{g.changed('The file still needs the signed record.');this.storyPerson(person);})])));
       if(person.id==='trainee-kim' && c.rankIndex>=3){
         const assignment=c.state.ledger.findLast(l=>l.kind==='trainee-file' && !l.finished);
         if(!assignment)actions.push(button('Assign Kim a mentored deal',()=>{c.state.ledger.push({kind:'trainee-file',label:'Kim’s mentored buyer',step:0,price:225000,amount:0,day:c.state.minute});g.changed('Kim accepted the file.');this.storyPerson(person);}));
