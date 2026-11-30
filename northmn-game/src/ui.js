@@ -2811,7 +2811,7 @@
         const file=c.file.id,name=c.file.client,blobParts=[];g.tourRecorder=rec;
         rec.ondataavailable=e=>{if(e.data.size)blobParts.push(e.data);};
         rec.onstop=()=>{g.tourRecorder=null;stream.getTracks().forEach(t=>t.stop());if(!blobParts.length)return;const blob=new Blob(blobParts,{type:rec.mimeType}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='North Desk - listing tour.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-          if(g.career===c && g.started && !c.state.ledger.some(l=>l.kind==='video-tour' && l.item===file && l.client===name)){c.state.ledger.push({kind:'video-tour',item:file,client:name,label:'Listing video tour',amount:0,day:c.state.minute});g.changed('Listing tour saved.');}};
+          if(g.career===c && g.started && !c.state.ledger.some(l=>l.kind==='video-tour' && l.item===file && l.client===name)){c.state.ledger.push({kind:'video-tour',item:file,client:name,label:'Listing video tour',followers:10,amount:0,day:c.state.minute});g.changed('Listing tour saved · +10 followers toward your next referral.');}};
         rec.start();this.notice('Recording your listing for 30 seconds');setTimeout(()=>{if(rec.state==='recording')rec.stop();},30000);
       }),button('Cancel',()=>this.close())]);
     }
