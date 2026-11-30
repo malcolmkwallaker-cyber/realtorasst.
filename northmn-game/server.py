@@ -57,6 +57,7 @@ class RequestError(Exception):
 
 class GameServer(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128
     def __init__(self, host, path, origins):
         self.database = path
         self.origins = set(origins)
@@ -67,6 +68,7 @@ class GameServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     def setup(self):
         super().setup()
         self.connection.settimeout(12)
@@ -216,9 +218,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def handle_request(self):
         try:
+            if not urlsplit(self.path).path.startswith("/api/"):
+                return self.dispatch(None)
             with closing(sqlite3.connect(self.server.database,timeout=5)) as db:
                 self.dispatch(db)
         except RequestError as error:
+            self.close_connection = True
             self.respond(error.code,{'error':str(error)})
         except (BrokenPipeError,ConnectionResetError,TimeoutError):
             return
