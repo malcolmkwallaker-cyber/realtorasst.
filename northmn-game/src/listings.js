@@ -160,7 +160,7 @@
   }
   ND.validatePack=rows=>{
     if(!Array.isArray(rows)||rows.length>24)throw Error('Use an array with at most 24 properties.');
-    const ids=new Set();return rows.map(p=>{if(!p || !/^mod-[a-z0-9-]{1,40}$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||!['Grand Rapids','Hibbing','Coleraine','Duluth','Tower','Virginia'].includes(p.town)||!['ramble','range','cabin','hoyt','duluth'].includes(p.baseId)||![p.dx,p.dz].every(v=>Number.isFinite(v)&&Math.abs(v)<=3500)||(p.client!==undefined&&(typeof p.client!=='string'||p.client.length>60)))throw Error('Check listing names, unique IDs, town, house base and offsets within 3,500 m.');ids.add(p.id);return {id:p.id,name:p.name.trim(),town:p.town,baseId:p.baseId,dx:p.dx,dz:p.dz,client:p.client?.trim()};});
+    const ids=new Set();return rows.map(p=>{if(!p || !/^mod-[a-z0-9-]{1,40}$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||/[<>\u0000-\u001f]/.test(p.name)||!['Grand Rapids','Hibbing','Coleraine','Duluth','Tower','Virginia'].includes(p.town)||!['ramble','range','cabin','hoyt','duluth'].includes(p.baseId)||![p.dx,p.dz].every(v=>Number.isFinite(v)&&Math.abs(v)<=3500)||(p.client!==undefined&&(typeof p.client!=='string'||p.client.length>60||/[<>\u0000-\u001f]/.test(p.client))))throw Error('Check listing names, unique IDs, town, house base and offsets within 3,500 m.');ids.add(p.id);return {id:p.id,name:p.name.trim(),town:p.town,baseId:p.baseId,dx:p.dx,dz:p.dz,client:p.client?.trim()};});
   };
   let userHomes=[];try{userHomes=ND.validatePack(JSON.parse(localStorage.getItem('north-desk-custom-pack')||'[]'));}catch{}
   for(const h of userHomes)catalog.push([h.id,h.name,h.town,h.baseId,h.dx,h.dz]);
