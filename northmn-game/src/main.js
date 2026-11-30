@@ -1191,7 +1191,7 @@
       const place=usable?seat:this.world.standingSpot(p,[p,...this.world.people],1.2,q=>this.world.clearPath(p,q,.20));
       if(!place){this.ui.notice('Step into the open space beside the closing table.');return;}
       const client={...ND.visitors[c.file.id],...place,name:c.file.client,y:this.world.height(place.x,place.z),yaw:direction(place,p),steps:0};
-      this.world.handoff={site:c.file.id,client};
+      this.world.handoff={site:c.file.id,client,start:this.seconds};
       this.world.visitor=client;p.yaw=direction(p,client);p.pitch=0;
       this.ui.visitorLine(client,'I’ve signed. Ready for the keys?');
       this.updateHUD(true);this.frameDirty=true;
@@ -1751,6 +1751,15 @@
       return { ...pose,sun:this.renderer.sunDirection, selectedTown:this.world.features[this.gps?.id]?.town || this.gps?.target?.town || this.gps?.id, highContrast:this.comfort.contrast,officeDoor:distance(p,this.world.features.office)<110?this.world.features.office.threshold:null,player:p,car:this.car,driving:this.driving,route:this.gps?.route,arrival:this.world.features[this.gps?.id],stops };
     }
 
+    closingView(client,aspect,start){
+      const p=this.player,mid={x:(p.x+client.x)/2,z:(p.z+client.z)/2};
+      const axis=direction(p,client)+1.12,dx=-Math.sin(axis),dz=Math.cos(axis);
+      const reach=this.world.cameraDistance(mid.x,mid.z,dx,dz,3.0,null,true);
+      if(reach<1.1)return null;
+      const eye={x:mid.x+dx*reach,z:mid.z+dz*reach};
+      return ND.frame([eye.x,this.world.height(eye.x,eye.z)+1.83,eye.z],direction(eye,mid),-.14,aspect,1.16);
+    }
+
     camera(dt) {
       const aspect = this.renderer.resize();
       if(this.photo)return this.photoCamera(dt,aspect);
@@ -1764,6 +1773,10 @@
         const sway = this.reducedMotion ? 0 : Math.sin(this.seconds*.084)*.043;
         const yaw = direction(origin,lot) - .235 + sway;
         return ND.frame([origin.x,y,origin.z],yaw,-.018,aspect,Math.PI/3.14);
+      }
+      const handoff=this.world.handoff;
+      if(handoff && !this.comfort.noClosingCamera && this.walkCamera && !this.driving){
+        const scene=this.closingView(handoff.client,aspect,handoff.start);if(scene)return scene;
       }
       if(this.roofDrone){
         const guide=this.tourRoute();
