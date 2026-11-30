@@ -1602,8 +1602,10 @@
       else if (credit) actions.unshift(button((f.side==='seller'?'Authorize ':'Request ')+money(credit)+' credit',() => resolve('full'),true));
       if (credit>1) actions.push(button('Propose a partial credit',()=>{
         const max=r.inspectionOffer||credit;
-        this.show('Negotiate repair credit','dialog','<form id="partial-credit" class="offer-form"><label>Proposed credit ($1–'+money(max)+')<input type="number" min="1" max="'+max+'" required name="amount"></label><button>Send proposal</button></form>');
-        byId('partial-credit').onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
+        this.show('Negotiate repair credit','dialog','<form id="partial-credit" class="offer-form"><p>The seller reviews the documented repair cost. You can accept a smaller credit if the evidence falls short.</p><label>Proposed credit ($1–'+money(max)+')<input type="number" min="1" max="'+max+'" required name="amount"></label><button>Send proposal</button></form>');
+        const form=byId('partial-credit'),projection=document.createElement('p');projection.setAttribute('role','status');form.append(projection);
+        form.oninput=()=>{const value=form.elements.amount.valueAsNumber;if(!Number.isFinite(value))projection.textContent='';else projection.textContent=value>max?'Above the documented repair cost.':!c.creditSupported && value>credit/2?'Seller likely to counter at '+money(Math.round(credit/2))+'.':'Request is within the supported range.';};
+        form.onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
       }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
       const copies=[f.report,'Inspection appointment '+time(r.inspectAt,true)+'.'];
