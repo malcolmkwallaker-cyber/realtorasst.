@@ -1249,6 +1249,7 @@
     startMarkerWalk() {
       if(this.autoTour){this.autoTour=null;return;}
       const guide=this.tourRoute();
+      if(guide?.viaStairs && !guide.path.length && distance(this.player,guide.target)<2){this.changeLevel(guide.site,null);this.startMarkerWalk();return;}
       if(!guide || !guide.path.length){this.ui.notice(guide && distance(this.player,guide.target)<2?'At the observation · press E':'Move into the property approach and try again.');return;}
       this.autoTour={...guide,index:0};
       this.canvas.focus({preventScroll:true});
@@ -1419,6 +1420,7 @@
     }
 
     travelTo(target, fallback, { mode,detail,duration,advance,keepRoute,departurePhoto }) {
+      if(this.world.level)this.changeLevel(this.world.level.site,null);
       const destination = this.gps?.id;
       this.transit = true;
       this.ui.close(false);
@@ -1709,6 +1711,7 @@
 
     visitorTag(camera) {
       for (const tag of this.nameTags.values()) tag.hidden = true;
+      if(this.world.level){byId('visitor-tag').hidden=true;return;}
       const clientTag = byId('visitor-tag');
       clientTag.hidden = true;
       if (this.ui.panel || !this.started || this.transit) return;
@@ -1925,11 +1928,12 @@
         if (this.started && !this.world.level) this.arcade.draw(camera,this.career,this.car,this.seconds,this.driving && this.driveCamera===1);
         const tourGuide=active?this.tourRoute():null;
         this.world.drawTourPath(tourGuide);
-        this.labelObservations(tourGuide,camera);
+        this.labelObservations(this.world.level?null:tourGuide,camera);
         if(tourGuide){
           const points=this.walkPoints(tourGuide.site),record=this.career.record;
           const observations=this.career.file.notes.map(([key,label],i)=>({...points[key],number:i+1,label,logged:record.notes.includes(key),active:tourGuide.note[0]===key}));
-          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room:tourGuide.site,player:p,observations});
+          const layer=this.world.level,room=layer?{...tourGuide.site,w:6,d:6,partitionZ:-100}:tourGuide.site;
+          this.maps.draw(byId('minimap'),{x:p.x,z:p.z,zoom:2.45,mini:true,room,level:layer?.name,player:p,observations:layer?[]:observations});
         }
         if(active && !this.driving && this.career.record.stage==='tour')this.world.drawEvidence(this.goal().point,camera);
         if(onFoot && !showAvatar && p.agent==='malcolm' && !this.ui.panel)this.world.drawHandset(camera,this.seconds);

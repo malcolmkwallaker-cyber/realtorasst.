@@ -65,7 +65,7 @@
         ctx.translate(px,pz);ctx.rotate(view.player.yaw-room.yaw);
         ctx.beginPath();ctx.arc(0,0,4/scale,0,Math.PI*2);ctx.fillStyle='#62cfda';ctx.fill();ctx.strokeStyle='#173f42';ctx.lineWidth=1.5/scale;ctx.stroke();
         ctx.beginPath();ctx.moveTo(0,-.68);ctx.lineTo(.44,.50);ctx.lineTo(0,.30);ctx.lineTo(-.44,.50);ctx.closePath();ctx.fillStyle='#fff6d5';ctx.fill();
-        ctx.restore();ctx.fillStyle='#edf1df';ctx.font='bold 10px system-ui';ctx.fillText('1st floor',6,13);ctx.fillText('↑ N',w-27,13);return;
+        ctx.restore();ctx.fillStyle='#edf1df';ctx.font='bold 10px system-ui';ctx.fillText(view.level||'1st floor',6,13);ctx.fillText('↑ N',w-27,13);return;
       }
       const trace = (points, close = false) => {
         ctx.moveTo(x(points[0]),z(points[1]));

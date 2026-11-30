@@ -1630,7 +1630,7 @@
             }
             offset-=len;from=to;
           }
-          if(guide.note[0]==='roof'){
+          if(guide.note[0]==='roof' && !guide.viaStairs){
             if(this.interiorAt(guide.start.x,guide.start.z)===guide.site){
               const point=ND.toWorld(guide.site,0,-guide.site.d/2+.23);
               mesh.at(point.x-guide.start.x,.02,point.z-guide.start.z,guide.site.yaw,()=>{
