@@ -942,6 +942,7 @@
           '<p class="detail">Projected payout '+money(spendable)+(bonus?' including a '+money(bonus)+' client-trust bonus.':'.')+'</p>';
         actions.push(navigate('office','Route to closing'),navigate(f.id,f.id==='cabin'?'Close by the cabin fireplace':'Close at the property kitchen'));
       }
+      if(r.stage==='lost' && r.contest?.status==='lost' && !r.contest.recovery)actions.push(button('Win back this file · $100',()=>this.recoveryPitch()));
       if (r.stage === 'closed') extra = '<p>'+money(r.price)+' closed · '+money(r.credit)+' seller credit.</p>'+
         (Number.isFinite(r.nextAt) ? '<p class="detail">The SOLD sign is up. A new lead comes in at this address '+time(r.nextAt,true)+'.</p>' : '');
       if (r.stage === 'lost') extra = '<span class="withdrawn-mark">File withdrawn</span><p>'+escape(r.outcome)+'</p><p class="detail">A new inquiry comes in '+time(r.nextAt,true)+'.</p>'+
@@ -1526,6 +1527,13 @@
           error.hidden = false;
         }
       };
+    }
+
+    recoveryPitch(){
+      const g=this.game,c=g.career;
+      this.dialog('Win back '+c.file.client,['Offer a new appointment and a market comparison. The local campaign costs $100.'],[button('Send recovery campaign',()=>{
+        const result=c.stealBack();g.changed(result===null?'Campaign unavailable.':result?'The client is willing to rebook.':'The client is staying with Split Pine.');this.phone('deal');
+      }),button('Keep the cash',()=>this.phone('deal'))]);
     }
 
     rivalShowing(){

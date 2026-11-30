@@ -1076,6 +1076,17 @@
       return true;
     }
 
+    stealBack(){
+      const r=this.record;if(r.stage!=='lost' || r.contest?.status!=='lost' || r.contest.recovery || this.state.cash<100)return null;
+      this.state.cash-=100;r.contest.recovery=true;
+      this.state.ledger.push({kind:'rival-recovery',label:'Listing recovery campaign · '+this.file.client,amount:-100,day:this.state.minute});
+      const won=ND.rng(this.state.seed^Math.floor(r.showAt)^this.file.list)()<this.recoveryChance;
+      if(won){r.stage='schedule';r.contest.status='recovered';delete r.nextAt;delete r.showAt;delete r.outcome;}
+      return won;
+    }
+
+    get recoveryChance(){return ND.clamp(.35+this.record.trust/200,.35,.85);}
+
     resolveContest(pitch){
       const r=this.record,x=r.contest;if(r.stage!=='booked' || x?.status!=='open')return null;
       const won=pitch===x.need;x.status=won?'won':'lost';
