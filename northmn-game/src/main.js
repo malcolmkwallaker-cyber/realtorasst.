@@ -633,7 +633,7 @@
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
       const d = Math.hypot(right,forward) || 1;
-      const wantsRun=key('ShiftLeft') || key('ShiftRight');
+      const wantsRun=Boolean(key('ShiftLeft') || key('ShiftRight'))!==Boolean(this.comfort.alwaysRun);
       const indoors=!!this.world.interiorAt(p.x,p.z);
       this.stamina??=100;
       const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
