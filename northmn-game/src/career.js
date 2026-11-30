@@ -599,6 +599,13 @@
       return true;
     }
 
+    useShowcase(){
+      const event=this.state.ledger.find(l=>l.kind==='big-listing' && l.result==='won' && !l.claimed);
+      if(!event || this.record.stage!=='lead')return false;
+      const id=this.file.id,gen=(this.state.deals[id]?.gen||0)+1,deal=makeDeal(id,gen,this.state.seed,true);
+      event.claimed=true;this.state.deals[id]=deal;applyDeal(id,deal);this.record.showcase=event.round||1;return true;
+    }
+
     jointListing(){
       const r=this.record,f=this.file;
       if(r.stage!=='lead' || !this.state.ledger.some(l=>l.kind==='rival-apology' && l.friendly))return false;
@@ -1679,7 +1686,7 @@
 
     payout(price=this.record.price, trust=this.record.trust, file=this.file, record=this.record) {
       const earningBase=file.side==='seller'?price:Math.min(price,file.reserve);
-      const gross=Math.max(0,earningBase)*file.fee*(record.lakefront?1.20:1)*(record.quality===5?1.10:1)*(record.joint?.5:1);
+      const gross=Math.max(0,earningBase)*file.fee*(record.lakefront?1.20:1)*(record.quality===5?1.10:1)*(record.joint?.5:1)*(record.showcase?3:1);
       const commission=Math.round(gross*.70*(record.backupActivated?1.10:1)*(record.contest?.status==='won'?1.10:1));
       const bonus=Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0));
       const withheld=Math.round(commission*.20);
@@ -1713,6 +1720,7 @@
       const stars=ND.clamp(Math.ceil(r.trust/20),1,5);
       this.state.ledger.push({kind:'client-review',label:f.client+' reviewed North Desk',client:f.client,site:f.id,stars,trust:r.trust,day:this.state.minute,amount:0});
       if((r.price>=350000 || r.contest?.status==='won') && !this.state.ledger.some(l=>l.kind==='rival-apology'))this.state.ledger.push({kind:'rival-apology',label:'A call from Alex Reed',amount:0,day:this.state.minute});
+      if(r.showcase)this.state.ledger.push({kind:'press-clipping',label:'North Desk closes Northland showcase',body:f.client+' completed a showcase transaction at '+money(r.price)+'.',amount:0,day:this.state.minute});
       if(r.price>=350000)this.state.ledger.push({kind:'radio-invite',label:'Local radio interview · '+f.client,client:f.client,answers:[],amount:0,day:this.state.minute});
       const referralOdds=r.trust>=90?.80:r.trust>=75?.30:.05;
       const referralEarned=ND.rng(this.state.seed ^ Math.imul(this.totalClosed,0x9e3779b1))()<referralOdds;
