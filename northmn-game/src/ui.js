@@ -1971,6 +1971,7 @@
         button('Keyboard controls',()=>this.controls()),
         button('Career saves · '+(g.savedAt||'Autosave'),()=>this.saveSlots()),
         button('Change camera',() => { g.toggleView(); this.close(); }),
+        ...(!g.driving?[button('Follow behind my agent',()=>{g.walkCamera=1;g.comfort.walkView=1;g.closeWalkView=false;g.cameraY=null;g.chaseEye=null;g.frameDirty=true;try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}this.close();})]:[]),
         button('Sound volume · '+Math.round(g.sound.volume*100)+'%',()=>{
           this.dialog('Sound volume',['Choose a level to hear the confirmation chime.'],[0,.25,.5,.75,1].map(v=>button(Math.round(v*100)+'%',()=>{g.sound.setVolume(v);g.sound.progress('booking');this.pause();})));
         }),
