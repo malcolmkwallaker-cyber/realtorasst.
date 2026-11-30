@@ -462,6 +462,7 @@
             html+='<p>Delivery pass · '+visits+' deliveries included this month. '+money(Math.max(0,visits*7-30))+' saved after subscription cost.</p>';
           }
           actions.push(button('Northland paper market',()=>this.stockMarket()));
+          actions.push(button('Lake vacation · 7 days · $1,000',()=>this.dialog('Take a week at the lake?',['The career clock advances seven days. Existing deadlines still apply. You return rested with one new referral.'],[button('Book the vacation',()=>{const paid=career.vacation();g.changed(paid?'Welcome back. A lake neighbor sent a referral.':'You need $1,000.');this.phone('inbox');}),button('Back',()=>this.phone('ledger'))])));
           actions.push(button('Take a day off',()=>this.dialog('Take the day off?',['Time advances to tomorrow. Check the planner for appointments first. Your next positive client interaction earns +1 trust.'],[button('Start rest day',()=>{career.dayOff();g.changed('Back from a rest day.');this.phone('inbox');},true),button('Back to Ledger',()=>this.phone('ledger'))])));
           html+='<p>Rest · '+(career.tired?'Tired · positive trust grows 10% slower.':'Rested')+'</p>';
           const reserve=career.fundBalance('rainy-day');

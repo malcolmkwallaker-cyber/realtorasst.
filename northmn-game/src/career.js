@@ -424,7 +424,15 @@
 
     get tired(){
       const last=this.state.ledger.findLast(l=>l.kind==='day-off' || l.kind==='vacation');
-      return this.day.index-(last?Math.floor(last.day/DAY)+1:0)>=3;
+      return this.day.index-(last?(last.restThrough??Math.floor(last.day/DAY))+1:0)>=3;
+    }
+
+    vacation(){
+      if(this.state.cash<1000)return false;
+      const state=this.state,returnDay=this.day.index+7;
+      state.cash-=1000;state.ledger.push({kind:'vacation',label:'Seven days at the lake',restThrough:returnDay-1,amount:-1000,day:state.minute});
+      this.advanceTo(returnDay*DAY+480);this.day.creative=true;
+      state.ledger.push({kind:'client-referral',label:'Lake vacation referral',from:'A neighbor at the lake',source:'vacation',amount:0,day:state.minute});return true;
     }
 
     dayOff(){
