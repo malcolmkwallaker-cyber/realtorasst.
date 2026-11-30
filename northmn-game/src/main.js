@@ -2316,6 +2316,9 @@
           if (this.driving) this.moveCar(dt/steps);
           else this.moveFoot(dt/steps);
         }
+        if(this.gps && !this.gps.announced && distance(this.player,this.gps.target)<12 && (!this.driving || Math.abs(this.car.speed)<7)){
+          this.gps.announced=true;this.sound.progress('booking');this.ui.notice('You have arrived · '+this.gps.target.label,4500);
+        }
         const attended=this.atShowing();
         if(!attended && this.clockWasActive){const minutes=elapsed*2/60;if(this.driving && Math.abs(this.car.speed)>.15)this.career.logTravelTime(minutes);this.career.addTime(minutes);}
         this.clockWasActive=true;
