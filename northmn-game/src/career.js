@@ -498,7 +498,7 @@
         const gen = (s.deals[file.id]?.gen||0)+1;
         const waiting=s.ledger.find(l=>l.kind==='client-referral' && !l.matched && l.source!==file.id);
         const advertised=this.owns('marketing') && ['cabin','duluth'].includes(file.id);
-        s.deals[file.id] = makeDeal(file.id,gen,s.seed,advertised);
+        s.deals[file.id] = makeDeal(file.id,gen,s.seed,advertised || waiting?.premium);
         if(waiting){
           waiting.matched=file.id;const next=s.deals[file.id].file;
           next.contact=waiting.from+' · past client referral';next.intake=waiting.from+' recommended North Desk. '+next.intake;
@@ -891,6 +891,7 @@
           const paidAds=this.state.ledger.findLast(l=>l.kind==='monthly-bill' && l.item==='ads' && l.month===Math.floor(this.day.index/30));
           const adCount=Math.floor(-(paidAds?.amount||0)/100);
           for(let i=0;i<adCount;i++)this.state.ledger.push({kind:'client-referral',label:'Monthly campaign inquiry',from:'Regional marketing campaign',source:'campaign',amount:0,day:this.day.index*DAY+480});
+          if(this.isChampion)this.state.ledger.push({kind:'client-referral',label:'Champion premium inquiry',premium:true,from:'Iron Range championship desk',source:'champion',amount:0,day:this.day.index*DAY+480});
           const leads=Math.floor(this.followers/100);
           for(let i=0;i<leads;i++)this.state.ledger.push({kind:'client-referral',label:'Weekly social inquiry',from:'North Desk social audience',source:'social',amount:0,day:this.day.index*DAY+480});
         }
@@ -1116,6 +1117,8 @@
       const options=[{key:'timing',label:'Slow appointment paperwork'},{key:'condition',label:'Rushed first-time buyer explanations'},{key:'price',label:'Thin local comparable-sale research'}];
       return options[Math.floor(this.day.index/7)%options.length];
     }
+
+    get isChampion(){return this.state.ledger.some(l=>l.kind==='range-champion');}
 
     get rivalOfWeek(){return ND.splitPine[Math.floor(this.day.index/7)%ND.splitPine.length];}
 
