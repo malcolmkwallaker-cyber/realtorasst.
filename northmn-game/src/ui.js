@@ -1001,6 +1001,11 @@
         if(!r.returnReviewed)actions.push(button('Review the net yield with the investor',()=>{if(!r.returnReviewed){r.returnReviewed=true;career.trust(2,'You substantiated the rental return after expenses.');g.changed();}this.phone('deal');}));
       }
       if(f.brief?.loan==='VA')extra+='<p>VA financing · “Thank you for helping me use the benefit I earned.”</p>';
+      if(f.brief?.loan==='VA'){
+        const steps=['Confirm certificate of eligibility','Review VA appraisal and condition','Confirm lender sign-off'],done=r.vaSteps||[];
+        extra+='<p>VA lender checklist · '+done.length+' / 3</p>';
+        if(done.length<3)actions.push(button(steps[done.length],()=>{const step=done.length;if((r.vaSteps||[]).length!==step)return;(r.vaSteps||=[]).push(steps[step]);career.addTime(5);g.changed(steps[step]+' · recorded');this.phone('deal');}));
+      }
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
