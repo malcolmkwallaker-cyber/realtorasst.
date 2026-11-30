@@ -125,6 +125,14 @@
   ND.buyerBriefs["virginia-grove"]={"title":"Income investor","detail":"Show me the annual rent and projected operating return."};
   ND.buyerBriefs["tower-main"]={"title":"Veteran buyer","detail":"I am using my VA benefit. Can we talk through the eligibility and appraisal steps?","loan":"VA"};
   ND.buyerBriefs["cedar-rise"]={"title":"Single parent","detail":"I have a fixed monthly budget. Please check the distance to school before we book."};
+  ND.nearestSchool=site=>{
+    let closest=null;
+    for(const [name,x,z,grades] of ND.schools){
+      const distance=Math.hypot(site.x-x,site.z-z);
+      if(!closest || distance<closest.distance)closest={name,grades,distance,miles:distance*ND.MILES};
+    }
+    return closest;
+  };
   const kinds={"miners-porch":"Foreclosure","skyline-court":"New construction","hillside-gable":"Historic home","tower-landing":"Lakefront",'maple-step':'Duplex','northgate':'Townhouse','cedar-rise':'Condo','garden-lot':'Vacant land','range-shop':'Commercial storefront','virginia-grove':'Duplex','virginia-arch':'Condo'};
   ND.marketHomes=catalog.map(([id,name,town,baseId,dx,dz],index)=>({
     id,name,town,baseId,dx,dz,index,week:1+Math.floor((index<10?index:(index-10)%5)/3),minRank:({Duluth:1,Tower:2,Virginia:3})[town]||0,number:String(120+index*17),

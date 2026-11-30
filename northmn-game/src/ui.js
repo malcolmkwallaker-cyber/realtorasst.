@@ -1006,6 +1006,9 @@
         extra+='<p>VA lender checklist · '+done.length+' / 3</p>';
         if(done.length<3)actions.push(button(steps[done.length],()=>{const step=done.length;if((r.vaSteps||[]).length!==step)return;(r.vaSteps||=[]).push(steps[step]);career.addTime(5);g.changed(steps[step]+' · recorded');this.phone('deal');}));
       }
+      if(['Single parent','Relocating family'].includes(f.brief?.title)){
+        const school=ND.nearestSchool(site);if(school)extra+='<p>Nearest mapped school · '+escape(school.name)+' · '+school.miles.toFixed(2)+' mi straight-line · Grades '+escape(school.grades)+'. Confirm enrollment boundaries with the district.</p>';
+      }
       if(f.flip && !seller && r.stage==='closed' && (r.renovationSurvey||[]).filter(Boolean).length<3)actions.push(button('Renovation walkthrough',()=>{
         const visit=(index)=>{
           const keys=['living','kitchen','rear'],key=keys[index],spot=g.walkPoints(site)[key];
