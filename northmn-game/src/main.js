@@ -439,7 +439,7 @@
       if (sample.slow<2) return;
       const next=this.renderer.quality==='high'?'medium':'low';this.graphicsAdjusted=next==='low';
       this.setGraphics(next,true);
-      this.ui.notice('Switched to Medium graphics to keep the game moving. You can change this in Graphics.');
+      this.ui.notice('Switched to '+this.renderer.qualityLabel+' graphics to keep the game moving. You can change this in Graphics.');
     }
 
     setLighting(mode) {
