@@ -576,7 +576,7 @@
         if(!this.driving && !this.tag && event.pointerType==='mouse' && (this.comfort.clickWalk || event.shiftKey)){
           this.walkToFloor(event);return;
         }
-        if (event.pointerType==='mouse' && !this.lockUnavailable) this.captureLook();
+        if (event.pointerType==='mouse')this.mousePointerDown={x:event.clientX,y:event.clientY};
         if (document.pointerLockElement===canvas) return;
         try { canvas.setPointerCapture(event.pointerId); } catch {}
         drag = {cx:event.clientX,cy:event.clientY,x:event.clientX,y:event.clientY,id:event.pointerId,touch:event.pointerType==='touch',travel:0};
@@ -590,12 +590,17 @@
         drag.cx=event.clientX;
         drag.cy=event.clientY;
       });
+      canvas.addEventListener('click',event=>{
+        const start=this.mousePointerDown;this.mousePointerDown=null;
+        if(!start || !this.canLook() || this.comfort.clickWalk || event.shiftKey || Math.hypot(event.clientX-start.x,event.clientY-start.y)>6 || this.lockUnavailable)return;
+        this.captureLook();
+      });
       window.addEventListener('pointerup',()=>{drag=null;});
       canvas.onpointercancel = canvas.onpointerup = canvas.onlostpointercapture = () => { drag = null; };
 
       document.addEventListener('pointerlockchange',() => {
         drag = null;
-        if (document.pointerLockElement===canvas) this.lockUnavailable = false;
+        if (document.pointerLockElement===canvas) {this.lockUnavailable=false;this.usedMouseLook=true;}
         this.updateMouseHint();
       });
       document.addEventListener('pointerlockerror',() => this.mouseLockFallback());
