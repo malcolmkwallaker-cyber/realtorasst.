@@ -285,6 +285,11 @@
     syncDoors() {
       this.world.showingSite=this.career.record.stage==='booked'?this.career.file.id:null;
       this.world.hasReferralBoard=this.career.rankIndex>=1;
+      const office=this.world.features.office;
+      if(this.career.owns('assistant') && !this.world.coordinator){
+        const point=this.world.standingSpot(ND.toWorld(office,-2.7,2.5),this.world.people.filter(n=>!n.late))||office.deskApproach;
+        this.world.coordinator={...ND.agents.liz,...point,id:'coordinator',name:'Casey Reed',title:'Transaction coordinator',shirt:'#667485',y:office.y,steps:0,yaw:office.yaw};
+      }else if(!this.career.owns('assistant'))this.world.coordinator=null;
       this.world.boardStages=ND.files.map(file=>this.career.state.files[file.id].stage);
       for (const file of ND.files) {
         if (this.career.state.files[file.id].unlocked && (!this.world.showingSite || this.world.showingSite===file.id)) this.world.unlocked.add(file.id);
@@ -1420,6 +1425,7 @@
         if (d<=radius && (!visible || this.world.canSee(p,point))) choices.push({label,play,d});
       };
       const objective=(point,radius,label,play)=>add(point,radius,label,play,false,objectives);
+      if(inOffice && this.world.coordinator)add(this.world.coordinator,2.7,'Review paperwork with Casey',()=>this.ui.dialog('Casey Reed · transaction coordinator',[c.file.client+'’s file is on my desk.','Inspection paperwork takes '+c.inspectionMinutes+' minutes with me handling the addendum.'],[]),true);
       const overlook=this.arcade.stops['hibbing-overlook'];
       if(!talkOnly && overlook)add(overlook,12,'Photograph the Iron Range overlook',()=>this.scenicPhoto({id:overlook.id,name:'Iron Range overlook'}));
       const bridge=this.world.townStops['Aerial Lift Bridge'];
@@ -2341,6 +2347,7 @@
       const width=this.canvas.clientWidth,height=this.canvas.clientHeight,placed=[];
       const people=[...this.world.people,...this.world.residents.filter(p=>Number.isFinite(p.x))].sort((a,b)=>distance(this.player,a)-distance(this.player,b));
       if (visitor) people.unshift(visitor);
+      if(this.world.coordinator)people.push(this.world.coordinator);
       if(this.world.partnerActor)people.push(this.world.partnerActor);
       if(this.world.rival)people.unshift(this.world.rival);
       for (const person of people) {

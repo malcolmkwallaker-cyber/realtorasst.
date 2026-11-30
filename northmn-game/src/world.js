@@ -2427,6 +2427,7 @@
         people.push(this.settlementScene.from);
         if(!this.visitor || this.visitor.id!==this.settlementScene.buyer.id)people.push(this.settlementScene.buyer);
       }else this.settlementScene=null;
+      if(this.coordinator)people.push(this.coordinator);
       if(this.rival)people.push(this.rival);
       for (const person of people) {
         if(this.fewPeople && person!==this.visitor && person!==this.rival && Math.hypot(person.x-player.x,person.z-player.z)>18)continue;
@@ -2458,6 +2459,7 @@
           else if(seconds<person.waveUntil)gesture='wave';
           else if(person===this.visitor && this.appointmentSoon && cycle<-.66)gesture='watch';
           else if(person.id==='bridger' && cycle<-.46)gesture='watch';
+          else if(person.id==='coordinator')gesture=cycle>0?'file':'sketch';
           else if(person.id==='liz' || person.id==='inspector')gesture='file';
           else if(person===this.visitor && !person.indoor && this.renderer.snowCover>.2 && cycle<0)gesture='cold';
           else if(d>2.6 && cycle>.64)gesture=cycle>.93?'call':'phone';
