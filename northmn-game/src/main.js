@@ -666,6 +666,13 @@
       p.bob = mix(p.bob,forward||right ? Math.sin(p.stride)*.026 : 0,Math.min(1,dt*13));
     }
 
+    roomName(lot,point=this.player){
+      const [x,z]=ND.local(lot,point.x,point.z);
+      if(lot.id==='office')return z>1.26?'Conference room':x>1?'Agent desks':'Reception';
+      if(z>lot.partitionZ)return x<0?'Back bedroom':'Utility room';
+      return x>lot.w*.16?'Kitchen':'Living room';
+    }
+
     footSurface(){
       const p=this.player,room=this.world.interiorAt(p.x,p.z);
       if(!room)return this.geo.nearest(p.x,p.z,6.6) && !this.geo.nearest(p.x,p.z,4.4)?'gravel':'ground';
@@ -1522,6 +1529,8 @@
       const goal = this.goal();
       byId('objective-title').textContent = goal.title;
       byId('objective-detail').textContent = goal.detail;
+      const room=this.world.interiorAt(p.x,p.z),roomLabel=byId('room-name');roomLabel.hidden=!room;
+      if(room)roomLabel.textContent=this.roomName(room);
       const guide=this.tourRoute(),bearing=byId('walk-bearing');
       bearing.hidden=!guide;
       if(guide){
