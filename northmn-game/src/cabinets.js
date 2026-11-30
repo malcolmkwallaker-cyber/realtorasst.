@@ -14,7 +14,7 @@
       g.changed(tickets+' arcade tickets earned.');ui.dialog(titles[kind],[score+' points · '+tickets+' tickets.'],[ND.button('Play again',()=>start(ui,kind)),ND.button('Back to arcade',()=>ui.arcadeLobby())]);
     }
     if(kind==='trivia'){
-      function ask(){const q=questionBank[attempt%questionBank.length],choices=q.slice(1).map((answer,i)=>ND.button(answer,()=>{if(i===0)points++;attempt++;if(attempt===Math.min(3,questionBank.length))award(points,points*2);else ask();}));
+      function ask(){const q=questionBank[attempt%questionBank.length],choices=q.slice(1).map((answer,i)=>ND.button(answer,()=>{if(i===0)points++;attempt++;const why=['Agents share listing information and cooperating market data through an MLS.','The contingency gives the buyer a written window to investigate and respond.','A negotiated seller credit appears on the settlement statement.'][attempt-1];ui.dialog(i===0?'Correct':'Answer review',[q[1]+'. '+why],[ND.button(attempt===Math.min(3,questionBank.length)?'Collect tickets':'Next question',()=>{if(attempt===Math.min(3,questionBank.length))award(points,points*2);else ask();})]);}));
         ui.dialog(titles[kind],[q[0]],choices.sort((a,b)=>a.label.localeCompare(b.label)));}
       ask();return;
     }
