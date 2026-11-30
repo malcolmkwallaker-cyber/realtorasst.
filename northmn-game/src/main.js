@@ -1753,7 +1753,8 @@
 
     closingView(client,aspect,start){
       const p=this.player,mid={x:(p.x+client.x)/2,z:(p.z+client.z)/2};
-      const axis=direction(p,client)+1.12,dx=-Math.sin(axis),dz=Math.cos(axis);
+      const progress=this.reducedMotion?0:Math.min(1,Math.max(0,this.seconds-(start??this.seconds))/4);
+      const axis=direction(p,client)+1.12+progress*.38,dx=-Math.sin(axis),dz=Math.cos(axis);
       const reach=this.world.cameraDistance(mid.x,mid.z,dx,dz,3.0,null,true);
       if(reach<1.1)return null;
       const eye={x:mid.x+dx*reach,z:mid.z+dz*reach};
