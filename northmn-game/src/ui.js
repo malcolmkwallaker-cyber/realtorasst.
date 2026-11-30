@@ -3010,7 +3010,7 @@
             g.comfort[key]=!g.comfort[key];try{localStorage.setItem('north-desk-view-options',JSON.stringify(g.comfort));}catch{}
             document.documentElement.classList.toggle('large-text',!!g.comfort.largeText);document.body.classList.toggle('reduced-motion',!!g.comfort.reduceMotion);g.frameDirty=true;this.graphics();
           })),
-        button('Low-poly scenery · '+(g.renderer.simpleScenery?'On':'Off'),()=>{
+        button('Low-poly geometry and fewer trees · '+(g.renderer.simpleScenery?'On':'Off'),()=>{
           g.renderer.simpleScenery=!g.renderer.simpleScenery;
           try{localStorage.setItem('north-desk-simple-scenery',g.renderer.simpleScenery?'1':'0');}catch{}
           g.world.refreshQuality(g.player.x,g.player.z);g.frameDirty=true;this.graphics();
