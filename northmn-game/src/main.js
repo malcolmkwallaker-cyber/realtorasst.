@@ -548,6 +548,11 @@
         if (!this.driving && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(code)) {
           (this.stepStarts??=new Map()).set(code,performance.now());
         }
+        if(!this.driving && code==='KeyW'){
+          const now=performance.now();
+          this.doubleSprint=Number.isFinite(this.lastForwardTap) && now-this.lastForwardTap<290;
+          this.lastForwardTap=now;
+        }
         switch (code) {
           case 'ShiftLeft': case 'ShiftRight': if(this.comfort.toggleSprint && !this.driving)this.sprintLatched=!this.sprintLatched;break;
           case 'KeyE': {
@@ -579,6 +584,7 @@
       window.addEventListener('keyup',(event) => {
         const code=this.actionFor(event.code);
         this.keys.delete(code);
+        if(code==='KeyW')this.doubleSprint=false;
         if(this.playing() && this.driving && ['KeyW','ArrowUp'].includes(code) && Number.isFinite(this.throttleStarted)){
           const remaining=.16-(performance.now()-this.throttleStarted)/1000;
           this.throttleStarted=null;
@@ -754,7 +760,7 @@
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
       const d = Math.max(1,Math.hypot(right,forward));
-      const wantsRun=Boolean((this.comfort.toggleSprint?this.sprintLatched:(key('ShiftLeft') || key('ShiftRight'))) || this.padAxes?.run)!==Boolean(this.comfort.alwaysRun);
+      const wantsRun=!!this.doubleSprint || Boolean((this.comfort.toggleSprint?this.sprintLatched:(key('ShiftLeft') || key('ShiftRight'))) || this.padAxes?.run)!==Boolean(this.comfort.alwaysRun);
       const indoors=!!this.world.interiorAt(p.x,p.z);
       this.stamina??=100;
       const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
