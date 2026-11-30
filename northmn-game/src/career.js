@@ -1115,7 +1115,7 @@
           const today = s.ledger.find((line) => line.kind==='arcade-coins' && Math.floor(line.day/DAY)===this.day.index);
           if (today) today.amount += COIN_VALUE;
           else s.ledger.push({ label:'Commission coins',amount:COIN_VALUE,day:s.minute,kind:'arcade-coins' });
-          message = 'Commission coin · +'+money(COIN_VALUE);
+          message = 'Commission coin · +'+money(COIN_VALUE)+' · '+this.roadWallet+' road coins in your wallet.';
           break;
         }
         case 'coffee':
