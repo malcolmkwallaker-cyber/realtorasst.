@@ -1703,6 +1703,7 @@
       this.state.ledger.push({kind:'moving-day',label:'Moving day · '+f.client,client:f.client,site:f.id,trust:r.trust,price:r.price,at:this.state.minute+7*DAY,amount:0,day:this.state.minute});
       const stars=ND.clamp(Math.ceil(r.trust/20),1,5);
       this.state.ledger.push({kind:'client-review',label:f.client+' reviewed North Desk',client:f.client,site:f.id,stars,trust:r.trust,day:this.state.minute,amount:0});
+      if((r.price>=350000 || r.contest?.status==='won') && !this.state.ledger.some(l=>l.kind==='rival-apology'))this.state.ledger.push({kind:'rival-apology',label:'A call from Alex Reed',amount:0,day:this.state.minute});
       if(r.price>=350000)this.state.ledger.push({kind:'radio-invite',label:'Local radio interview · '+f.client,client:f.client,answers:[],amount:0,day:this.state.minute});
       const referralOdds=r.trust>=90?.80:r.trust>=75?.30:.05;
       const referralEarned=ND.rng(this.state.seed ^ Math.imul(this.totalClosed,0x9e3779b1))()<referralOdds;
