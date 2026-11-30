@@ -2303,6 +2303,13 @@
       const {site,pivot}=entry;
       if(!this.unlocked.has(site.id))entry.openSince=null;
       else if(entry.openSince===null)entry.openSince=seconds;
+      if(!this.lockCover){
+        const m=new Mesh();m.box(0,0,-.016,.16,.19,.025,color('#839494'),M.paint);
+        for(let i=0;i<6;i++)m.box(.035+(i%2)*.055,.045+Math.floor(i/2)*.037,-.027,.025,.018,.016,color('#354347'),M.paint);
+        this.lockCover=this.renderer.upload(m);
+      }
+      const lock=toWorld(site,1.326,-site.d/2-.15),progress=entry.openSince===null?0:Math.min(1,(seconds-entry.openSince)/.38);
+      this.renderer.draw(this.lockCover,lock.x,site.y+.99,lock.z,site.yaw-progress*1.38);
       const t=entry.openSince===null?0:Math.min(1,Math.max(0,(seconds-entry.openSince)/.42));
       const yaw=site.yaw-Math.PI*.49*t*t*(3-2*t);
       this.renderer.draw(entry.mesh,pivot.x,site.y+.002,pivot.z,yaw);
