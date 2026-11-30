@@ -936,7 +936,7 @@
       }).join('');
       const gauge='<div class="agenda-scale" aria-hidden="true" style="--lane:'+100/lanes.length+'%">'+bands+
         (now>=start && now<=end?'<b class="agenda-now" style="top:'+percent(now)+'%"></b>':'')+'</div>';
-      return '<section class="agenda" aria-label="Appointments"><h3>Appointments · '+escape(time(c.state.minute,true))+'</h3>'+gauge+'<ol class="agenda-rail">'+
+      return '<section class="agenda" aria-label="Appointments"><h3>Closing board · '+escape(first.label)+'</h3><p>'+escape(first.client+' · '+time(first.at,true)+' · '+(first.at>=now?'in '+Math.ceil(first.at-now)+' game min':'due now'))+'</p>'+gauge+'<ol class="agenda-rail">'+
         visits.map(({id,at,client,label,covered,travel},i)=>{
           const overlap=i>0 && at-(travel||0)<visits[i-1].at;
           const pic=ND.listingPhotos[id][0];
