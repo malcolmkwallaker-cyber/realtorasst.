@@ -1756,7 +1756,7 @@
       const p=this.player,mid={x:(p.x+client.x)/2,z:(p.z+client.z)/2};
       const progress=this.reducedMotion?0:Math.min(1,Math.max(0,this.seconds-(start??this.seconds))/4);
       const axis=direction(p,client)+1.12+progress*.38,dx=-Math.sin(axis),dz=Math.cos(axis);
-      const reach=this.world.cameraDistance(mid.x,mid.z,dx,dz,3.0,null,true);
+      const reach=this.world.cameraDistance(mid.x,mid.z,dx,dz,3.0+(this.ui.panel==='celebrate' && !this.reducedMotion?Math.min(.7,Math.max(0,this.seconds-start)*.4):0),null,true);
       if(reach<1.1)return null;
       const eye={x:mid.x+dx*reach,z:mid.z+dz*reach};
       return ND.frame([eye.x,this.world.height(eye.x,eye.z)+1.83,eye.z],direction(eye,mid),-.14,aspect,1.16);
@@ -2179,7 +2179,8 @@
       const dt=Math.min(.15,elapsed);
       this.last=timestamp;
       if (document.hidden) { this.graphicsSample=null; requestAnimationFrame((t) => this.loop(t)); return; }
-      this.seconds+=dt;
+      const closingSlow=this.ui.panel==='celebrate' && !this.reducedMotion && !this.comfort.noClosingCamera && this.world.fileMotion?.keys && this.seconds-this.world.fileMotion.start<1;
+      this.seconds+=dt*(closingSlow?.55:1);
       const exchange=this.world.fileMotion;
       if(exchange && (this.seconds-exchange.start>1.2 || this.reducedMotion))this.world.fileMotion=null;
       const speaker=this.world.dialogSpeaker;
