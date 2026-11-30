@@ -2043,8 +2043,14 @@
         if (yielding && !car.yielding && car.speed>2) this.trafficHorn?.();
         car.yielding=yielding;
         const gap = !yielding && !this.traffic.some((other) => car !== other && ahead(other));
-        const target = gap ? (car.truck?[14,10.5,7]:[19,14,9.5])[car.type] : 0;
-        car.speed=gap?car.speed+(target-car.speed)*Math.min(1,dt*1.5):Math.max(0,car.speed-dt*12);
+        const junction=car.type===2 && car.to.edges?.length>=3;
+        if(junction && length-car.t<5.5 && car.stoppedAt!==car.to){
+          car.stopTime=(car.stopTime??1.2)-dt;
+          if(car.stopTime<=0){car.stoppedAt=car.to;car.stopTime=null;}
+        }
+        const stopped=junction && car.stopTime>0;
+        const target = gap && !stopped ? (car.truck?[14,10.5,7]:[19,14,9.5])[car.type] : 0;
+        car.speed=gap && !stopped?car.speed+(target-car.speed)*Math.min(1,dt*1.5):Math.max(0,car.speed-dt*12);
         car.t += car.speed*dt;
         const along = Math.min(length,car.t);
         const offset = [3.5,2.3,1.75][car.type];
