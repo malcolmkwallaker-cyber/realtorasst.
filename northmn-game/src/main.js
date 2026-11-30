@@ -1894,7 +1894,10 @@
         (this.arcade.snowAhead(this.car,c)?'Snowbank ahead':this.weather.snow?'Snow on the road':''));
       warning.hidden=!alert;warning.classList.toggle('barricade',!!alert && /stopped|closed|snowbank/i.test(alert));
       if (alert && warning.textContent!==alert) warning.textContent=alert;
+      const way=guide?.path?.find(q=>distance(q,p)>.38);
+      const targetHeading=way?Math.round((direction(p,way)*180/Math.PI+360)%360):null;
       byId('heading').textContent = heading+' '+String(deg).padStart(3,'0')+'°'+
+        (targetHeading!==null?' · ◆ '+['N','NE','E','SE','S','SW','W','NW'][Math.round(targetHeading/45)%8]:'')+
         (route ? '  ◆ '+(distance(p,route.target)*ND.MILES).toFixed(1)+' MI' : '');
       if (!this.tourRoute() && (quick || this.seconds>=(this.minimapAt||0))) {
         this.minimapAt = this.seconds+(this.renderer.low?.40:.24);
