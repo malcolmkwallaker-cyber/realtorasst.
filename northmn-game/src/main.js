@@ -114,7 +114,7 @@
       if(this.started)this.save();this.practice=true;this.start(false);
       this.career.select('ramble');this.career.record.stage='offer';
       this.career.record.notes=this.career.file.notes.map(note=>note[0]);this.syncDoors();
-      this.ui.dialog('Practice negotiation',['Try an offer on the rambler. Your cash, time and live client files are preserved.'],[
+      this.ui.dialog('Practice negotiation',['Enter a price at the top of the advisor range and read the predicted trust. Then lower it by $2,000. Compare those two trust projections before submitting. Your live career is preserved.'],[
         button('Try a practice offer',()=>this.ui.phone('deal'),true),button('Leave practice',()=>this.quitToTitle())]);
     }
 
