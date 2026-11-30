@@ -43,7 +43,7 @@
       const mini = view.mini;
       if(mini && view.room) {
         const room=view.room,c=Math.abs(Math.cos(room.yaw)),s=Math.abs(Math.sin(room.yaw));
-        const scale=Math.min((w-32)/(room.w*c+(room.d+9)*s),(h-32)/(room.w*s+(room.d+9)*c));
+        const scale=(view.planZoom||1)*Math.min((w-32)/(room.w*c+(room.d+9)*s),(h-32)/(room.w*s+(room.d+9)*c));
         const [px,pz]=ND.local(room,view.player.x,view.player.z);
         ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.rotate(room.yaw);
         ctx.fillStyle='#425650';ctx.fillRect(-room.w/2,-room.d/2,room.w,room.d);
