@@ -485,6 +485,7 @@
             career.day.morningPrep=true;career.addTime(15);g.changed();
             this.dialog('Morning briefing',[career.file.intake,career.file.guidance],[button('Open client file',()=>this.phone('deal'),true)]);
           }));
+          if(career.owns('lake-retreat'))actions.push(button('Visit your lake cabin',()=>this.lakeRetreat()));
           if(career.owns('starter-home'))actions.push(button('Visit your starter home',()=>this.homeVisit()));
           const outfits=['style-suit','style-blazer','style-jacket'].filter(id=>career.owns(id));
           if(outfits.length)actions.push(button('Wardrobe',()=>this.dialog('Wear to the next showing',['Select a purchased outfit or return to your original clothes.'],[...outfits,'original'].map(id=>button(id.replace('style-',''),()=>{career.equipStyle(id);g.changed('Outfit selected');this.phone('ledger');})))));
@@ -1895,6 +1896,15 @@
       this.content.querySelector('#savings-goal').onsubmit=event=>{
         event.preventDefault();if(c.setSavingsGoal(event.currentTarget.elements.target.valueAsNumber)){this.game.changed();this.phone('ledger');}
       };
+    }
+
+    lakeRetreat(){
+      const c=this.game.career;if(!c.owns('lake-retreat'))return;
+      const actions=[button('Back to Ledger',()=>this.phone('ledger'))];
+      for(const item of c.shop.filter(i=>i.id.startsWith('retreat-') && !c.owns(i.id)))actions.push(button(item.name+' · '+money(item.price),()=>{
+        if(!c.purchase(item.id)){this.notice('Insufficient funds.');return;}this.game.changed();this.lakeRetreat();
+      }));
+      this.show('Your lake cabin','dialog','<figure class="listing-cover"><img src="'+ND.listingPhotos.cabin[0].src+'" alt="Your lake retreat"><figcaption>Private cabin · Coleraine</figcaption></figure>'+this.actions(actions));this.listen(actions);
     }
 
     homeVisit(){
