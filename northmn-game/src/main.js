@@ -1590,10 +1590,18 @@
         }
       } else if (!inOffice) {
         add(ND.toWorld(inside,inside.hallX-.35,inside.d/2-2.42),2,'Use stairs · attic and basement',()=>this.floorMenu(inside),true);
-        const roofExit=inListing && stage==='tour' && this.tourRoute()?.note[0]==='roof';
+        const [doorX,doorZ]=ND.local(inside,p.x,p.z);
         const outside=ND.toWorld(inside,0,-inside.d/2-2.62);
-        const useHandle=()=>{this.autoTour=null;this.transitionDoor(outside,direction(inside.threshold,outside));};
-        add(inside.threshold,3.05,'Step outside · open front door',useHandle,true,roofExit?objectives:picks);
+        const useHandle=()=>{
+          const spot=this.world.standingSpot(outside,[this.car],0,q=>!this.world.interiorAt(q.x,q.z) && this.canWalk(q.x,q.z));
+          if(!spot){this.ui.notice('The landing is blocked. Step through the open doorway.');return;}
+          this.autoTour=null;
+          this.transitionDoor(spot,direction(inside.threshold,spot));
+        };
+        const handle='Step outside · open front door';
+        // The handle can be reached from either jamb, including when a restored door is locked.
+        if(!talkOnly && Math.abs(doorX)<1.35 && doorZ < -inside.d/2+2.35)return {label:handle,play:useHandle};
+        add(inside.threshold,3.05,handle,useHandle,false,picks);
       }
       if (stage === 'tour') {
         const points = this.walkPoints(s);
