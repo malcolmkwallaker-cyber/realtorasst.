@@ -651,7 +651,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.gl = canvas.getContext('webgl2', {
-        alpha: false, antialias: preferredGraphics()!=='low', powerPreference: 'high-performance',
+        alpha: false, antialias: false, powerPreference: 'high-performance',
       });
       if (!this.gl) throw new Error('WebGL 2 is required to render North Desk.');
       const gl = this.gl;
@@ -848,9 +848,8 @@
 
     resize() {
       const canvas = this.canvas;
-      const scale = this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
+      const scale = this.software ? Math.min(1,(this.low?480:this.quality==='medium'?600:720)/(canvas.clientWidth||1),(this.low?300:this.quality==='medium'?375:450)/(canvas.clientHeight||1)) : this.low ? Math.min(.72,800/(canvas.clientWidth||1),500/(canvas.clientHeight||1)) :
         this.quality==='medium' ? Math.min(.86,960/(canvas.clientWidth||1),600/(canvas.clientHeight||1)) :
-        this.software ? Math.min(1,1080/(canvas.clientWidth||1),675/(canvas.clientHeight||1)) :
           Math.min(devicePixelRatio||1,1.5,1920/(canvas.clientWidth||1));
       const width = Math.max(1, Math.round(canvas.clientWidth * scale));
       const height = Math.max(1, Math.round(canvas.clientHeight * scale));
@@ -880,12 +879,12 @@
       gl.uniform1f(u.uDay, atmosphere.day);
       gl.uniform1f(u.uRain, atmosphere.rain);
       gl.uniform1f(u.uTime, time);
-      gl.uniform1i(u.uLow,Number(this.low || (this.quality==='medium' && current===this.sky)));
+      gl.uniform1i(u.uLow,Number(this.low || ((this.software || this.quality==='medium') && current===this.sky)));
     }
 
     createShadowMap() {
       const gl = this.gl;
-      const size = this.software ? 1024 : 1536;
+      const size = this.software ? 384 : 1536;
       const texture = gl.createTexture();
       const framebuffer = gl.createFramebuffer();
       gl.activeTexture(gl.TEXTURE2);
@@ -914,7 +913,7 @@
       const map = this.shadowMap;
       if (!map) return null;
       const center = camera.eye.map((v,i) => v + (i===1?-1.6:camera.forward[i]*23));
-      const interval=this.quality==='medium'?.22:this.software?.139:.075;
+      const interval=this.quality==='medium'?.22:this.software?.48:.075;
       if (seconds-map.at<interval && Math.hypot(...center.map((v,i)=>v-map.center[i]))<4 &&
           dot(sun,map.sun)>.9999) return map;
 
