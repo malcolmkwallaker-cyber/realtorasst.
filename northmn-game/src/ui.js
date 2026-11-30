@@ -1577,7 +1577,7 @@
     disputedReview(review){
       const g=this.game,c=g.career;if(review.response)return;
       const reply=answer=>{if(review.response)return;review.response=answer;c.addTime(5);g.changed(answer==='report'?'Published records submitted for review.':'Review left unanswered.');this.phone('ledger');};
-      this.dialog('A disputed public review',['The account describes a showing that does not appear in your appointment log. Reference the date and send your records, or leave it unanswered.'],[button('Report with showing records',()=>reply('report')),button('Leave unanswered',()=>reply('ignore'))]);
+      this.dialog('A disputed public review',['The account describes a showing that does not appear in your appointment log. Reference the date and send your records, or leave it unanswered.'],[button('Report with showing records · +2 reputation',()=>reply('report')),button('Leave unanswered · −2 reputation',()=>reply('ignore'))]);
     }
 
     recruitRival(applicant){
