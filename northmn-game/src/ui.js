@@ -1741,7 +1741,8 @@
         form.onsubmit=event=>{event.preventDefault();resolve(Number(new FormData(event.target).get('amount')));};
       }));
       if (f.side!=='seller') actions.push(button('Use the inspection contingency',() => this.withdrawDeal(true)));
-      const copies=[f.report,'Inspection appointment '+time(r.inspectAt,true)+'.'];
+      const inspected=f.notes.find(n=>n[3] && n[0]!=='roof')||f.notes.at(-1);
+      const copies=[f.report,'On site with Riley · '+inspected[1]+'.','Inspection appointment '+time(r.inspectAt,true)+'.'];
       if (f.advisor==='bridger' && g.career.state.agent!=='bridger') {
         copies.push('Bridger will arrive fifteen minutes after the inspection begins.');
       }
@@ -1753,6 +1754,7 @@
           'The finding came up late. The seller may share the cost if you ask for a credit.');
       }
       copies.push('Documented credit earns +5 trust. An unsupported full request costs 3. A buyer taking on a repair without credit costs 3.');
+      actions.push(button('Look at this condition again',()=>{this.close();const q=g.inspectionPoint(g.world.features[f.id]);g.player.yaw=Math.atan2(q.x-g.player.x,g.player.z-q.z);g.frameDirty=true;}));
       this.dialog('Inspection with '+ND.visitors.inspector.name,copies,actions);
     }
 
