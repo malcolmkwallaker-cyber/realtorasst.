@@ -21,6 +21,10 @@
       'Set showing route gives you directions on the map. You can hold W to drive your SUV there, or choose Fast Travel from Map to arrive parked. Fast Travel uses fuel and advances the workday.',
       'Open the lockbox at the property. Walk with the buyer and flag conditions worth checking. Your notes carry through to the offer and inspection.',
     ]],
+    ['Inspect a roof',[
+      'Choose Roof and flashing in the notebook. The floor path follows the front door into the yard. Go to marker walks it for you.',
+      'At the marked ground spot, press Q to look up. Open Roof drone for a closer look. Use E when the inspection prompt names the roof and log the finding.',
+    ]],
     ['Take a break',[
       'The field clock runs at 2× real time. At the scheduled time it pauses for your checked-in showing. Phone and menus also pause it. End workday returns you to the office in the morning and shows your daily recap.',
       'The Inbox lists your upcoming appointments. If showings overlap, ask the office to cover one. You can wait at an appointment on its scheduled day.',
