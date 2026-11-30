@@ -109,6 +109,15 @@
       this.graphicsLabel();
     }
 
+    practiceOffer(){
+      if(this.challenge || this.officeSession || this.practice)return;
+      if(this.started)this.save();this.practice=true;this.start(false);
+      this.career.select('ramble');this.career.record.stage='offer';
+      this.career.record.notes=this.career.file.notes.map(note=>note[0]);this.syncDoors();
+      this.ui.dialog('Practice negotiation',['Try an offer on the rambler. Your cash, time and live client files are preserved.'],[
+        button('Try a practice offer',()=>this.ui.phone('deal'),true),button('Leave practice',()=>this.quitToTitle())]);
+    }
+
     startPractice(){
       if(this.challenge || this.officeSession || this.practice)return;
       if(this.started)this.save();

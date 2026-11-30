@@ -347,6 +347,7 @@
         [button('Start workday',finish,true),button('Skip tutorial',finish)] :
         [button('Next',() => this.tutorial(step+1),true),button('Skip tutorial',finish)];
       if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a walkthrough',()=>this.game.startPractice()));
+      if(!this.game.practice && !this.game.challenge && !this.game.officeSession)actions.push(button('Practice a negotiation',()=>this.game.practiceOffer()));
       if (step>0) actions.push(button('Back',() => this.tutorial(step-1)));
       this.dialog(title,copies,actions);
     }
