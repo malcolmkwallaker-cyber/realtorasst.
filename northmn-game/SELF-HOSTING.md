@@ -26,6 +26,10 @@ Players can submit the three-question form to a connected host from Pause → Pl
 
 A GET request to `/api/ratings?build=BUILD` returns the aggregate score and sample size for that build.
 
+## Invitations and wishlist counts
+
+Players connected to this host can copy a public game invitation from Pause. Another connected player can accept the link on the same host. Each guest account counts once, and five accepted invitations unlock the friend badge. The link contains a public invitation identifier. Recovery codes stay private. The full-release wishlist shows this host’s count when connected. Players can remove themselves. An offline wishlist stays on the device.
+
 ## Back up a running server
 
 Use the SQLite backup API to include current transactions.
