@@ -1998,6 +1998,7 @@
         ...(g.unstuckSite() && g.unstuckSite().id!=='office'?[button('Return to office · '+money(g.career.travelFee((g.geo.route(g.car,g.world.features.office.parking)?.meters||0)*ND.MILES)),()=>{g.setGPS('office');g.assistedDrive();})]:[]),
         ...(g.unstuckSite()?[button('I am stuck · front door · '+(g.unstuckFee()?money(g.unstuckFee()):'Free'),()=>g.unstuck())]:[]),
         ...(g.driving && g.nearBay(5) && Math.abs(g.car.speed)<=2?[button('Park in marked bay',()=>{this.close();g.parkAtBay(g.nearBay(5));})]:[]),
+        ...(g.driving && Math.abs(g.car.speed)<1.9?[button('Walk from here',()=>{this.close();g.exitCar();})]:[]),
         button('Drive to office',()=>g.driveTo('office')),
         button('Locate parked SUV',() => { this.close(); g.returnToCar(); }),
         ...(!g.driving && !g.world.interiorAt(g.player.x,g.player.z)?[button('Walk back to parked SUV',()=>g.walkToCar())]:[]),
@@ -2245,6 +2246,7 @@
         '<button type="button" class="small" id="assist-gps" aria-label="Fast travel">Fast travel · '+money(estimate.fare)+'</button></div>'+
         '<div class="actions"><button class="small" type="button" id="zoom-stop">Show destination</button>'+
         '<button class="small" type="button" id="clear-route">Clear GPS</button></div>';
+      if(g.driving && Math.abs(g.car.speed)<1.9){const walk=document.createElement('button');walk.textContent='Walk from here';walk.onclick=()=>{this.close();g.exitCar();};el.append(walk);}
       if(foot){
         if(!g.driving && file && foot.meters*ND.MILES<1){const go=document.createElement('button');go.className='small';go.textContent='Walk there · fitness credit';go.onclick=()=>g.walkToListing();el.append(go);}
         const summary=document.createElement('p');summary.textContent='Walk '+(foot.meters*ND.MILES).toFixed(1)+' mi · '+Math.max(1,Math.ceil(foot.meters/84))+' minutes · $0 fuel';el.append(summary);
