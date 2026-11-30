@@ -595,7 +595,7 @@
           actions.push(button('Weekly reports',()=>this.weeklyReports()));
           actions.push(button('Today’s recap',()=>{const net=state.ledger.filter(l=>!['opening','travel-time'].includes(l.kind) && Math.floor(l.day/1440)===career.day.index).reduce((n,l)=>n+(l.amount||0),0);this.dailyReport({...career.day,worked:true,net},false);}));
           actions.push(button('Search past transactions',()=>this.searchLedger()));
-          if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger',()=>this.officeBoard()));
+          if(g.cloud.account && !g.challenge)actions.push(button('Co-op office ledger · player activity',()=>this.officeBoard()));
           const state = career.state;
           const currentAgent=ND.agents[state.agent];
           if(career.day.index%30===5)actions.push(button('Community gala',()=>this.dialog('Northland community gala',['Local volunteers are gathering at the office. A $500 contribution earns three reputation points, up to twelve total. The volunteers also send a referral next month.'],[button('Donate $500',()=>{const paid=career.donateAtGala();g.changed(paid?'The volunteers thank you for supporting the community.':'Each monthly gala accepts one donation of $500.');this.phone('ledger');}),button('Return to Ledger',()=>this.phone('ledger'))])));
