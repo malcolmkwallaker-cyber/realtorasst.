@@ -32,6 +32,7 @@ def initialize(path):
             owner TEXT PRIMARY KEY, rev INTEGER NOT NULL DEFAULT 0, save TEXT,
             viewer TEXT UNIQUE, live TEXT, updated INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS wishlist (owner TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS invites (owner TEXT PRIMARY KEY, public_code TEXT UNIQUE NOT NULL);
         CREATE TABLE IF NOT EXISTS joins (guest TEXT PRIMARY KEY, inviter TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS ratings (
@@ -162,6 +163,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200,{'scene':json.loads(row[0]) if row[0] else None,'updated':row[1]})
         row=db.execute('SELECT rev,save FROM careers WHERE owner=?',(key,)).fetchone()
         if not row:raise RequestError(403,'Unknown recovery code.')
+        if route=='/api/wishlist' and method in ('GET','PUT'):
+            if method=='PUT':
+                value=self.payload().get('selected')
+                if type(value) is not bool:raise RequestError(400,'Select true or false.')
+                if value:db.execute('INSERT OR IGNORE INTO wishlist(owner) VALUES(?)',(key,))
+                else:db.execute('DELETE FROM wishlist WHERE owner=?',(key,))
+                db.commit()
+            count=db.execute('SELECT count(*) FROM wishlist').fetchone()[0]
+            selected=bool(db.execute('SELECT 1 FROM wishlist WHERE owner=?',(key,)).fetchone())
+            return self.respond(200,{'count':count,'selected':selected})
         if route=='/api/invite' and method=='POST':
             body=self.payload()
             code=secrets.token_hex(12)

@@ -2904,8 +2904,10 @@
     }
     async wishlist(){
       let selected=false;try{selected=localStorage.getItem('north-desk-wishlist')==='yes';}catch{}
-      const toggle=()=>{try{localStorage.setItem('north-desk-wishlist',selected?'no':'yes');this.wishlist();}catch{this.notice('Browser storage is unavailable.');}};
-      this.dialog('Full release wishlist',[selected?'Saved to your wishlist on this device.':'Save North Desk to your full-release wishlist.'],[button(selected?'Remove from wishlist':'Add to wishlist',toggle),button('Done',()=>this.close())]);
+      const g=this.game,account=g.cloud.account;let total='Shared count is available when connected to a game host.';
+      if(account){try{const reply=await g.cloud.request(account,'wishlist');selected=reply.selected;total=reply.count+' players on this host have wishlisted North Desk.';}catch(e){this.notice(e.message);return;}}
+      const toggle=async()=>{try{if(account)await g.cloud.request(account,'wishlist','PUT',{selected:!selected});localStorage.setItem('north-desk-wishlist',selected?'no':'yes');this.wishlist();}catch(e){this.notice(e.message);}};
+      this.dialog('Full release wishlist',[selected?'Saved to your wishlist.':'Save North Desk to your full-release wishlist.',total],[button(selected?'Remove from wishlist':'Add to wishlist',toggle),button('Done',()=>this.close())]);
     }
     scrapbook(){
       const c=this.game.career,shots=c.state.ledger.filter(l=>l.kind==='scenic-photo' && l.photo),back=[button('Back to Team',()=>this.phone('team'))];

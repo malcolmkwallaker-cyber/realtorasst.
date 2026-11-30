@@ -49,6 +49,11 @@ class MultiplayerHTTP(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_wishlist(self):
+        user=self.api("POST","profile",body={})[1]["key"]
+        for value,count in [(True,1),(True,1),(False,0)]:
+            self.assertEqual(self.api("PUT","wishlist",user,{"selected":value})[1],{"selected":value,"count":count})
+
     def test_referrals(self):
         host=self.api("POST","profile",body={})[1]["key"]
         code=self.api("POST","invite",host,{})[1]["code"]
