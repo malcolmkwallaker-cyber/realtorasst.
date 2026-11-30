@@ -186,7 +186,7 @@
           const future=[turn,...path.slice(closest)];
           draw(mini?[...path.slice(Math.max(0,closest-2),closest),turn]:[...path.slice(0,closest),turn],'#94876c',mini?1.9:2.2);
           draw(future,'#283029',mini?5:6);
-          const ink=view.highContrast?'#fff4c9':palette.route;
+          const ink=view.highContrast?'#fff4c9':!mini?'#83c9f5':palette.route;
           if(closest===1 && future.length>2)draw(future.splice(0,1).concat(future[0]),ink,2.2,[3,3]);
           draw(future.slice(0,-1),ink,mini?2.7:3.1,view.highContrast?[8,3]:[]);
           draw(future.slice(-2),ink,mini?2.1:2.4,[3,3]);
