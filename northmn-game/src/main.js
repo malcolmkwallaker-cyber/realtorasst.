@@ -724,6 +724,22 @@
       this.cameraY = null;
     }
 
+    readGamepad(dt){
+      this.padAxes=null;
+      if(!this.comfort.gamepad || !navigator.getGamepads || !this.started || this.ui.panel || this.transit)return;
+      const pad=Array.from(navigator.getGamepads()).find(p=>p?.connected && p.mapping==='standard');
+      if(!pad){this.padButtons=[];return;}
+      const axis=i=>Math.abs(pad.axes[i]||0)>.16?pad.axes[i]:0;
+      const pressed=pad.buttons.map(b=>b.pressed),newPress=i=>pressed[i] && !this.padButtons?.[i];
+      this.padAxes={right:axis(0),forward:-axis(1),steer:axis(0),gas:pad.buttons[7]?.value||0,brake:pad.buttons[6]?.value||0,run:pressed[10]};
+      if(axis(2)||axis(3))this.look(axis(2)*dt*780,axis(3)*dt*610);
+      if(axis(0)||axis(1))this.autoTour=null;
+      if(newPress(0)){if(this.tag)this.tag.fire();else this.interact();}
+      if(newPress(3))this.toggleView();
+      if(newPress(9))this.ui.pause();
+      this.padButtons=pressed;
+    }
+
     walkSpeed(){return 3.65*1.5;}
 
     moveFoot(dt) {
@@ -731,13 +747,13 @@
       const p = this.player;
       const key = (code) => Number(this.keys.has(code));
       const turn = key('ArrowRight')-key('ArrowLeft');
-      const forward = Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'));
-      const right = key('KeyD')-key('KeyA');
+      const forward = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.forward||0),-1,1);
+      const right = clamp(key('KeyD')-key('KeyA')+(this.padAxes?.right||0),-1,1);
       this.turnVelocity=mix(this.turnVelocity||0,turn*turnRate,1-Math.exp(-dt*9));
       if(!turn && Math.abs(this.turnVelocity)<.008)this.turnVelocity=0;
       p.yaw += this.turnVelocity*dt;
-      const d = Math.hypot(right,forward) || 1;
-      const wantsRun=Boolean(key('ShiftLeft') || key('ShiftRight'))!==Boolean(this.comfort.alwaysRun);
+      const d = Math.max(1,Math.hypot(right,forward));
+      const wantsRun=Boolean(key('ShiftLeft') || key('ShiftRight') || this.padAxes?.run)!==Boolean(this.comfort.alwaysRun);
       const indoors=!!this.world.interiorAt(p.x,p.z);
       this.stamina??=100;
       const run=wantsRun && (indoors || this.stamina>0) && (forward || right);
@@ -796,8 +812,8 @@
       const car = this.car;
       const p = this.player;
       const key = (code) => Number(this.keys.has(code));
-      const push = Number(key('KeyW')||key('ArrowUp')) - Number(key('KeyS')||key('ArrowDown'));
-      const steering = Number(key('KeyD')||key('ArrowRight')) - Number(key('KeyA')||key('ArrowLeft'));
+      const push = clamp(Number(key('KeyW')||key('ArrowUp'))-Number(key('KeyS')||key('ArrowDown'))+(this.padAxes?.gas||0)-(this.padAxes?.brake||0),-1,1);
+      const steering = clamp(Number(key('KeyD')||key('ArrowRight'))-Number(key('KeyA')||key('ArrowLeft'))+(this.padAxes?.steer||0),-1,1);
       const road = this.geo.nearest(car.x,car.z,13);
       const paved = road && road.distance < road.segment.width/2+1.2;
       const limit = paved ? [topSpeed,topSpeed,18,9][road.segment.type] : 9.1;
@@ -2059,6 +2075,7 @@
         this.lastDraw = timestamp;
         this.nextDraw = timestamp+(1000/rate-1.5);
       }
+      this.readGamepad(dt);
       this.tickHold(timestamp);
       const active=this.playing();
       if (!active) this.clockWasActive=false;
