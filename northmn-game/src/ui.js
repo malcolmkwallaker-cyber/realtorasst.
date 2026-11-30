@@ -408,6 +408,10 @@
               r.stage==='lead' && r.arcadeApproval ? 'Pre-approved' : status[r.stage];
             return this.row(f.id,site.name,(f.side==='seller'?'Seller · ':'Buyer · ')+f.client+(r.quality?' · '+r.quality+'/5 stars':'')+' · Referred by '+career.role(f.staff)+' · '+site.town,stage);
           }).join('')+'</div>';
+          for(const [i,staff] of ND.roster.entries())if((career.day.index%365)===(i*17+3)%365 && !state.ledger.some(l=>l.kind==='staff-birthday' && l.person===staff.id && l.date===career.day.index)){
+            html+='<div class="day-brief">'+escape(staff.name)+'’s birthday <button data-dialog="'+actions.length+'">Send a birthday card</button></div>';
+            actions.push(button('Send birthday card',()=>{state.ledger.push({kind:'staff-birthday',person:staff.id,rapport:2,date:career.day.index,label:'Birthday card to '+staff.name,amount:0,day:state.minute});g.changed('Birthday card sent.');this.phone('inbox');}));
+          }
           for(const move of state.ledger.filter(l=>l.kind==='moving-day' && state.minute>=l.day+365*1440)){
             if(!move.anniversarySent){
               html+='<button type="button" data-dialog="'+actions.length+'">Send a home anniversary card to '+escape(move.client)+'</button>';
