@@ -1096,10 +1096,9 @@
       return true;
     }
 
-    payout() {
-      const earningBase=this.file.side==='seller'?this.record.price:Math.min(this.record.price,this.file.reserve);
+    payout(price=this.record.price, trust=this.record.trust) {
+      const earningBase=this.file.side==='seller'?price:Math.min(price,this.file.reserve);
       const gross=Math.max(0,earningBase)*this.file.fee;
-      const trust = this.record.trust;
       return { commission:Math.round(gross*.70),
         bonus:Math.round(gross*(trust>=90?.10:trust>=80?.06:trust>=70?.03:0)) };
     }
