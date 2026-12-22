@@ -153,6 +153,7 @@ G.State = {
     const st = G.Save.load();
     if (!st) return null;
     // migrate older saves
+    st.leadSeq = Math.max(st.leadSeq||0,...(st.leads||[]).map(l=>Number(l.id)||0));
     st.effects = st.effects || { snowTomorrow: false };
     st.effects.preapproved = st.effects.preapproved || false;
     st.weather = st.weather || null;
@@ -299,9 +300,9 @@ G.State = {
   // ----------------------------------------------------------
   // Weather
   // ----------------------------------------------------------
-  rollWeather() {
+  rollWeather(month=this.s.month) {
     const s = this.s;
-    const m = Math.min(s.month, 2);
+    const m = Math.min(month, 2);
     const options = G.Data.WEATHER
       .map(w => ({ ...w, weight: w.weight[m] }))
       .filter(w => w.weight > 0);
@@ -387,7 +388,7 @@ G.State = {
 
     const lead = {
       id: ++s.leadSeq,
-      name: G.choice(G.Data.LEAD_NAMES),
+      name: G.choice(G.Data.LEAD_NAMES.filter(name=>!s.leads.some(other=>other.name===name))) || 'LEAD '+s.leadSeq,
       type: type.id,
       label: type.label,
       seller: !!type.seller,
@@ -618,6 +619,8 @@ G.State = {
   performAction(id, score) {
     const s = this.s;
     const ch = this.char();
+    const roundScore=score;
+    const earnedRank = score != null && score >= .85;
     s.energy -= this.actionCost(id);
     if (score !== null && score !== undefined) {
       score = G.clamp(score + this.scoreAdjust(id), 0, 1);
@@ -849,6 +852,7 @@ G.State = {
       }
 
       case 'video': {
+        if(!roundScore || !score){lines.push('No usable footage. The lens cap is trending.');break;}
         const gain = Math.round((80 + 420 * score) * this.followerGainMult());
         s.stats.followers += gain;
         lines.push(grade(score) + ' Video posted: "' + G.choice([
@@ -911,7 +915,10 @@ G.State = {
           if (l.stage === 'appt') {
             if (score >= 0.35) {
               this.advance(l, 'active');
-              lines.push(l.name + ' is now YOUR buyer client!');
+              if (s.charId==='malcolm' && l.lake && roundScore>=.7) {
+                this.advance(l,'offer');
+                lines.push('DOCK TALK! '+l.name+' loved the lake. Go straight to negotiation.');
+              } else lines.push(l.name + ' is now YOUR buyer client!');
             } else {
               lines.push(l.name + ' "didn\'t vibe with the carpet." Still at appt.');
             }
@@ -1030,6 +1037,21 @@ G.State = {
       }
     }
 
+    // High-rank chains pay in shop cash, never in homes or commission.
+    if (score != null) {
+      s.streak = earnedRank ? (s.streak||0)+1 : 0;
+      if (s.streak) {
+        s.bestStreak = Math.max(s.bestStreak||0,s.streak);
+        const reward = 250*Math.min(s.streak,4);
+        s.cash += reward;
+        lines.push('S RANK  x'+s.streak+'    +'+G.money(reward)+' shop cash!');
+      }
+    }
+    if(!s.shopHint && !this.has('ai') && s.cash>=15000){
+      s.shopHint=true;
+      lines.push('SHOP TIP   You can afford the AI Assistant. Get an extra energy every day.');
+    }
+    if(s.energy===0)lines.push('Out of energy. Continue for the daily recap.');
     return { lines, sold };
   },
 
@@ -1260,9 +1282,14 @@ G.State = {
       lines.push('+' + gain + ' FOLLOWERS!');
       for (let i = 0; i < n; i++) {
         const l = this.spawnLead(G.chance(0.4) ? 'lakehome' : 'facebook');
-        if (l) lines.push('+ LEAD: ' + l.name + ' - "saw your video, had to call!"');
+        if (l && i === 0) {
+          l.warmth = Math.max(l.warmth,this.bal().apptThreshold);
+          this.advance(l,'appt');
+          lines.push('+ APPOINTMENT: '+l.name+' booked a tour. Choose Show Homes!');
+        } else if(l) lines.push('+ LEAD: '+l.name+' saw your video.');
         else lines.push('More viewers wanted to call... but your pipeline is FULL.');
       }
+      if(s.stats.followers>=5000){G.Profile.award('butterfly');G.Profile.unlock('influencer','You reached 5,000 followers!');}
     } else if (s.charId === 'bridger') {
       lines.push('POWER CLOSE! Bridger straightens his tie...');
       const r = advanceBest();
@@ -1612,7 +1639,7 @@ G.State = {
     }
 
     // 6. head-to-head listing battle trigger (rivalry system)
-    if (s.month >= 1 && s.battleDoneMonth !== s.month && !s.pendingBoss &&
+    if (s.month >= 1 && s.battleDoneMonth !== s.month && !s.pendingBoss && s.dayOfMonth < G.Data.SEASON.daysPerMonth &&
         s.dayOfMonth >= 3 && G.chance(0.22 + s.rivalry * 0.05)) {
       s.pendingBattle = true;
       s.battleDoneMonth = s.month;
@@ -1644,7 +1671,8 @@ G.State = {
       s.parkingLotTalk--;
       if (s.parkingLotTalk === 0) passiveLines.push('The parking lot talk wore off. The belief? Permanent. The +1 energy? Not.');
     }
-    const weatherLines = this.rollWeather();
+    // On month end, use next month's weather table for the new morning.
+    const weatherLines = this.rollWeather(bossTime?s.month+1:s.month);
     passiveLines.push(...weatherLines);
 
     // finalize the FOLLOW-UP REPORT (who is due / at risk tomorrow)
@@ -1955,9 +1983,9 @@ G.State = {
         G.Profile.unlock('rookie', 'You lost the season. The Rookie respects the grind.');
       }
       if (s.stats.followers >= 5000) G.Profile.unlock('influencer', 'You reached 5,000 followers!');
+      this.recordSeason();
       G.Save.clear();
     } else {
-      this.rollWeather();
       this.autosave();
     }
     return { lines, seasonOver: s.seasonOver };
@@ -1996,6 +2024,18 @@ G.State = {
   // ----------------------------------------------------------
   // Scoring
   // ----------------------------------------------------------
+  // Save the score before the boss reward popup so closing it is optional.
+  recordSeason() {
+    const s=this.s;
+    if(s.recorded || !s.seasonOver)return;
+    G.Save.addLeaderboardEntry({
+      name:this.char().name, homesSold:s.stats.homesSold, commission:s.stats.commission,
+      score:this.seasonScore(), won:this.playerWon(), tied:this.tied(), difficulty:s.difficulty,
+      date:new Date().toLocaleDateString(),
+    });
+    s.recorded=true;
+  },
+
   seasonScore() {
     const st = this.s.stats;
     return Math.round(

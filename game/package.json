@@ -1,7 +1,7 @@
 {
   "name": "realtor-rivals",
   "productName": "Bridger vs. Malcolm: Realtor Rivals",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "16-bit retro real estate showdown set in Northern Minnesota",
   "main": "electron/main.js",
   "scripts": {
@@ -10,7 +10,8 @@
     "desktop": "electron .",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
-    "dist:all": "electron-builder --mac --win"
+    "dist:all": "electron-builder --mac --win",
+    "test": "node tools/bundle.js && node tools/check.js"
   },
   "build": {
     "appId": "com.realtorrivals.game",

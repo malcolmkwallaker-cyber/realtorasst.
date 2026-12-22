@@ -1,106 +1,52 @@
-# Bridger vs. Malcolm: Realtor Rivals
+# Bridger vs. Malcolm · Realtor Rivals
 
-A 16-bit retro arcade game about two rival real estate agents battling to be
-the #1 Realtor in Northern Minnesota. SNES/Genesis-inspired pixel art, chiptune
-audio, mini-games, boss showdowns, upgrades, save/load, and a leaderboard.
+Two Northern Minnesota real estate agents. One lake. A suspicious number of raccoons.
 
-## Play it (zero install)
+[Play on GitHub Pages](https://malcolmkwallaker-cyber.github.io/realtorasst./) or open `index.html` locally. The self-contained `dist/realtor-rivals.html` also runs offline. No install, account or credentials are needed to play.
 
-Open `index.html` in any modern browser. That's it — no build step, no server.
+## Two ways to play
 
-### Share it as ONE file
+**Closing Rush** is a one-minute drive. Move between lanes with Left and Right, A and D, a click on either side or a swipe. Collect three keys to sell a house. Consecutive pickups build a multiplier up to 5×. A bolt gives 4.5 seconds of automatic pickups. Hitting a roadblock costs up to 200 points. Try to beat your best on this device. Both cars handle the same way.
 
-```bash
-node tools/bundle.js
-```
+**New Season** pits you against the other agent for 24 working days, April through June. Most homes sold wins. Commercial deals earn cash and score separately. Pick Easygoing for a first run, Standard for a competitive season or Cutthroat for a challenge.
 
-This creates `dist/realtor-rivals.html` — a single self-contained HTML file
-(~100 KB). Email it, text it, AirDrop it, or drop it on any static host
-(GitHub Pages, Netlify, a USB stick). It runs offline in any browser on
-web, Mac, and Windows.
+- Start with Call Leads. Earn warmth to book appointments. Check the Pipeline for people at risk and follow up promptly after open houses.
+- Show buyers homes or pitch sellers. Write offers, negotiate, fix inspection issues and close sales when the waiting period ends.
+- Choose a menu action or select a building twice. The Next button highlights a useful move. Collect the gold key for $500 each day. Consecutive S ranks pay $250, $500, $750 and then $1,000 in shop cash per round.
+- Open Crew for your daily power. Malcolm's Viral Video can book a buyer tour if the pipeline has room. A strong first lake showing can lead directly to an offer. Bridger's Power Close can move a lead a stage.
+- Visit one mentor each day. Brad helps with financing, Jeff unlocks commercial opportunities, Blake boosts growth and Tyler builds systems.
+- Spend earnings on gear, offices and toys. The AI Assistant adds energy, the showing assistant handles two buyers and the transaction coordinator can reduce closing delays.
+- Win listing battles and month-end showdowns. Watch for Bigfoot, lake weather, wild referrals and the final showdown against the Mega Team. Earn 19 achievements and unlock six more agents.
 
-### Play it online (GitHub Pages)
+The game uses fictional scenarios, prices and commissions for entertainment.
 
-A workflow at `.github/workflows/deploy-game.yml` auto-deploys the game to
-GitHub Pages on every push. Once deployed, share the link:
+## Controls and saves
 
-**https://malcolmkwallaker-cyber.github.io/realtorasst./**
+Use arrows or WASD and Enter or Space. Buttons also accept clicks and taps. In portrait mode, the optional gamepad uses A to select and B to go back. Landscape gives you more room. Esc goes back or pauses. M toggles sound. F toggles full screen on supported browsers.
 
-(Requires the repository to be public, or a GitHub plan that allows Pages
-on private repos. The single-file bundle at `/dist/realtor-rivals.html`
-is also served from the same site.)
+| Map key | Action |
+| --- | --- |
+| Left / Right | Leads, Deals or Crew |
+| N | Highlight the next suggested action |
+| K | Collect today's gold key |
+| P / T | Pipeline or stats |
+| B | Shop |
+| Z | End day |
 
-## Desktop apps (Mac / Windows)
+Local browser storage holds your season, records, achievements and sound preference. Continue resumes the last checkpoint. Leaving a timed round can forfeit that round. Starting over asks first. Closing Rush has its own best score and leaves the season alone. A local file and the hosted game can have different save storage. Clearing site data removes local progress.
 
-```bash
-cd game
-npm install
-npm run desktop     # run in an Electron window
-npm run dist:mac    # build a .dmg
-npm run dist:win    # build an installer .exe
-```
+## Development
 
-## How to play
+The browser version is vanilla JavaScript and Canvas. Open `index.html` directly. The fonts and artwork are local. No secrets, database or remote assets are required. The existing optional cloud integration is disabled.
 
-- **Goal:** sell more homes than your rival over a 3-month season (April–June).
-- **Pick your agent:**
-  - **Malcolm** — brown-haired social media wizard. Special: **Viral Video**
-    (post a ridiculous video; leads and followers pour in).
-  - **Bridger** — red-haired, red-bearded closer. Special: **Power Close**
-    (win a tough appointment or negotiation instantly).
-- **Each day** spend energy on actions: call/text leads, follow up, host open
-  houses, film videos, pitch listings, show homes, write offers, negotiate,
-  fix inspections, and close sales. Most actions launch a quick mini-game —
-  play well and leads move down the pipeline:
-  `NEW → WARM → APPT SET → CLIENT → OFFER IN → PENDING → SOLD`
-- **Shop:** spend commission on 11 upgrades (drone, CRM, AI assistant,
-  transaction coordinator, better vehicle...).
-- **Legendary power-ups:** visit **Brad Nolan, The Mortgage Wizard** at the
-  bank (Clear to Close — and the rare *Weekend Underwriting* closes every
-  pending deal at once) and **Jeff Nobleza, The Commercial King** at the
-  plaza (Commercial Takeover unlocks apartments, retail, warehouses,
-  portfolios & 1031 exchanges paying 5–20x commissions).
-- **Secret characters:** unlock Grandpa Realtor, The Influencer, The
-  Veteran, and The Rookie through play, each with unique perks & abilities.
-- **Daily weather** (blizzards, fog, heat waves, northern lights...) changes
-  what works each day. Snowmobile owners fear nothing.
-- **Month end:** boss showdowns drawn from a pool — The Zillow Monster, The
-  Luxury King, The Investor, The FSBO Master, plus Dale and Cindy — with
-  **The Mega Team** always waiting as the final boss.
-- **Dynamic rivalry:** trash talk escalates, and head-to-head **Listing
-  Battles** pit both agents pitching the same seller across dialogue,
-  market knowledge, presentation, and negotiation.
-- **16 achievements** (Coffee Addict, Phone Warrior, Million Dollar
-  Monday...) persist across seasons, plus easter eggs: Bigfoot hides in the
-  woods, Paul Bunyan sends referrals, trophy walleye grant +20 charisma.
-- **Watch out for:** snowstorms, raccoons in the attic, failed septics,
-  low appraisals, ghosting leads, greedy sellers, deal-sniping rivals...
-  and the occasional deer, bear, or moose at a showing.
+From the game directory, run `npm test` with Node.js to rebuild the offline copy, verify JavaScript syntax, check saves and scoring, and simulate all character and difficulty combinations. Run `node tools/bundle.js` to rebuild just the standalone HTML. For the optional Electron wrapper, run `npm install` and `npm run desktop`. Desktop packaging commands are `npm run dist:mac` and `npm run dist:win`.
 
-**Controls:** Arrow keys / WASD + Enter/Space, or just click. `M` mutes.
-`Esc` backs out. Progress autosaves each day; finish a season to enter the
-Hall of Fame leaderboard.
+The authoring branch is `claude/bridger-malcolm-realtor-game-2ug5sk`. Its existing deploy-game workflow rebuilds the bundle and publishes the contents of `game/` to `gh-pages`. Work on a separate non-deploying branch for unpublished changes. The workflow watches changes under `game/` on `main` and `claude/**`. Bump script version tags in the entry page when shipping changes.
 
-## Code layout
+### Source guide
 
-```
-index.html            entry point (loads scripts in order)
-src/
-  utils.js            palette, math helpers, particles
-  audio.js            WebAudio chiptune SFX + music loop
-  input.js            keyboard / mouse / touch
-  sprites.js          pixel art generated from string maps
-  data.js             characters, leads, upgrades, events, bosses, map
-  save.js             localStorage save/load + leaderboard
-  state.js            game state, pipeline logic, rival AI, day loop
-  ui.js               text, panels, menus, popups
-  engine.js           game loop + scene manager
-  scenes/             title, select, howto, map hub, shop,
-                      8 mini-games, boss battles, results
-electron/main.js      desktop wrapper
-tools/bundle.js       one-file HTML bundler for easy sharing
-```
-
-Systems are data-driven (add a lead type, upgrade, event, or boss by adding
-an entry in `data.js`) with room for future expansion: multiplayer seasons,
-more towns, more mini-games.
+- `src/engine.js`, `input.js`, `ui.js` and `audio.js` handle scenes, pausing, controls, menus, sound and music.
+- `src/data.js`, `data2.js`, `state.js` and `save.js` define the season, abilities, events, pipeline, rival and persistence.
+- `src/art.js`, `town.js`, `miniArt.js` and `sprites.js` draw character portraits, the animated town and the arcade challenges.
+- `src/scenes/` contains the menus, map, shop, mini-games, duels, Closing Rush and results.
+- `src/art/` includes the original generated lake illustration and local Bungee and Barlow Semi Condensed webfonts. The font licenses are included there and embedded in the offline copy.

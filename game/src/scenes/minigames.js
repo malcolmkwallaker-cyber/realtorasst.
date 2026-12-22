@@ -1,1154 +1,765 @@
-// ============================================================
-// scenes/minigames.js - the 8 action mini-games
-// All share a frame: INTRO -> PLAY -> RESULT -> back to map.
-// Each finishes with a score 0..1 that state.js turns into results.
-// ============================================================
+// The nine seasonal arcade challenges. Every round runs on the scene clock,
+// including score reveals and intermissions, so pause freezes everything.
 'use strict';
+(() => {
+const {mint,pink,line,light,rect,label,lines,box,meter,spark,arrow,sprite,phone,guest,cottage,face,backdrop,feature} = G.MiniArt;
+const C=G.C, I=G.Input, A=G.Audio;
+const gap=()=>Math.floor((G.H-270)/2);
+const difficulty=()=>G.State.s.difficulty==='casual'?-1:G.State.s.difficulty==='hard'?1:0;
+const press=()=>I.confirm() || I.mouse.clicked;
+const keyPad=(keys,w=78,h=40)=>keys.map((key,i)=>({
+  key, label:key.toUpperCase(), x:240-(w+6)*keys.length/2+i*(w+6)+3,y:250-h,w,h,
+}));
 
-// ------------------------------------------------------------
-// On-screen touch buttons. IMPORTANT: hit-test in play() (before
-// input is cleared), draw in draw(). Each button:
-// { label, key, x, y, w, h }
-// ------------------------------------------------------------
+// Battle also uses this helper for its touch-only arrow pad. Only one
+// virtual key may fire per pointer press, even at adjoining hit zones.
 G.TouchBtns = {
-  // Layouts are authored for the base 480x270 canvas and all live in the
-  // lower half, so on taller (portrait) canvases keep them glued to the
-  // bottom edge instead of floating mid-screen.
-  y(b) { return b.y + (G.H - 270); },
-  // call from play(): taps inject virtual key presses
-  check(btns) {
-    const I = G.Input;
-    if (!I.touch) return false;
-    let hit = false;
-    for (const b of btns) {
-      if (I.clickedRect(b.x, this.y(b), b.w, b.h, 4)) {
-        I.pressVirtual(b.key);
-        I.vibrate(10);
-        hit = true;
-      }
-    }
-    return hit;
+  y(b) { return b.y + G.H - 270; },
+  check(btns, always=false) {
+    if (!I.touch && !always) return false;
+    const b=btns.find(b=>I.clickedRect(b.x,this.y(b),b.w,b.h,2));
+    if (!b) return false;
+    I.pressVirtual(b.key);
+    I.vibrate(8);
+    return true;
   },
-  // did this frame's tap land on any button? (so games don't double-count)
-  hitAny(btns) {
-    const I = G.Input;
-    return I.touch && I.mouse.clicked && btns.some(b => I.inRect(b.x, this.y(b), b.w, b.h, 4));
-  },
-  draw(ctx, btns) {
-    if (!G.Input.touch) return;
-    for (const b of btns) {
-      const by = this.y(b);
-      const held = G.Input.mouse.down && G.Input.inRect(b.x, by, b.w, b.h, 4);
-      ctx.fillStyle = held ? G.C.blue : 'rgba(26,28,44,0.82)';
-      ctx.fillRect(b.x, by, b.w, b.h);
-      ctx.strokeStyle = held ? G.C.yellow : G.C.gray;
-      ctx.strokeRect(b.x + 0.5, by + 0.5, b.w - 1, b.h - 1);
-      G.UI.text(ctx, b.label, b.x + b.w / 2, by + (b.h - (b.size || 12)) / 2 + 1, { align: 'center', size: b.size || 12, color: held ? G.C.white : G.C.cyan });
+  hitAny(btns) { return I.touch && I.mouse.clicked && btns.some(b=>I.inRect(b.x,this.y(b),b.w,b.h,2)); },
+  draw(c,btns,always=false,lit=null) {
+    if (!I.touch && !always) return;
+    for(const b of btns) {
+      const y=this.y(b), mid=b.x+b.w/2, cy=y+b.h/2;
+      const hot=lit===b.key || I.held(b.key) || (I.mouse.down && I.inRect(b.x,y,b.w,b.h,2));
+      const hover=!I.touch && I.inRect(b.x,y,b.w,b.h);
+      box(c,b.x,y,b.w,b.h,hot?C.yellow:C.navy,hot?light:hover?C.yellow:line);
+      if(b.key.startsWith('Arrow')) arrow(c,b.key,mid,cy,hot?C.ink:C.cyan,1.35);
+      else label(c,b.label,mid,cy-8,16,hot?C.ink:light);
     }
   },
 };
 
-// ------------------------------------------------------------
-// Shared minigame scaffolding
-// def: { title, subtitle, howto:[], duration, init(), play(dt), draw(ctx), bonus() }
-// ------------------------------------------------------------
+function footer(c,text,cy=G.H-25,w=300) {
+  box(c,240-w/2,cy-11,w,22,C.ink,line,1);
+  label(c,text,240,cy-5,10,light);
+}
+function marquee(c,text,y) {
+  G.Art.button(c,text,123,y,234,29,true,'play');
+}
+function intro(c,d) {
+  const y=gap()+57;
+  box(c,37,y,406,154,'#0c2041f5','#83cee3',5);
+  const bob=G.Engine.reducedMotion ? 0 : Math.round(Math.sin(d.t*3)*2);
+  box(c,48,y+12,104,110,'#1d4366',line,1);
+  for(let i=0;i<8;i++) spark(c,55+i*29%90,y+20+i*37%87,2,'#59abc8');
+  face(c,100,y+65+bob,92);
+
+  G.Art.type(c,d.title,293,y+26,17,C.yellow,250);
+  let ty=y+47;
+  d.howto().forEach((s,i)=>{
+    const size=I.touch ? 12 : 11;
+    const parts=G.UI.wrap(c,s,247,size);
+    parts.forEach(part=>{
+      label(c,part,165,ty,size,i===0?light:C.cyan,'left');
+      ty+=14;
+    });
+    ty+=6;
+  });
+  marquee(c,G.CT('START   /   ENTER OR CLICK','TAP TO START'),y+133);
+}
+function results(c,s,d) {
+  const sc=s.score, y=gap()+48;
+  const grade=sc>=.85?'S':sc>=.7?'A':sc>=.5?'B':sc>=.3?'C':'D';
+  const color=sc>=.85?C.yellow:sc>=.7?mint:sc>=.5?C.cyan:pink;
+  rect(c,0,0,480,G.H,'#061226c4');
+  box(c,80,y,320,170,C.navy,color,5);
+  G.Art.type(c,d.title,240,y+21,13,light,305);
+  box(c,101,y+42,82,82,C.ink,color,1);
+  G.Art.type(c,grade,142,y+76,52,color);
+  label(c,'RANK',142,y+106,9,light);
+  G.Art.type(c,Math.round(sc*100)+'%',288,y+58,28,color);
+  meter(c,201,y+80,177,7,Math.min(1,s.t*2.8)*sc,color);
+  lines(c,d.gradeLines.call(s),201,y+108,178,10,light);
+  marquee(c,G.CT('CONTINUE   /   ENTER','TAP TO CONTINUE'),y+139);
+}
 G.makeMinigame = (name, def) => {
-  const scene = {
+  const scene={
+    ...def,
     enter(params) {
-      this.actionId = params.actionId;
-      this.phase = 'intro';
-      this.t = 0;
-      this.playT = 0;
-      this.score = 0;
-      this.flash = null; // {text, color, t}
-      this.particles = new G.Particles();
-      def.init.call(this);
-      G.Audio.stopMusic();
+      this.actionId=params.actionId;
+      this.phase='intro';
+      this.t=this.playT=this.score=0;
+      this.flash=this.delay=null;
+      this.particles=new G.Particles();
+      A.stopMusic();
+      this.init();
     },
-
-    exit() { G.Audio.startMusic(); },
-
-    finish(rawScore) {
-      if (this.phase === 'done') return;
-      let sc = G.clamp(rawScore, 0, 1);
-      if (def.bonus) sc = G.clamp(sc + def.bonus.call(this), 0, 1);
-      this.score = sc;
-      this.phase = 'done';
-      this.t = 0;
-      G.Input.vibrate(sc >= 0.6 ? 20 : 45);
-      if (sc >= 0.6) G.Audio.great(); else if (sc >= 0.35) G.Audio.good(); else G.Audio.sadTromb();
+    exit() { A.startMusic(); },
+    finish(raw) {
+      if(this.phase==='done')return;
+      this.score=raw<=0 ? 0 : G.clamp(raw+(this.bonus?.()||0),0,1);
+      this.phase='done'; this.t=0;
+      this.delay=this.flash=null;
+      this.particles=new G.Particles();
+      I.vibrate(this.score>=.6?20:40);
+      if(this.score>=.6) {
+        A.great();
+        if(G.Engine.reducedMotion)return;
+        for(const x of [75,405])this.particles.spawn(x,165+gap(),{count:40,life:1.8,vyMin:-170,vyMax:-65,gravity:190,colors:[mint,C.yellow,C.cyan,pink]});
+      } else if(this.score>=.35)A.good();
+      else A.sadTromb();
     },
-
-    pop(text, color) { this.flash = { text, color: color || G.C.yellow, t: 0.7 }; },
-
+    after(seconds,action) { this.delay={seconds,action}; },
+    pop(text,color=mint) { this.flash={text,color,t:.68}; },
+    burst(x,y,color=mint) {
+      if(!G.Engine.reducedMotion)this.particles.spawn(x,y,{count:9,life:.52,colors:[color,light,C.yellow]});
+      I.vibrate(10);
+    },
     update(dt) {
-      this.t += dt;
+      this.t+=dt;
       this.particles.update(dt);
-      if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
-
-      if (this.phase === 'intro') {
-        if (this.t > 0.3 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-          this.phase = 'play';
-          this.t = 0;
-          G.Audio.select();
+      if(this.flash && (this.flash.t-=dt)<=0)this.flash=null;
+      if(this.phase==='intro') {
+        if(this.t>.12 && press()){ this.phase='play'; this.t=0; A.select(); }
+      } else if(this.phase==='play') {
+        if(this.delay) {
+          const d=this.delay;
+          if((d.seconds-=dt)<=0){this.delay=null;d.action();}
+          return;
         }
-        return;
-      }
-      if (this.phase === 'play') {
-        this.playT += dt;
-        def.play.call(this, dt);
-        if (def.duration && this.playT >= def.duration) this.finish(def.timeUp ? def.timeUp.call(this) : this.score);
-        return;
-      }
-      if (this.phase === 'done') {
-        if (this.t > 0.5 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-          G.Engine.goto('map', { result: { actionId: this.actionId, score: this.score } });
-        }
+        this.playT+=dt;
+        this.play(dt);
+        if(this.duration && this.playT>=this.duration && this.phase==='play')this.finish(this.timeUp());
+      } else if(this.phase==='done' && this.t>.22 && (press()||this.t>1.8)) {
+        G.Engine.goto('map',{result:{actionId:this.actionId,score:this.score}});
       }
     },
-
-    render(ctx) {
-      ctx.fillStyle = def.bg || G.C.dusk;
-      ctx.fillRect(0, 0, G.W, G.H);
-
-      // header
-      ctx.fillStyle = G.C.ink;
-      ctx.fillRect(0, 0, G.W, 24);
-      G.UI.text(ctx, def.title, 8, 5, { size: 11, color: G.C.yellow });
-      G.UI.text(ctx, def.subtitle, G.W - 8, 8, { align: 'right', size: 7, color: G.C.gray });
-
-      if (this.phase === 'intro') {
-        G.UI.panel(ctx, 90, 70, 300, 130, { title: 'GET READY', titleBg: G.C.blue, bg: G.C.ink });
-        let y = 92;
-        const howtoLines = typeof def.howto === 'function' ? def.howto.call(this) : def.howto;
-        for (const line of howtoLines) {
-          for (const l of G.UI.wrap(ctx, line, 270, 8)) {
-            G.UI.text(ctx, l, 104, y, { size: 8, color: G.C.white });
-            y += 11;
-          }
-        }
-        if (Math.floor(this.t * 2) % 2 === 0) {
-          G.UI.text(ctx, G.CT('- PRESS ENTER TO START -', '- TAP TO START -'), G.W / 2, 182, { align: 'center', size: 8, color: G.C.yellow });
-        }
-        return;
+    render(c) {
+      backdrop(c,this.theme||'lodge',G.Engine.reducedMotion?0:this.t);
+      if(this.phase==='intro') { intro(c,this); return; }
+      if(this.phase==='done') { results(c,this,this); this.particles.render(c); return; }
+      this.draw(c);
+      this.particles.render(c);
+      rect(c,0,0,G.W,29,C.ink);
+      rect(c,0,28,G.W,1,line);
+      c.save(); c.font='11px Bungee, sans-serif'; c.textAlign='left'; c.textBaseline='middle';
+      c.fillStyle=C.yellow; c.fillText(this.title,11,15,249); c.restore();
+      label(c,this.status(),469,9,10,light,'right');
+      if(this.duration) {
+        const remaining=1-this.playT/this.duration;
+        meter(c,0,28,G.W,4,remaining,remaining<.24?pink:C.cyan);
       }
-
-      def.draw.call(this, ctx);
-      this.particles.render(ctx);
-
-      // timer bar
-      if (def.duration && this.phase === 'play') {
-        G.UI.bar(ctx, 8, G.H - 12, G.W - 16, 6, 1 - this.playT / def.duration,
-          this.playT / def.duration > 0.75 ? G.C.red : G.C.cyan);
-      }
-
-      // flash text
-      if (this.flash) {
-        G.UI.text(ctx, this.flash.text, G.W / 2, 110, { align: 'center', size: 14, color: this.flash.color, shadow: true });
-      }
-
-      if (this.phase === 'done') {
-        ctx.fillStyle = 'rgba(26,28,44,0.8)';
-        ctx.fillRect(0, 0, G.W, G.H);
-        const grade = this.score >= 0.85 ? 'S' : this.score >= 0.7 ? 'A' : this.score >= 0.5 ? 'B' : this.score >= 0.3 ? 'C' : 'D';
-        const gcol = this.score >= 0.7 ? G.C.lime : this.score >= 0.4 ? G.C.yellow : G.C.red;
-        G.UI.text(ctx, 'RANK', G.W / 2, 82, { align: 'center', size: 10, color: G.C.gray });
-        G.UI.text(ctx, grade, G.W / 2, 98, { align: 'center', size: 44, color: gcol, shadow: true });
-        G.UI.text(ctx, def.gradeLines ? def.gradeLines.call(this) : Math.round(this.score * 100) + '%', G.W / 2, 152, { align: 'center', size: 9, color: G.C.white });
-        if (this.t > 0.5 && Math.floor(this.t * 2) % 2 === 0) {
-          G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP -'), G.W / 2, 190, { align: 'center', size: 8, color: G.C.yellow });
-        }
+      if(this.flash) {
+        const f=this.flash, w=Math.max(115,G.UI.measure(c,f.text,11)+26);
+        const y=this.flashY ? this.flashY() : Math.round(G.H/2-13);
+        box(c,240-w/2,y,w,24,C.ink,f.color,2);
+        label(c,f.text,240,y+6,11,f.color);
       }
     },
   };
-
-  // expose the definition's helpers AND data (e.g. newRound, PAD layouts)
-  for (const [k, v] of Object.entries(def)) {
-    if (!(k in scene)) scene[k] = v;
-  }
-  G.Engine.register(name, scene);
+  G.Engine.register(name,scene);
 };
 
-// ------------------------------------------------------------
-// 1. CALL LEADS - stop the needle in the sweet-talk zone (x3)
-// ------------------------------------------------------------
-G.makeMinigame('callGame', {
-  title: 'COLD CALL FRENZY',
-  subtitle: 'STOP THE NEEDLE IN THE GREEN',
-  howto() {
-    return [
-      G.CT('Your lead answers! Hit SPACE/ENTER (or click) when the needle is in the GREEN sweet-talk zone.',
-           'Your lead answers! TAP anywhere when the needle is in the GREEN sweet-talk zone.'),
-      '3 calls. Green = appointment. Red = voicemail abyss.',
-    ];
-  },
-  bg: G.C.navy,
-
+// 1. Land the call. The wider bands on either side grant partial credit,
+// and dead center restores a little lost ground on an earlier miss.
+G.makeMinigame('callGame',{
+  title:'COLD CALL FRENZY',
+  howto:()=>[
+    G.CT('Click or press Space when the needle hits green. You get three calls.','Tap anywhere when the needle hits green. You get three calls.'),
+    'Hit gold for a bonus. The needle speeds up with every call.',
+  ],
   init() {
-    this.calls = 0;
-    this.hits = 0;
-    this.needle = 0;
-    this.dir = 1;
-    this.speed = 1.6;
-    this.zone = { start: 0.4, width: 0.2 };
-    this.locked = false;
-    G.Audio.ring();
+    this.calls=this.hits=this.perfect=this.points=0;
+    this.history=[];
+    this.resetNeedle(); A.ring();
   },
-
+  resetNeedle() {
+    const width=.26-.026*this.calls-.018*difficulty();
+    this.zone={width,start:this.calls?G.rand(.14,.86-width):.5-width/2};
+    this.needle=0; this.dir=1; this.speed=1.08+.22*this.calls+.14*difficulty();
+    this.locked=false;
+  },
   play(dt) {
-    if (this.locked) return;
-    this.needle += this.dir * this.speed * dt;
-    if (this.needle > 1) { this.needle = 1; this.dir = -1; }
-    if (this.needle < 0) { this.needle = 0; this.dir = 1; }
-
-    if (G.Input.confirm() || G.Input.mouse.clicked) {
-      this.locked = true;
-      const inZone = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
-      if (inZone) {
+    if(press()) {
+      this.locked=true;
+      const d=Math.abs(this.needle-this.zone.start-this.zone.width/2)/(this.zone.width/2);
+      const perfect=d<=.32, hit=d<=1, near=d<=1.55;
+      const color=perfect?C.yellow:hit?mint:near?C.orange:pink;
+      this.history.push(color);
+      this.points += perfect ? 1.2 : hit ? 1 : near ? .35 : 0;
+      if(hit) {
         this.hits++;
-        this.pop(G.choice(['"OH YEAH, LET\'S MEET!"', '"YOU BETCHA!"', '"FINALLY, A REAL AGENT!"']), G.C.lime);
-        G.Audio.good();
-        this.particles.spawn(G.W / 2, 130, { count: 12, colors: [G.C.lime, G.C.cyan] });
+        if(perfect)this.perfect++;
+        this.pop(perfect?'PERFECT PITCH!':G.choice(['YOU BETCHA!', 'CALL CONNECTED!', 'LET’S TALK!']),color);
+        A[perfect?'great':'good']();
+        this.burst(58+364*this.needle,166+gap(),color);
       } else {
-        this.pop(G.choice(['VOICEMAIL...', '"NEW PHONE WHO DIS"', '*DIAL TONE*']), G.C.red);
-        G.Audio.bad();
+        this.pop(near?'CLOSE!  + PARTIAL CREDIT':G.choice(['STRAIGHT TO VOICEMAIL', 'GONE FISHING', 'NEW PHONE. WHO DIS?']),color);
+        A.bad();
       }
-      setTimeout(() => {
-        this.calls++;
-        if (this.calls >= 3) { this.finish(this.hits / 3); return; }
-        this.locked = false;
-        this.speed += 0.55;
-        this.zone.width = Math.max(0.12, this.zone.width - 0.03);
-        this.zone.start = G.rand(0.15, 0.85 - this.zone.width);
-        G.Audio.ring();
-      }, 700);
+      this.after(.76,()=>{
+        if(++this.calls===3)this.finish(this.points/3);
+        else {this.resetNeedle(); A.ring();}
+      });
+      return;
     }
+    this.needle+=dt*this.speed*this.dir;
+    if(this.needle>1||this.needle<0){this.needle=G.clamp(this.needle,0,1);this.dir*=-1;}
   },
-
-  draw(ctx) {
-    G.UI.text(ctx, 'CALL ' + Math.min(this.calls + 1, 3) + ' OF 3', G.W / 2, 44, { align: 'center', size: 10, color: G.C.white });
-    G.drawSprite(ctx, G.Sprites.phone, G.W / 2 - 40 - Math.sin(this.t * 20) * (this.locked ? 0 : 2), 60, 4);
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], G.W / 2 + 20, 52, 3);
-
-    // meter
-    const mx = 90, my = 170, mw = 300, mh = 18;
-    ctx.fillStyle = G.C.ink;
-    ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
-    ctx.fillStyle = G.C.red;
-    ctx.fillRect(mx, my, mw, mh);
-    ctx.fillStyle = G.C.green;
-    ctx.fillRect(mx + this.zone.start * mw, my, this.zone.width * mw, mh);
-    // needle
-    ctx.fillStyle = G.C.white;
-    ctx.fillRect(mx + this.needle * mw - 1, my - 5, 3, mh + 10);
-    G.UI.text(ctx, 'HITS: ' + this.hits, G.W / 2, 200, { align: 'center', size: 9, color: G.C.lime });
+  status() {return 'CALL  '+(this.calls+1)+' / 3';},
+  flashY:()=>101+gap(),
+  draw(c) {
+    const dy=gap();
+    box(c,72,45+dy,336,86,'#102947ee',line);
+    face(c,117,88+dy,75);
+    phone(c,362+(this.locked||G.Engine.reducedMotion?0:Math.sin(this.t*23)*2),88+dy,1.32);
+    for(let i=0;i<31;i++) {
+      const amp=this.locked||G.Engine.reducedMotion?1:2+Math.abs(Math.sin(i*7+this.t*7)*Math.cos(i+this.t*4))*16;
+      rect(c,163+i*5,80+dy-amp,3,amp*2,i%4===0?light:C.cyan);
+    }
+    if(!this.locked)label(c,'LINE OPEN',240,106+dy,10,mint);
+    const x=58,y=163+dy,w=364, left=x+this.zone.start*w, wide=this.zone.width*w;
+    box(c,40,y-15,400,50,C.ink,line);
+    rect(c,x,y,w,20,'#a03a56');rect(c,left-.275*wide,y,wide*1.55,20,'#ef8156');
+    rect(c,left,y,wide,20,'#24ce91');rect(c,left+wide*.34,y,wide*.32,20,C.yellow);
+    for(let i=0;i<=40;i++) rect(c,x+i*w/40,y,1,i%5?3:6,'#ffffff91');
+    rect(c,x,y+18,w,2,'#0b183344');
+    const px=x+w*this.needle;
+    rect(c,px-3,y-4,6,29,C.ink);
+    rect(c,px-1.5,y-4,3,29,C.white);
+    arrow(c,'ArrowDown',px,y-8,C.white,.8);
+    for(let i=0;i<3;i++)box(c,200+28*i,y+44,24,7,this.history[i]||C.dusk,this.history[i]||line,1);
+    footer(c,G.CT('CLICK OR PRESS SPACE ON GREEN','TAP ON GREEN'),241+dy);
   },
-
-  gradeLines() { return this.hits + ' APPOINTMENT' + (this.hits === 1 ? '' : 'S') + ' FROM 3 CALLS'; },
+  gradeLines(){return this.hits+' / 3 CALLS ON TARGET   •   '+this.perfect+' PERFECT';},
 });
 
-// ------------------------------------------------------------
-// 2. TEXT LEADS - pick the right reply, fast
-// ------------------------------------------------------------
-G.TEXT_ROUNDS = [
-  { msg: 'Is the house still available??', good: 'Yes! Want to tour it today?', bad: ['Define "available"...', 'It has always been available. Always.'] },
-  { msg: 'What are the sellers like?', good: 'Lovely folks, motivated to sell!', bad: ['Never met em. Nobody has.', 'They live in the walls now.'] },
-  { msg: 'Can we see it at 9pm tonight?', good: 'Absolutely, I will bring flashlights!', bad: ['No. I sleep at 8:30.', 'Only if you buy me dinner first.'] },
-  { msg: 'Is the basement dry?', good: 'Inspection says yes - report attached!', bad: ['Depends how you define "lake".', 'It has a built-in pool (unintentional).'] },
-  { msg: 'We love it but the price...', good: 'Let\'s write a smart offer together!', bad: ['Prices are fake. Money is fake.', 'Have you tried being richer?'] },
-  { msg: 'Do the appliances stay?', good: 'Washer, dryer & fridge all stay!', bad: ['The fridge chooses who stays.', 'Everything must go... including you?'] },
+// 2 and 3. Two lengths of conversation with a shared message interface.
+G.TEXT_ROUNDS=[
+  {msg:'Can we see it after work?',good:'I’ll check with the seller. What time works?',bad:['I’m already in the driveway.', 'Only if you bring snacks.']},
+  {msg:'Do the appliances stay?',good:'Let’s check what the seller included.',bad:['The fridge chooses who stays.', 'Everything that isn’t nailed down.']},
+  {msg:'Does the road get plowed?',good:'I’ll check who handles winter access.',bad:['We call that a spring problem.', 'Only if my cousin’s truck starts.']},
+  {msg:'Can I put a dock in here?',good:'Let’s check the local rules and shoreline.',bad:['If it floats, it docks.', 'I’ll grab a hammer.']},
+  {msg:'Is the basement dry?',good:'Let’s review the disclosures and inspect it.',bad:['Depends how you define “lake.”', 'Ask the walleye downstairs.']},
+  {msg:'Can we see the cabin by boat?',good:'I’ll ask about dock access before we go.',bad:['I’m more of a swimmer.', 'Just honk when you get there.']},
+  {msg:'Do you have the septic records?',good:'I’ll request the records for you.',bad:['I had a hunch. Does that count?', 'The raccoon ate the folder.']},
+  {msg:'How far is it to Grand Rapids?',good:'Where in town would you be driving to?',bad:['Seven songs. Eight in winter.', 'Depends on the moose.']},
+  {msg:'We love the place but that price...',good:'Let’s compare recent sales before we offer.',bad:['Prices are fake. Money is fake.', 'Just add a zero and see what happens.']},
+  {msg:'Could we live there year-round?',good:'Let’s check the heat, water and winter access.',bad:['How many blankets do you own?', 'Only if winter takes a year off.']},
 ];
 
-G.makeMinigame('textGame', {
-  title: 'THUMB STORM',
-  subtitle: 'PICK THE PRO REPLY - FAST',
-  howto() {
-    return [
-      G.CT('Leads are texting! Pick the PROFESSIONAL reply with UP/DOWN + ENTER (or click) before the patience meter empties.',
-           'Leads are texting! TAP the PROFESSIONAL reply before the patience meter empties.'),
-      '4 messages. Speed earns bonus points.',
-    ];
-  },
-  bg: G.C.teal,
+function messageGame(follow) {
+  const count=follow?3:4;
+  return {
+    title:follow?'FOLLOW-UP HOUR':'THUMB STORM',
+    howto:()=>[
+      follow?'Keep three conversations going. Pick a helpful reply before time runs out.':'Four new messages. Choose the helpful reply before time runs out for each.',
+      G.CT('Click a reply, use 1 through 3, or move with arrows and press Enter.','Tap a reply to send it.')+(follow?'':' Quick replies earn a bonus.'),
+    ],
+    init(){
+      this.rounds=G.shuffle(follow?G.Data.FOLLOWUP_ROUNDS:G.TEXT_ROUNDS).slice(0,count);
+      this.round=this.points=this.correct=this.streak=0;
+      this.limit=(follow?9:6)-difficulty();
+      this.newRound();
+    },
+    newRound(){
+      const r=this.rounds[this.round];
+      this.opts=G.shuffle([{t:r.good,ok:true},...r.bad.map(t=>({t,ok:false}))]);
+      this.sel=0; this.timer=this.limit; this.answered=false;
+      A.tick();
+    },
+    rowH:()=>Math.floor((G.H-128)/3),
+    play(dt) {
+      this.timer-=dt;
+      if(I.up()){this.sel=(this.sel+2)%3; A.move();}
+      if(I.down()){this.sel=(this.sel+1)%3; A.move();}
+      let picked=I.confirm()?this.sel:-1;
+      for(let i=0;i<3;i++) {
+        const h=this.rowH();
+        if(I.p(String(i+1))||I.clickedRect(37,106+i*h,406,h-4,1)) picked=i;
+      }
+      if(this.timer>0 && picked<0)return;
+      this.sel=picked;
+      this.answered=true;
+      if(this.opts[picked]?.ok) {
+        const quick=!follow && this.timer>this.limit*.56;
+        this.points+=follow||quick?1:.85;
+        this.streak++; this.correct++;
+        this.pop((quick?'LIGHTNING THUMBS!':'NICE REPLY!')+(this.streak>1?'   x'+this.streak:''),quick?C.yellow:mint);
+        A.good();
+        this.burst(421,120+picked*this.rowH());
+      } else {
+        this.streak=0;
+        this.pop(picked===-1?'TIME’S UP!':'LEFT ON READ',pink); A.bad();
+      }
+      this.after(this.opts[picked]?.ok ? .65 : 1.1,()=>{
+        if(++this.round>=count)this.finish(this.points/count);
+        else this.newRound();
+      });
+    },
+    status(){return 'INBOX  '+(this.round+1)+' / '+count;},
+    flashY:()=>76,
+    draw(c) {
+      const r=this.rounds[this.round],h=this.rowH();
+      box(c,37,38,406,46,light,C.white);
+      phone(c,60,61,.77);
+      lines(c,r.msg,84,61,349,13,C.ink);
+      meter(c,39,91,369,7,this.timer/this.limit,this.timer<=2?pink:mint);
+      box(c,413,88,30,13,C.ink,line,1);
+      label(c,Math.max(0,Math.ceil(this.timer))+'s',428,90,9,light);
+      this.opts.forEach((opt,i)=>{
+        const y=106+i*h, sel=this.sel===i, hover=!I.touch&&I.inRect(37,y,406,h-4);
+        const color=this.answered?(opt.ok?mint:sel?pink:line):(sel||hover?C.yellow:line);
+        const bg=this.answered?(opt.ok?'#125948':sel?'#732d47':C.ink):sel||hover?'#254c77':C.navy;
+        box(c,37,y,406,h-5,bg,color,2);
+        const cy=Math.round(y+(h-5)/2);
+        box(c,47,cy-11,22,22,color,color,0);
+        label(c,i+1,58,cy-6,12,C.ink);
+        lines(c,opt.t,80,cy,350,I.touch?13:12,light);
+      });
+      if(!this.answered) footer(c,G.CT('CLICK A REPLY OR PRESS 1, 2, 3','TAP A REPLY TO SEND'),G.H-14,244);
+    },
+    bonus(){return follow && G.State.has('crm') ? .05 : 0;},
+    gradeLines(){return this.correct+' / '+count+' HELPFUL REPLIES';},
+  };
+}
+G.makeMinigame('textGame',messageGame(false));
+G.makeMinigame('followupGame',messageGame(true));
 
-  init() {
-    this.rounds = G.shuffle(G.TEXT_ROUNDS).slice(0, 4);
-    this.round = 0;
-    this.points = 0;
-    this.max = 4;
-    this.newRound();
+// 4. Each direction has its own chime to reinforce the visual sequence.
+const arrows=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'];
+const chime=k=>A.beep([392,523,659,784][arrows.indexOf(k)],.24,'triangle',.14);
+G.makeMinigame('listingGame',{
+  title:'PITCH PERFECT',
+  theme:'lake',
+  howto:()=>[
+    'Memorize the arrows and their notes. Repeat the sequence after it disappears.',
+    G.CT('Click the arrows or use the arrow keys. Each round adds a step.','Tap the arrows in order. Each round adds a step.'),
+  ],
+  PAD:keyPad(arrows,83,47),
+  init(){this.round=this.done=0; this.newSeq();},
+  newSeq(){
+    this.seq=Array.from({length:3+this.round},()=>G.choice(arrows));
+    this.state='show'; this.showIdx=-1; this.showTimer=.44; this.inputIdx=0;
+    this.lit=null;
   },
-
-  newRound() {
-    const r = this.rounds[this.round];
-    const opts = G.shuffle([{ t: r.good, ok: true }, { t: r.bad[0], ok: false }, { t: r.bad[1], ok: false }]);
-    this.opts = opts;
-    this.sel = 0;
-    this.timer = 5;
-    this.answered = false;
-    G.Audio.tick();
-  },
-
   play(dt) {
-    if (this.answered) return;
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      this.pop('TOO SLOW! LEAD WANDERED OFF', G.C.red);
-      G.Audio.bad();
-      this.nextRound();
+    if(this.state==='show') {
+      this.showTimer-=dt;
+      if(this.showTimer<=0) {
+        if(++this.showIdx>=this.seq.length){this.state='input';this.lit=null;A.tick();}
+        else {
+          this.showTimer=.56-difficulty()*.08;
+          this.lit=this.seq[this.showIdx];
+          chime(this.lit);
+        }
+      }
       return;
     }
-    if (G.Input.up()) { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-    if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
-
-    const cardH = G.Input.touch ? 32 : 30;
-    let picked = -1;
-    if (G.Input.confirm()) picked = this.sel;
-    for (let i = 0; i < 3; i++) {
-      if (G.Input.clickedRect(60, 116 + i * cardH, 360, cardH - 4, 3)) picked = i;
+    G.TouchBtns.check(this.PAD,true);
+    const k=arrows.find((key,i)=>I.p(key)||I.p('awsd'[i]));
+    if(!k)return;
+    const hit=k===this.seq[this.inputIdx];
+    if(hit) {
+      this.burst(240+(this.inputIdx-(this.seq.length-1)/2)*53,104+gap());
+      chime(k);
+      if(++this.inputIdx<this.seq.length)return;
+      this.done++; this.pop('PITCH LANDED!'); A.good();
+    } else {
+      this.pop('MISSED A STEP',pink); A.bad();
     }
-
-    if (picked >= 0) {
-      this.sel = picked;
-      if (this.opts[picked].ok) {
-        const speedBonus = this.timer > 3 ? 0.25 : 0;
-        this.points += 0.75 + speedBonus;
-        this.pop(speedBonus ? 'LIGHTNING THUMBS! +BONUS' : 'SMOOTH REPLY!', G.C.lime);
-        G.Audio.good();
-      } else {
-        this.pop('...THEY LEFT YOU ON READ', G.C.red);
-        G.Audio.bad();
-      }
-      this.nextRound();
-    }
+    this.state='between';
+    this.after(.85,()=>{
+      if(++this.round>=3)this.finish(this.done/3);
+      else this.newSeq();
+    });
   },
-
-  nextRound() {
-    this.answered = true;
-    setTimeout(() => {
-      this.round++;
-      if (this.round >= 4) { this.finish(this.points / this.max); return; }
-      this.newRound();
-    }, 650);
+  status(){return 'ROUND  '+(this.round+1)+' / 3     •     '+this.done+' WON';},
+  flashY:()=>146+gap(),
+  draw(c){
+    const y=gap(), show=this.state==='show';
+    box(c,69,53+y,342,86,C.ink,line);
+    label(c,show?'WATCH AND LISTEN':'YOUR TURN',240,64+y,12,show?C.yellow:mint);
+    this.seq.forEach((key,i)=>{
+      const x=240+(i-(this.seq.length-1)/2)*53;
+      const lit=show&&this.showIdx===i, played=!show&&i<this.inputIdx;
+      const reveal=show?i<=this.showIdx:played||this.state==='between';
+      const color=lit?C.yellow:played?mint:C.dusk;
+      box(c,x-21,85+y,42,41,color,lit||played?light:line);
+      if(reveal)arrow(c,key,x,105+y,lit||played?C.ink:light,1.8);
+      else label(c,'?',x,96+y,16,line);
+    });
+    if(this.state!=='between')footer(c,show?'REMEMBER THE ORDER':G.CT('CLICK OR PRESS THE ARROWS','TAP THE ARROWS IN ORDER'),167+y,261);
+    G.TouchBtns.draw(c,this.PAD,true,this.lit);
   },
-
-  draw(ctx) {
-    const r = this.rounds[Math.min(this.round, 3)];
-    G.UI.text(ctx, 'MSG ' + Math.min(this.round + 1, 4) + '/4', 8, 32, { size: 8, color: G.C.white });
-    // incoming bubble
-    G.UI.panel(ctx, 60, 44, 360, 40, { bg: G.C.ink, border: G.C.gray });
-    G.UI.text(ctx, 'LEAD:', 70, 52, { size: 7, color: G.C.orange });
-    G.UI.text(ctx, r.msg, 70, 64, { size: 9, color: G.C.white });
-    // patience
-    G.UI.text(ctx, 'PATIENCE', 60, 92, { size: 7, color: G.C.gray });
-    G.UI.bar(ctx, 120, 92, 240, 7, this.timer / 5, this.timer < 1.5 ? G.C.red : G.C.orange);
-    // replies (full card is tappable; taller cards on touch)
-    const cardH = G.Input.touch ? 32 : 30;
-    for (let i = 0; i < 3; i++) {
-      const y = 116 + i * cardH;
-      const sel = this.sel === i;
-      ctx.fillStyle = sel ? G.C.blue : G.C.ink;
-      ctx.fillRect(60, y, 360, cardH - 4);
-      ctx.strokeStyle = sel ? G.C.yellow : G.C.slate;
-      ctx.strokeRect(60.5, y + 0.5, 359, cardH - 5);
-      G.UI.text(ctx, (sel ? '> ' : '  ') + this.opts[i].t, 68, y + (cardH - 12) / 2, { size: 8, color: sel ? G.C.white : G.C.gray });
-    }
-  },
-
-  gradeLines() { return 'REPLY GAME: ' + Math.round(this.score * 100) + '% SMOOTH'; },
+  bonus(){return G.State.has('drone') ? .05 : 0;},
+  gradeLines(){return this.done+' / 3 PITCHES LANDED';},
 });
 
-// ------------------------------------------------------------
-// 3. LISTING APPOINTMENT - repeat the pitch (Simon-style)
-// ------------------------------------------------------------
-G.makeMinigame('listingGame', {
-  title: 'PITCH PERFECT',
-  subtitle: 'REPEAT THE WINNING PITCH',
-  howto() {
-    return [
-      'The seller wants to hear THE PITCH, in exactly the right order.',
-      G.CT('Watch the arrow sequence, then repeat it with the ARROW KEYS.',
-           'Watch the arrow sequence, then repeat it on the TOUCH PAD.'),
-      '3 rounds. Each round gets longer. No pressure.',
-    ];
-  },
-  bg: G.C.purple,
-
-  PAD: [
-    { label: '^', key: 'ArrowUp',    x: 402, y: 156, w: 36, h: 34 },
-    { label: '<', key: 'ArrowLeft',  x: 364, y: 192, w: 36, h: 34 },
-    { label: '>', key: 'ArrowRight', x: 440, y: 192, w: 36, h: 34 },
-    { label: 'v', key: 'ArrowDown',  x: 402, y: 228, w: 36, h: 34 },
+// 5. Six large target cards. Mouse, touch and keyboard all hit the same
+// control. An incorrect guess burns that cue, so mashing is not optimal.
+G.makeMinigame('showGame',{
+  title:'THE GRAND TOUR',
+  theme:'lake',
+  howto:()=>[
+    'Show off six features before the buyers lose interest. Hit the glowing tile as fast as you can.',
+    G.CT('Click a tile or press its letter key. A wrong guess skips that feature.','Tap the glowing tile. A wrong guess skips that feature.'),
   ],
-
-  init() {
-    this.round = 0;         // 0..2, lengths 3,4,5
-    this.state = 'show';    // show | input | between
-    this.seq = [];
-    this.showIdx = 0;
-    this.showTimer = 0;
-    this.inputIdx = 0;
-    this.done = 0;
-    this.newSeq();
+  init(){
+    this.features=['HOT TUB','GARAGE','GRANITE','LAKE VIEW','FIREPLACE','DOCK'].map((label,i)=>({key:'qweasd'[i],i,label}));
+    this.queue=G.shuffle(this.features);
+    this.active=null; this.idx=this.hits=this.streak=0;
+    this.spawnT=.45;
   },
-
-  newSeq() {
-    const len = 3 + this.round;
-    const dirs = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    this.seq = Array.from({ length: len }, () => G.choice(dirs));
-    this.state = 'show';
-    this.showIdx = -1;
-    this.showTimer = 0.4;
-    this.inputIdx = 0;
+  pos(i){
+    return {x:47+132*(i%3),y:49+gap()+Math.floor(i/3)*86};
   },
-
-  play(dt) {
-    const PITCH_WORDS = ['COMPS!', 'STAGING!', 'MARKETING!', 'PRICE!', 'DRONE!', 'TRUST!'];
-    if (this.state === 'input') G.TouchBtns.check(this.PAD);
-
-    if (this.state === 'show') {
-      this.showTimer -= dt;
-      if (this.showTimer <= 0) {
-        this.showIdx++;
-        if (this.showIdx >= this.seq.length) {
-          this.state = 'input';
-          this.pop('YOUR TURN!', G.C.cyan);
-        } else {
-          this.showTimer = 0.55;
-          G.Audio.tick();
-        }
+  play(dt){
+    if(!this.active){
+      if((this.spawnT-=dt)<=0) {
+        this.active=this.queue[this.idx++];
+        this.limit=1.85-this.idx*.095-difficulty()*.18;
+        this.activeT=this.limit; A.tick();
       }
       return;
     }
+    this.activeT-=dt;
+    const picked=this.features.find(f=>{
+      const {x,y}=this.pos(f.i);
+      return I.p(f.key)||I.clickedRect(x,y,122,76,4);
+    });
+    if(!picked&&this.activeT>0)return;
+    if(picked===this.active){
+      const {x,y}=this.pos(picked.i);
+      this.streak++; this.hits++; this.active.hit=true;
+      this.pop('SOLD ON THE '+picked.label+'!'+(this.streak>1?'   x'+this.streak:''));
+      this.burst(x+60,y+25); A.good();
+    } else {
+      this.streak=0; this.active.hit=false;
+      this.pop(picked?'WRONG FEATURE!':'TOO SLOW!',pink); A.bad();
+    }
+    this.active=null;
+    this.spawnT=.4;
+    if(this.idx===6)this.after(.6,()=>this.finish(this.hits/6));
+  },
+  status(){return 'FEATURES HIT   '+this.hits+' / 6';},
+  flashY:()=>223+gap(),
+  draw(c){
+    for(const f of this.features) {
+      const {x,y}=this.pos(f.i);
+      const on=this.active===f;
+      const color=on?C.yellow:f.hit===true?mint:f.hit===false?pink:line;
+      if(on)box(c,x-4,y-4,130,84,'#ffc33299',light,0);
+      box(c,x,y,122,76,on?'#7a4534':C.navy,color);
+      feature(c,f.label,x+61,y+26);
+      box(c,x+6,y+6,21,21,color,color,0);
+      label(c,I.touch?(on?'!':f.i+1):f.key.toUpperCase(),x+16,y+10,12,C.ink);
+      label(c,f.label,x+61,y+51,10,on?C.yellow:light);
+      if(on)meter(c,x+8,y+66,106,6,this.activeT/this.limit,C.yellow);
+    }
+    if(!this.flash)footer(c,G.CT('HIT THE LIT TILE OR PRESS ITS LETTER','TAP THE LIT TILE'),235+gap());
+  },
+  bonus(){return G.State.has('photographer') ? .08 : 0;},
+  gradeLines(){return this.hits+' / 6 BUYER CUES HIT';},
+});
 
-    if (this.state !== 'input') return;
+// 6. A countdown bar warns of each turn change. Sitting through the
+// whole other side's turn earns a bonus, so waiting can win a tight deal.
+G.makeMinigame('negotiateGame',{
+  title:'DEAL DUEL',
+  duration:14,
+  howto:()=>[
+    G.CT('During TALK, click or press Space repeatedly. Fill the meter to win.','During TALK, tap repeatedly to fill the meter.'),
+    'During LISTEN, hold off. Interruptions cost you. A clean listen earns a bonus.',
+  ],
+  init(){
+    this.bar=.33; this.phase2='talk'; this.phaseT=this.limit=2.65;
+    this.clean=true; this.listens=0;
+  },
+  play(dt){
+    const talk=this.phase2==='talk';
+    this.bar-=(.039+difficulty()*.006)*dt;
+    if(press()){
+      if(talk){
+        this.bar+=.037;
+        A.beep(320+this.bar*350,.085,'triangle',.12);
+        this.burst(53+374*this.bar,176+gap());
+      } else if(this.phaseT<this.limit-.12) {
+        this.bar-=.067; this.clean=false;
+        this.pop('LET ME FINISH!',pink); A.bad();
+      }
+    }
+    if((this.phaseT-=dt)<=0) {
+      if(!talk&&this.clean){this.bar+=.06;this.listens++;this.pop('GOOD LISTENER! +6%');}
+      this.phase2=talk?'listen':'talk';
+      this.phaseT=this.limit=talk?G.rand(1.5,2.1):G.rand(2.1,2.8);
+      this.clean=true;
+      A[talk?'thud':'good']();
+    }
+    this.bar=G.clamp(this.bar,0,1);
+    if(this.bar>=1)this.finish(1);
+  },
+  timeUp(){return this.bar;},
+  status(){return 'LEVERAGE  '+G.pct(this.bar)+'     •     '+Math.ceil(this.duration-this.playT)+'s';},
+  flashY:()=>213+gap(),
+  draw(c){
+    const talk=this.phase2==='talk', color=talk?mint:pink, y=gap();
+    box(c,43,49+y,394,153,C.ink,line);
+    face(c,99,99+y,82);
+    face(c,382,99+y,82,G.State.rivalChar());
+    box(c,161,67+y,158,59,talk?'#125948':'#732d47',color);
+    label(c,talk?'TALK!':'LISTEN',240,75+y,21,color);
+    label(c,talk?G.CT('CLICK OR MASH SPACE','TAP REPEATEDLY'):'HANDS OFF!',240,103+y,10,light);
+    meter(c,162,135+y,156,6,this.phaseT/this.limit,color);
+    label(c,'YOU',99,141+y,9,mint);
+    label(c,G.State.rivalChar().name,382,141+y,9,pink);
+    meter(c,53,164+y,374,16,this.bar,mint);
+    rect(c,53+374*this.bar-1,161+y,3,22,C.white);
+    label(c,'NO DEAL',53,186+y,9,pink,'left');
+    label(c,'SIGNED',427,186+y,9,mint,'right');
+    if(!this.flash)footer(c,'CLEAN LISTENS   '+this.listens,226+y,168);
+  },
+  gradeLines(){return this.listens+' CLEAN LISTENS   •   '+G.pct(this.bar)+' LEVERAGE';},
+});
 
-    const dirs = { ArrowUp: G.Input.up(), ArrowDown: G.Input.down(), ArrowLeft: G.Input.left(), ArrowRight: G.Input.right() };
-    for (const [key, hit] of Object.entries(dirs)) {
-      if (!hit) continue;
-      if (key === this.seq[this.inputIdx]) {
-        G.Audio.move();
-        this.pop(PITCH_WORDS[this.inputIdx % PITCH_WORDS.length], G.C.lime);
-        this.inputIdx++;
-        if (this.inputIdx >= this.seq.length) {
-          this.done++;
-          this.state = 'between';
-          G.Audio.good();
-          this.pop('NAILED IT!', G.C.lime);
-          setTimeout(() => {
-            this.round++;
-            if (this.round >= 3) this.finish(this.done / 3);
-            else this.newSeq();
-          }, 700);
-        }
+// 7. Read the next key combo and find the right tools.
+G.makeMinigame('inspectGame',{
+  title:'FIX-IT FRENZY',
+  howto:()=>[
+    'Five repairs. Match the tool keys in order to clear each issue before time runs out.',
+    G.CT('Click the keys below or type the letters. A mistake resets the current repair.','Tap the matching keys. A mistake resets the current repair.'),
+  ],
+  duration:16,
+  init(){
+    const issues=['LEAKY FAUCET','SQUIRRELS (RUDE)','ROOF FROM 1971','RADON TEST','MYSTERY SWITCH','SPOOKY FURNACE','DOOR TO NOWHERE'];
+    this.issues=G.shuffle(issues).slice(0,5).map((label,i)=>({
+      label,combo:Array.from({length:i>2?3:2},()=>G.choice('qwerasdzxcv')),progress:0,
+    }));
+    this.current=0;
+    this.buildKeys();
+  },
+  buildKeys(){
+    const set=new Set(this.issues[this.current].combo);
+    for(const key of G.shuffle([...'qwerasdzxcv'])) {
+      if(set.size>=4)break;
+      set.add(key);
+    }
+    this.touchKeys=keyPad(G.shuffle([...set]),75,45);
+  },
+  play(){
+    const cur=this.issues[this.current];
+    G.TouchBtns.check(this.touchKeys,true);
+    const k=[...'qwerasdzxcv'].find(key=>I.p(key));
+    if(!k)return;
+    if(k===cur.combo[cur.progress]){
+      A.tick();cur.progress++;
+      if(cur.progress===cur.combo.length){
+        this.burst(181,112+gap());
+        this.pop('FIXED! +1'); A.good();
+        if(++this.current===this.issues.length)this.finish(1);
+        else this.buildKeys();
+      }
+    } else {cur.progress=0;this.pop('WRONG TOOL!',pink);A.bad();}
+  },
+  status(){return 'FIXED  '+this.current+' / 5     •     '+Math.ceil(this.duration-this.playT)+'s';},
+  timeUp(){return this.current/5;},
+  flashY:()=>161+gap(),
+  draw(c){
+    const cur=this.issues[this.current],y=gap();
+    box(c,53,53+y,374,99,C.ink,line);
+    cottage(c,118,101+y,this.current);
+    label(c,cur.label,294,67+y,14,C.yellow);
+    cur.combo.forEach((k,i)=>{
+      const x=294+(i-(cur.combo.length-1)/2)*53;
+      const active=i===cur.progress,done=i<cur.progress;
+      box(c,x-21,91+y,42,40,done?mint:active?C.yellow:C.dusk,active||done?light:line);
+      label(c,k.toUpperCase(),x,101+y,18,done||active?C.ink:light);
+    });
+    if(!this.flash)footer(c,G.CT('CLICK OR TYPE THE LETTERS IN ORDER','TAP THE LETTERS IN ORDER'),174+y);
+    G.TouchBtns.draw(c,this.touchKeys,true);
+  },
+  bonus(){return G.State.has('tc') ? .05 : 0;},
+  gradeLines(){return this.current+' / 5 REPAIRS COMPLETE';},
+});
+
+// 8. A 100 BPM backing track on the same clock as the notes. Catch-up
+// frames trigger just the current eighth note, never a burst of old cues.
+G.makeMinigame('videoGame',{
+  title:'LIGHTS, CAMERA, LISTING!',
+  theme:'studio',
+  howto:()=>[
+    'Film one great take. Hit each arrow when it reaches the gold line.',
+    G.CT('Click a lane or use Left, Down and Right. Chain notes for a streak.','Tap anywhere in the matching lane. Chain notes for a streak.'),
+  ],
+  duration:13,
+  lanes:['ArrowLeft','ArrowDown','ArrowRight'],
+  lane(i){return 240+(i-1)*89;},
+  init(){
+    this.notes=[];
+    let lane=G.randInt(0,2);
+    for(let i=0;i<16;i++){
+      const t=2.4+i*.6;
+      this.notes.push({lane,t});
+      lane=(lane+G.randInt(1,2))%3;
+    }
+    this.hits=this.combo=this.best=this.perfect=this.strays=0;
+    this.beat=-1; this.lit=null; this.window=.19-difficulty()*.03;
+  },
+  rhythm(){
+    const beat=Math.floor(this.playT/.3);
+    if(beat===this.beat)return;
+    this.beat=beat;
+    const i=beat%16;
+    if(beat%2===0){
+      A.beep(132,.12,'sine',.18,-92);
+      A.beep([131,165,110,147][Math.floor(i/4)],.23,'triangle',.13);
+    } else A.beep(1700,.045,'triangle',.035,-400);
+    if(beat>=8) A.beep([523,0,659,784,988,0,784,659,440,523,659,0,587,659,784,0][i]||330,.16,'triangle',.075);
+  },
+  play(dt){
+    this.rhythm();
+    const y=G.H-72;
+    if(this.lit && (this.lit.t-=dt)<=0)this.lit=null;
+    const inputs=[I.left(),I.down(),I.right()];
+    for(let lane=0;lane<3;lane++){
+      const x=this.lane(lane);
+      if(!inputs[lane]&&!I.clickedRect(x-44,33,88,G.H-33))continue;
+      const note=this.notes.find(n=>n.lane===lane&&!n.hit&&!n.missed&&Math.abs(n.t-this.playT)<=this.window);
+      this.lit={lane,t:.13};
+      if(note){
+        const perfect=Math.abs(note.t-this.playT)<=.084;
+        this.hits++; this.combo++; this.best=Math.max(this.best,this.combo);
+        if(perfect)this.perfect++;
+        note.hit=true;
+        this.pop((perfect?'PERFECT!':'NICE!')+'   x'+this.combo,perfect?C.yellow:mint);
+        this.burst(x,y); chime(this.lanes[lane]);
       } else {
-        G.Audio.bad();
-        this.pop('"UM, THE ZILLOW SAYS..."', G.C.red);
-        this.state = 'between';
-        setTimeout(() => {
-          this.round++;
-          if (this.round >= 3) this.finish(this.done / 3);
-          else this.newSeq();
-        }, 700);
+        this.combo=0; this.strays++; this.pop('OFF BEAT!',pink); A.thud();
       }
       break;
     }
-  },
-
-  draw(ctx) {
-    G.UI.text(ctx, 'ROUND ' + Math.min(this.round + 1, 3) + '/3   PITCHES LANDED: ' + this.done, G.W / 2, 34, { align: 'center', size: 9, color: G.C.white });
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 80, 60, 3);
-    G.drawSprite(ctx, G.Sprites.cabin, 340, 66, 3);
-
-    const ARROWS = { ArrowUp: '^', ArrowDown: 'v', ArrowLeft: '<', ArrowRight: '>' };
-    const n = this.seq.length;
-    const startX = G.W / 2 - n * 16;
-    for (let i = 0; i < n; i++) {
-      const x = startX + i * 32;
-      let show = false, litUp = false;
-      if (this.state === 'show') {
-        show = i <= this.showIdx;
-        litUp = i === this.showIdx;
-      } else {
-        show = i < this.inputIdx;
-        litUp = false;
-      }
-      ctx.fillStyle = litUp ? G.C.yellow : show ? G.C.blue : G.C.ink;
-      ctx.fillRect(x, 150, 26, 26);
-      ctx.strokeStyle = G.C.white;
-      ctx.strokeRect(x + 0.5, 150.5, 25, 25);
-      if (show || this.state === 'input') {
-        const label = show ? ARROWS[this.seq[i]] : '?';
-        G.UI.text(ctx, label, x + 13, 156, { align: 'center', size: 13, color: litUp ? G.C.ink : G.C.white });
-      }
+    for(const n of this.notes)if(!n.hit&&!n.missed&&this.playT-n.t>this.window){
+      n.missed=true;this.combo=0;this.pop('MISS',pink);
     }
-
-    G.UI.text(ctx, this.state === 'show' ? 'MEMORIZE THE PITCH...' : G.CT('REPEAT IT WITH ARROW KEYS!', 'REPEAT IT ON THE PAD!'),
-      G.CT ? (G.Input.touch ? 200 : G.W / 2) : G.W / 2, 196, { align: G.Input.touch ? 'center' : 'center', size: 9, color: this.state === 'show' ? G.C.orange : G.C.cyan });
-    if (this.state === 'input') G.TouchBtns.draw(ctx, this.PAD);
+    if(this.notes.every(n=>n.hit||n.missed))this.after(.32,()=>this.finish(this.timeUp()));
   },
-
-  bonus() { return G.State.has('drone') ? 0.05 : 0; },
-  gradeLines() { return this.done + '/3 PITCH ROUNDS LANDED'; },
+  timeUp(){return G.clamp((this.hits-.25*this.strays+.12*this.perfect)/this.notes.length,0,1);},
+  status(){return this.hits+' / 16 BEATS     •     BEST   x'+this.best;},
+  flashY:()=>40,
+  draw(c){
+    const lineY=G.H-72;
+    const colors=[pink,C.cyan,mint];
+    for(let i=0;i<3;i++){
+      const x=this.lane(i),lit=this.lit?.lane===i;
+      box(c,x-41,33,82,G.H-42,lit?'#356794':'#0c1b3ae6',line);
+      for(let j=0;j<4;j++){
+        const y=lineY-(1-((j+this.playT/.6)%4)/4)*(lineY-34);
+        rect(c,x-40,y,80,1,'#ffffff25');
+      }
+      rect(c,x-40,lineY-2,80,5,C.yellow);
+      box(c,x-35,lineY+17,70,38,lit?colors[i]:C.dusk,colors[i]);
+      arrow(c,this.lanes[i],x,lineY+36,lit?C.ink:colors[i],1.6);
+    }
+    for(const n of this.notes){
+      if(n.hit||n.missed)continue;
+      const y=lineY-(n.t-this.playT)*(lineY-34)/2.4;
+      if(y<29)continue;
+      const x=this.lane(n.lane);
+      box(c,x-28,y-12,56,24,colors[n.lane],light,1);
+      arrow(c,this.lanes[n.lane],x,y,C.ink,1.15);
+    }
+    box(c,11,65,85,115,C.ink,line);
+    face(c,53,112,74);
+    label(c,'TAKE 01',53,157,10,pink);
+    box(c,384,65,85,73,C.ink,line);
+    label(c,'COMBO',426,78,11,light);
+    label(c,'x'+this.combo,426,97,21,C.yellow);
+    const h=1-(this.playT%.6)/.6;
+    for(let i=0;i<8;i++) {
+      const ht=(8+Math.abs(Math.cos(i*4+this.playT*3))*21)*h+3;
+      rect(c,390+i*10,180-ht,7,ht,colors[i%3]);
+    }
+  },
+  bonus(){return (G.State.char().videoBonus||0)+(G.State.has('camera') ? .15 : 0);},
+  gradeLines(){return this.hits+' / 16 BEATS   •   '+this.perfect+' PERFECT';},
 });
 
-// ------------------------------------------------------------
-// 4. SHOW HOMES - hit the feature keys as they light up
-// ------------------------------------------------------------
-G.makeMinigame('showGame', {
-  title: 'THE GRAND TOUR',
-  subtitle: 'HYPE THE FEATURES ON CUE',
-  howto() {
-    return [
-      G.CT('You are touring buyers through the house. When a feature lights up, press its KEY before the excitement fades!',
-           'You are touring buyers through the house. When a feature lights up, TAP IT before the excitement fades!'),
-      G.CT('Keys: A S D F. 6 features. Sell that granite.', '6 features. Sell that granite.'),
-    ];
-  },
-  bg: G.C.navy,
-
-  duration: 18,
-
-  init() {
-    this.features = [
-      { key: 'a', label: 'HOT TUB', x: 90, y: 170 },
-      { key: 's', label: 'GARAGE', x: 190, y: 190 },
-      { key: 'd', label: 'GRANITE', x: 290, y: 160 },
-      { key: 'f', label: 'LAKE VIEW', x: 390, y: 150 },
-      { key: 'a', label: 'FIREPLACE', x: 140, y: 120 },
-      { key: 'd', label: 'DOCK', x: 340, y: 210 },
-    ];
-    this.queue = G.shuffle(this.features);
-    this.idx = 0;
-    this.active = null;
-    this.activeT = 0;
-    this.hits = 0;
-    this.misses = 0;
-    this.spawnT = 0.8;
-  },
-
-  play(dt) {
-    if (!this.active) {
-      this.spawnT -= dt;
-      if (this.spawnT <= 0 && this.idx < this.queue.length) {
-        this.active = this.queue[this.idx++];
-        this.activeT = 1.6;
-        G.Audio.tick();
-      } else if (this.idx >= this.queue.length && !this.active) {
-        this.finish(this.hits / this.queue.length);
-      }
-      return;
-    }
-
-    this.activeT -= dt;
-    if (this.activeT <= 0) {
-      this.misses++;
-      this.pop('"...IS THAT WATER DAMAGE?"', G.C.red);
-      G.Audio.bad();
-      this.active = null;
-      this.spawnT = 0.7;
-      return;
-    }
-
-    // touch: tap the glowing feature itself (generous 26px hitbox)
-    if (G.Input.touch && G.Input.mouse.clicked) {
-      const m = G.Input.mouse;
-      if (G.dist(m.x, m.y, this.active.x, this.active.y) <= 26) {
-        this.hits++;
-        this.pop(this.active.label + '! "WOW!"', G.C.lime);
-        this.particles.spawn(this.active.x, this.active.y, { count: 10, colors: [G.C.yellow, G.C.cyan] });
-        G.Audio.good();
-        G.Input.vibrate(10);
-      } else {
-        this.misses++;
-        this.pop('YOU HYPED THE WRONG ROOM', G.C.red);
-        G.Audio.bad();
-      }
-      this.active = null;
-      this.spawnT = 0.7;
-      return;
-    }
-    for (const k of ['a', 's', 'd', 'f']) {
-      if (G.Input.p(k)) {
-        if (k === this.active.key) {
-          this.hits++;
-          this.pop(this.active.label + '! "WOW!"', G.C.lime);
-          this.particles.spawn(this.active.x, this.active.y, { count: 10, colors: [G.C.yellow, G.C.cyan] });
-          G.Audio.good();
-        } else {
-          this.misses++;
-          this.pop('YOU HYPED THE WRONG ROOM', G.C.red);
-          G.Audio.bad();
-        }
-        this.active = null;
-        this.spawnT = 0.7;
-        break;
-      }
-    }
-  },
-
-  timeUp() { return this.hits / this.queue.length; },
-
-  draw(ctx) {
-    // house cross-section
-    ctx.fillStyle = '#6b4226';
-    ctx.fillRect(60, 100, 360, 130);
-    ctx.fillStyle = G.C.red;
-    ctx.beginPath();
-    ctx.moveTo(50, 100); ctx.lineTo(240, 60); ctx.lineTo(430, 100);
-    ctx.fill();
-    ctx.fillStyle = G.C.ink;
-    for (let i = 0; i < 3; i++) ctx.fillRect(100 + i * 110, 115, 60, 100);
-
-    G.UI.text(ctx, 'FEATURES HYPED: ' + this.hits, 8, 32, { size: 8, color: G.C.lime });
-
-    for (const f of this.features) {
-      const on = this.active === f;
-      if (on) {
-        const pulse = Math.abs(Math.sin(this.t * 8)) * 6;
-        ctx.fillStyle = G.C.yellow;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 10 + pulse, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = G.C.ink;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 9, 0, Math.PI * 2);
-        ctx.fill();
-        G.UI.text(ctx, G.Input.touch ? '!' : f.key.toUpperCase(), f.x, f.y - 4, { align: 'center', size: 9, color: G.C.yellow });
-        G.UI.text(ctx, f.label, f.x, f.y - 24, { align: 'center', size: 8, color: G.C.white, shadow: true });
-        G.UI.bar(ctx, f.x - 15, f.y + 14, 30, 4, this.activeT / 1.6, G.C.orange);
-      } else {
-        ctx.fillStyle = 'rgba(244,244,244,0.25)';
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  },
-
-  bonus() { return G.State.has('photographer') ? 0.08 : 0; },
-  gradeLines() { return this.hits + '/' + this.queue.length + ' FEATURES HYPED'; },
-});
-
-// ------------------------------------------------------------
-// 5. NEGOTIATION BATTLE - talk/listen tug-of-war
-// ------------------------------------------------------------
-G.makeMinigame('negotiateGame', {
-  title: 'DEAL DUEL',
-  subtitle: 'TALK WHEN GREEN. LISTEN WHEN RED.',
-  howto() {
-    return [
-      G.CT('Tug-of-war over the deal! During TALK phases, MASH SPACE to push the bar your way.',
-           'Tug-of-war over the deal! During TALK phases, TAP REPEATEDLY to push the bar your way.'),
-      G.CT('During LISTEN phases, DO NOT press anything - interrupting costs you.',
-           'During LISTEN phases, DO NOT tap - interrupting costs you.'),
-      'Get the bar as far right as you can before time runs out.',
-    ];
-  },
-  bg: G.C.ink,
-  duration: 15,
-
-  init() {
-    this.bar = 0.35;
-    this.phase2 = 'talk'; // talk | listen
-    this.phaseT = 2.5;
-    this.mash = 0;
-  },
-
-  play(dt) {
-    this.phaseT -= dt;
-    if (this.phaseT <= 0) {
-      this.phase2 = this.phase2 === 'talk' ? 'listen' : 'talk';
-      this.phaseT = this.phase2 === 'talk' ? G.rand(2, 3) : G.rand(1.2, 2);
-      G.Audio[this.phase2 === 'talk' ? 'good' : 'thud']();
-    }
-
-    // opponent pressure
-    this.bar -= 0.045 * dt;
-
-    if (G.Input.p(' ') || G.Input.p('Enter') || G.Input.mouse.clicked) {
-      if (this.phase2 === 'talk') {
-        this.bar += 0.035;
-        G.Audio.tick();
-      } else {
-        this.bar -= 0.06;
-        this.pop('"LET ME FINISH!" -THEM', G.C.red);
-        G.Audio.bad();
-      }
-    }
-    this.bar = G.clamp(this.bar, 0, 1);
-    if (this.bar >= 1) this.finish(1);
-  },
-
-  timeUp() { return this.bar; },
-
-  draw(ctx) {
-    const talk = this.phase2 === 'talk';
-    ctx.fillStyle = talk ? 'rgba(56,183,100,0.15)' : 'rgba(177,62,83,0.2)';
-    ctx.fillRect(0, 24, G.W, G.H - 24);
-
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 90, 64, 3);
-    G.drawSprite(ctx, G.Sprites.bossShark, 340, 64, 3);
-    G.UI.text(ctx, 'YOU', 111, 122, { align: 'center', size: 8, color: G.C.lime });
-    G.UI.text(ctx, 'OTHER AGENT', 361, 122, { align: 'center', size: 8, color: G.C.red });
-
-    G.UI.text(ctx, talk ? G.CT('>>> TALK! MASH SPACE! <<<', '>>> TALK! TAP TAP TAP! <<<') : G.CT('*** LISTEN... DO NOT PRESS ***', '*** LISTEN... DO NOT TAP ***'),
-      G.W / 2, 44, { align: 'center', size: 12, color: talk ? G.C.lime : G.C.red, shadow: true });
-
-    // tug bar
-    const bx = 60, by = 160, bw = 360, bh = 20;
-    ctx.fillStyle = G.C.dusk;
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = G.C.red;
-    ctx.fillRect(bx, by, bw * 0.45, bh);
-    ctx.fillStyle = G.C.green;
-    ctx.fillRect(bx + bw * 0.45, by, bw * 0.55, bh);
-    ctx.fillStyle = G.C.white;
-    ctx.fillRect(bx + this.bar * bw - 2, by - 5, 5, bh + 10);
-    G.UI.text(ctx, 'DEAL DIES', bx, by + 26, { size: 7, color: G.C.red });
-    G.UI.text(ctx, 'DEAL SIGNED', bx + bw, by + 26, { align: 'right', size: 7, color: G.C.lime });
-  },
-
-  bonus() { return 0; }, // character bonus handled in state.js
-  gradeLines() { return 'LEVERAGE: ' + Math.round(this.score * 100) + '%'; },
-});
-
-// ------------------------------------------------------------
-// 6. INSPECTION - fix issues by typing their key combos
-// ------------------------------------------------------------
-G.makeMinigame('inspectGame', {
-  title: 'FIX-IT FRENZY',
-  subtitle: 'CLEAR THE INSPECTION REPORT',
-  howto() {
-    return [
-      G.CT('The inspection report is BAD. Fix each issue by pressing its two keys in order.',
-           'The inspection report is BAD. Fix each issue by TAPPING its two tool keys in order.'),
-      'Clear as many of the 5 issues as you can before time runs out!',
-    ];
-  },
-  bg: G.C.dusk,
-  duration: 16,
-
-  init() {
-    const ISSUES = ['LEAKY FAUCET', 'SQUIRRELS (RUDE)', 'ROOF FROM 1971', 'RADON???', 'MYSTERY SWITCH', 'SPOOKY FURNACE', 'DOOR TO NOWHERE'];
-    const KEYS = 'qwerasdfzxcv'.split('');
-    this.issues = G.shuffle(ISSUES).slice(0, 5).map((label, i) => ({
-      label,
-      combo: [G.choice(KEYS), G.choice(KEYS)],
-      progress: 0,
-      fixed: false,
-    }));
-    this.current = 0;
-    this.buildTouchKeys();
-  },
-
-  // 2x2 touch grid: the current combo keys + 2 decoys, shuffled
-  buildTouchKeys() {
-    const cur = this.issues[this.current];
-    if (!cur) { this.touchKeys = []; return; }
-    const KEYS = 'qwerasdfzxcv'.split('');
-    const decoys = G.shuffle(KEYS.filter(k => !cur.combo.includes(k))).slice(0, 2);
-    const set = G.shuffle([...new Set([...cur.combo, ...decoys])]);
-    this.touchKeys = set.map((k, i) => ({
-      label: k.toUpperCase(), key: k,
-      x: 16 + (i % 2) * 60, y: 150 + Math.floor(i / 2) * 44, w: 54, h: 40,
-    }));
-  },
-
-  play(dt) {
-    const cur = this.issues[this.current];
-    if (!cur) return;
-    G.TouchBtns.check(this.touchKeys || []);
-
-    for (const k of 'qwerasdfzxcv'.split('')) {
-      if (!G.Input.p(k)) continue;
-      if (k === cur.combo[cur.progress]) {
-        cur.progress++;
-        G.Audio.tick();
-        if (cur.progress >= 2) {
-          cur.fixed = true;
-          this.pop(cur.label + ' - FIXED!', G.C.lime);
-          this.particles.spawn(G.W / 2, 130, { count: 10, colors: [G.C.lime, G.C.white] });
-          G.Audio.good();
-          this.current++;
-          this.buildTouchKeys();
-          if (this.current >= this.issues.length) this.finish(1);
-        }
-      } else {
-        cur.progress = 0;
-        this.pop('WRONG TOOL!', G.C.red);
-        G.Audio.bad();
-      }
-      break;
-    }
-  },
-
-  timeUp() { return this.issues.filter(i => i.fixed).length / this.issues.length; },
-
-  draw(ctx) {
-    G.drawSprite(ctx, G.Sprites.houseStarter, 30, 50, 3);
-    G.TouchBtns.draw(ctx, this.touchKeys || []);
-    if (G.Input.touch && this.issues[this.current]) {
-      G.UI.text(ctx, 'TOOLS:', 16, 140, { size: 7, color: G.C.gray });
-    }
-    let y = 44;
-    for (let i = 0; i < this.issues.length; i++) {
-      const iss = this.issues[i];
-      const active = i === this.current;
-      ctx.fillStyle = iss.fixed ? 'rgba(56,183,100,0.25)' : active ? G.C.navy : G.C.ink;
-      ctx.fillRect(150, y, 300, 30);
-      ctx.strokeStyle = active ? G.C.yellow : G.C.slate;
-      ctx.strokeRect(150.5, y + 0.5, 299, 29);
-      G.UI.text(ctx, (iss.fixed ? '[OK] ' : '[!!] ') + iss.label, 158, y + 5, {
-        size: 8, color: iss.fixed ? G.C.lime : active ? G.C.white : G.C.slate,
-      });
-      if (!iss.fixed && active) {
-        for (let c = 0; c < 2; c++) {
-          const done = c < iss.progress;
-          ctx.fillStyle = done ? G.C.lime : G.C.dusk;
-          ctx.fillRect(360 + c * 24, y + 5, 20, 20);
-          ctx.strokeStyle = G.C.white;
-          ctx.strokeRect(360.5 + c * 24, y + 5.5, 19, 19);
-          G.UI.text(ctx, iss.combo[c].toUpperCase(), 370 + c * 24, y + 10, { align: 'center', size: 10, color: done ? G.C.ink : G.C.yellow });
-        }
-      }
-      y += 36;
-    }
-  },
-
-  bonus() { return G.State.has('tc') ? 0.05 : 0; },
-  gradeLines() { return this.issues.filter(i => i.fixed).length + '/5 ISSUES FIXED'; },
-});
-
-// ------------------------------------------------------------
-// 7. MAKE VIDEO - rhythm game, hit notes at the line
-// ------------------------------------------------------------
-G.makeMinigame('videoGame', {
-  title: 'LIGHTS, CAMERA, LISTING!',
-  subtitle: 'HIT THE BEATS - LEFT / DOWN / RIGHT',
-  howto() {
-    return [
-      'Film the perfect listing video! Notes fall down 3 lanes.',
-      G.CT('Press LEFT / DOWN / RIGHT when a note reaches the glowing line.',
-           'TAP a lane button when its note reaches the glowing line.'),
-      'Great timing = great content = leads.',
-    ];
-  },
-  bg: G.C.purple,
-  duration: 16,
-
-  LANE_BTNS: [
-    { label: 'LEFT',  key: 'ArrowLeft',  x: 106, y: 216, w: 68, h: 38, size: 9 },
-    { label: 'DOWN',  key: 'ArrowDown',  x: 206, y: 216, w: 68, h: 38, size: 9 },
-    { label: 'RIGHT', key: 'ArrowRight', x: 306, y: 216, w: 68, h: 38, size: 9 },
+// 9. Fair, telegraphed waves. Catching four in a row grants a one-hit
+// shield so players can risk a crowded lane for a valuable star.
+G.makeMinigame('openHouseGame',{
+  title:'OPEN HOUSE RUSH',
+  theme:'lake',
+  howto:()=>[
+    G.CT('Drag or use Left and Right. Catch blue guests (+1) and gold stars (+2).','Drag to catch blue guests (+1) and gold stars (+2).'),
+    'Avoid red X tokens (-1). Four clean catches earn a shield. Aim for 14 points!',
   ],
-
-  init() {
-    this.lanes = ['ArrowLeft', 'ArrowDown', 'ArrowRight'];
-    this.notes = [];
-    let t = 1.2;
-    for (let i = 0; i < 14; i++) {
-      this.notes.push({ lane: G.randInt(0, 2), t, hit: false, missed: false });
-      t += G.rand(0.55, 1.0);
-    }
-    this.hits = 0;
-    this.combo = 0;
-    this.FALL = 3.0;   // seconds from top to line
-    this.LINE_Y = G.H - 70;
+  duration:17,
+  init(){
+    this.px=240; this.items=[]; this.spawnT=this.points=this.streak=0;
+    this.shield=false; this.MAX=14;
+    // Every run has the same number of scoring opportunities.
+    this.deck=[];
+    for(let i=0;i<4;i++)this.deck.push(...G.shuffle(['guest','star','guest','kicker','guest','kicker']));
+    this.deck.push('star');
   },
-
-  play(dt) {
-    this.LINE_Y = G.H - 70; // track live height (rotation mid-game)
-    G.TouchBtns.check(this.LANE_BTNS);
-    const inputs = [G.Input.left(), G.Input.down(), G.Input.right()];
-    for (let lane = 0; lane < 3; lane++) {
-      if (!inputs[lane]) continue;
-      // find nearest unhit note in this lane near the line
-      let best = null, bestD = 1;
-      for (const n of this.notes) {
-        if (n.lane !== lane || n.hit || n.missed) continue;
-        const d = Math.abs(n.t - this.playT);
-        if (d < bestD) { bestD = d; best = n; }
-      }
-      if (best && bestD <= 0.18) {
-        best.hit = true;
-        this.hits++;
-        this.combo++;
-        this.pop(bestD < 0.07 ? 'PERFECT! x' + this.combo : 'NICE! x' + this.combo, bestD < 0.07 ? G.C.cyan : G.C.lime);
-        this.particles.spawn(140 + lane * 100, this.LINE_Y, { count: 8, colors: [G.C.cyan, G.C.yellow] });
-        G.Audio.good();
-      } else {
-        this.combo = 0;
-        this.pop('OFF BEAT!', G.C.red);
-        G.Audio.bad();
-      }
+  play(dt){
+    const sp=330*dt;
+    if(I.held('ArrowLeft')||I.held('a'))this.px-=sp;
+    if(I.held('ArrowRight')||I.held('d'))this.px+=sp;
+    if(I.mouse.down)this.px+=(I.mouse.x-this.px)*Math.min(1,dt*17);
+    this.px=G.clamp(this.px,39,441);
+    if((this.spawnT-=dt)<=0 && this.deck.length) {
+      const kind=this.deck.pop(), x=G.rand(52,428);
+      this.items.push({x,kind,pos:0,fall:2.24-this.playT*.053-.12*difficulty()});
+      this.spawnT=.57;
     }
-    // mark misses
-    for (const n of this.notes) {
-      if (!n.hit && !n.missed && this.playT - n.t > 0.2) {
-        n.missed = true;
-        this.combo = 0;
+    for(let i=this.items.length-1;i>=0;i--){
+      const it=this.items[i];it.pos+=dt/it.fall;
+      if(it.pos>=1 && Math.abs(it.x-this.px)<43) {
+        if(it.kind==='kicker'){
+          if(this.shield){this.shield=false; this.pop('SHIELD SAVE!',C.cyan);A.good();}
+          else {this.points=Math.max(0,this.points-1);this.pop('COOKIE BANDIT! -1',pink);A.bad();}
+          this.streak=0;
+        } else {
+          const star=it.kind==='star';
+          this.points+=star?2:1;this.streak++;
+          if(this.streak>=4&&!this.shield){
+            this.shield=true;this.streak=0;
+            this.pop('SHIELD UP!',C.cyan); A.ability();
+          } else {
+            this.pop(star?'HOT LEAD! +2':'SIGNED IN! +1',star?C.yellow:mint); A[star?'great':'good']();
+          }
+          this.burst(it.x,G.H-61,star?C.yellow:mint);
+        }
+        this.items.splice(i,1);
+      } else if(it.pos>1.12){
+        if(it.kind!=='kicker')this.streak=0;
+        this.items.splice(i,1);
       }
     }
-    if (this.notes.every(n => n.hit || n.missed)) {
-      this.finish(this.hits / this.notes.length);
+    if(!this.deck.length&&!this.items.length)this.finish(this.timeUp());
+  },
+  timeUp(){return this.points/this.MAX;},
+  status(){return this.points+' / 14 PTS     •     '+(this.shield?'SHIELDED':'STREAK   '+this.streak+' / 4');},
+  flashY:()=>35,
+  draw(c){
+    rect(c,0,33,480,G.H-33,'#08193943');
+    for(const it of this.items){
+      const x=it.x, y=32+(G.H-94)*it.pos;
+      const bad=it.kind==='kicker',star=it.kind==='star';
+      const color=bad?pink:star?C.yellow:C.cyan;
+      rect(c,x-2,y-24,4,11,color+'77');
+      box(c,x-12,y-12,24,24,bad?'#891e42':star?'#70421f':'#1469a1',color,2);
+      if(star)sprite(c,G.Sprites.star,x,y,18);
+      else if(bad)label(c,'X',x,y-9,17,light);
+      else guest(c,x,y);
+    }
+    sprite(c,G.Sprites[G.State.char().sprite],this.px,G.H-19,28);
+    box(c,this.px-36,G.H-56,72,16,this.shield?C.cyan:C.yellow,light);
+    label(c,this.shield?'SHIELDED':'SIGN IN',this.px,G.H-53,9,C.ink);
+    if(this.shield){
+      for(let i=0;i<4;i++) spark(c,this.px+Math.cos(i*1.57+this.t*3)*39,G.H-33+Math.sin(i*1.57+this.t*3)*19,3,C.cyan);
     }
   },
-
-  timeUp() { return this.hits / this.notes.length; },
-
-  draw(ctx) {
-    const laneX = [140, 240, 340];
-    const LABELS = ['<', 'v', '>'];
-    // lanes
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = 'rgba(26,28,44,0.6)';
-      ctx.fillRect(laneX[i] - 18, 24, 36, G.H - 24);
-    }
-    // hit line
-    const pulse = Math.abs(Math.sin(this.t * 4));
-    ctx.fillStyle = 'rgba(115,239,247,' + (0.5 + pulse * 0.5) + ')';
-    ctx.fillRect(110, this.LINE_Y, 260, 3);
-    for (let i = 0; i < 3; i++) {
-      G.UI.text(ctx, LABELS[i], laneX[i], this.LINE_Y + 10, { align: 'center', size: 12, color: G.C.cyan });
-    }
-    // notes
-    for (const n of this.notes) {
-      if (n.hit) continue;
-      const yProg = 1 - (n.t - this.playT) / this.FALL;
-      if (yProg < 0 || yProg > 1.15) continue;
-      const y = 24 + yProg * (this.LINE_Y - 24);
-      ctx.fillStyle = n.missed ? G.C.slate : [G.C.orange, G.C.lime, G.C.sky][n.lane];
-      ctx.fillRect(laneX[n.lane] - 10, y - 5, 20, 10);
-      ctx.strokeStyle = G.C.white;
-      ctx.strokeRect(laneX[n.lane] - 10.5, y - 5.5, 21, 11);
-    }
-    G.TouchBtns.draw(ctx, this.LANE_BTNS);
-    // camera guy
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 40, 100, 3);
-    G.UI.text(ctx, 'HITS ' + this.hits + '/' + this.notes.length, G.W - 12, 32, { align: 'right', size: 9, color: G.C.white });
-    if (this.combo >= 3) {
-      G.UI.text(ctx, 'COMBO x' + this.combo + '!', G.W - 12, 46, { align: 'right', size: 9, color: G.C.yellow });
-    }
-  },
-
-  bonus() {
-    let b = G.State.char().videoBonus || 0;
-    if (G.State.has('camera')) b += 0.15;
-    return b;
-  },
-  gradeLines() { return this.hits + '/' + this.notes.length + ' BEATS HIT'; },
+  bonus(){return G.State.char().openHouseBonus||0;},
+  gradeLines(){return this.points+' POINTS AT THE OPEN HOUSE';},
 });
-
-// ------------------------------------------------------------
-// FOLLOW UP - short decision game: pick the reply that keeps
-// the relationship alive. Your score drives warmth gains and
-// whether at-risk leads (and open-house attendees) stick around.
-// ------------------------------------------------------------
-G.makeMinigame('followupGame', {
-  title: 'FOLLOW-UP HOUR',
-  subtitle: 'SAY THE RIGHT THING',
-  howto() {
-    return [
-      'Your leads wrote back! Pick the reply that keeps the relationship alive.',
-      G.CT('UP/DOWN + ENTER (or click). 3 conversations.', 'TAP the best reply. 3 conversations.'),
-      'Great replies warm leads up. Bad ones lose them.',
-    ];
-  },
-  bg: '#4a3429',
-
-  init() {
-    this.rounds = G.shuffle(G.Data.FOLLOWUP_ROUNDS).slice(0, 3);
-    this.round = 0;
-    this.points = 0;
-    this.max = 3;
-    this.newRound();
-  },
-
-  newRound() {
-    const r = this.rounds[this.round];
-    this.opts = G.shuffle([{ t: r.good, ok: true }, { t: r.bad[0], ok: false }, { t: r.bad[1], ok: false }]);
-    this.sel = 0;
-    this.timer = 8;
-    this.answered = false;
-    G.Audio.tick();
-  },
-
-  play(dt) {
-    if (this.answered) return;
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      this.pop('YOU LEFT THEM ON READ', G.C.red);
-      G.Audio.bad();
-      this.nextRound();
-      return;
-    }
-    if (G.Input.up()) { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-    if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
-
-    const cardH = G.Input.touch ? 36 : 32;
-    let picked = -1;
-    if (G.Input.confirm()) picked = this.sel;
-    for (let i = 0; i < 3; i++) {
-      if (G.Input.clickedRect(50, 118 + i * cardH, 380, cardH - 4, 3)) picked = i;
-    }
-    if (picked >= 0) {
-      this.sel = picked;
-      if (this.opts[picked].ok) {
-        this.points += 1;
-        this.pop(G.choice(['PERFECT TOUCH!', 'THEY FEEL HEARD!', 'RELATIONSHIP: STRONGER']), G.C.lime);
-        G.Audio.good();
-        G.Input.vibrate(12);
-      } else {
-        this.points += 0.15;
-        this.pop(G.choice(['...OOF.', 'READ AT 2:14 PM', 'THE TYPING BUBBLE VANISHED']), G.C.red);
-        G.Audio.bad();
-        G.Input.vibrate(35);
-      }
-      this.nextRound();
-    }
-  },
-
-  nextRound() {
-    this.answered = true;
-    setTimeout(() => {
-      this.round++;
-      if (this.round >= 3) { this.finish(this.points / this.max); return; }
-      this.newRound();
-    }, 650);
-  },
-
-  draw(ctx) {
-    const r = this.rounds[Math.min(this.round, 2)];
-    G.UI.text(ctx, 'CONVO ' + Math.min(this.round + 1, 3) + '/3', 8, 32, { size: 8, color: G.C.white });
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 20, 48, 2);
-    // incoming message
-    G.UI.panel(ctx, 50, 44, 380, 42, { bg: G.C.ink, border: G.C.gray });
-    G.UI.text(ctx, 'LEAD:', 60, 52, { size: 7, color: G.C.orange });
-    for (const [i, line] of G.UI.wrap(ctx, r.msg, 350, 8).entries()) {
-      G.UI.text(ctx, line, 60, 64 + i * 9, { size: 8, color: G.C.white });
-    }
-    G.UI.text(ctx, 'PATIENCE', 50, 96, { size: 7, color: G.C.gray });
-    G.UI.bar(ctx, 110, 96, 240, 7, this.timer / 8, this.timer < 2.5 ? G.C.red : G.C.orange);
-    // reply cards
-    const cardH = G.Input.touch ? 36 : 32;
-    for (let i = 0; i < 3; i++) {
-      const y = 118 + i * cardH;
-      const sel = this.sel === i;
-      ctx.fillStyle = sel ? G.C.blue : G.C.ink;
-      ctx.fillRect(50, y, 380, cardH - 4);
-      ctx.strokeStyle = sel ? G.C.yellow : G.C.slate;
-      ctx.strokeRect(50.5, y + 0.5, 379, cardH - 5);
-      const wrapped = G.UI.wrap(ctx, this.opts[i].t, 360, 7);
-      for (const [j, line] of wrapped.slice(0, 2).entries()) {
-        G.UI.text(ctx, (j === 0 ? (sel ? '> ' : '  ') : '  ') + line, 58, y + 5 + j * 9, { size: 7, color: sel ? G.C.white : G.C.gray });
-      }
-    }
-  },
-
-  bonus() { return G.State.has('crm') ? 0.05 : 0; },
-  gradeLines() { return Math.round(this.points) + '/3 GREAT REPLIES'; },
-});
-
-// ------------------------------------------------------------
-// 8. OPEN HOUSE - catch guests, dodge tire kickers
-// ------------------------------------------------------------
-G.makeMinigame('openHouseGame', {
-  title: 'OPEN HOUSE RUSH',
-  subtitle: 'CATCH LEADS - DODGE TIRE KICKERS',
-  howto() {
-    return [
-      G.CT('Guests are flooding in! Move your SIGN-IN SHEET with LEFT/RIGHT to catch falling guests.',
-           'Guests are flooding in! DRAG anywhere - the SIGN-IN SHEET follows your finger.'),
-      'YELLOW STARS are hot leads (+2). WHITE guests are leads (+1).',
-      'RED tire kickers just want free cookies (-1). Avoid!',
-    ];
-  },
-  bg: G.C.teal,
-  duration: 20,
-
-  init() {
-    this.px = G.W / 2;
-    this.items = [];
-    this.spawnT = 0;
-    this.points = 0;
-    this.MAX = 14;
-  },
-
-  play(dt) {
-    // move
-    const sp = 220 * dt;
-    if (G.Input.held('ArrowLeft') || G.Input.held('a')) this.px -= sp;
-    if (G.Input.held('ArrowRight') || G.Input.held('d')) this.px += sp;
-    if (G.Input.mouse.down && G.Input.mouse.x > 0) {
-      if (G.Input.touch) {
-        // finger drag: the sheet tracks the finger closely
-        this.px += (G.Input.mouse.x - this.px) * Math.min(1, dt * 14);
-      } else if (Math.abs(G.Input.mouse.x - this.px) > 8) {
-        this.px += Math.sign(G.Input.mouse.x - this.px) * sp;
-      }
-    }
-    // optional hold zones: press-and-hold the bottom corners to steer
-    if (G.Input.touch && G.Input.mouse.down && G.Input.mouse.y > G.H - 30) {
-      if (G.Input.mouse.x < 60) this.px -= sp;
-      if (G.Input.mouse.x > G.W - 60) this.px += sp;
-    }
-    this.px = G.clamp(this.px, 40, G.W - 40);
-
-    // spawn
-    this.spawnT -= dt;
-    if (this.spawnT <= 0) {
-      this.spawnT = G.rand(0.45, 0.85);
-      const roll = Math.random();
-      this.items.push({
-        x: G.rand(50, G.W - 50),
-        y: 20,
-        v: G.rand(60, 110) + this.playT * 3,
-        kind: roll < 0.15 ? 'star' : roll < 0.62 ? 'guest' : 'kicker',
-      });
-    }
-
-    // fall + catch
-    for (let i = this.items.length - 1; i >= 0; i--) {
-      const it = this.items[i];
-      it.y += it.v * dt;
-      if (it.y > G.H - 42 && it.y < G.H - 22 && Math.abs(it.x - this.px) < 30) {
-        if (it.kind === 'star') { this.points += 2; this.pop('HOT LEAD! +2', G.C.yellow); G.Audio.great(); }
-        else if (it.kind === 'guest') { this.points += 1; this.pop('SIGNED IN! +1', G.C.lime); G.Audio.good(); }
-        else { this.points = Math.max(0, this.points - 1); this.pop('"JUST LOOKING" -1', G.C.red); G.Audio.bad(); }
-        this.items.splice(i, 1);
-      } else if (it.y > G.H) {
-        this.items.splice(i, 1);
-      }
-    }
-  },
-
-  timeUp() { return this.points / this.MAX; },
-
-  draw(ctx) {
-    // house backdrop
-    ctx.fillStyle = 'rgba(26,28,44,0.3)';
-    ctx.fillRect(0, 24, G.W, G.H - 24);
-    G.drawSprite(ctx, G.Sprites.houseStarter, G.W / 2 - 21, 26, 3);
-    G.UI.text(ctx, 'SIGN-INS: ' + this.points, 8, 32, { size: 9, color: G.C.lime });
-
-    for (const it of this.items) {
-      if (it.kind === 'star') {
-        G.drawSprite(ctx, G.Sprites.star, it.x - 5, it.y - 5, 2);
-      } else {
-        ctx.fillStyle = it.kind === 'guest' ? G.C.white : G.C.red;
-        ctx.fillRect(it.x - 3, it.y - 8, 6, 6);      // head
-        ctx.fillRect(it.x - 4, it.y - 1, 8, 8);      // body
-      }
-    }
-
-    // player + clipboard
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], this.px - 14, G.H - 46, 2);
-    ctx.fillStyle = G.C.yellow;
-    ctx.fillRect(this.px - 30, G.H - 34, 60, 5);
-    G.UI.text(ctx, 'SIGN-IN', this.px, G.H - 27, { align: 'center', size: 6, color: G.C.ink });
-  },
-
-  bonus() { return G.State.char().openHouseBonus || 0; },
-  gradeLines() { return this.points + ' SIGN-INS COLLECTED'; },
-});
+})();

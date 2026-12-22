@@ -6,24 +6,24 @@
 
 window.G = window.G || {};
 
-// --- SNES-style 16 color palette (Sweetie-16) ---
+// --- Lake country arcade palette ---
 G.C = {
-  ink:    '#1a1c2c',
-  purple: '#5d275d',
-  red:    '#b13e53',
-  orange: '#ef7d57',
-  yellow: '#ffcd75',
-  lime:   '#a7f070',
-  green:  '#38b764',
-  teal:   '#257179',
-  navy:   '#29366f',
-  blue:   '#3b5dc9',
-  sky:    '#41a6f6',
-  cyan:   '#73eff7',
-  white:  '#f4f4f4',
-  gray:   '#94b0c2',
-  slate:  '#566c86',
-  dusk:   '#333c57',
+  ink:    '#0b1833',
+  purple: '#8447af',
+  red:    '#ff586e',
+  orange: '#ff995d',
+  yellow: '#ffd353',
+  lime:   '#a5f66b',
+  green:  '#27c582',
+  teal:   '#148490',
+  navy:   '#142949',
+  blue:   '#2859b4',
+  sky:    '#5bbcff',
+  cyan:   '#65e6ec',
+  white:  '#fffdf3',
+  gray:   '#c3d4ec',
+  slate:  '#879fc1',
+  dusk:   '#203962',
 };
 
 G.W = 480;

@@ -25,8 +25,11 @@ G.Input = {
     try { this.touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
 
     window.addEventListener('keydown', (e) => {
+      if(e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input, textarea, select'))return;
+      if(e.target.tagName==='BUTTON' && ['Enter',' '].includes(e.key))return;
+      if(e.key==='f' || e.key==='F'){ if(!e.repeat)document.getElementById('full').click();return;}
       // avoid page scroll on game keys
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
         e.preventDefault();
       }
       const k = this.norm(e.key);
@@ -51,6 +54,7 @@ G.Input = {
     // --- Pointer Events: one path for mouse, touch and pen ---
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      canvas.focus({preventScroll:true});
       if (e.pointerType === 'touch') this.touch = true;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       const p = toGame(e);
@@ -90,6 +94,10 @@ G.Input = {
     window.addEventListener('pointerup', () => { this.mouse.down = false; this.drag.active = false; });
   },
 
+  reset() {
+    this.keys={};this.endFrame();this.mouse.down=false;
+    this.mouse.x=this.mouse.y=-1;this.drag.active=false;
+  },
   norm(key) {
     if (key.length === 1) return key.toLowerCase();
     return key;

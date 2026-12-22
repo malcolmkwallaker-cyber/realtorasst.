@@ -1,116 +1,144 @@
-// ============================================================
-// scenes/title.js - title screen with menu
-// ============================================================
+// Lake sunset and arcade marquees. Menu hitboxes are shared by drawing and input.
 'use strict';
-
-G.Engine.register('title', {
-  enter() {
-    this.t = 0;
-    this.snow = [];
-    for (let i = 0; i < 40; i++) {
-      this.snow.push({ x: G.rand(0, G.W), y: G.rand(0, G.H), v: G.rand(8, 25), drift: G.rand(-6, 6) });
-    }
+G.Engine.register('title',{
+  enter(){
+    this.t=0;this.index=0;
     this.buildMenu();
     G.Audio.startMusic();
   },
-
-  buildMenu() {
-    const items = [{ label: 'NEW SEASON', id: 'new' }];
-    if (G.Save.hasSave()) items.push({ label: 'CONTINUE', id: 'continue' });
-    items.push({ label: 'HOW TO PLAY', id: 'howto' });
-    items.push({ label: 'LEADERBOARD', id: 'leaderboard' });
-    items.push({ label: 'ACHIEVEMENTS', id: 'achievements' });
-    // Cloud sign-in (only shown once you've configured Supabase in cloud.js)
-    if (G.Cloud && G.Cloud.enabled()) {
-      items.push({ label: G.Cloud.signedIn() ? 'SIGNED IN' : 'SIGN IN / SAVE', id: 'signin' });
-    }
-    this.menu = new G.Menu(items, {
-      x: G.W / 2 - 60, y: 162, w: 120, rowH: 13,
-      onSelect: (it) => {
-        if (it.id === 'new') G.Engine.goto('select');
-        if (it.id === 'continue') {
-          if (G.State.loadGame()) G.Engine.goto('map');
-          else { G.Audio.bad(); this.buildMenu(); }
-        }
-        if (it.id === 'howto') G.Engine.goto('howto');
-        if (it.id === 'leaderboard') G.Engine.goto('leaderboard');
-        if (it.id === 'achievements') G.Engine.goto('achievements');
-        if (it.id === 'signin') {
-          G.Cloud.showSignIn((identity) => {
-            // On sign-in, pull any cloud save down so CONTINUE works cross-device.
-            if (identity && G.Cloud.enabled()) {
-              G.Cloud.pull().then((cloudSave) => {
-                if (cloudSave) { try { G.Save.save(cloudSave); } catch (e) {} }
-                this.buildMenu();
-              }).catch(() => this.buildMenu());
-            } else {
-              this.buildMenu();
-            }
-          });
-        }
-      },
+  buildMenu(){
+    const state=G.Save.load();
+    this.saved=!!(state&&G.Data.CHARACTERS[state.charId]&&state.stats&&!state.seasonOver);
+    this.main=[
+      {id:this.saved?'continue':'new',label:this.saved?'CONTINUE':'NEW SEASON',icon:this.saved?'play':'home'},
+      {id:'rush',label:'CLOSING RUSH',icon:'bolt'}
+    ];
+    this.links=[
+      {id:'howto',label:'HOW TO PLAY',icon:'guide'},
+      {id:'leaderboard',label:'LEADERBOARD',icon:'ranks'},
+      {id:'achievements',label:'ACHIEVEMENTS',icon:'cup'}
+    ];
+    if(this.saved)this.links.unshift({id:'new',label:'NEW SEASON',icon:'home'});
+    if(G.Cloud?.enabled())this.links.push({id:'signin',label:G.Cloud.signedIn()?'SIGNED IN':'SIGN IN',icon:'play'});
+    this.items=this.main.concat(this.links);
+    this.announce();
+  },
+  announce(){
+    document.getElementById('sr').textContent='Realtor Rivals. '+this.items[this.index].label+'. Arrow keys to choose. Enter to play.';
+  },
+  layout(){
+    const extra=G.H-270;
+    this.main.forEach((it,i)=>Object.assign(it,{x:166,y:147+extra*.67+(31+extra*.055)*i,w:148,h:25+extra*.055}));
+    const w=Math.min(104,432/this.links.length);
+    this.links.forEach((it,i)=>Object.assign(it,{x:240+(i-this.links.length/2)*w,y:G.H-48,w,h:24}));
+  },
+  pick(id){
+    G.Audio.select();
+    if(id==='continue'){
+      const s=G.State.loadGame();
+      if(s)G.Engine.goto(s.pendingBoss?'boss':'map');
+      else {G.Audio.bad();this.enter();}
+    }else if(id==='new'||id==='rush')G.Engine.goto('select',{rush:id==='rush'});
+    else if(id==='signin')G.Cloud.showSignIn(async identity=>{
+      if(identity)try{const data=await G.Cloud.pull();if(data)G.Save.save(data);}catch{}
+      this.enter();
     });
+    else G.Engine.goto(id);
   },
-
-  update(dt) {
-    this.t += dt;
-    for (const s of this.snow) {
-      s.y += s.v * dt;
-      s.x += s.drift * dt;
-      if (s.y > G.H) { s.y = -2; s.x = G.rand(0, G.W); }
-    }
-    this.menu.update();
+  update(dt){
+    this.t+=dt;this.layout();
+    const I=G.Input,last=this.index,n=this.items.length;
+    if(I.up()||I.left())this.index=(last+n-1)%n;
+    else if(I.down()||I.right())this.index=(last+1)%n;
+    const hover=this.items.findIndex(b=>I.inRect(b.x,b.y,b.w,b.h));
+    if(hover!==-1 && ((!I.touch&&(this.mx!==I.mouse.x||this.my!==I.mouse.y))||I.mouse.clicked))this.index=hover;
+    this.mx=I.mouse.x;this.my=I.mouse.y;
+    if(this.index!==last){G.Audio.move();this.announce();}
+    if(I.confirm()||(I.mouse.clicked&&hover!==-1))this.pick(this.items[this.index].id);
   },
-
-  render(ctx) {
-    // night sky gradient bands
-    ctx.fillStyle = G.C.ink; ctx.fillRect(0, 0, G.W, 120);
-    ctx.fillStyle = G.C.navy; ctx.fillRect(0, 120, G.W, 60);
-    ctx.fillStyle = G.C.dusk; ctx.fillRect(0, 180, G.W, G.H - 180);
-
-    // stars
-    for (let i = 0; i < 30; i++) {
-      const sx = (i * 97) % G.W, sy = (i * 41) % 100;
-      ctx.fillStyle = (i + Math.floor(this.t * 2)) % 5 === 0 ? G.C.white : G.C.slate;
-      ctx.fillRect(sx, sy, 1, 1);
-    }
-
-    // northern lights
-    for (let x = 0; x < G.W; x += 4) {
-      const h = 22 + Math.sin(x * 0.03 + this.t * 1.2) * 10;
-      const y = 18 + Math.sin(x * 0.015 + this.t * 0.7) * 8;
-      ctx.fillStyle = 'rgba(56,183,100,0.16)';
-      ctx.fillRect(x, y, 4, h);
-      ctx.fillStyle = 'rgba(115,239,247,0.10)';
-      ctx.fillRect(x, y + h * 0.4, 4, h * 0.5);
-    }
-
-    // treeline
-    for (let x = -4; x < G.W; x += 14) {
-      G.drawSprite(ctx, G.Sprites.pine, x, 158, 2);
-    }
-
-    // title
-    const bounce = Math.sin(this.t * 2) * 2;
-    G.UI.text(ctx, 'BRIDGER', G.W / 2 - 64, 48 + bounce, { align: 'center', size: 22, color: '#c0562f', shadow: true });
-    G.UI.text(ctx, 'vs', G.W / 2, 56 + bounce, { align: 'center', size: 12, color: G.C.yellow, shadow: true });
-    G.UI.text(ctx, 'MALCOLM', G.W / 2 + 66, 48 + bounce, { align: 'center', size: 22, color: G.C.lime, shadow: true });
-    G.UI.text(ctx, '- REALTOR RIVALS -', G.W / 2, 80, { align: 'center', size: 12, color: G.C.white, shadow: true });
-    G.UI.text(ctx, 'A NORTHERN MINNESOTA SALES SHOWDOWN', G.W / 2, 98, { align: 'center', size: 7, color: G.C.gray });
-
-    // characters flanking the menu
-    const hop = Math.abs(Math.sin(this.t * 3)) * 3;
-    G.drawSprite(ctx, G.Sprites.bridger, 120, 190 - hop, 3);
-    G.drawSprite(ctx, G.Sprites.malcolm, 318, 190 - (3 - hop), 3, true);
-    G.drawSprite(ctx, G.Sprites.soldSign, 90, 216, 2);
-    G.drawSprite(ctx, G.Sprites.soldSign, 372, 216, 2);
-
-    this.menu.render(ctx);
-
-    // snow on top
-    ctx.fillStyle = G.C.white;
-    for (const s of this.snow) ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
-
-    G.UI.text(ctx, G.CT('ARROWS/WASD + ENTER  -  OR JUST CLICK  -  [M] MUTE', 'TAP TO PLAY  -  BEST IN LANDSCAPE'), G.W / 2, G.H - 10, { align: 'center', size: 7, color: G.C.slate });
+  sparkle(ctx,x,y,r,alpha){
+    ctx.save();ctx.globalAlpha=alpha;
+    ctx.fillStyle='#fff8ce';
+    ctx.fillRect(x-r,y-.42,r*2,.84);ctx.fillRect(x-.42,y-r,.84,r*2);
+    ctx.fillRect(x-1,y-1,2,2);ctx.restore();
   },
+  logo(ctx,t){
+    const A=G.Art;
+    ctx.save();ctx.translate(240,0);ctx.transform(1,0,-.11,1,7,0);ctx.lineJoin='round';
+    // Three-dimensional letter faces with a dark ink keyline and stepped extrusion.
+    const word=(str,y,w,h,colors,side)=>{
+      ctx.save();
+      ctx.font='54px Bungee, sans-serif';
+      const m=ctx.measureText(str);
+      ctx.translate(0,y);ctx.scale(w/m.width,h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent));
+      ctx.textBaseline='alphabetic';ctx.textAlign='center';
+      const base=m.actualBoundingBoxAscent;
+      ctx.strokeStyle='#090f30';ctx.lineWidth=6.6;
+      ctx.strokeText(str,0,base+4);ctx.strokeText(str,0,base);
+      for(let d=4;d>0;d--){
+        ctx.fillStyle=side;ctx.fillText(str,0,base+d);
+      }
+      ctx.fillStyle=A.gradient(ctx,0,base,colors);ctx.fillText(str,0,base);
+      ctx.restore();
+    };
+    word('REALTOR',31,203,32,['#ffffff','#fffef3','#f9f2e0','#c1ddf4','#92bfe8'],'#5269af');
+    word('RIVALS',67,188,40,['#fffaaa','#ffe566','#ffd023','#ff9c25','#ff633c'],'#b63032');
+    ctx.restore();
+    A.bevel(ctx,159,10,162,16,'#0d1937ed','#8f91c8',4);
+    A.type(ctx,'BRIDGER',199,18,10.1,'#ffb080');
+    A.type(ctx,'MALCOLM',281,18,10.1,'#82f4c3');
+    ctx.save();ctx.translate(240,18);ctx.rotate(-.14);
+    A.type(ctx,'VS',0,0,13,'#ffd353');ctx.restore();
+    this.sparkle(ctx,148,33,4+Math.sin(t*3),.86);
+    this.sparkle(ctx,328,72,3+Math.cos(t*4),.8);
+    const y=121;
+    ctx.save();ctx.font='700 8px Barlow, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.lineWidth=2;ctx.strokeStyle='#241737';ctx.lineJoin='round';
+    ctx.strokeText('NORTHERN MINNESOTA SHOWDOWN',240,y);
+    ctx.fillStyle='#fff2c6';ctx.fillText('NORTHERN MINNESOTA SHOWDOWN',240,y);ctx.restore();
+  },
+  render(ctx){
+    const A=G.Art, t=G.Engine.reducedMotion?0:this.t;
+    const extra=G.H-270,artH=270+extra*.42;
+    this.layout();
+    if(A.ready()){
+      ctx.save();ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(A.image,0,0,480,artH);ctx.restore();
+    }
+    // Reflected glints on the lake and key.
+    for(let i=0;i<21;i++){
+      const a=.38+.36*Math.sin(t*2.8+i*9);
+      ctx.fillStyle='rgba(255,235,160,'+a+')';
+      ctx.fillRect(131+(i*71)%210+Math.sin(t+i)*2,(.663+(i*11%23)/100)*artH,2+i%5,.53);
+    }
+    this.sparkle(ctx,131,artH*.34,3+Math.sin(t*4)*2,.85+.14*Math.cos(t*4));
+    const foot=G.H-51;
+    ctx.fillStyle=A.gradient(ctx,artH-66,66,['#080f2900','#09132b48','#09132be8']);
+    ctx.fillRect(0,artH-66,480,66);
+    ctx.fillStyle='#09132b';ctx.fillRect(0,artH-.5,480,G.H-artH+1);
+    ctx.save();ctx.translate(0,extra*.12);this.logo(ctx,t);ctx.restore();
+    this.main.forEach((b,i)=>{
+      const sel=i===this.index;
+      A.button(ctx,b.label,b.x,b.y,b.w,b.h,sel,b.icon);
+      if(sel)A.icon(ctx,'play',b.x+b.w-11+Math.sin(t*5),b.y+b.h*.5,G.C.ink,6.5);
+    });
+    const total=this.links.length*this.links[0].w;
+    A.bevel(ctx,240-total/2,foot+3,total,24,'#081835e8','#55739c',3);
+    this.links.forEach((b,i)=>{
+      const sel=this.index===i+2;
+      if(sel)A.bevel(ctx,b.x+1,b.y+1,b.w-2,b.h-2,'#203968','#ffd353',2);
+      else if(i>0){ctx.fillStyle='#425d85';ctx.fillRect(b.x,b.y+6,.6,12);}
+      const size=this.links.length>4?7:8;
+      const width=Math.min(b.w-22,G.UI.measure(ctx,b.label,size));
+      A.icon(ctx,b.icon,b.x+b.w/2-width/2-7,b.y+12,sel?G.C.yellow:G.C.cyan,9);
+      G.UI.text(ctx,b.label,b.x+b.w/2+7,b.y+8,{align:'center',color:sel?G.C.yellow:G.C.white,size,maxWidth:b.w-22});
+    });
+    const it=this.items[this.index];
+    const hint={
+      new:'Outsell your rival in a three-month season',rush:'60 seconds. Grab keys, dodge roadblocks and close deals.',
+      continue:'Resume your saved season',howto:'Learn the controls and plan your first sale',
+      leaderboard:'Top seasons on this device',achievements:'Track your trophies and secret agents'
+    }[it.id];
+    G.UI.text(ctx,hint||'',240,G.H-17,{align:'center',size:8,color:'#e1ebff',shadow:true});
+  }
 });

@@ -29,7 +29,7 @@ G.Data.BALANCE = {
     dailyLeadCooling: 2,          // idle warmth loss baseline
     eventChance: 0.55,
     negativeEventShare: 0.45,
-    rivalCloseChances: [0.40, 0.50, 0.60],  // APR, MAY, JUN
+    rivalCloseChances: [0.29, 0.36, 0.43],  // APR, MAY, JUN
     rivalDoubleChance: 0.05,
     warmThreshold: 35,            // NEW -> WARM needs this warmth
     apptThreshold: 60,            // WARM -> APPT needs this warmth
@@ -107,10 +107,10 @@ G.Data.CHARACTERS = {
       'Lake home specialist. Never met a pontoon',
       'he did not like.',
     ],
-    strengths: ['VIDEO +25%', 'OPEN HOUSE +15%', 'LAKE LEADS x2'],
+    strengths: ['VIDEO +25%', 'OPEN HOUSE +15%', 'LAKE TOURS 70%+ = OFFER'],
     ability: {
       name: 'VIRAL VIDEO',
-      desc: 'Post a ridiculous real estate video. Extra leads + followers pour in. Once per day.',
+      desc: 'Post a video to land a buyer appointment and gain followers. Once per day.',
     },
     // gameplay modifiers
     videoBonus: 0.25,       // video minigame score bonus

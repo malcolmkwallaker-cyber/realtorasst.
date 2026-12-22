@@ -479,18 +479,23 @@
 
   D.BATTLE = {
     dialogue: [
-      { prompt: 'SELLER: "Why should we pick you?"', good: 'Because I\'ll treat your sale like it\'s my own house.', bad: ['Because my rival is objectively worse.', 'I have a coupon.'] },
-      { prompt: 'SELLER: "What\'s our house actually worth?"', good: 'Let\'s walk the comps together - then YOU tell me.', bad: ['A million dollars. Next question.', 'Whatever Zillow says, minus my feelings.'] },
-      { prompt: 'SELLER: "The other agent says they already have a buyer."', good: 'Great! My marketing brings you TEN buyers - and a bidding war.', bad: ['They\'re lying and I hate them.', 'One buyer? I once met three buyers.'] },
+      {prompt:'“What if we get two offers?”',good:'Let’s compare the price, timing and terms side by side.',bad:['First one in wins.','We let the dogs pick.']},
+      {prompt:'“How will you price our home?”',good:'We’ll compare recent nearby sales and adjust for differences.',bad:['Take the online estimate and add a zero.','I brought a dartboard.']},
+      {prompt:'“Another agent says they have a buyer.”',good:'Let’s hear their offer and talk through your options.',bad:['I have twelve. They go to another school.','I’ll throw in a used pontoon.']},
+      {prompt:'“We’re still living here. How will showings work?”',good:'What times work for you, and how much notice do you need?',bad:['Leave the front door open.','Is your couch available Friday?']},
+      {prompt:'“We want our lake place to stand out.”',good:'Show me your favorite spot. I’ll plan the photos around it.',bad:['Add three more sunsets in Photoshop.','Put a moose in the kitchen.']},
+      {prompt:'“How will we know what buyers think?”',good:'I’ll ask for feedback and set a time to review it with you.',bad:['Watch their faces from the pantry.','I’ll send you the good stuff only.']},
     ],
     market: [
-      { prompt: 'MARKET CHECK: What actually sells lake homes up here?', good: 'Frontage, sunset side, and a legal dock.', bad: ['The vibes.', 'Proximity to my office.'] },
-      { prompt: 'MARKET CHECK: Best listing window in the northland?', good: 'Right before fishing opener - buyers flood north.', bad: ['February. Nothing says "buy" like -30.', 'Whenever Mercury is in retrograde.'] },
-      { prompt: 'MARKET CHECK: Who is buying cabins right now?', good: 'Metro families chasing weekend lake life.', bad: ['Ghosts, mostly.', 'People who love mice.'] },
+      {prompt:'A buyer asks about shoreline depth. What’s your move?',good:'Verify what’s measured and explain what still needs checking.',bad:['Guess based on the size of the boat.','I see water. Good enough.']},
+      {prompt:'What should you check before calling a cabin year-round?',good:'Heat, water systems and winter road access.',bad:['How many blankets are on the couch.','If the fridge has a freezer.']},
+      {prompt:'A listing says “lake access.” What do you verify?',good:'Where the access is and what the documents allow.',bad:['Which neighbor owns the longest dock.','Whether the nearest culvert floats a canoe.']},
+      {prompt:'Which sale helps you price a rural acreage?',good:'A recent nearby sale with similar land and improvements.',bad:['A downtown condo with the same paint color.','An asking price from seven years ago.']},
+      {prompt:'The owner added a large pole barn. What do you ask for?',good:'Dimensions, amenities and any available records.',bad:['Just count the snowmobiles.','Ask if it echoes.']},
+      {prompt:'You’re listing a property on a private road. First question?',good:'Who handles maintenance and plowing, and is there an agreement?',bad:['Can your car jump the snowbank?','Are the potholes part of the charm?']},
     ],
   };
 
-  // ----------------------------------------------------------
   // Follow-up minigame: pick the response that keeps the
   // relationship alive. The best answer depends on the situation.
   // ----------------------------------------------------------

@@ -5,6 +5,77 @@
 // ============================================================
 'use strict';
 
+// Shared presentation for the two kinds of head-to-head event.
+G.Duel = {
+  text(ctx, label, y, size = 11, color = G.C.white, maxWidth = 425, x = 240) {
+    G.UI.text(ctx, label, x, y, { align: 'center', size, color, shadow: true, maxWidth });
+  },
+
+  stage(ctx, title, rival, score, subtitle, t) {
+    const A = G.Art, C = G.C;
+    const offset = (G.H - 270) / 2;
+    A.backdrop(ctx, .82);
+    ctx.fillStyle = A.gradient(ctx, 0, G.H, ['#100c3470', '#18164024', '#090e2ab0']);
+    ctx.fillRect(0, 0, 480, G.H);
+    ctx.save();
+    ctx.translate(0, offset);
+    A.bevel(ctx, 100, 12, 280, 75, '#0a1536ed', '#6779a1', 8);
+    A.type(ctx, title, 240, 28, 14, C.yellow, 265);
+    A.type(ctx, score, 240, 53, 20, C.white, 261);
+    this.text(ctx, subtitle, 70, 10, C.cyan, 263);
+    for (const [x, ch, tint] of [[13, G.State.char(), C.cyan], [389, rival, '#ff9277']]) {
+      A.bevel(ctx, x, 8, 78, 84, A.gradient(ctx, 8, 84, [tint, '#1a2049']), tint);
+      if (ch.id === 'malcolm' || ch.id === 'bridger') {
+        ctx.save();
+        if ((ch.id === 'malcolm') === (x === 13)) {
+          ctx.translate(2 * x + 78, 0); ctx.scale(-1, 1);
+        }
+        A.portrait(ctx, ch.id, x + 2, 10, 74, 64);
+        ctx.restore();
+      } else {
+        const sp = G.Sprites[ch.sprite], scale = Math.min(3.5, 65 / sp.width, 58 / sp.height);
+        const lift = G.Engine.reducedMotion ? 0 : Math.sin(t * 3) * 2;
+        ctx.fillStyle = '#0c123690'; ctx.fillRect(x + 20, 66, 38, 4);
+        G.drawSprite(ctx, sp, x + 39 - sp.width * scale / 2, 68 - sp.height * scale + lift, scale, x > 240);
+      }
+      A.bevel(ctx, x + 1, 74, 76, 17, '#0a1430', tint);
+      A.type(ctx, x === 13 ? 'YOU' : rival.skills ? 'BOSS' : ch.name, x + 39, 82, 9, tint, 71);
+    }
+    A.bevel(ctx, 13, 101, 454, 158, '#091734ee', '#5374a0', 6);
+    ctx.restore();
+  },
+
+  button(ctx, label, y = 216) {
+    G.Art.button(ctx, label + G.CT('   [Enter]', ''), 123, y, 234, 29, true, 'play');
+  },
+
+  // Keep the target readable without relying solely on red and green.
+  meter(ctx, scene, y = 157) {
+    const A = G.Art, C = G.C, x = 46, w = 388;
+    const start = x + w * scene.zone.start, width = w * scene.zone.width;
+    const needle = x + w * scene.needle;
+    A.bevel(ctx, x - 4, y - 5, w + 8, 35, '#060e27', '#6386b2');
+    ctx.fillStyle = A.gradient(ctx, y, 25, ['#73284c', '#ac3e56']);
+    ctx.fillRect(x, y, w, 25);
+    for (let i = 1; i < 30; i++) {
+      ctx.fillStyle = '#ffffff50';
+      ctx.fillRect(x + i * w / 30, y, .75, i % 5 ? 3 : 6);
+    }
+    ctx.fillStyle = '#b4ffc4'; ctx.fillRect(start, y, width, 25);
+    ctx.fillStyle = '#20bb81'; ctx.fillRect(start + 2, y + 2, width - 4, 21);
+    A.icon(ctx, 'star', start + width / 2, y + 12, C.ink, 12);
+    ctx.fillStyle = C.ink; ctx.fillRect(needle - 3, y - 8, 6, 41);
+    ctx.fillStyle = C.white; ctx.fillRect(needle - 1.5, y - 7, 3, 39);
+    A.bevel(ctx, needle - 6, y - 11, 12, 7, C.yellow, C.ink, 2);
+  },
+
+  advance(scene, dt) {
+    scene.needle += scene.dir * scene.speed * dt;
+    if (scene.needle > 1) { scene.needle = 2 - scene.needle; scene.dir = -1; }
+    if (scene.needle < 0) { scene.needle *= -1; scene.dir = 1; }
+  },
+};
+
 G.Engine.register('boss', {
   enter() {
     this.t = 0;
@@ -63,170 +134,115 @@ G.Engine.register('boss', {
   },
 
   startRound() {
-    const skill = this.boss.skills[this.round % this.boss.skills.length];
+    this.skill = this.boss.skills[this.round % this.boss.skills.length];
     const gim = this.boss.gimmick || {};
-    this.skill = skill;
-    let width = Math.max(0.09, 0.30 - this.boss.difficulty * 0.22 + this.skillBonus(skill));
-    if (gim.zone) width *= gim.zone;
-    width = Math.max(0.07, width);
-    this.zone = { start: G.rand(0.15, 0.85 - width), width };
-    this.speed = (1.4 + this.boss.difficulty * 1.4 + this.round * 0.22) * (gim.speed || 1);
-    this.needle = 0;
-    this.dir = 1;
+    this.bonus = this.skillBonus(this.skill);
+    const width = G.clamp((.33 - this.boss.difficulty * .20 + this.bonus) * (gim.zone || 1), .16, .4);
+    this.zone = { start: G.rand(.2, .8 - width), width };
+    this.origin = this.zone.start;
+    this.sweep = this.skill === 'MARKETING' || this.skill === 'STRATEGY';
+    this.speed = (.7 + this.boss.difficulty * .54 + .055 * this.round) *
+      (gim.speed || 1) * (this.skill === 'SPEED' ? 1.13 : 1);
+    if (G.State.s.difficulty === 'casual') this.speed *= .82;
+    this.needle = this.round % 2;
+    this.dir = this.needle ? -1 : 1;
     this.locked = false;
     this.phase = 'round';
+    this.flash = null;
+    this.t = 0;
     G.Audio.ring();
   },
 
   update(dt) {
     this.t += dt;
     this.particles.update(dt);
-    if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
-
+    const pressed = G.Input.confirm() || G.Input.mouse.clicked;
     if (this.phase === 'intro') {
-      if (this.t > 0.5 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-        G.Audio.select();
-        this.startRound();
-      }
+      if (this.t > .18 && pressed) this.startRound();
       return;
     }
-
     if (this.phase === 'round') {
-      if (this.locked) return;
-      this.needle += this.dir * this.speed * dt;
-      if (this.needle > 1) { this.needle = 1; this.dir = -1; }
-      if (this.needle < 0) { this.needle = 0; this.dir = 1; }
-
-      if (G.Input.confirm() || G.Input.mouse.clicked) {
-        this.locked = true;
-        const hit = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
-        if (hit) {
-          this.playerWins++;
-          this.flash = { text: this.skill + ' - YOU WIN THE ROUND!', color: G.C.lime, t: 1.1 };
-          this.particles.spawn(G.W / 2, 130, { count: 20, colors: [G.C.lime, G.C.yellow, G.C.cyan] });
-          G.Audio.great();
-        } else {
-          this.bossWins++;
-          this.flash = { text: this.boss.name.split(' ').slice(0, 2).join(' ') + ' TAKES ' + this.skill + '!', color: G.C.red, t: 1.1 };
-          G.Engine.shake = 3;
-          G.Audio.thud();
-          const gim = this.boss.gimmick || {};
-          if (gim.loseCash) {
-            G.State.s.cash = Math.max(0, G.State.s.cash - gim.loseCash);
-            this.flash.text += ' (-' + G.money(gim.loseCash) + ')';
-          }
-        }
-        setTimeout(() => {
-          this.round++;
-          const need = Math.floor(this.boss.rounds / 2) + 1;
-          if (this.playerWins >= need || this.bossWins >= need || this.round >= this.boss.rounds) {
-            this.phase = 'result';
-            this.t = 0;
-            if (this.playerWins > this.bossWins) G.Audio.fanfare(); else G.Audio.sadTromb();
-          } else {
-            this.startRound();
-          }
-        }, 1000);
+      if (this.locked || this.t < .25) return;
+      if (!pressed) {
+        G.Duel.advance(this, dt);
+        if (this.sweep && !G.Engine.reducedMotion) this.zone.start = this.origin + Math.sin(this.t * 2.8) * .09;
+        return;
       }
+      // Judge the position the player actually saw on the last frame.
+      this.locked = true;
+      const hit = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
+      if (hit) {
+        this.playerWins++;
+        const perfect = Math.abs(this.needle - this.zone.start - this.zone.width / 2) < this.zone.width * .16;
+        this.flash = { text: perfect ? 'PERFECT!' : 'ROUND WON!', color: G.C.lime };
+        this.particles.spawn(46 + this.needle * 388, 163, { count: perfect ? 40 : 19, colors: [G.C.lime, G.C.yellow, G.C.cyan] });
+        G.Audio.great(); G.Input.vibrate(14);
+      } else {
+        this.bossWins++;
+        const loss = Math.min(G.State.s.cash, this.boss.gimmick?.loseCash || 0);
+        G.State.s.cash -= loss;
+        this.flash = { text: 'BOSS SCORES' + (loss ? '   −' + G.money(loss) : ''), color: '#ff9277' };
+        G.Engine.shake = 3; G.Input.vibrate(38); G.Audio.thud();
+      }
+      G.Engine.after(() => {
+        this.round++;
+        const need = Math.floor(this.boss.rounds / 2) + 1;
+        // Tied four- and six-round matches get a deciding shot.
+        if (this.playerWins >= need || this.bossWins >= need) {
+          this.phase = 'result'; this.t = 0; this.flash = null;
+          if (this.playerWins > this.bossWins) G.Audio.fanfare(); else G.Audio.sadTromb();
+        } else this.startRound();
+      }, 970);
       return;
     }
-
-    if (this.phase === 'result') {
-      if (this.t > 0.8 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-        const won = this.playerWins > this.bossWins;
-        const res = G.State.resolveBoss(won);
-        G.Popup.show({
-          title: won ? 'SHOWDOWN WON!' : 'SHOWDOWN LOST',
-          lines: res.lines,
-          color: won ? G.C.green : G.C.red,
-          onClose: () => {
-            if (res.seasonOver) G.Engine.goto('seasonEnd');
-            else G.Engine.goto('map', { newDay: true });
-          },
-        });
-      }
+    if (this.phase === 'result' && this.t >= .45 && pressed) {
+      const won = this.playerWins > this.bossWins;
+      const res = G.State.resolveBoss(won);
+      G.Popup.show({
+        title: won ? 'SHOWDOWN WON!' : 'SHOWDOWN LOST',
+        lines: res.lines,
+        color: won ? G.C.green : G.C.red,
+        onClose: () => {
+          if (res.seasonOver) G.Engine.goto('seasonEnd');
+          else G.Engine.goto('map', { newDay: true });
+        },
+      });
     }
   },
 
   render(ctx) {
-    const b = this.boss;
-    ctx.fillStyle = G.C.ink;
-    ctx.fillRect(0, 0, G.W, G.H);
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + this.t * 0.4;
-      ctx.strokeStyle = 'rgba(93,39,93,0.5)';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(G.W / 2, 100);
-      ctx.lineTo(G.W / 2 + Math.cos(a) * 400, 100 + Math.sin(a) * 400);
-      ctx.stroke();
-    }
-    ctx.lineWidth = 1;
-
-    if (this.phase === 'intro') {
-      G.UI.text(ctx, b.final ? 'FINAL BOSS' : 'MONTH-END SHOWDOWN', G.W / 2, 16, { align: 'center', size: 12, color: G.C.red, shadow: true });
-      const shake = b.final ? Math.sin(this.t * 30) * 1.5 : 0;
-      G.drawSprite(ctx, G.Sprites[b.sprite], G.W / 2 - 28 + shake, 36, 4);
-      G.UI.text(ctx, b.name, G.W / 2, 106, { align: 'center', size: 13, color: G.C.yellow, shadow: true });
-      let y = 126;
-      for (const line of b.intro) {
-        G.UI.text(ctx, line, G.W / 2, y, { align: 'center', size: 8, color: G.C.gray });
-        y += 10;
+    const b = this.boss, A = G.Art, C = G.C, D = G.Duel;
+    const need = Math.floor(b.rounds / 2) + 1, intro = this.phase === 'intro';
+    const title = b.final ? 'FINAL SHOWDOWN' : 'MONTH-END SHOWDOWN';
+    const prize = G.money(b.reward.cash) + ' BONUS';
+    const round = this.round === b.rounds ? 'TIEBREAKER' : 'ROUND ' + (this.round + 1);
+    D.stage(ctx, intro ? title : b.name, b, intro ? b.name : this.playerWins + '  VS  ' + this.bossWins,
+      intro ? 'FIRST TO ' + need + '  /  WIN A ' + prize : 'FIRST TO ' + need + '   /   ' + prize, this.t);
+    ctx.save(); ctx.translate(0, (G.H - 270) / 2);
+    if (intro) {
+      D.text(ctx, '“' + b.taunt + '”', 112, 12, C.yellow);
+      const lines = G.UI.wrap(ctx, b.intro.join(' '), 418, 10);
+      lines.forEach((line, i) => D.text(ctx, line, 133 + i * 11, 10, C.gray));
+      D.text(ctx, 'Stop the needle on the green star zone. You can wait for another pass.', 174, 11);
+      D.text(ctx, 'Lose the showdown and your rival gets one more sale.', 190, 10, '#ffab93');
+      D.button(ctx, 'TAKE THEM ON');
+    } else if (this.phase === 'round') {
+      A.type(ctx, round + '   /   ' + this.skill, 240, 123, 14, C.yellow);
+      D.meter(ctx, this);
+      if (this.flash) A.type(ctx, this.flash.text, 240, 220, 18, this.flash.color);
+      else {
+        const hint = this.sweep && !G.Engine.reducedMotion ? 'Moving target' : this.skill === 'SPEED' ? 'Fast needle' : 'Stop inside the green zone';
+        const bonus = Math.round(this.bonus * (b.gimmick?.zone || 1) * 100);
+        D.text(ctx, hint + (bonus ? '   /   Your skills add ' + bonus + '% of the meter' : ''), 198, 10, C.cyan);
+        D.button(ctx, G.CT('STOP NEEDLE', 'TAP TO STOP'), 220);
       }
-      G.UI.text(ctx, '"' + b.taunt + '"', G.W / 2, y + 5, { align: 'center', size: 8, color: G.C.orange });
-      G.UI.text(ctx, 'BEST OF ' + b.rounds + ' SKILL CLASHES. STOP THE NEEDLE IN THE GREEN.', G.W / 2, y + 22, { align: 'center', size: 7, color: G.C.cyan });
-      if (Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('- PRESS ENTER TO THROW DOWN -', '- TAP TO THROW DOWN -'), G.W / 2, y + 38, { align: 'center', size: 9, color: G.C.yellow });
-      }
-      return;
-    }
-
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 80, 60, 4);
-    G.drawSprite(ctx, G.Sprites[b.sprite], 336, 60, 4);
-    G.UI.text(ctx, G.State.char().name, 108, 132, { align: 'center', size: 9, color: G.C.lime });
-    G.UI.text(ctx, b.name.split(' ').slice(0, 2).join(' '), 364, 132, { align: 'center', size: 8, color: G.C.red });
-
-    for (let i = 0; i < b.rounds; i++) {
-      const x = G.W / 2 - b.rounds * 7 + i * 14;
-      let col = G.C.dusk;
-      if (i < this.playerWins) col = G.C.lime;
-      else if (i >= b.rounds - this.bossWins) col = G.C.red;
-      ctx.fillStyle = col;
-      ctx.fillRect(x, 26, 10, 10);
-      ctx.strokeStyle = G.C.white;
-      ctx.strokeRect(x + 0.5, 26.5, 9, 9);
-    }
-
-    if (this.phase === 'round') {
-      G.UI.text(ctx, 'ROUND ' + (this.round + 1) + ': ' + this.skill, G.W / 2, 46, { align: 'center', size: 12, color: G.C.cyan, shadow: true });
-
-      const mx = 90, my = 170, mw = 300, mh = 20;
-      ctx.fillStyle = G.C.ink;
-      ctx.fillRect(mx - 3, my - 3, mw + 6, mh + 6);
-      ctx.fillStyle = G.C.red;
-      ctx.fillRect(mx, my, mw, mh);
-      ctx.fillStyle = G.C.green;
-      ctx.fillRect(mx + this.zone.start * mw, my, this.zone.width * mw, mh);
-      ctx.fillStyle = G.C.white;
-      ctx.fillRect(mx + this.needle * mw - 1, my - 6, 3, mh + 12);
-
-      G.UI.text(ctx, G.CT('SPACE / ENTER / CLICK TO STRIKE', 'TAP ANYWHERE TO STRIKE'), G.W / 2, my + 30, { align: 'center', size: 8, color: G.C.gray });
-      G.UI.text(ctx, 'YOUR ' + this.skill + ' SKILL WIDENS THE GREEN ZONE', G.W / 2, my + 44, { align: 'center', size: 6, color: G.C.slate });
-    }
-
-    if (this.phase === 'result') {
+    } else {
       const won = this.playerWins > this.bossWins;
-      G.UI.text(ctx, won ? 'VICTORY!' : 'DEFEAT...', G.W / 2, 150, { align: 'center', size: 26, color: won ? G.C.lime : G.C.red, shadow: true });
-      G.UI.text(ctx, 'ROUNDS: YOU ' + this.playerWins + ' - ' + this.bossWins + ' THEM', G.W / 2, 186, { align: 'center', size: 10, color: G.C.white });
-      if (won) G.drawSprite(ctx, G.Sprites.trophy, G.W / 2 - 7, 202, 2);
-      if (this.t > 0.8 && Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP -'), G.W / 2, 230, { align: 'center', size: 8, color: G.C.yellow });
-      }
+      A.type(ctx, won ? 'SHOWDOWN WON!' : 'BOSS WINS', 240, 139, 23, won ? C.lime : '#ff947d');
+      D.text(ctx, won ? 'You earned the ' + G.money(b.reward.cash) + ' bonus!' : 'Your rival gets another sale.', 166, 13);
+      D.button(ctx, won ? 'CLAIM REWARD' : 'CONTINUE');
     }
-
     this.particles.render(ctx);
-    if (this.flash) {
-      G.UI.text(ctx, this.flash.text, G.W / 2, 106, { align: 'center', size: 11, color: this.flash.color, shadow: true });
-    }
+    ctx.restore();
   },
 });

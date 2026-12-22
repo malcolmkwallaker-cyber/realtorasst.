@@ -6,32 +6,29 @@
 // Pick instruction text for the current input style
 G.CT = (keyboard, touchText) => (G.Input && G.Input.touch) ? touchText : keyboard;
 
-// Pick instruction text for the current input style
-G.CT = (keyboard, touchText) => (G.Input && G.Input.touch) ? touchText : keyboard;
-
 G.UI = {
-  // Crisp-ish retro text
+  font(size) { return '700 ' + (size * 1.07) + 'px Barlow, Arial, sans-serif'; },
   text(ctx, str, x, y, opts = {}) {
-    const size = opts.size || 8;
-    ctx.font = (opts.bold === false ? '' : 'bold ') + size + 'px monospace';
-    ctx.textAlign = opts.align || 'left';
-    ctx.textBaseline = opts.baseline || 'top';
-    if (opts.shadow) {
-      ctx.fillStyle = opts.shadow === true ? G.C.ink : opts.shadow;
-      ctx.fillText(str, Math.round(x) + 1, Math.round(y) + 1);
+    const size=opts.size||8;
+    ctx.font=this.font(size);
+    ctx.textAlign=opts.align||'left';
+    ctx.textBaseline=opts.baseline||'middle';
+    const ty=opts.baseline?y:y+size*.52;
+    if(opts.shadow){
+      ctx.fillStyle=opts.shadow===true?G.C.ink:opts.shadow;
+      ctx.fillText(str,x+.65,ty+.85,opts.maxWidth||480);
     }
-    ctx.fillStyle = opts.color || G.C.white;
-    ctx.fillText(str, Math.round(x), Math.round(y));
+    ctx.fillStyle=opts.color||G.C.white;
+    ctx.fillText(str,x,ty,opts.maxWidth||480);
   },
-
-  measure(ctx, str, size = 8, bold = true) {
-    ctx.font = (bold ? 'bold ' : '') + size + 'px monospace';
+  measure(ctx,str,size=8) {
+    ctx.font=this.font(size);
     return ctx.measureText(str).width;
   },
 
   // Word-wrap text into lines that fit maxWidth
   wrap(ctx, str, maxWidth, size = 8) {
-    ctx.font = 'bold ' + size + 'px monospace';
+    ctx.font = this.font(size);
     const words = String(str).split(' ');
     const lines = [];
     let cur = '';
@@ -51,13 +48,13 @@ G.UI = {
   panel(ctx, x, y, w, h, opts = {}) {
     ctx.fillStyle = opts.bg || G.C.navy;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = opts.border || G.C.white;
+    ctx.strokeStyle = opts.border || '#4c72aa';
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     if (opts.title) {
       ctx.fillStyle = opts.titleBg || G.C.blue;
       ctx.fillRect(x + 1, y + 1, w - 2, 11);
-      this.text(ctx, opts.title, x + w / 2, y + 3, { align: 'center', color: opts.titleColor || G.C.white });
+      this.text(ctx, opts.title, x + w / 2, y + 3, { align: 'center', color: opts.titleColor || ([G.C.yellow,G.C.cyan,G.C.lime,G.C.orange,G.C.green].includes(opts.titleBg)?G.C.ink:G.C.white) });
     }
   },
 
@@ -199,59 +196,55 @@ G.Popup = {
   show(opts) {
     if (this.active) { this.queue.push(opts); return; }
     this.active = opts;
-    this.t = 0;
+    this.t=0; this.page=0; this.pages=1;
+    const sr=document.getElementById('sr');
+    if(sr) sr.textContent=[opts.title,...(opts.lines||[])].join('. ');
   },
 
   update(dt) {
     if (!this.active) return false;
-    this.t = (this.t || 0) + dt;
-    if (this.t > 0.25 && (G.Input.confirm() || G.Input.cancel() || G.Input.mouse.clicked)) {
-      const closed = this.active;
-      this.active = null;
+    this.t+=dt;
+    if (this.t>.17 && (G.Input.confirm()||G.Input.cancel()||(G.Input.touch?G.Input.mouse.tapped:G.Input.mouse.clicked))) {
+      G.Input.reset();
       G.Audio.select();
-      if (closed.onClose) closed.onClose();
-      if (this.queue.length) this.show(this.queue.shift());
+      if (++this.page<this.pages) { this.t=0;return true; }
+      const closed=this.active;
+      this.active=null;
+      if(closed.onClose) closed.onClose();
+      if(!this.active && this.queue.length) this.show(this.queue.shift());
     }
-    return true; // popup consumed input this frame
+    return true;
   },
 
   render(ctx) {
     if (!this.active) return;
-    const o = this.active;
-    ctx.fillStyle = 'rgba(26,28,44,0.75)';
-    ctx.fillRect(0, 0, G.W, G.H);
-
-    const w = o.w || 320;
-    const wrapped = [];
-    for (const line of (o.lines || [])) {
-      for (const l of G.UI.wrap(ctx, line, w - 24)) wrapped.push(l);
+    const o=this.active, art=G.Art;
+    ctx.fillStyle='rgba(4,10,34,.74)';ctx.fillRect(0,0,G.W,G.H);
+    const w=o.w||324, lines=[];
+    const sprite=o.sprite&&G.Sprites[o.sprite];
+    const front=sprite?38:0;
+    for(const line of o.lines||[]) lines.push(...G.UI.wrap(ctx,line,w-32,9.5));
+    const count=Math.max(1,Math.floor((G.H-88-front)/12));
+    this.pages=Math.max(1,Math.ceil(lines.length/count));
+    this.page=Math.min(this.page,this.pages-1);
+    const chunk=lines.slice(this.page*count,(this.page+1)*count);
+    const h=62+Math.max(1,chunk.length)*12+front,x=(480-w)/2,y=(G.H-h)/2;
+    art.bevel(ctx,x,y+2,w,h,'#080e25','#080e25',5);
+    art.bevel(ctx,x,y,w,h,art.gradient(ctx,y,h,['#203d69','#11254a','#101e40']),'#79a3ce',5);
+    const accent=[G.C.ink,G.C.navy,G.C.slate,G.C.blue,G.C.purple].includes(o.color)?G.C.cyan:o.color||G.C.yellow;
+    art.type(ctx,o.title||'NOTICE',240,y+15,11,accent,w-22);
+    let ty=y+29;
+    if(sprite){const z=Math.min(2,34/sprite.height);G.drawSprite(ctx,sprite,240-sprite.width*z/2,ty-3,z);ty+=front;}
+    for (const l of chunk) {
+      const banner=l.startsWith('---')||l.startsWith('SCORE:');
+      G.UI.text(ctx,l,x+16,ty,{color:banner?G.C.yellow:o.textColor||G.C.white,size:9.5,maxWidth:w-32});
+      ty+=12;
     }
-    const h = 40 + wrapped.length * 10 + (o.sprite ? 40 : 0);
-    const x = (G.W - w) / 2;
-    const y = G.clamp((G.H - h) / 2, 8, G.H);
-
-    G.UI.panel(ctx, x, y, w, h, {
-      title: o.title || 'NOTICE',
-      titleBg: o.color || G.C.blue,
-      bg: G.C.ink,
-    });
-
-    let ty = y + 18;
-    if (o.sprite && G.Sprites[o.sprite]) {
-      G.drawSprite(ctx, G.Sprites[o.sprite], x + w / 2 - 16, ty, 2);
-      ty += 38;
-    }
-    for (const l of wrapped) {
-      G.UI.text(ctx, l, x + 12, ty, { color: o.textColor || G.C.white });
-      ty += 10;
-    }
-    if ((this.t || 0) > 0.25 && Math.floor(this.t * 2) % 2 === 0) {
-      G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP TO CONTINUE -'), x + w / 2, y + h - 12, { align: 'center', size: 7, color: G.C.yellow });
-    }
+    const more=this.pages>1?'  '+(this.page+1)+' / '+this.pages:'';
+    G.UI.text(ctx,G.CT('ENTER  /  CLICK','TAP')+' TO CONTINUE'+more,240,y+h-18,{align:'center',size:8,color:G.C.yellow});
   },
 };
 
-// ------------------------------------------------------------
 // Toasts: small banners for achievements & unlocks
 // ------------------------------------------------------------
 G.Toast = {
@@ -275,17 +268,15 @@ G.Toast = {
     }
   },
 
-  render(ctx) {
-    if (!this.current) return;
-    const slide = Math.min(1, this.t * 4, (3.2 - this.t) * 4);
-    const y = -30 + slide * 34;
-    const w = 240, x = (G.W - w) / 2;
-    ctx.fillStyle = G.C.ink;
-    ctx.fillRect(x, y, w, 26);
-    ctx.strokeStyle = G.C.yellow;
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 25);
-    G.drawSprite(ctx, G.Sprites.trophy, x + 6, y + 6, 2);
-    G.UI.text(ctx, this.current.title, x + 26, y + 4, { size: 8, color: G.C.yellow });
-    G.UI.text(ctx, this.current.sub || '', x + 26, y + 14, { size: 7, color: G.C.gray });
+  // Keep rewards in the toolbar, clear of the timed playfield.
+  render() {
+    const target=document.getElementById('reward');
+    if(this.shown===this.current)return;
+    this.shown=this.current;
+    target.hidden=!this.current;
+    if(this.current){
+      target.children[0].textContent=this.current.title;
+      target.children[1].textContent=this.current.sub||'';
+    }
   },
 };

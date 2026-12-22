@@ -23,81 +23,91 @@ G.Engine.register('battle', {
 
   ROUND_NAMES: ['DIALOGUE', 'MARKET KNOWLEDGE', 'PRESENTATION', 'NEGOTIATION'],
 
-  PAD: [
-    { label: '^', key: 'ArrowUp',    x: 402, y: 156, w: 36, h: 34 },
-    { label: '<', key: 'ArrowLeft',  x: 364, y: 192, w: 36, h: 34 },
-    { label: '>', key: 'ArrowRight', x: 440, y: 192, w: 36, h: 34 },
-    { label: 'v', key: 'ArrowDown',  x: 402, y: 228, w: 36, h: 34 },
-  ],
+  // The clickable pad always mirrors the current logical canvas height.
+  pads() {
+    return ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'].map((key, i) => ({
+      key, x: 68 + i * 88, y: 186 + (G.H - 270) / 2, w: 80, h: 41,
+    }));
+  },
 
   startRound() {
     this.t = 0;
-    if (this.round === 0 || this.round === 1) {
-      const pool = this.round === 0 ? G.Data.BATTLE.dialogue : G.Data.BATTLE.market;
-      const q = G.choice(pool);
-      this.q = q;
-      this.opts = G.shuffle([{ t: q.good, ok: true }, { t: q.bad[0], ok: false }, { t: q.bad[1], ok: false }]);
+    this.flash = null;
+    this.tip = null;
+    if (this.round < 2) {
+      const pool = this.round ? G.Data.BATTLE.market : G.Data.BATTLE.dialogue;
+      this.q = G.choice(pool);
+      this.opts = G.shuffle([this.q.good, ...this.q.bad]);
       this.sel = 0;
-      this.timer = 7;
+      this.mx = G.Input.mouse.x; this.my = G.Input.mouse.y;
+      this.timer = this.limit = G.State.s.difficulty === 'casual' ? 18 : 12;
       this.phase = 'choice';
     } else if (this.round === 2) {
-      const dirs = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+      const dirs = this.pads().map(pad => pad.key);
       this.seq = Array.from({ length: 4 }, () => G.choice(dirs));
       this.showIdx = -1;
-      this.showTimer = 0.4;
+      this.showTimer = .6;
       this.inputIdx = 0;
       this.simonState = 'show';
       this.phase = 'simon';
     } else {
-      const bonus = (G.State.char().negotiateBonus || 0) * 0.3 + G.State.s.stats.reputation / 1500;
-      const width = G.clamp(0.16 + bonus, 0.1, 0.3);
-      this.zone = { start: G.rand(0.2, 0.8 - width), width };
-      this.needle = 0; this.dir = 1; this.speed = 2.1; this.locked = false;
+      const bonus = (G.State.char().negotiateBonus || 0) * .3 + G.State.s.stats.reputation / 1500;
+      const width = G.clamp(.2 + bonus, .15, .34);
+      this.zone = { start: G.rand(.2, .8 - width), width };
+      this.needle = 0; this.dir = 1;
+      this.speed = G.State.s.difficulty === 'casual' ? 1.02 : 1.27;
       this.phase = 'needle';
     }
   },
 
   roundOver(won) {
-    if (won) { this.wins++; this.flash = { text: 'ROUND WON!', color: G.C.lime, t: 1 }; G.Audio.good(); }
-    else { this.losses++; this.flash = { text: this.rival.name + ' TAKES IT!', color: G.C.red, t: 1 }; G.Audio.bad(); }
+    if (won) {
+      this.wins++; G.Audio.good(); G.Input.vibrate(12);
+      this.particles.spawn(240, 171, { count: 24, colors: [G.C.yellow, G.C.cyan, G.C.lime] });
+    } else {
+      this.losses++; G.Audio.bad(); G.Input.vibrate(28);
+    }
+    this.flash = { text: won ? 'ROUND WON!' : this.rival.name + ' TAKES IT!', color: won ? G.C.lime : '#ff947d' };
+    if (this.phase === 'choice') this.tip = this.q.good;
+    if (this.phase === 'simon') this.tip = 'Sequence   /   ' + this.seq.map(k => k.slice(5)).join('   •   ');
     this.phase = 'between';
-    setTimeout(() => {
+    G.Engine.after(() => {
       this.round++;
-      if (this.round >= 4) {
-        this.phase = 'result';
-        this.t = 0;
-        this.won = this.wins > this.losses || (this.wins === this.losses && G.State.s.stats.reputation >= 50);
-        if (this.won) G.Audio.fanfare(); else G.Audio.sadTromb();
-      } else {
-        this.startRound();
-      }
-    }, 1000);
+      if (this.round < 4) { this.startRound(); return; }
+      this.phase = 'result';
+      this.t = 0;
+      this.won = this.wins > this.losses || (this.wins === this.losses && G.State.s.stats.reputation >= 50);
+      if (this.won) G.Audio.fanfare(); else G.Audio.sadTromb();
+    }, !won && this.tip ? 1950 : 1150);
   },
 
   update(dt) {
     this.t += dt;
     this.particles.update(dt);
-    if (this.flash) { this.flash.t -= dt; if (this.flash.t <= 0) this.flash = null; }
-
+    const I = G.Input;
+    const pressed = I.confirm() || I.mouse.clicked;
     if (this.phase === 'intro') {
-      if (this.t > 0.5 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-        G.Audio.select();
-        this.startRound();
-      }
+      if (this.t > .18 && pressed) { G.Audio.select(); this.startRound(); }
       return;
     }
 
     if (this.phase === 'choice') {
       this.timer -= dt;
       if (this.timer <= 0) { this.roundOver(false); return; }
-      if (G.Input.up())   { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
-      if (G.Input.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
-      let picked = -1;
-      if (G.Input.confirm()) picked = this.sel;
+      if (this.t < .15) return;
+      if (I.up())   { this.sel = (this.sel + 2) % 3; G.Audio.move(); }
+      if (I.down()) { this.sel = (this.sel + 1) % 3; G.Audio.move(); }
+      let picked = I.confirm() ? this.sel : -1;
       for (let i = 0; i < 3; i++) {
-        if (G.Input.clickedRect(60, 130 + i * 30, 360, 26, 3)) picked = i;
+        const y = 138 + (G.H - 270) / 2 + i * 32;
+        if (I.inRect(32, y, 416, 28)) {
+          if (!I.touch && (this.mx !== I.mouse.x || this.my !== I.mouse.y)) this.sel = i;
+          if (I.mouse.clicked) picked = i;
+        }
+        if (I.p(String(i + 1))) picked = i;
       }
-      if (picked >= 0) { this.sel = picked; this.roundOver(this.opts[picked].ok); }
+      this.mx = I.mouse.x; this.my = I.mouse.y;
+      if (picked >= 0) this.roundOver(this.opts[picked] === this.q.good);
       return;
     }
 
@@ -107,152 +117,112 @@ G.Engine.register('battle', {
         if (this.showTimer <= 0) {
           this.showIdx++;
           if (this.showIdx >= this.seq.length) this.simonState = 'input';
-          else { this.showTimer = 0.55; G.Audio.tick(); }
+          else {
+            this.showTimer = this.showIdx === this.seq.length - 1 ? 1 : .63;
+            G.Audio.beep(this.tone(this.seq[this.showIdx]), .24, 'triangle', .16);
+          }
         }
         return;
       }
-      G.TouchBtns.check(this.PAD);
-      const dirs = { ArrowUp: G.Input.up(), ArrowDown: G.Input.down(), ArrowLeft: G.Input.left(), ArrowRight: G.Input.right() };
-      for (const [key, hit] of Object.entries(dirs)) {
-        if (!hit) continue;
-        if (key === this.seq[this.inputIdx]) {
-          G.Audio.move();
-          this.inputIdx++;
-          if (this.inputIdx >= this.seq.length) this.roundOver(true);
-        } else {
-          this.roundOver(false);
-        }
-        break;
+      const keys = { ArrowUp: I.up(), ArrowDown: I.down(), ArrowLeft: I.left(), ArrowRight: I.right() };
+      const pad = this.pads().find(p => keys[p.key] || I.clickedRect(p.x, p.y, p.w, p.h));
+      if (pad) {
+        if (pad.key !== this.seq[this.inputIdx]) { this.roundOver(false); return; }
+        G.Audio.beep(this.tone(pad.key), .18, 'triangle', .15);
+        this.inputIdx++;
+        if (this.inputIdx === this.seq.length) this.roundOver(true);
       }
       return;
     }
 
     if (this.phase === 'needle') {
-      if (this.locked) return;
-      this.needle += this.dir * this.speed * dt;
-      if (this.needle > 1) { this.needle = 1; this.dir = -1; }
-      if (this.needle < 0) { this.needle = 0; this.dir = 1; }
-      if (G.Input.confirm() || G.Input.mouse.clicked) {
-        this.locked = true;
-        const hit = this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width;
-        this.roundOver(hit);
-      }
+      if (this.t < .28) return;
+      if (!pressed) G.Duel.advance(this, dt);
+      else this.roundOver(this.needle >= this.zone.start && this.needle <= this.zone.start + this.zone.width);
       return;
     }
 
-    if (this.phase === 'result') {
-      if (this.t > 0.8 && (G.Input.confirm() || G.Input.mouse.clicked)) {
-        const res = G.State.resolveBattle(this.won);
-        G.Popup.show({
-          title: this.won ? 'LISTING BATTLE WON!' : 'LISTING BATTLE LOST',
-          lines: res.lines,
-          color: this.won ? G.C.green : G.C.red,
-          onClose: () => G.Engine.goto('map', { newDay: false }),
-        });
-      }
+    if (this.phase === 'result' && this.t > .45 && pressed) {
+      const res = G.State.resolveBattle(this.won);
+      G.Popup.show({
+        title: this.won ? 'LISTING BATTLE WON!' : 'LISTING BATTLE LOST',
+        lines: res.lines,
+        color: this.won ? G.C.green : G.C.red,
+        onClose: () => G.Engine.goto('map', { newDay: false }),
+      });
     }
   },
 
+  tone(key) {
+    return { ArrowLeft: 392, ArrowDown: 523, ArrowRight: 659, ArrowUp: 784 }[key];
+  },
+
+  arrow(ctx, key, x, y, color) {
+    const turn = { ArrowLeft: 3, ArrowUp: 0, ArrowRight: 1, ArrowDown: 2 }[key];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(turn * Math.PI / 2);
+    ctx.fillStyle = color;
+    ctx.fillRect(-2.5, -6, 5, 15);
+    for (let i = 0; i < 5; i++) ctx.fillRect(-2 - i * 2, -10 + i * 2, 4 + i * 4, 2.1);
+    ctx.restore();
+  },
+
   render(ctx) {
-    ctx.fillStyle = G.C.navy;
-    ctx.fillRect(0, 0, G.W, G.H);
-    // spotlight cone
-    ctx.fillStyle = 'rgba(255,205,117,0.06)';
-    ctx.beginPath();
-    ctx.moveTo(G.W / 2, 0);
-    ctx.lineTo(G.W / 2 - 140, G.H);
-    ctx.lineTo(G.W / 2 + 140, G.H);
-    ctx.fill();
-
-    // header
-    ctx.fillStyle = G.C.ink;
-    ctx.fillRect(0, 0, G.W, 24);
-    G.UI.text(ctx, 'HEAD-TO-HEAD LISTING BATTLE', 8, 5, { size: 11, color: G.C.red });
-    G.UI.text(ctx, 'ROUNDS: YOU ' + this.wins + ' - ' + this.losses + ' RIVAL', G.W - 8, 8, { align: 'right', size: 7, color: G.C.gray });
-
-    // both agents + the seller
-    G.drawSprite(ctx, G.Sprites[G.State.char().sprite], 50, 46, 3);
-    G.drawSprite(ctx, G.Sprites[this.rival.sprite], 380, 46, 3, true);
-    G.drawSprite(ctx, G.Sprites.cabin, G.W / 2 - 21, 40, 3);
-    G.UI.text(ctx, 'YOU', 71, 100, { align: 'center', size: 8, color: G.C.lime });
-    G.UI.text(ctx, this.rival.name, 401, 100, { align: 'center', size: 8, color: G.C.red });
-    G.UI.text(ctx, 'THE SELLERS', G.W / 2, 70, { align: 'center', size: 7, color: G.C.yellow });
-
-    if (this.phase === 'intro') {
-      G.UI.text(ctx, 'BOTH OF YOU WANT THIS LISTING.', G.W / 2, 120, { align: 'center', size: 10, color: G.C.white, shadow: true });
-      G.UI.text(ctx, this.rival.name + ' pulled into the driveway RIGHT behind you.', G.W / 2, 138, { align: 'center', size: 8, color: G.C.gray });
-      G.UI.text(ctx, 'Win at dialogue, market knowledge, presentation & negotiation.', G.W / 2, 152, { align: 'center', size: 8, color: G.C.cyan });
-      G.UI.text(ctx, 'Best of 4. Ties go to the agent with more REPUTATION.', G.W / 2, 164, { align: 'center', size: 7, color: G.C.slate });
-      if (Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('- PRESS ENTER TO PITCH -', '- TAP TO PITCH -'), G.W / 2, 190, { align: 'center', size: 9, color: G.C.yellow });
+    const A = G.Art, C = G.C, D = G.Duel, rep = G.State.s.stats.reputation;
+    const intro = this.phase === 'intro', result = this.phase === 'result';
+    const count = Math.min(this.round + 1, 4);
+    const sub = intro || result ? 'YOUR REPUTATION   /   ' + rep + ' OF 100'
+      : 'ROUND ' + count + ' OF 4   /   ' + this.ROUND_NAMES[count - 1];
+    D.stage(ctx, 'LISTING BATTLE', this.rival, intro ? 'ONE LISTING. TWO AGENTS.' : this.wins + '  VS  ' + this.losses, sub, this.t);
+    const offset = (G.H - 270) / 2;
+    ctx.save(); ctx.translate(0, offset);
+    if (intro) {
+      A.type(ctx, 'WIN THE PITCH', 240, 125, 17, C.yellow);
+      D.text(ctx, this.rival.name + ' pulled in right behind you. The sellers want both pitches.', 144, 12);
+      D.text(ctx, 'Win the listing or your rival scores a sale.', 164, 12, C.cyan);
+      D.text(ctx, 'Tied after 4 rounds? You need 50 reputation to win.', 184, 11, C.gray);
+      D.button(ctx, 'START PITCH');
+    } else if (this.phase === 'choice') {
+      D.text(ctx, this.q.prompt, 111, 12);
+      G.UI.bar(ctx, 32, 128, 416, 5, this.timer / this.limit, this.timer < 3 ? C.orange : C.cyan);
+      this.opts.forEach((answer, i) => {
+        const y = 138 + i * 32, picked = this.sel === i;
+        A.bevel(ctx, 32, y, 416, 28, picked ? '#254f8c' : C.navy, picked ? C.yellow : '#607fa8');
+        A.type(ctx, String(i + 1), 48, y + 14, 12, picked ? C.yellow : C.cyan);
+        G.UI.text(ctx, answer, 64, y + 8, { size: 11, maxWidth: 374, color: C.white });
+      });
+      D.text(ctx, G.CT('Click an answer, press 1 to 3 or use arrows and Enter.', 'Tap an answer.') + '   /   ' + Math.ceil(this.timer) + 's', 238, 10, C.gray);
+    } else if (this.phase === 'simon') {
+      const showing = this.simonState === 'show';
+      A.type(ctx, showing ? 'MEMORIZE THE ARROWS' : 'REPEAT THE PATTERN', 240, 120, 13, showing ? C.yellow : C.cyan);
+      for (let i = 0; i < this.seq.length; i++) {
+        const x = 145 + i * 49, lit = showing && i === this.showIdx;
+        const show = showing ? i <= this.showIdx : i < this.inputIdx;
+        A.bevel(ctx, x, 135, 42, 36, lit ? C.yellow : show ? C.blue : C.ink, show ? C.cyan : C.slate);
+        if (show) this.arrow(ctx, this.seq[i], x + 21, 153, lit ? C.ink : C.white);
+        else A.type(ctx, '?', x + 21, 153, 11, C.slate);
       }
-      return;
-    }
-
-    if (this.phase !== 'result') {
-      G.UI.text(ctx, 'ROUND ' + (this.round + 1) + ': ' + this.ROUND_NAMES[Math.min(this.round, 3)], G.W / 2, 108, { align: 'center', size: 10, color: G.C.cyan, shadow: true });
-    }
-
-    if (this.phase === 'choice') {
-      G.UI.text(ctx, this.q.prompt, G.W / 2, 122, { align: 'center', size: 8, color: G.C.white });
-      G.UI.bar(ctx, 140, 118, 200, 4, this.timer / 7, this.timer < 2 ? G.C.red : G.C.orange);
-      for (let i = 0; i < 3; i++) {
-        const y = 130 + i * 30;
-        const sel = this.sel === i;
-        ctx.fillStyle = sel ? G.C.blue : G.C.ink;
-        ctx.fillRect(60, y, 360, 26);
-        ctx.strokeStyle = sel ? G.C.yellow : G.C.slate;
-        ctx.strokeRect(60.5, y + 0.5, 359, 25);
-        G.UI.text(ctx, (sel ? '> ' : '  ') + this.opts[i].t, 68, y + 9, { size: 8, color: sel ? G.C.white : G.C.gray });
+      for (const p of this.pads()) {
+        const lit = showing && this.seq[this.showIdx] === p.key;
+        const hover = !showing && !G.Input.touch && G.Input.inRect(p.x, p.y, p.w, p.h);
+        A.bevel(ctx, p.x, p.y - offset, p.w, p.h, lit ? C.yellow : hover ? C.blue : C.navy, showing ? C.slate : C.cyan);
+        this.arrow(ctx, p.key, p.x + p.w / 2, p.y - offset + p.h / 2, lit ? C.ink : showing ? C.slate : C.white);
       }
-      G.UI.text(ctx, G.CT('UP/DOWN + ENTER (OR CLICK)', 'TAP AN ANSWER'), G.W / 2, G.H - 44, { align: 'center', size: 7, color: G.C.slate });
+      D.text(ctx, showing ? 'Wait for the pattern to finish.' : G.CT('Click the four controls or use your arrow keys.', 'Repeat the sequence on the lower arrows.'), 237, 10, C.gray);
+    } else if (this.phase === 'needle') {
+      A.type(ctx, 'STOP ON THE GREEN STAR', 240, 123, 14, C.yellow);
+      D.meter(ctx, this);
+      D.text(ctx, 'Your reputation widens the target. Take as many passes as you need.', 198, 10, C.cyan);
+      D.button(ctx, G.CT('STOP NEEDLE', 'TAP TO STOP'), 220);
+    } else if (this.phase === 'between') {
+      A.type(ctx, this.flash.text, 240, 153, 20, this.flash.color);
+      if (this.tip) D.text(ctx, this.tip, 181, 12);
+      this.particles.render(ctx);
+    } else if (result) {
+      A.type(ctx, this.won ? 'YOU GOT THE LISTING!' : 'RIVAL GETS THE SALE', 240, 141, 20, this.won ? C.lime : '#ff947d');
+      if (this.wins === this.losses) D.text(ctx, 'The tie came down to reputation. You needed 50 and had ' + rep + '.', 171, 12);
+      else D.text(ctx, this.won ? 'Time to put up a yard sign.' : 'Apparently the sellers liked the laminated flyers.', 171, 12);
+      D.button(ctx, 'CONTINUE');
     }
-
-    if (this.phase === 'simon') {
-      const ARROWS = { ArrowUp: '^', ArrowDown: 'v', ArrowLeft: '<', ArrowRight: '>' };
-      const n = this.seq.length;
-      const startX = G.W / 2 - n * 16;
-      G.UI.text(ctx, this.simonState === 'show' ? 'WATCH THE WINNING PRESENTATION FLOW...' : G.CT('REPEAT IT WITH ARROW KEYS!', 'REPEAT IT ON THE PAD!'),
-        G.W / 2, 128, { align: 'center', size: 9, color: this.simonState === 'show' ? G.C.orange : G.C.cyan });
-      if (this.simonState === 'input') G.TouchBtns.draw(ctx, this.PAD);
-      for (let i = 0; i < n; i++) {
-        const x = startX + i * 32;
-        let show = false, litUp = false;
-        if (this.simonState === 'show') { show = i <= this.showIdx; litUp = i === this.showIdx; }
-        else { show = i < this.inputIdx; }
-        ctx.fillStyle = litUp ? G.C.yellow : show ? G.C.blue : G.C.ink;
-        ctx.fillRect(x, 148, 26, 26);
-        ctx.strokeStyle = G.C.white;
-        ctx.strokeRect(x + 0.5, 148.5, 25, 25);
-        if (show) G.UI.text(ctx, ARROWS[this.seq[i]], x + 13, 154, { align: 'center', size: 13, color: litUp ? G.C.ink : G.C.white });
-        else if (this.simonState === 'input') G.UI.text(ctx, '?', x + 13, 154, { align: 'center', size: 13, color: G.C.slate });
-      }
-    }
-
-    if (this.phase === 'needle') {
-      G.UI.text(ctx, 'CLOSE THE SELLER. STOP IN THE GREEN.', G.W / 2, 128, { align: 'center', size: 9, color: G.C.white });
-      const mx = 90, my = 160, mw = 300, mh = 18;
-      ctx.fillStyle = G.C.ink;
-      ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
-      ctx.fillStyle = G.C.red;
-      ctx.fillRect(mx, my, mw, mh);
-      ctx.fillStyle = G.C.green;
-      ctx.fillRect(mx + this.zone.start * mw, my, this.zone.width * mw, mh);
-      ctx.fillStyle = G.C.white;
-      ctx.fillRect(mx + this.needle * mw - 1, my - 5, 3, mh + 10);
-      G.UI.text(ctx, G.CT('SPACE / ENTER / CLICK', 'TAP TO STRIKE'), G.W / 2, my + 28, { align: 'center', size: 8, color: G.C.gray });
-    }
-
-    if (this.phase === 'result') {
-      G.UI.text(ctx, this.won ? 'THEY PICKED YOU!' : 'THEY PICKED... THEM.', G.W / 2, 140, { align: 'center', size: 18, color: this.won ? G.C.lime : G.C.red, shadow: true });
-      if (this.t > 0.8 && Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('- PRESS ENTER -', '- TAP -'), G.W / 2, 180, { align: 'center', size: 8, color: G.C.yellow });
-      }
-    }
-
-    this.particles.render(ctx);
-    if (this.flash) {
-      G.UI.text(ctx, this.flash.text, G.W / 2, 200, { align: 'center', size: 12, color: this.flash.color, shadow: true });
-    }
+    ctx.restore();
   },
 });

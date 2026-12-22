@@ -35,7 +35,8 @@ G.Save = {
   getLeaderboard() {
     try {
       const raw = localStorage.getItem(this.LB_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const entries=raw?JSON.parse(raw):[];
+      return Array.isArray(entries)?entries.filter(e=>e&&typeof e.name==='string'&&Number.isFinite(e.score)):[];
     } catch (e) { return []; }
   },
 

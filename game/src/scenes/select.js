@@ -1,190 +1,134 @@
-// ============================================================
-// scenes/select.js - character selection carousel
-// 2 headliners + 4 unlockable secret agents
-// ============================================================
 'use strict';
-
-G.Engine.register('select', {
-  ORDER: ['bridger', 'malcolm', 'grandpa', 'influencer', 'veteran', 'rookie', 'blake', 'tyler'],
-
-  enter() {
-    this.t = 0;
-    this.index = 0;
-    this.phase = 'char';      // char | difficulty
-    this.diffIndex = 1;       // default STANDARD
+G.Engine.register('select',{
+  ORDER:['bridger','malcolm','grandpa','influencer','veteran','rookie','blake','tyler'],
+  DIFFS:['casual','standard','hard'],
+  enter(params={}){
+    this.t=0;this.index=0;this.diffIndex=1;this.phase='char';this.rush=!!params.rush;
+    this.announce();
   },
-
-  DIFFS: ['casual', 'standard', 'hard'],
-
-  charAt(i) { return G.Data.CHARACTERS[this.ORDER[i]]; },
-  isUnlocked(i) { return G.Profile.unlocked(this.ORDER[i]); },
-
-  update(dt) {
-    this.t += dt;
-    const I = G.Input;
-
-    if (this.phase === 'difficulty') {
-      if (I.left())  { this.diffIndex = (this.diffIndex + 2) % 3; G.Audio.move(); }
-      if (I.right()) { this.diffIndex = (this.diffIndex + 1) % 3; G.Audio.move(); }
-      for (let i = 0; i < 3; i++) {
-        const x = 34 + i * 142;
-        if (I.clickedRect(x, 60, 132, 150, 4)) {
-          if (this.diffIndex === i) { this.startGame(); return; }
-          this.diffIndex = i; G.Audio.move();
-        }
-      }
-      if (I.confirm()) { this.startGame(); return; }
-      if (I.cancel()) { this.phase = 'char'; G.Audio.back(); }
-      return;
-    }
-
-    if (I.left())  { this.index = (this.index + this.ORDER.length - 1) % this.ORDER.length; G.Audio.move(); }
-    if (I.right()) { this.index = (this.index + 1) % this.ORDER.length; G.Audio.move(); }
-
-    // thumbnail strip clicks
-    for (let i = 0; i < this.ORDER.length; i++) {
-      const x = G.W / 2 - this.ORDER.length * 22 + i * 44;
-      if (I.clickedRect(x, 218, 40, 40)) {
-        if (this.index === i) this.pick();
-        else { this.index = i; G.Audio.move(); }
-      }
-    }
-    // big card click
-    if (I.clickedRect(90, 30, 300, 180)) this.pick();
-
-    if (I.confirm()) this.pick();
-    if (I.cancel()) G.Engine.goto('title');
+  charAt(i){return G.Data.CHARACTERS[this.ORDER[i]];},
+  isUnlocked(i){return G.Profile.unlocked(this.ORDER[i]);},
+  announce(){
+    const c=this.charAt(this.index);
+    document.getElementById('sr').textContent=this.phase==='char'?
+      (this.isUnlocked(this.index)?c.name+'. '+c.title+'. '+(this.rush?'Enter to drive':c.ability.desc):'Locked. '+c.unlockHint):
+      this.phase==='difficulty'?this.DIFFS[this.diffIndex]+'. '+G.Data.BALANCE[this.DIFFS[this.diffIndex]].desc:'Replace the current season?';
   },
-
-  pick() {
-    if (!this.isUnlocked(this.index)) { G.Audio.bad(); return; }
+  boxes(){
+    const offset=(G.H-270)/2;
+    this.back={x:12,y:10,w:59,h:20};
+    this.start={x:147,y:offset+236,w:186,h:24};
+    this.agents=[0,1].map(i=>({x:21+223*i,y:offset+44,w:215,h:this.rush?169:133}));
+    if(!this.rush)for(let i=0;i<6;i++)this.agents.push({x:21+74*i,y:offset+183,w:68,h:46});
+    this.modes=this.DIFFS.map((_,i)=>({x:18+i*150,y:offset+57,w:144,h:162}));
+    this.options=[{x:103,y:offset+158,w:131,h:28},{x:246,y:offset+158,w:131,h:28}];
+  },
+  pick(){
+    if(!this.isUnlocked(this.index)){G.Audio.bad();return;}
     G.Audio.select();
-    this.phase = 'difficulty';
+    if(this.rush)G.Engine.goto('rush',{agent:this.ORDER[this.index]});
+    else {this.phase='difficulty';this.announce();}
   },
-
-  startGame() {
-    G.Audio.fanfare();
-    const ch = this.charAt(this.index);
-    G.State.newGame(ch.id, this.DIFFS[this.diffIndex]);
+  startGame(){
+    if(this.phase!=='replace' && G.Save.hasSave()){
+      this.phase='replace';this.answer=0;this.announce();return;
+    }
+    G.State.newGame(this.ORDER[this.index],this.DIFFS[this.diffIndex]);
     G.State.autosave();
-    G.Engine.goto('map', { newDay: true });
+    G.Audio.fanfare();G.Engine.goto('map',{newDay:true});
   },
-
-  render(ctx) {
-    ctx.fillStyle = G.C.dusk;
-    ctx.fillRect(0, 0, G.W, G.H);
-
-    if (this.phase === 'difficulty') {
-      this.renderDifficulty(ctx);
+  backOut(){
+    G.Audio.back();
+    if(this.phase==='replace')this.phase='difficulty';
+    else if(this.phase==='difficulty')this.phase='char';
+    else G.Engine.goto('title');
+    this.announce();
+  },
+  update(dt){
+    this.t+=dt;this.boxes();
+    const I=G.Input;
+    const hit=b=>I.inRect(b.x,b.y,b.w,b.h);
+    if(I.cancel()||(I.mouse.clicked&&hit(this.back))){this.backOut();return;}
+    const slot=this.phase==='replace'?'answer':this.phase==='difficulty'?'diffIndex':'index';
+    const row=slot==='answer'?this.options:slot==='diffIndex'?this.modes:this.agents;
+    const prev=this[slot];
+    let next=prev;
+    if(I.left()||I.up())next=(prev+row.length-1)%row.length;
+    if(I.right()||I.down())next=(prev+1)%row.length;
+    const i=row.findIndex(hit);
+    if(i!==-1 && I.mouse.clicked)next=i;
+    if(prev!==next){
+      this[slot]=next;G.Audio.move();this.announce();
+    }
+    if(I.confirm() || (I.mouse.clicked && (i!==-1&&(prev===i||slot==='answer')||slot!=='answer'&&hit(this.start)))){
+      if(slot==='index')this.pick();
+      else if(slot==='answer'&&next===0)this.backOut();
+      else this.startGame();
+    }
+  },
+  render(ctx){
+    this.boxes();const A=G.Art,C=G.C;
+    A.backdrop(ctx,.79);
+    A.button(ctx,'BACK',12,10,59,20,false);
+    const h=this.phase==='char'?this.rush?'PICK YOUR DRIVER':'CHOOSE YOUR AGENT':'CHOOSE YOUR MARKET';
+    A.type(ctx,h,240,20+(G.H-270)/5,17,C.white,308);
+    if(this.phase==='replace'){
+      const y=G.H/2;
+      A.bevel(ctx,85,y-58,310,123,C.navy,C.orange,5);
+      A.type(ctx,'REPLACE SEASON?',240,y-34,15,C.yellow);
+      G.UI.text(ctx,'Starting over replaces the season saved on this device.',240,y-10,{size:10,align:'center'});
+      G.UI.text(ctx,'Your achievements and records stay.',240,y+3,{size:9,align:'center',color:C.gray});
+      this.options.forEach((b,i)=>A.button(ctx,i?'START OVER':'KEEP SAVE',b.x,b.y,b.w,b.h,this.answer===i));
       return;
     }
-
-    G.UI.text(ctx, 'CHOOSE YOUR AGENT', G.W / 2, 8, { align: 'center', size: 13, color: G.C.yellow, shadow: true });
-    G.UI.text(ctx, G.CT('< LEFT / RIGHT >', '< TAP THE PORTRAITS BELOW >'), G.W / 2, 22, { align: 'center', size: 7, color: G.C.slate });
-
-    const ch = this.charAt(this.index);
-    const unlocked = this.isUnlocked(this.index);
-
-    // big card
-    G.UI.panel(ctx, 90, 32, 300, 178, {
-      bg: G.C.navy,
-      border: unlocked ? G.C.yellow : G.C.slate,
-      title: unlocked ? (ch.name + ' - ' + ch.title) : '????? - SECRET AGENT',
-      titleBg: unlocked ? ch.color : G.C.dusk,
-    });
-
-    if (unlocked) {
-      const hop = Math.abs(Math.sin(this.t * 4)) * 3;
-      G.drawSprite(ctx, G.Sprites[ch.sprite], 108, 56 - hop, 4);
-
-      let ty = 50;
-      for (const line of G.UI.wrap(ctx, ch.bio.join(' '), 190, 7)) {
-        G.UI.text(ctx, line, 186, ty, { size: 7, color: G.C.gray });
-        ty += 8;
-      }
-      ty += 4;
-      G.UI.text(ctx, 'STRENGTHS:', 186, ty, { size: 7, color: G.C.cyan }); ty += 9;
-      for (const st of ch.strengths) {
-        G.UI.text(ctx, '* ' + st, 190, ty, { size: 7, color: G.C.lime });
-        ty += 9;
-      }
-      ty += 3;
-      G.UI.text(ctx, 'SPECIAL: ' + ch.ability.name, 104, Math.max(ty, 150), { size: 8, color: G.C.yellow });
-      let ay = Math.max(ty, 150) + 10;
-      for (const l of G.UI.wrap(ctx, ch.ability.desc, 274, 7)) {
-        G.UI.text(ctx, l, 104, ay, { size: 7, color: G.C.white });
-        ay += 8;
-      }
-      if (Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('PRESS ENTER!', 'TAP THE CARD!'), 240, 198, { align: 'center', size: 8, color: G.C.yellow });
-      }
-    } else {
-      // locked silhouette
-      ctx.fillStyle = G.C.ink;
-      ctx.fillRect(108, 56, 56, 68);
-      G.UI.text(ctx, '?', 136, 78, { align: 'center', size: 26, color: G.C.slate });
-      G.UI.text(ctx, 'LOCKED', 240, 90, { align: 'center', size: 12, color: G.C.slate });
-      G.UI.text(ctx, 'HOW TO UNLOCK:', 240, 120, { align: 'center', size: 8, color: G.C.cyan });
-      G.UI.text(ctx, ch.unlockHint, 240, 134, { align: 'center', size: 8, color: G.C.yellow });
-    }
-
-    // thumbnail strip
-    for (let i = 0; i < this.ORDER.length; i++) {
-      const c = this.charAt(i);
-      const un = this.isUnlocked(i);
-      const x = G.W / 2 - this.ORDER.length * 22 + i * 44;
-      const sel = i === this.index;
-      ctx.fillStyle = sel ? G.C.blue : G.C.ink;
-      ctx.fillRect(x, 218, 40, 40);
-      ctx.strokeStyle = sel ? G.C.yellow : G.C.slate;
-      ctx.strokeRect(x + 0.5, 218.5, 39, 39);
-      if (un) {
-        G.drawSprite(ctx, G.Sprites[c.sprite], x + 6, 220, 2);
-      } else {
-        G.UI.text(ctx, '?', x + 20, 228, { align: 'center', size: 14, color: G.C.slate });
-      }
-    }
-
-    G.UI.text(ctx, G.CT('MOST HOMES SOLD BY END OF JUNE WINS. [ESC] BACK', 'MOST HOMES SOLD BY END OF JUNE WINS.'), G.W / 2, G.H - 8, { align: 'center', size: 6, color: G.C.gray });
-  },
-
-  renderDifficulty(ctx) {
-    const ch = this.charAt(this.index);
-    G.UI.text(ctx, 'SELECT DIFFICULTY', G.W / 2, 10, { align: 'center', size: 13, color: G.C.yellow, shadow: true });
-    G.UI.text(ctx, ch.name + ' - HOW TOUGH IS THE MARKET?', G.W / 2, 28, { align: 'center', size: 8, color: G.C.gray });
-
-    const DETAIL = {
-      casual: ['4 starting leads', 'Patient leads', 'Relaxed rival', 'Deals close in 1 day'],
-      standard: ['3 starting leads', 'Leads cool daily', 'Hungry rival', 'Deals pend 2 days'],
-      hard: ['2 starting leads', 'Leads cool FAST', 'Relentless rival', 'More setbacks'],
-    };
-    const COLS = [G.C.green, G.C.blue, G.C.red];
-    for (let i = 0; i < 3; i++) {
-      const id = this.DIFFS[i];
-      const B = G.Data.BALANCE[id];
-      const x = 34 + i * 142;
-      const sel = this.diffIndex === i;
-      G.UI.panel(ctx, x, 60, 132, 150, {
-        bg: sel ? G.C.navy : G.C.ink,
-        border: sel ? G.C.yellow : G.C.slate,
-        title: B.label + (id === 'standard' ? ' *' : ''),
-        titleBg: COLS[i],
+    const selected=this.phase==='char'?this.index:this.diffIndex;
+    if(this.phase==='difficulty'){
+      const data=[
+        ['EASYGOING','4 starting leads','Slower rival','Patient clients','1 day to close'],
+        ['STANDARD','3 starting leads','Competitive rival','Follow up daily','2 days to close'],
+        ['CUTTHROAT','2 starting leads','Relentless rival','Leads cool fast','More setbacks']
+      ];
+      const tint=[C.lime,C.cyan,C.orange];
+      G.UI.text(ctx,this.charAt(this.index).name+'   /   APRIL TO JUNE   /   24 GAME DAYS',240,this.modes[0].y-18,{size:9,align:'center',color:C.gray});
+      this.modes.forEach((b,i)=>{
+        const {x,y,w,h}=b,sel=selected===i,mid=x+w/2;
+        A.bevel(ctx,x,y,w,h,A.gradient(ctx,y,h,[sel?'#27568b':'#25375d','#0b1c3c']),sel?C.yellow:'#5579a6',5);
+        for(let n=0;n<=i;n++)A.icon(ctx,'star',mid+(n-i*.5)*17,y+24,tint[i],14);
+        A.type(ctx,data[i][0],mid,y+49,12,tint[i],w-16);
+        data[i].slice(1).forEach((line,n)=>G.UI.text(ctx,line,mid,y+67+n*16,{size:10,align:'center'}));
+        if(sel)A.type(ctx,'SELECTED',mid,y+145,8,C.yellow);
       });
-      let y = 82;
-      for (const line of G.UI.wrap(ctx, B.desc, 116, 7)) {
-        G.UI.text(ctx, line, x + 8, y, { size: 7, color: G.C.gray });
-        y += 9;
-      }
-      y += 4;
-      for (const d of DETAIL[id]) {
-        G.UI.text(ctx, '* ' + d, x + 8, y, { size: 7, color: sel ? G.C.white : G.C.slate });
-        y += 10;
-      }
-      if (sel && Math.floor(this.t * 2) % 2 === 0) {
-        G.UI.text(ctx, G.CT('ENTER TO START', 'TAP TO START'), x + 66, 196, { align: 'center', size: 7, color: G.C.yellow });
-      }
+    }else{
+      this.agents.forEach((b,i)=>{
+        const c=this.charAt(i),sel=i===selected,un=this.isUnlocked(i),{x,y,w,h}=b;
+        let col=i===0?'#ffa074':i===1?'#6eeec5':C.cyan;
+        A.bevel(ctx,x,y,w,h,A.gradient(ctx,y,h,sel?['#254a79','#132747']:['#192e55','#0c1934']),sel?C.yellow:'#5678a6',4);
+        if(i<2){
+          const pw=this.rush?111:91,ph=this.rush?161:105;
+          A.portrait(ctx,c.id,x+4,y+4,pw,ph);
+          const tx=x+pw+10,cx=tx+(w-pw-15)/2;
+          if(this.rush){
+            A.type(ctx,c.name,cx,y+44,14,col,w-pw-19);
+            G.UI.text(ctx,i?'Lake turquoise':'Sunset orange',cx,y+60,{align:'center',size:9,color:C.gray});
+            ctx.drawImage(G.RushCar(c.id),cx-34,y+79,68,43);
+            if(sel)A.type(ctx,'SELECTED',cx,y+141,9,C.yellow);
+          }else{
+            A.type(ctx,c.name,cx,y+19,14,col,100);
+            G.UI.text(ctx,c.title,cx,y+31,{size:9,color:C.white,align:'center',maxWidth:104});
+            c.strengths.forEach((st,n)=>G.UI.text(ctx,st,tx+5,y+51+n*14,{size:8.4,color:C.gray,maxWidth:103}));
+            ctx.fillStyle=sel?C.yellow:'#1e416e';ctx.fillRect(x+4,y+h-22,w-8,18);
+            A.type(ctx,c.ability.name,x+w/2,y+h-13,9,sel?C.ink:col);
+          }
+        }else{
+          if(un)A.portrait(ctx,c.id,x+19,y+4,30,36);
+          else {A.icon(ctx,'lock',x+w/2,y+17,sel?C.yellow:C.slate,14);G.UI.text(ctx,'SECRET 0'+(i-1),x+w/2,y+29,{size:7.5,align:'center',color:C.gray});}
+        }
+      });
+      const ch=this.charAt(selected),un=this.isUnlocked(selected);
+      const detail=this.rush?'Choose a car color. Both drive the same.':!un?'UNLOCK   /   '+ch.unlockHint:(selected>1?ch.name+'    /    ':'')+ch.ability.desc;
+      G.UI.text(ctx,detail,240,this.agents[0].y-14,{size:8.5,color:un?C.white:C.yellow,align:'center',maxWidth:432});
     }
-    G.UI.text(ctx, '* STANDARD is the intended experience', G.W / 2, 224, { align: 'center', size: 7, color: G.C.cyan });
-    G.UI.text(ctx, G.CT('< LEFT / RIGHT >  [ESC] BACK', 'TAP A CARD TO SELECT, TAP AGAIN TO START'), G.W / 2, 240, { align: 'center', size: 7, color: G.C.slate });
-  },
+    const b=this.start;
+    A.button(ctx,this.phase==='difficulty'?'START SEASON':this.isUnlocked(selected)?(this.rush?'DRIVE AS ':'PLAY AS ')+this.charAt(selected).name:'LOCKED',b.x,b.y,b.w,b.h,this.phase==='difficulty'||this.isUnlocked(selected),'play');
+  }
 });
