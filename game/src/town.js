@@ -13,8 +13,8 @@ G.Town = (() => {
     openhouse:  [286, 80, 'Open house'],
     coffee:     [30, 144, 'Cafe'],
     bank:       [287, 144, 'Bank'],
-    systemslab: [28, 210, 'Tyler’s lab'],
-    growthlab:  [91, 210, 'Blake’s lab'],
+    systemslab: [28, 210, 'Jordan’s office'],
+    growthlab:  [91, 210, 'Parker’s HQ'],
     office:     [151, 210, 'Office'],
     title:      [211, 210, 'Title Co.'],
     plaza:      [286, 210, 'Plaza'],
@@ -247,7 +247,7 @@ G.Town = (() => {
         studio:['#8257a4','#ff749a','VIDEO',1], coffee:['#be554b','#ff7049','CAFE',1],
         bank:['#94a6ad','#35777c','BANK',1], title:['#cf7653','#204475','TITLE',2],
         office:['#ebac62','#1560a3','OFFICE',2], plaza:['#437ea4','#7e45a0','PLAZA',2],
-        growthlab:['#468585','#2adba6','LAB',2], systemslab:['#365783','#42b9ed','SYS',2],
+        growthlab:['#274373','#ffd05c','PARKER',2], systemslab:['#206269','#48e1c4','JORDAN',2],
       }[id];
       const top=y-(floors===1?19:26);
       rect(x-16,top,32,y-top+1,edge); rect(x-15,top,30,y-top-1,wall);

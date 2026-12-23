@@ -14,7 +14,7 @@ Two Northern Minnesota real estate agents. One lake. A suspicious number of racc
 - Show buyers homes or pitch sellers. Write offers, negotiate, fix inspection issues and close sales when the waiting period ends.
 - Choose a menu action or select a building twice. The Next button highlights a useful move. Collect the gold key for $500 each day. Consecutive S ranks pay $250, $500, $750 and then $1,000 in shop cash per round.
 - Open Crew for your daily power. Malcolm's Viral Video can book a buyer tour if the pipeline has room. A strong first lake showing can lead directly to an offer. Bridger's Power Close can move a lead a stage.
-- Visit one mentor each day. Brad helps with financing, Jeff unlocks commercial opportunities, Blake boosts growth and Tyler builds systems.
+- Visit one mentor each day. Brad helps with financing, Jeff unlocks commercial opportunities, Parker Pemberton rallies the team for extra leads and Jordan Hess warms up cold prospects. Trigger All Hands with Parker or Callback Blitz with Jordan to unlock them for future seasons. Jordan needs at least three visits before Callback Blitz can trigger.
 - Spend earnings on gear, offices and toys. The AI Assistant adds energy, the showing assistant handles two buyers and the transaction coordinator can reduce closing delays.
 - Win listing battles and month-end showdowns. Watch for Bigfoot, lake weather, wild referrals and the final showdown against the Mega Team. Earn 19 achievements and unlock six more agents.
 

@@ -1,6 +1,6 @@
 'use strict';
 G.Engine.register('select',{
-  ORDER:['bridger','malcolm','grandpa','influencer','veteran','rookie','blake','tyler'],
+  ORDER:['bridger','malcolm','grandpa','influencer','veteran','rookie','parker','jordan'],
   DIFFS:['casual','standard','hard'],
   enter(params={}){
     this.t=0;this.index=0;this.diffIndex=1;this.phase='char';this.rush=!!params.rush;
@@ -11,7 +11,7 @@ G.Engine.register('select',{
   announce(){
     const c=this.charAt(this.index);
     document.getElementById('sr').textContent=this.phase==='char'?
-      (this.isUnlocked(this.index)?c.name+'. '+c.title+'. '+(this.rush?'Enter to drive':c.ability.desc):'Locked. '+c.unlockHint):
+      (this.isUnlocked(this.index)?c.name+'. '+c.title+'. '+(this.rush?'Enter to drive':c.ability.desc):c.name+'. Locked. '+c.unlockHint):
       this.phase==='difficulty'?this.DIFFS[this.diffIndex]+'. '+G.Data.BALANCE[this.DIFFS[this.diffIndex]].desc:'Replace the current season?';
   },
   boxes(){
@@ -120,7 +120,11 @@ G.Engine.register('select',{
             A.type(ctx,c.ability.name,x+w/2,y+h-13,9,sel?C.ink:col);
           }
         }else{
-          if(un)A.portrait(ctx,c.id,x+19,y+4,30,36);
+          if(c.id==='parker'||c.id==='jordan'){
+            if(un)A.portrait(ctx,c.id,x+21,y+2,26,30);
+            else A.icon(ctx,'lock',x+w/2,y+16,sel?C.yellow:C.slate,14);
+            G.UI.text(ctx,c.name,x+w/2,y+33,{size:7.5,align:'center',color:C.white,maxWidth:w-6});
+          }else if(un)A.portrait(ctx,c.id,x+19,y+4,30,36);
           else {A.icon(ctx,'lock',x+w/2,y+17,sel?C.yellow:C.slate,14);G.UI.text(ctx,'SECRET 0'+(i-1),x+w/2,y+29,{size:7.5,align:'center',color:C.gray});}
         }
       });

@@ -35,6 +35,52 @@ assert.equal(S.s.streak,2);
 S.performAction('video',0);
 assert.equal(S.s.streak,0);
 
+// A mid-season upgrade should preserve the agent slot, cooldowns and records.
+for (const {old, full, id} of G.Save.roster) {
+  memory.clear();
+  G.Profile.data=null;
+  const legacy = S.newGame('malcolm','standard');
+  delete legacy.parkerCooldown;
+  delete legacy.jordanCooldown;
+  delete legacy.jordanTier;
+  Object.assign(legacy, {charId:old, blakeCooldown:4, tylerCooldown:2, tylerTier:3, cash:12500});
+  G.Save.save(legacy);
+  memory.set(G.Profile.KEY,JSON.stringify({unlocks:{[old]:true,grandpa:true},achievements:{scalemode:true}}));
+  G.Profile.data=null;
+  memory.set(G.Save.LB_KEY,JSON.stringify([{name:full,score:7000}]));
+  assert.equal(G.Save.load().charId,id);
+  const restored = S.loadGame();
+  assert.equal(S.char().id,id);
+  assert.deepEqual([restored.parkerCooldown,restored.jordanCooldown,restored.jordanTier,restored.cash],[4,2,3,12500]);
+  assert.ok(G.Profile.unlocked(id)&&G.Profile.unlocked('grandpa')&&G.Profile.has('scalemode'));
+  assert.deepEqual(G.Save.getLeaderboard(),[{name:D.CHARACTERS[id].name,score:7000}]);
+  S.autosave();
+  assert.equal(S.loadGame().charId,id);
+}
+
+// Exercise the rare mentor rolls independently of the season simulations.
+memory.clear();
+G.Profile.data=null;
+const chance=G.chance;
+const team=S.newGame('bridger','standard');
+assert.ok(!G.Profile.unlocked('parker')&&!G.Profile.unlocked('jordan'));
+G.chance=p=>p===D.PARKER.scaleChance;
+assert.equal(S.visitParker().title,'ALL HANDS');
+assert.ok(G.Profile.unlocked('parker')&&G.Profile.has('scalemode'));
+assert.ok(S.visitJordan().used);
+for(let tier=1;tier<=3;tier++){
+  team.mentorUsedToday=false;
+  team.jordanCooldown=0;
+  team.energy=S.maxEnergy();
+  G.chance=p=>p===D.JORDAN.overrideChance;
+  const res=S.visitJordan();
+  assert.equal(team.jordanTier,tier);
+  assert.equal(res.title,tier===3?'CALLBACK BLITZ':'PIPELINE SWEEP');
+  assert.equal(G.Profile.unlocked('jordan'),tier===3);
+}
+assert.ok(G.Profile.has('sysoverride'));
+G.chance=chance;
+
 let completed=0;
 for(const char of Object.keys(D.CHARACTERS)){
   for(const difficulty of Object.keys(D.BALANCE)){

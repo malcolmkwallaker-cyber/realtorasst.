@@ -545,27 +545,30 @@ G.makeSprite = (rows, colors) => {
     '..WWWWDDWWWW..',
   ], { Y: C.yellow, W: C.gray, D: '#6b4226' });
 
-  // BLAKE SUDDATH: The Growth Guru - quarter-zip, earbuds, laptop, coffee, phone
-  // Black hair + goatee, no earbuds, crossed-keys logo on the shirt (white on teal)
-  S.blakeSuddath = G.makeSprite([
-    '....HHHHHH....',
-    '...HHHHHHHH...',
-    '...HSSSSSSH...',
-    '...HSKSSKSH...',
-    '....SSSSSS....',
-    '....XWWWWX....',
-    '....SXXXXS....',
-    '....QQQQQQ....',
-    '...QWQQQQWQ...',
-    '..L.QWQQWQ.C..',
-    '..L.QQWWQQ.P..',
-    '....QWQQWQ....',
-    '....JJJJJJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '...NN....NN...',
-  ], { H: '#232433', X: '#232433', S: '#e8b796', K: C.ink, W: C.white, Q: '#232433', L: C.gray, C: C.orange, P: C.sky, J: '#3a3f52', N: C.white });
+  // Parker Pemberton, team captain. Gold lapels and a raised house key.
+  S.parkerPemberton = G.makeSprite([
+    '....hHHHHh....',
+    '...hARRRHHh...',
+    '..hHRHHSSHH...',
+    '..hHSSSSSSH...',
+    '..hSKSSSKShYYY',
+    '..sSSSsSSSsY.Y',
+    '...SSWWWSS.YYY',
+    '....sSSSs...Y.',
+    '..LNNWYWNNL.YY',
+    '.LBNLYWYLBN.Ss',
+    '.BNBNDYNYBNWBN',
+    '.YYBNNYNNBNNN.',
+    '.SsBNNYNNBN...',
+    '...NDDGDDDN...',
+    '....BD..BD....',
+    '....BD..BD....',
+    '...hhh..hhh...',
+  ], {
+    h: '#482c2f', H: '#654033', B: '#4571ac', A: '#e39756', R: '#a9673c',
+    S: '#ffd0a0', s: '#dd8e69', K: C.ink, W: C.white, Y: C.yellow,
+    L: '#789dd0', N: '#26477c', D: '#263a60', G: '#cf793f',
+  });
 
   // Growth Lab: modern glass building with a holo chart
   S.growthlab = G.makeSprite([
@@ -579,27 +582,31 @@ G.makeSprite = (rows, colors) => {
     '..TTTTDDTTTT..',
   ], { G: C.lime, C: C.cyan, T: C.teal, W: C.sky, D: C.ink });
 
-  // TYLER LEWIS: The Systems Architect - black hair, clean-shaven, black shirt
-  // with the Cirql logo (cyan "C" + gradient ring dots), tablet + smartwatch
-  S.tylerLewis = G.makeSprite([
-    '....HHHHHH....',
-    '...HHHHHHHH...',
-    '...HSSSSSSH...',
-    '...HSKSSKSH...',
-    '....SSSSSS....',
-    '....SSSSSS....',
-    '....SSSSSS....',
-    '....ZZUZZZ....',
-    '....ZZIIZZ....',
-    '..T.UZIZZU.M..',
-    '..T.ZZIZZZ.S..',
-    '....ZZIIZZ....',
-    '....ZZUZZZ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '...NN....NN...',
-  ], { H: '#232433', S: '#e8b796', K: C.ink, Z: '#232433', I: C.cyan, U: C.blue, T: C.cyan, M: C.red, J: '#3a3f52', N: C.white });
+  // Jordan Hess, follow-up specialist. Teal zip jacket and a clipped checklist.
+  S.jordanHess = G.makeSprite([
+    '....HC..H.....',
+    '...HCCCHCH....',
+    '..HCHHHHHHH...',
+    '..HHsSSSSHh...',
+    '..HSSSSSSSh...',
+    '..sSKSSSKSs...',
+    '...SSsSSSS....',
+    '....SWWWS.....',
+    '...TMsSsMT....',
+    '..MTTMwMTTGG..',
+    '.MTtTMwTBaGGaB',
+    '.TttTTwTBWccWB',
+    '.sStTTwTBWWWWB',
+    '...tttwtBWccSB',
+    '....Dn..BaaaaB',
+    '....Dn..nD....',
+    '...Www..wwW...',
+  ], {
+    H: '#272337', C: '#51415b', h: '#372940', S: '#f6b889', s: '#ca775e',
+    K: C.ink, T: '#179a98', M: '#68f2cf', t: '#125367', D: '#41587c',
+    n: '#283c64', W: C.white, w: '#baddeb', G: C.yellow,
+    a: '#bc7546', B: '#603e38', c: '#4a7a9e',
+  });
 
   // Systems Lab: dark server building with data lights
   S.systemslab = G.makeSprite([

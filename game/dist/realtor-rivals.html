@@ -999,27 +999,30 @@ G.makeSprite = (rows, colors) => {
     '..WWWWDDWWWW..',
   ], { Y: C.yellow, W: C.gray, D: '#6b4226' });
 
-  // BLAKE SUDDATH: The Growth Guru - quarter-zip, earbuds, laptop, coffee, phone
-  // Black hair + goatee, no earbuds, crossed-keys logo on the shirt (white on teal)
-  S.blakeSuddath = G.makeSprite([
-    '....HHHHHH....',
-    '...HHHHHHHH...',
-    '...HSSSSSSH...',
-    '...HSKSSKSH...',
-    '....SSSSSS....',
-    '....XWWWWX....',
-    '....SXXXXS....',
-    '....QQQQQQ....',
-    '...QWQQQQWQ...',
-    '..L.QWQQWQ.C..',
-    '..L.QQWWQQ.P..',
-    '....QWQQWQ....',
-    '....JJJJJJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '...NN....NN...',
-  ], { H: '#232433', X: '#232433', S: '#e8b796', K: C.ink, W: C.white, Q: '#232433', L: C.gray, C: C.orange, P: C.sky, J: '#3a3f52', N: C.white });
+  // Parker Pemberton, team captain. Gold lapels and a raised house key.
+  S.parkerPemberton = G.makeSprite([
+    '....hHHHHh....',
+    '...hARRRHHh...',
+    '..hHRHHSSHH...',
+    '..hHSSSSSSH...',
+    '..hSKSSSKShYYY',
+    '..sSSSsSSSsY.Y',
+    '...SSWWWSS.YYY',
+    '....sSSSs...Y.',
+    '..LNNWYWNNL.YY',
+    '.LBNLYWYLBN.Ss',
+    '.BNBNDYNYBNWBN',
+    '.YYBNNYNNBNNN.',
+    '.SsBNNYNNBN...',
+    '...NDDGDDDN...',
+    '....BD..BD....',
+    '....BD..BD....',
+    '...hhh..hhh...',
+  ], {
+    h: '#482c2f', H: '#654033', B: '#4571ac', A: '#e39756', R: '#a9673c',
+    S: '#ffd0a0', s: '#dd8e69', K: C.ink, W: C.white, Y: C.yellow,
+    L: '#789dd0', N: '#26477c', D: '#263a60', G: '#cf793f',
+  });
 
   // Growth Lab: modern glass building with a holo chart
   S.growthlab = G.makeSprite([
@@ -1033,27 +1036,31 @@ G.makeSprite = (rows, colors) => {
     '..TTTTDDTTTT..',
   ], { G: C.lime, C: C.cyan, T: C.teal, W: C.sky, D: C.ink });
 
-  // TYLER LEWIS: The Systems Architect - black hair, clean-shaven, black shirt
-  // with the Cirql logo (cyan "C" + gradient ring dots), tablet + smartwatch
-  S.tylerLewis = G.makeSprite([
-    '....HHHHHH....',
-    '...HHHHHHHH...',
-    '...HSSSSSSH...',
-    '...HSKSSKSH...',
-    '....SSSSSS....',
-    '....SSSSSS....',
-    '....SSSSSS....',
-    '....ZZUZZZ....',
-    '....ZZIIZZ....',
-    '..T.UZIZZU.M..',
-    '..T.ZZIZZZ.S..',
-    '....ZZIIZZ....',
-    '....ZZUZZZ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '....JJ..JJ....',
-    '...NN....NN...',
-  ], { H: '#232433', S: '#e8b796', K: C.ink, Z: '#232433', I: C.cyan, U: C.blue, T: C.cyan, M: C.red, J: '#3a3f52', N: C.white });
+  // Jordan Hess, follow-up specialist. Teal zip jacket and a clipped checklist.
+  S.jordanHess = G.makeSprite([
+    '....HC..H.....',
+    '...HCCCHCH....',
+    '..HCHHHHHHH...',
+    '..HHsSSSSHh...',
+    '..HSSSSSSSh...',
+    '..sSKSSSKSs...',
+    '...SSsSSSS....',
+    '....SWWWS.....',
+    '...TMsSsMT....',
+    '..MTTMwMTTGG..',
+    '.MTtTMwTBaGGaB',
+    '.TttTTwTBWccWB',
+    '.sStTTwTBWWWWB',
+    '...tttwtBWccSB',
+    '....Dn..BaaaaB',
+    '....Dn..nD....',
+    '...Www..wwW...',
+  ], {
+    H: '#272337', C: '#51415b', h: '#372940', S: '#f6b889', s: '#ca775e',
+    K: C.ink, T: '#179a98', M: '#68f2cf', t: '#125367', D: '#41587c',
+    n: '#283c64', W: C.white, w: '#baddeb', G: C.yellow,
+    a: '#bc7546', B: '#603e38', c: '#4a7a9e',
+  });
 
   // Systems Lab: dark server building with data lights
   S.systemslab = G.makeSprite([
@@ -1514,102 +1521,34 @@ G.Data.FLAVOR = {
     passiveChance: 0.03, // 1031 exchange investor calls
   };
 
-  D.BLAKE = {
-    name: 'BLAKE SUDDATH',
-    title: 'THE GROWTH GURU',
-    sprite: 'blakeSuddath',
-    ability: 'AI OVERDRIVE',
-    ultimate: 'SCALE MODE',
-    scaleChance: 0.08, // chance a visit rolls the ultimate instead
-    talkChance: 0.07,  // RARE: the 22-minute parking lot talk
-    talkDays: 6,
-    intro: [
-      'Mentor. Rival. Power-up vendor. All at 100 mph.',
-      'Laptop in one hand, phone in the other, earbuds in,',
-      'coffee that never empties. Holographic charts orbit him.',
-      'The most POSITIVE man in real estate. He believes in you',
-      'harder than you believe in yourself. It\'s a little scary.',
-    ],
-    // AI Overdrive drone flavor
-    drones: [
-      'FOLLOW-UP DRONE nudging your whole pipeline...',
-      'CONTENT CANNON firing viral videos across the map...',
-      'CRM SYNC organizing every old lead...',
-      'SCHEDULER BOT booking appointments...',
-      'COPY BOT writing listing descriptions...',
-      'GEO BOOSTER spawning clients online...',
-    ],
+  D.PARKER = {
+    name: 'PARKER PEMBERTON', title: 'THE TEAM CAPTAIN',
+    sprite: 'parkerPemberton', ability: 'TEAM HUDDLE', ultimate: 'ALL HANDS',
+    scaleChance: 0.08, talkChance: 0.07, talkDays: 6,
     lines: [
-      '"Work smarter, not harder."',
-      '"Let\'s automate that."',
-      '"Scale beats hustle."',
-      '"Your next client is already looking for you."',
-      '"If AI can do it, why are you doing it?"',
-      '"You\'re ONE follow-up away. You\'ve ALWAYS been one follow-up away."',
-      '"Reps. Volume. Outcomes. In that order. LET\'S GO."',
-      '"Nobody\'s coming to save your pipeline. GOOD. More reps for you."',
-      '"Average agents wait for leads. YOU manufacture them."',
-      '"Motivation fades. Systems don\'t. Lucky you - you\'ve got BOTH."',
+      '"You take the lake. I’ll take the other 9,999."',
+      '"Somebody call the guy who wanted a garage with a house attached."',
+      '"Great news. The whole hockey team needs a bigger mudroom."',
     ],
-    coffee: [
-      '*sips the coffee that never empties*',
-      '*already testing a newer AI tool mid-sentence*',
-      '*a holographic funnel chart rotates behind him*',
-    ],
-    scaleLines: [
-      'SCALE MODE ENGAGED!! The backpack of AI gadgets OPENS.',
-      'A swarm of AI agents deploys. Everything speeds up.',
-      'Leads double. Deals close faster. Cooldowns melt.',
-    ],
-    // RARE power-up find (submitted by the real Blake): pure analog belief
+    intro: ['Parker gets the crew on the phone. Half of them are already in the same truck.'],
+    scaleLines: ['Parker hands out spare keys. The whole team is taking calls!'],
     talkLines: [
-      '*** RARE POWER-UP FIND ***',
-      'THE 22-MINUTE PARKING LOT TALK',
-      '',
-      'Blake catches you by your car. Laptop CLOSED. Earbuds OUT.',
-      'No slides. No funnels. Just 22 straight minutes of belief,',
-      'delivered at full volume in a light drizzle.',
-      '"Volume beats talent! Talent that DOES volume is UNSTOPPABLE!',
-      'WHO\'S GONNA CARRY THE LISTINGS?! YOU ARE! LOOK AT YOU!"',
-      'You could cold-call a blizzard right now.',
-      '',
-      'MOTIVATION +100% for a quarter*  (*balance team: 6 days)',
-      '+1 max energy every morning, and every task runs hotter.',
+      'Parker sketches a winning play on the back of a coffee receipt.',
+      'You get your energy back, +1 max energy and better odds on tasks for 6 days.',
     ],
   };
 
-  D.TYLER = {
-    name: 'TYLER LEWIS',
-    title: 'THE SYSTEMS ARCHITECT',
-    sprite: 'tylerLewis',
-    overrideChance: 0.06,   // requires tier 3
-    engineChance: 0.12,     // requires tier 2
-    intro: [
-      'Calm. Analytical. Builds the system once, then leverages it.',
-      'A glowing tablet controls his digital assistants; his smartwatch',
-      'streams analytics. Floating dashboards hum around him.',
-    ],
-    scanLines: [
-      'CIRQL SCAN: a holographic radar sweeps the whole map...',
-      '- forgotten past clients light up',
-      '- warm leads highlighted',
-      '- referral opportunities revealed',
-      '- a hidden listing appointment surfaces',
-    ],
-    engineLines: [
-      'OPEN HOUSE ENGINE deployed. Visitors keep arriving on their own,',
-      'generating buyer leads, seller leads, and referrals for days.',
-    ],
-    overrideLines: [
-      'SYSTEM OVERRIDE!! Every follow-up automates. Paperwork completes',
-      'itself. The CRM organizes. Referrals double. Passive income climbs.',
-    ],
+  D.JORDAN = {
+    name: 'JORDAN HESS', title: 'THE FOLLOW-UP ACE',
+    sprite: 'jordanHess', ability: 'PIPELINE SWEEP', ultimate: 'CALLBACK BLITZ',
+    overrideChance: 0.06, engineChance: 0.12,
+    scanLines: ['Jordan tracks down your two coldest prospects. Even the one still on the ice.'],
+    engineLines: ['Jordan fills the open house sign-in sheet. Watch for a new lead tonight.'],
+    overrideLines: ['Every phone lights up at once! Tonight the crew can clear a stalled deal.'],
     lines: [
-      '"The basics always win."',
-      '"Build the system once."',
-      '"Consistency beats intensity."',
-      '"Automation creates freedom."',
-      '"Your CRM should work harder than you do."',
+      '"They said call after fishing season. I asked which one."',
+      '"That wasn’t a ghost. That was a dead zone outside town."',
+      '"They finally picked up. They still want the sauna."',
     ],
   };
 
@@ -1665,29 +1604,27 @@ G.Data.FLAVOR = {
       perk: 'rookie',
       unlockHint: 'LOSE A SEASON (IT BUILDS CHARACTER)',
     },
-    blake: {
-      id: 'blake', name: 'BLAKE SUDDATH', title: 'The Growth Guru', secret: true,
-      color: G.C.teal, accent: G.C.cyan, sprite: 'blakeSuddath',
-      bio: ['High-energy growth strategist. Deploys AI to do the',
-        'busywork and generate passive leads - but runs entirely',
-        'on coffee, and drags to a crawl the moment it runs dry.'],
-      strengths: ['AI PASSIVE LEADS', 'VIDEO +15%, FOLLOWERS +25%', 'COFFEE-POWERED (WEAKNESS)'],
-      ability: { name: 'AI OVERDRIVE', desc: 'Deploy AI drones: instant leads + a follower spike, plus 2 days of passive AI lead-gen. Once per day.' },
+    parker: {
+      id: 'parker', name: D.PARKER.name, shortName: 'PARKER', title: 'The Team Captain', secret: true,
+      color: G.C.blue, accent: G.C.yellow, sprite: D.PARKER.sprite,
+      bio: ['Rallies the crew for new leads. Keep the coffee coming',
+        'with Follow Up or lose a point of energy.'],
+      strengths: ['TEAM REFERRALS', 'VIDEO +15%, FOLLOWERS +25%', 'RUNS ON COFFEE'],
+      ability: { name: D.PARKER.ability, desc: 'Gain followers and a lead if room. Get team help for 2 nights.' },
       videoBonus: 0.15, openHouseBonus: 0, lakeLeadWeight: 1, negotiateBonus: 0, listingBonus: 0, luxuryValueBonus: 0,
-      perk: 'blake',
-      unlockHint: "TRIGGER BLAKE'S SCALE MODE AT THE LAB",
+      perk: 'parker',
+      unlockHint: 'VISIT PARKER IN CREW FOR A CHANCE AT ALL HANDS',
     },
-    tyler: {
-      id: 'tyler', name: 'TYLER LEWIS', title: 'The Systems Architect', secret: true,
-      color: G.C.sky, accent: G.C.cyan, sprite: 'tylerLewis',
-      bio: ['Calm systems builder. WEAK EARLY - his automations need',
-        'a few days to gain momentum - but Daily Discipline compounds',
-        'until he is one of the strongest agents late in the season.'],
-      strengths: ['COMPOUNDING SYSTEMS', 'DAILY DISCIPLINE (SCALES)', 'WEAK EARLY / STRONG LATE'],
-      ability: { name: 'SYSTEM OVERRIDE', desc: 'Automate the night: auto follow-up, a lead advances, referrals spike. Grows stronger as your systems build. Once per day.' },
+    jordan: {
+      id: 'jordan', name: D.JORDAN.name, shortName: 'JORDAN', title: 'The Follow-Up Ace', secret: true,
+      color: G.C.teal, accent: G.C.cyan, sprite: D.JORDAN.sprite,
+      bio: ['Starts with two leads. Each three days of follow-up',
+        'builds a stronger nightly bonus, up to tier three.'],
+      strengths: ['NIGHTLY WARMTH', 'OPEN HOUSE +10%', 'NEGOTIATION +5%'],
+      ability: { name: D.JORDAN.ultimate, desc: 'Advance a lead, add 8 warmth to prospects and help a stalled deal tonight.' },
       videoBonus: 0, openHouseBonus: 0.1, lakeLeadWeight: 1, negotiateBonus: 0.05, listingBonus: 0.1, luxuryValueBonus: 0,
-      perk: 'tyler',
-      unlockHint: "TRIGGER TYLER'S SYSTEM OVERRIDE AT THE LAB",
+      perk: 'jordan',
+      unlockHint: 'VISIT JORDAN IN CREW 3+ TIMES FOR A CHANCE AT CALLBACK BLITZ',
     },
   };
   Object.assign(D.CHARACTERS, D.SECRET_CHARACTERS);
@@ -1912,9 +1849,9 @@ G.Data.FLAVOR = {
     { id: 'aimaster',   name: 'AI MASTER',             desc: 'Own the AI Assistant and close 5 deals with it.', stat: 'aiCloses', goal: 5 },
     { id: 'squatch',    name: 'SQUATCH SPOTTER',       desc: 'Find Bigfoot in the woods. He is shy.' },
     { id: 'megaslayer', name: 'GIANT SLAYER',          desc: 'Defeat the final boss.' },
-    { id: 'scalemode',  name: 'SCALE BEATS HUSTLE',    desc: 'Trigger Blake Suddath\'s Scale Mode ultimate.' },
-    { id: 'parkinglot', name: 'THE 22-MINUTE TALK',    desc: 'Catch Blake\'s rare parking lot talk power-up.' },
-    { id: 'sysoverride', name: 'AUTOMATION IS FREEDOM', desc: 'Trigger Tyler Lewis\'s System Override.' },
+    { id: 'scalemode', name: 'ALL HANDS', desc: 'Trigger All Hands with Parker Pemberton.' },
+    { id: 'parkinglot', name: 'GAME PLAN', desc: 'Get a rare pep talk from Parker.' },
+    { id: 'sysoverride', name: 'CALLBACK BLITZ', desc: 'Trigger Callback Blitz with Jordan Hess.' },
   ];
 
   // ----------------------------------------------------------
@@ -1982,11 +1919,11 @@ G.Data.FLAVOR = {
       bad: ['Everyone says that.', 'Have you tried owning two houses?'] },
   ];
 
-  // Map additions: bank + commercial plaza + growth lab
+  // Map additions: bank, commercial plaza and mentor offices
   D.MAP.locations.bank = { x: 434, y: 168, sprite: 'bank', label: 'FIRST NORTHERN BANK' };
   D.MAP.locations.plaza = { x: 222, y: 218, sprite: 'plaza', label: 'NOBLEZA COMMERCIAL PLAZA' };
-  D.MAP.locations.growthlab = { x: 278, y: 250, sprite: 'growthlab', label: 'SUDDATH GROWTH LAB' };
-  D.MAP.locations.systemslab = { x: 185, y: 242, sprite: 'systemslab', label: 'LEWIS SYSTEMS LAB' };
+  D.MAP.locations.growthlab = { x: 278, y: 250, sprite: 'growthlab', label: 'PEMBERTON HQ' };
+  D.MAP.locations.systemslab = { x: 185, y: 242, sprite: 'systemslab', label: 'HESS OFFICE' };
 
   // Hidden actions reached via map visits (not in the sidebar list)
   D.ACTIONS.push(
@@ -2005,6 +1942,34 @@ G.Save = {
   KEY: 'realtorRivals.save.v1',
   LB_KEY: 'realtorRivals.leaderboard.v1',
 
+  // Read older seasons before the title screen checks whether Continue is valid.
+  // Only modify parsed copies. Existing save slots stay intact until the next save.
+  roster: [
+    { old: 'blake', full: 'BLAKE SUDDATH', id: 'parker' },
+    { old: 'tyler', full: 'TYLER LEWIS', id: 'jordan' },
+  ],
+
+  migrateSeason(state) {
+    if (!state) return null;
+    for (const { old, id } of this.roster) {
+      if (state.charId === old) state.charId = id;
+      for (const suffix of ['Cooldown', 'Tier']) {
+        if (state[old + suffix] == null) continue;
+        state[id + suffix] ??= state[old + suffix];
+        delete state[old + suffix];
+      }
+    }
+    return state;
+  },
+
+  migrateUnlocks(unlocks) {
+    for (const { old, id } of this.roster) {
+      if (unlocks[old]) unlocks[id] = true;
+      delete unlocks[old];
+    }
+    return unlocks;
+  },
+
   hasSave() {
     try { return !!localStorage.getItem(this.KEY); } catch (e) { return false; }
   },
@@ -2021,7 +1986,7 @@ G.Save = {
       const raw = localStorage.getItem(this.KEY);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      return data.state || null;
+      return this.migrateSeason(data.state);
     } catch (e) { return null; }
   },
 
@@ -2034,7 +1999,13 @@ G.Save = {
     try {
       const raw = localStorage.getItem(this.LB_KEY);
       const entries=raw?JSON.parse(raw):[];
-      return Array.isArray(entries)?entries.filter(e=>e&&typeof e.name==='string'&&Number.isFinite(e.score)):[];
+      if (!Array.isArray(entries)) return [];
+      const scores = entries.filter(e => e && typeof e.name === 'string' && Number.isFinite(e.score));
+      for (const entry of scores) {
+        const agent = this.roster.find(r => r.full === entry.name.toUpperCase() || r.old === entry.name.toLowerCase());
+        if (agent) entry.name = G.Data.CHARACTERS[agent.id].name;
+      }
+      return scores;
     } catch (e) { return []; }
   },
 
@@ -2220,7 +2191,7 @@ G.Profile = {
     }
     this.data.lifetime = this.data.lifetime || {};
     this.data.achievements = this.data.achievements || {};
-    this.data.unlocks = this.data.unlocks || {};
+    this.data.unlocks = G.Save.migrateUnlocks(this.data.unlocks || {});
     return this.data;
   },
 
@@ -2297,16 +2268,16 @@ G.State = {
       weather: null,
       bradUsed: false,
       jeffCooldown: 0,
-      blakeCooldown: 0,
+      parkerCooldown: 0,
       aiOverdrive: 0,
       scaleMode: 0,
-      parkingLotTalk: 0,   // Blake's rare 22-minute motivation buff (days)
-      tylerCooldown: 0,
-      tylerTier: 0,
+      parkingLotTalk: 0,   // Parker's Game Plan (days)
+      jordanCooldown: 0,
+      jordanTier: 0,
       systemOverride: 0,
       openHouseEngine: 0,
       commercialUnlocked: false,
-      coffee: 100,          // Blake's coffee meter (only drains when playing Blake)
+      coffee: 100,          // Parker's coffee meter (only drains when playing Parker)
       rivalry: 0,
       dayVolume: 0,
       bigfootToday: false,
@@ -2329,10 +2300,10 @@ G.State = {
     const pool = G.shuffle(G.Data.BOSS_POOL).slice(0, 2);
     this.s.bossPlan = [...pool, G.Data.FINAL_BOSS];
 
-    // starting pipeline (Rookie & Tyler start slow; size set by difficulty)
+    // starting pipeline (Rookie & Jordan start slow; size set by difficulty)
     if (this.perk() === 'rookie') {
       this.spawnLead('firsttime');
-    } else if (this.perk() === 'tyler') {
+    } else if (this.perk() === 'jordan') {
       this.spawnLead('firsttime');
       this.spawnLead('signcall');
     } else {
@@ -2356,11 +2327,11 @@ G.State = {
     st.weather = st.weather || null;
     st.bradUsed = st.bradUsed || false;
     st.jeffCooldown = st.jeffCooldown || 0;
-    st.blakeCooldown = st.blakeCooldown || 0;
+    st.parkerCooldown = st.parkerCooldown || 0;
     st.aiOverdrive = st.aiOverdrive || 0;
     st.scaleMode = st.scaleMode || 0;
-    st.tylerCooldown = st.tylerCooldown || 0;
-    st.tylerTier = st.tylerTier || 0;
+    st.jordanCooldown = st.jordanCooldown || 0;
+    st.jordanTier = st.jordanTier || 0;
     st.systemOverride = st.systemOverride || 0;
     st.openHouseEngine = st.openHouseEngine || 0;
     st.commercialUnlocked = st.commercialUnlocked || false;
@@ -2382,7 +2353,7 @@ G.State = {
     st.effects.showPenalty = st.effects.showPenalty || false;
     st.effects.detour = st.effects.detour || 0;
     st.effects.distracted = st.effects.distracted || false;
-    st.tylerTier = Math.min(st.tylerTier || 0, 3);
+    st.jordanTier = Math.min(st.jordanTier || 0, 3);
     st.scaleMode = Math.min(st.scaleMode || 0, 1);
     st.aiOverdrive = Math.min(st.aiOverdrive || 0, 2);
     st.parkingLotTalk = Math.min(st.parkingLotTalk || 0, 6);
@@ -2433,33 +2404,33 @@ G.State = {
     return G.Data.SEASON.baseEnergy
       + (this.has('ai') ? 1 : 0)
       + (this.has('corporateHQ') ? 1 : 0)
-      + (this.s.parkingLotTalk > 0 ? 1 : 0)  // Blake's parking lot talk: motivation +100%
-      + (this.perk() === 'blake' && this.s.coffee <= 0 ? -1 : 0)  // out of coffee: slower
+      + (this.s.parkingLotTalk > 0 ? 1 : 0)  // Game Plan
+      + (this.perk() === 'parker' && this.s.coffee <= 0 ? -1 : 0)  // out of coffee: slower
       + Math.min(3, this.rookieLevel());
   },
 
-  // Tyler's Daily Discipline passive tier (playable). Dormant the first
+  // Jordan's Daily Discipline passive tier (playable). Dormant the first
   // few days (weak early), then compounds (strong late).
-  tylerPassiveTier() {
-    return this.perk() === 'tyler' ? Math.min(3, Math.floor((this.totalDay() - 1) / 3)) : 0;
+  jordanPassiveTier() {
+    return this.perk() === 'jordan' ? Math.min(3, Math.floor((this.totalDay() - 1) / 3)) : 0;
   },
 
-  blakeBuff() {
-    if (this.s.scaleMode > 0) return { label: 'SCALE MODE', days: this.s.scaleMode, color: G.C.cyan };
-    if (this.s.parkingLotTalk > 0) return { label: 'PARKING LOT TALK', days: this.s.parkingLotTalk, color: G.C.yellow };
-    if (this.s.aiOverdrive > 0) return { label: 'AI OVERDRIVE', days: this.s.aiOverdrive, color: G.C.lime };
+  parkerBuff() {
+    if (this.s.scaleMode > 0) return { label: 'ALL HANDS', days: this.s.scaleMode, color: G.C.cyan };
+    if (this.s.parkingLotTalk > 0) return { label: 'GAME PLAN', days: this.s.parkingLotTalk, color: G.C.yellow };
+    if (this.s.aiOverdrive > 0) return { label: 'TEAM HUDDLE', days: this.s.aiOverdrive, color: G.C.lime };
     return null;
   },
 
   // Compact list of active timed buffs / passive tiers for the HUD badge line
   activeBuffs() {
     const s = this.s, out = [];
-    if (s.scaleMode > 0) out.push({ t: 'SCALE' + s.scaleMode, c: G.C.cyan });
-    else if (s.aiOverdrive > 0) out.push({ t: 'AI' + s.aiOverdrive, c: G.C.lime });
-    if (s.parkingLotTalk > 0) out.push({ t: 'PLT' + s.parkingLotTalk, c: G.C.yellow });
-    if (s.systemOverride > 0) out.push({ t: 'SYS' + s.systemOverride, c: G.C.sky });
+    if (s.scaleMode > 0) out.push({ t: 'ALL' + s.scaleMode, c: G.C.cyan });
+    else if (s.aiOverdrive > 0) out.push({ t: 'TEAM' + s.aiOverdrive, c: G.C.lime });
+    if (s.parkingLotTalk > 0) out.push({ t: 'PLAN' + s.parkingLotTalk, c: G.C.yellow });
+    if (s.systemOverride > 0) out.push({ t: 'CALL' + s.systemOverride, c: G.C.sky });
     else if (s.openHouseEngine > 0) out.push({ t: 'OH' + s.openHouseEngine, c: G.C.orange });
-    const dsc = s.tylerTier + this.tylerPassiveTier();
+    const dsc = s.jordanTier + this.jordanPassiveTier();
     if (dsc > 0) out.push({ t: 'DSC' + dsc, c: G.C.teal });
     return out;
   },
@@ -2490,7 +2461,7 @@ G.State = {
     if (perk === 'grandpa') m *= 0.25;
     if (perk === 'veteran') m *= 0.5;
     if (perk === 'influencer') m *= 1.5;
-    if (perk === 'blake') m *= 1.25;
+    if (perk === 'parker') m *= 1.25;
     return m;
   },
 
@@ -2754,8 +2725,8 @@ G.State = {
       if (this.has('videographer')) adj += 0.15;
     }
     if ((id === 'negotiate' || id === 'inspect') && this.s.effects.preapproved) adj += 0.15;
-    if (this.s.scaleMode > 0) adj += 0.05;   // Scale Mode: everything a touch smoother
-    if (this.s.parkingLotTalk > 0) adj += 0.05; // Parking Lot Talk: you believe, therefore you close
+    if (this.s.scaleMode > 0) adj += 0.05;   // All Hands: everything a touch smoother
+    if (this.s.parkingLotTalk > 0) adj += 0.05; // Game Plan: you believe, therefore you close
     // county road detour: tomorrow's tours suffer
     if (this.s.effects.detour > 0 && (id === 'show' || id === 'openhouse')) adj -= 0.15;
     // market visibility: known agents draw better open house crowds
@@ -2876,12 +2847,12 @@ G.State = {
         G.Profile.load().coffeeVisits++;
         G.Profile.save();
         const bal = this.bal();
-        // Blake refuels at the coffee shop
-        if (this.perk() === 'blake') {
+        // Parker refuels at the coffee shop
+        if (this.perk() === 'parker') {
           const wasEmpty = s.coffee <= 0;
           s.coffee = 100;
-          if (wasEmpty) { s.energy = Math.min(s.energy + 1, this.maxEnergy()); lines.push('COFFEE REFILLED to 100%! Blake is back to 100 mph. (+1 energy)'); }
-          else lines.push('Coffee topped off to 100%. The cup that never empties, empties into Blake.');
+          if (wasEmpty) { s.energy = Math.min(s.energy + 1, this.maxEnergy()); lines.push('COFFEE REFILLED to 100%! Parker is back to 100 mph. (+1 energy)'); }
+          else lines.push('Coffee topped off to 100%. The team is ready for round two.');
         }
         lines.push(grade(score) + ' ' + G.choice(G.Data.FLAVOR.followup));
         // Contact a limited number of people - most at-risk first
@@ -3332,115 +3303,90 @@ G.State = {
   },
 
   // ----------------------------------------------------------
-  // Blake Suddath - The Growth Guru (AI Overdrive / Scale Mode)
+  // Parker Pemberton - Team Huddle, Game Plan and All Hands
   // ----------------------------------------------------------
-  visitBlake() {
-    const s = this.s;
-    const B = G.Data.BLAKE;
-    if (s.blakeCooldown > 0) {
-      return { lines: ['BLAKE: "Systems are still running - give it ' + s.blakeCooldown + ' day(s)."',
-        G.choice(B.coffee), '"' + G.choice(['Scale beats hustle.', 'Work smarter, not harder.']) + '"'], used: true };
+  visitParker() {
+    const s = this.s, mentor = G.Data.PARKER;
+    if (s.parkerCooldown > 0) {
+      return { lines: ['The team is out on showings. Come back in ' + s.parkerCooldown + ' day(s).'], used: true };
     }
     const busy = this.mentorBusy();
     if (busy) return busy;
-    if (s.energy < 1) {
-      return { lines: ['BLAKE: "Love the energy. Wait. You have none. Come back with 1 energy."'], used: true };
-    }
-    s.energy -= 1;
-    s.blakeCooldown = 6;
+    if (s.energy < 1) return { lines: ['You need 1 energy for a team huddle.'], used: true };
+    s.energy--;
+    s.parkerCooldown = 6;
     s.mentorUsedToday = true;
-    const lines = [B.name + ' - ' + B.title];
-
-    if (G.chance(B.talkChance)) {
-      // RARE FIND: the 22-minute parking lot talk (submitted by the real Blake)
-      s.parkingLotTalk = Math.max(s.parkingLotTalk, B.talkDays);
+    const lines = [mentor.name + ' / ' + mentor.title];
+    let title = mentor.ability;
+    if (G.chance(mentor.talkChance)) {
+      title = 'GAME PLAN';
+      s.parkingLotTalk = Math.max(s.parkingLotTalk, mentor.talkDays);
       s.energy = Math.min(s.energy + 1, this.maxEnergy());
-      lines.push(...B.talkLines);
-      lines.push(G.choice(B.lines));
+      lines.push(...mentor.talkLines);
       G.Profile.award('parkinglot');
-      return { lines };
-    }
-    if (G.chance(B.scaleChance)) {
-      // ULTIMATE: Scale Mode (1 day)
+    } else if (G.chance(mentor.scaleChance)) {
+      title = mentor.ultimate;
       s.scaleMode = Math.max(s.scaleMode, 1);
       s.energy = Math.min(s.energy + 1, this.maxEnergy());
-      lines.push(...B.scaleLines);
-      const l = this.spawnLead();
-      if (l) lines.push('+ LEAD: ' + l.name + ' recruited by the AI swarm!');
-      else lines.push('The AI swarm found a lead... but your pipeline is FULL.');
-      lines.push('', 'SCALE MODE active today: +1 energy, smoother tasks, drones hunt overnight.');
+      lines.push(...mentor.scaleLines);
+      const lead = this.spawnLead();
+      lines.push(lead ? '+ LEAD: ' + lead.name + ' picked up!' : 'Your pipeline is full.');
+      lines.push('Energy refunded. Better odds today and extra team help tonight.');
       G.Profile.award('scalemode');
-      G.Profile.unlock('blake', 'You triggered Blake\'s Scale Mode!');
+      G.Profile.unlock('parker', 'You called in the whole team with Parker!');
     } else {
-      // SPECIAL: AI Overdrive (2 days, passive-only)
       s.aiOverdrive = Math.max(s.aiOverdrive, 2);
-      lines.push(...B.intro);
-      lines.push('', B.ability + ' DEPLOYED:');
-      const twoDrones = G.shuffle(B.drones).slice(0, 2);
-      for (const d of twoDrones) lines.push('* ' + d);
-      lines.push(G.choice(B.coffee));
-      lines.push('', 'AI OVERDRIVE active 2 days: the drones may source leads overnight,');
-      lines.push('nudge your pipeline, and earn a little passive income.');
+      lines.push(...mentor.intro, 'For 2 nights, the team warms up prospects, earns cash and looks for new leads.');
     }
-    lines.push(G.choice(B.lines));
-    return { lines };
+    lines.push(G.choice(mentor.lines));
+    return { lines, title };
   },
 
+  // Jordan Hess - Pipeline Sweep builds Daily Discipline with each visit.
   // ----------------------------------------------------------
-  // Tyler Lewis - The Systems Architect (systems that compound;
-  // weak early, strong late). Every visit runs Cirql Scan and
-  // strengthens the Daily Discipline passive; may deploy the
-  // Open House Engine or the System Override ultimate.
-  // ----------------------------------------------------------
-  visitTyler() {
-    const s = this.s;
-    const T = G.Data.TYLER;
-    if (s.tylerCooldown > 0) {
-      return { lines: ['TYLER: "The systems are running. Give it ' + s.tylerCooldown + ' day(s)."',
-        '"' + G.choice(['Consistency beats intensity.', 'The basics always win.']) + '"'], used: true };
+  visitJordan() {
+    const s = this.s, mentor = G.Data.JORDAN;
+    if (s.jordanCooldown > 0) {
+      return { lines: ['Jordan is on the phone. Try again in ' + s.jordanCooldown + ' day(s).'], used: true };
     }
     const busy = this.mentorBusy();
     if (busy) return busy;
-    if (s.energy < 1) {
-      return { lines: ['TYLER: "A system needs an operator. Come back with 1 energy."'], used: true };
-    }
-    s.energy -= 1;
-    s.tylerCooldown = 5;
+    if (s.energy < 1) return { lines: ['You need 1 energy to work the phones.'], used: true };
+    s.energy--;
+    s.jordanCooldown = 5;
     s.mentorUsedToday = true;
-    s.tylerTier = Math.min(s.tylerTier + 1, 3);
-    const lines = [T.name + ' - ' + T.title];
-
-    // Cirql Scan: warms only your two coldest prospects
-    lines.push(...T.scanLines.slice(0, 3));
+    s.jordanTier = Math.min(s.jordanTier + 1, 3);
+    const lines = [mentor.name + ' / ' + mentor.title];
+    let title = mentor.ability;
     const coldest = this.leadsInStage('new', 'hot').sort((a, b) => a.warmth - b.warmth).slice(0, 2);
+    if (coldest.length === 2) lines.push(...mentor.scanLines);
+    if (!coldest.length) lines.push('No new or hot leads to call right now.');
     for (const l of coldest) {
-      l.warmth = G.clamp(l.warmth + 5, 0, 100);
-      lines.push('* ' + l.name + ' resurfaced in the CRM. (+5 warmth)');
+      const gain = Math.min(5, 100 - l.warmth);
+      l.warmth += gain;
+      lines.push('* ' + l.name + ' picked up. (+' + gain + ' warmth)');
     }
-    // Sometimes the scan digs up a real person
     if (G.chance(0.35)) {
       const l = this.spawnLead(G.chance(0.5) ? 'pastclient' : 'referral');
-      if (l) lines.push('+ REVEALED: ' + l.name + ' (' + l.label + ')');
-      else lines.push('The scan found someone... but your pipeline is FULL.');
+      if (l) lines.push('+ LEAD: ' + l.name + ' (' + l.label + ')');
+      else lines.push('Another phone rings, but your pipeline is full.');
     }
 
-    // Bigger systems unlock at higher tiers (weak early, useful late)
-    if (s.tylerTier >= 3 && G.chance(T.overrideChance)) {
+    if (s.jordanTier >= 3 && G.chance(mentor.overrideChance)) {
+      title = mentor.ultimate;
       s.systemOverride = Math.max(s.systemOverride, 1);
-      lines.push('', ...T.overrideLines);
-      lines.push('SYSTEM OVERRIDE active 1 day.');
+      lines.push(...mentor.overrideLines);
       G.Profile.award('sysoverride');
-      G.Profile.unlock('tyler', 'You triggered Tyler\'s System Override!');
-    } else if (s.tylerTier >= 2 && G.chance(T.engineChance)) {
+      G.Profile.unlock('jordan', 'You triggered Callback Blitz with Jordan!');
+    } else if (s.jordanTier >= 2 && G.chance(mentor.engineChance)) {
+      title = 'OPEN HOUSE ENGINE';
       s.openHouseEngine = Math.max(s.openHouseEngine, 1);
-      lines.push('', ...T.engineLines);
-      lines.push('OPEN HOUSE ENGINE active 1 day.');
+      lines.push(...mentor.engineLines);
     } else {
-      lines.push('', 'DAILY DISCIPLINE strengthened (tier ' + s.tylerTier + '/3): nightly warmth,',
-        'lower ghosting risk, and a small referral chance. Systems compound.');
+      lines.push('DAILY DISCIPLINE ' + s.jordanTier + '/3. More warmth every night, less ghosting and a shot at referrals.');
     }
-    lines.push(G.choice(T.lines));
-    return { lines };
+    lines.push(G.choice(mentor.lines));
+    return { lines, title };
   },
 
   // ----------------------------------------------------------
@@ -3519,22 +3465,22 @@ G.State = {
       lines.push('HUSTLE! The rookie does everything, everywhere, all at once.');
       const r = advanceBest();
       lines.push(r || 'Nothing to hustle yet. The rookie does pushups instead.');
-    } else if (perk === 'blake') {
+    } else if (perk === 'parker') {
       s.aiOverdrive = Math.max(s.aiOverdrive, 2);
       const gain = Math.round(G.randInt(200, 500) * this.followerGainMult());
       s.stats.followers += gain;
-      lines.push('AI OVERDRIVE! Drones deploy - holographic dashboards everywhere.');
+      lines.push('TEAM HUDDLE! Parker gets the whole crew sharing your listings.');
       lines.push('+' + gain + ' FOLLOWERS');
       const l = this.spawnLead();
-      if (l) lines.push('+ LEAD: ' + l.name + ' (AI-sourced)');
-      lines.push('2 days of passive AI drone work now active.');
-    } else if (perk === 'tyler') {
+      if (l) lines.push('+ LEAD: ' + l.name + ' (team referral)');
+      lines.push('The crew will help out for 2 nights.');
+    } else if (perk === 'jordan') {
       s.systemOverride = Math.max(s.systemOverride, 1);
-      lines.push('SYSTEM OVERRIDE! Automations take the wheel tonight.');
+      lines.push('CALLBACK BLITZ! Jordan works the phones.');
       const r = advanceBest();
-      lines.push(r || 'Systems primed - nothing to advance yet.');
+      lines.push(r || 'No deals to advance yet.');
       for (const l of this.leadsInStage('new', 'hot', 'appt')) l.warmth = G.clamp(l.warmth + 8, 0, 100);
-      lines.push('Full auto follow-up + referral engine engaged for the night.');
+      lines.push('Up to +8 warmth for prospects. Help with a stalled deal tonight.');
     }
     G.Audio.ability();
     return { lines };
@@ -3579,11 +3525,11 @@ G.State = {
     s.bigfootToday = G.chance(0.06);
     if (s.effects.detour > 0) s.effects.detour--;
 
-    // Tyler's Daily Discipline tier (vendor visits + playable passive)
-    const disciplineTier = Math.min(6, s.tylerTier + this.tylerPassiveTier());
+    // Jordan's Daily Discipline tier (vendor visits + playable passive)
+    const disciplineTier = Math.min(6, s.jordanTier + this.jordanPassiveTier());
 
     // 1. FOLLOW-UP DECAY: untouched leads cool, then ghost.
-    // CRM softens decay (-40%) and halves ghosting; Tyler -10%/tier ghosting.
+    // CRM softens decay (-40%) and halves ghosting; Jordan -10%/tier ghosting.
     const decayMult = this.has('crm') ? 0.6 : 1;
     const ghostMult = (this.has('crm') ? 0.5 : 1) * Math.max(0.4, 1 - 0.1 * disciplineTier);
     const lose = (l, why) => { this.removeLead(l); report.lost.push(l.name + ' (' + G.Data.STAGE_LABELS[l.stage] + '): ' + why); };
@@ -3668,9 +3614,9 @@ G.State = {
     if (s.commercialUnlocked) roll('jeff', G.Data.JEFF.passiveChance, 'ex1031', 'JEFF\'S NETWORK: %N called about a 1031 Exchange!');
     const organicChance = Math.min(0.18, 0.08 + s.stats.followers / 40000 + Math.max(0, s.marketVisibility - 40) / 800);
     roll('organic', organicChance, null, 'NEW LEAD: %N (%T) reached out!');
-    if (s.scaleMode > 0) roll('blakeScale', 0.6, null, 'BLAKE\'S DRONE SWARM delivered: %N (%T)!');
-    else if (s.aiOverdrive > 0) roll('blakeAI', 0.35, null, 'BLAKE\'S AI SOURCED A LEAD: %N (%T)!');
-    if (this.perk() === 'blake') roll('network', 0.15, null, 'NETWORK EFFECT: %N was introduced through Blake\'s network!');
+    if (s.scaleMode > 0) roll('parkerAllHands', 0.6, null, 'ALL HANDS! The crew found %N (%T)!');
+    else if (s.aiOverdrive > 0) roll('parkerTeam', 0.35, null, 'TEAM HUDDLE! Parker found %N (%T)!');
+    if (this.perk() === 'parker') roll('network', 0.15, null, 'NETWORK EFFECT: %N was introduced through Parker\'s network!');
     if (s.openHouseEngine > 0) roll('ohengine', 0.8, 'openhouse', 'OPEN HOUSE ENGINE: %N signed in overnight.');
     if (disciplineTier > 0) roll('discipline', 0.03 * disciplineTier, 'referral', 'DAILY DISCIPLINE: consistent follow-up earned a referral from %N.', true);
     if (this.has('retreat')) roll('retreat', 0.10, 'referral', 'RETREAT MAGIC: %N was referred after a weekend at your cabin!', true);
@@ -3734,7 +3680,7 @@ G.State = {
     // market visibility fades without public marketing
     s.marketVisibility = G.clamp(s.marketVisibility - 8, 0, 100);
 
-    // 3b. BLAKE SUDDATH buffs (leads come via the passive pool above)
+    // 3b. PARKER PEMBERTON buffs (leads come via the passive pool above)
     if (s.scaleMode > 0 || s.aiOverdrive > 0) {
       const scaling = s.scaleMode > 0;
       // gentle auto follow-up
@@ -3742,34 +3688,34 @@ G.State = {
       // modest passive income
       const income = scaling ? 250 : 100;
       s.cash += income; s.stats.commission += income;
-      passiveLines.push((scaling ? 'SCALE MODE' : 'AI OVERDRIVE') + ': AI drones worked overnight (+' + G.money(income) + ' passive).');
-      if (scaling) { s.scaleMode--; if (s.scaleMode === 0) passiveLines.push('Scale Mode wound down. The dashboards fade.'); }
-      else { s.aiOverdrive--; if (s.aiOverdrive === 0) passiveLines.push('AI Overdrive ended. The drones return to the backpack.'); }
+      passiveLines.push((scaling ? 'ALL HANDS' : 'TEAM HUDDLE') + ': the team worked overnight (+' + G.money(income) + ' passive).');
+      if (scaling) { s.scaleMode--; if (s.scaleMode === 0) passiveLines.push('All Hands wrapped up.'); }
+      else { s.aiOverdrive--; if (s.aiOverdrive === 0) passiveLines.push('Team Huddle ended. The crew heads home.'); }
     }
 
-    // 3b2. BLAKE (playable): coffee drains; shiny-tool distraction costs real time
-    if (this.perk() === 'blake') {
+    // 3b2. PARKER (playable): coffee drains; late meetings cost energy
+    if (this.perk() === 'parker') {
       s.coffee = Math.max(0, s.coffee - 34);
-      if (s.coffee <= 0) passiveLines.push('COFFEE EMPTY! Blake is dragging - do FOLLOW UP to refuel. (-1 energy until then)');
+      if (s.coffee <= 0) passiveLines.push('COFFEE EMPTY! Parker is dragging - do FOLLOW UP to refuel. (-1 energy until then)');
       else if (s.coffee <= 34) passiveLines.push('Coffee low (' + s.coffee + '%). Refill soon or slow down.');
       if (G.chance(0.15)) {
         s.effects.distracted = true;
-        passiveLines.push('Blake stayed up testing a shiny new AI tool. Tomorrow starts slow. (-1 energy)');
+        passiveLines.push('The team meeting went into overtime. (-1 energy)');
       }
     }
 
-    // 3c. TYLER: Daily Discipline (+1 warmth per tier, referrals via pool)
+    // 3c. JORDAN: Daily Discipline (+1 warmth per tier, referrals via pool)
     if (disciplineTier > 0) {
       for (const l of this.leadsInStage('new', 'hot', 'appt')) l.warmth = G.clamp(l.warmth + disciplineTier, 0, 100);
     }
     if (s.systemOverride > 0) {
       // paperwork moves itself along: unstick one snagged transaction
       const stuck = this.leadsInStage('pending').filter(l => l.issue || l.delay > 0)[0];
-      if (stuck) { stuck.issue = false; stuck.delay = 0; passiveLines.push('SYSTEM OVERRIDE cleared the paperwork snag on ' + stuck.name + '\'s deal.'); }
+      if (stuck) { stuck.issue = false; stuck.delay = 0; passiveLines.push('CALLBACK BLITZ cleared the paperwork snag on ' + stuck.name + '\'s deal.'); }
       s.stats.followers += 40;
       s.cash += 200; s.stats.commission += 200;
-      passiveLines.push('SYSTEM OVERRIDE: automations ran the business overnight (+' + G.money(200) + ').');
-      s.systemOverride--; if (s.systemOverride === 0) passiveLines.push('System Override ended. The systems keep humming.');
+      passiveLines.push('CALLBACK BLITZ: the crew returned calls overnight (+' + G.money(200) + ').');
+      s.systemOverride--; if (s.systemOverride === 0) passiveLines.push('Callback Blitz wrapped up.');
     }
     if (s.openHouseEngine > 0) {
       s.openHouseEngine--; if (s.openHouseEngine === 0) passiveLines.push('Open House Engine wrapped up.');
@@ -3862,11 +3808,11 @@ G.State = {
     s.bradUsed = false;
     s.mentorUsedToday = false;
     if (s.jeffCooldown > 0) s.jeffCooldown--;
-    if (s.blakeCooldown > 0) s.blakeCooldown--;
-    if (s.tylerCooldown > 0) s.tylerCooldown--;
+    if (s.parkerCooldown > 0) s.parkerCooldown--;
+    if (s.jordanCooldown > 0) s.jordanCooldown--;
     if (s.parkingLotTalk > 0) {
       s.parkingLotTalk--;
-      if (s.parkingLotTalk === 0) passiveLines.push('The parking lot talk wore off. The belief? Permanent. The +1 energy? Not.');
+      if (s.parkingLotTalk === 0) passiveLines.push('Game Plan ended. Max energy returns to normal.');
     }
     // On month end, use next month's weather table for the new morning.
     const weatherLines = this.rollWeather(bossTime?s.month+1:s.month);
@@ -5047,7 +4993,7 @@ G.Engine.register('title',{
 <script>
 'use strict';
 G.Engine.register('select',{
-  ORDER:['bridger','malcolm','grandpa','influencer','veteran','rookie','blake','tyler'],
+  ORDER:['bridger','malcolm','grandpa','influencer','veteran','rookie','parker','jordan'],
   DIFFS:['casual','standard','hard'],
   enter(params={}){
     this.t=0;this.index=0;this.diffIndex=1;this.phase='char';this.rush=!!params.rush;
@@ -5058,7 +5004,7 @@ G.Engine.register('select',{
   announce(){
     const c=this.charAt(this.index);
     document.getElementById('sr').textContent=this.phase==='char'?
-      (this.isUnlocked(this.index)?c.name+'. '+c.title+'. '+(this.rush?'Enter to drive':c.ability.desc):'Locked. '+c.unlockHint):
+      (this.isUnlocked(this.index)?c.name+'. '+c.title+'. '+(this.rush?'Enter to drive':c.ability.desc):c.name+'. Locked. '+c.unlockHint):
       this.phase==='difficulty'?this.DIFFS[this.diffIndex]+'. '+G.Data.BALANCE[this.DIFFS[this.diffIndex]].desc:'Replace the current season?';
   },
   boxes(){
@@ -5167,7 +5113,11 @@ G.Engine.register('select',{
             A.type(ctx,c.ability.name,x+w/2,y+h-13,9,sel?C.ink:col);
           }
         }else{
-          if(un)A.portrait(ctx,c.id,x+19,y+4,30,36);
+          if(c.id==='parker'||c.id==='jordan'){
+            if(un)A.portrait(ctx,c.id,x+21,y+2,26,30);
+            else A.icon(ctx,'lock',x+w/2,y+16,sel?C.yellow:C.slate,14);
+            G.UI.text(ctx,c.name,x+w/2,y+33,{size:7.5,align:'center',color:C.white,maxWidth:w-6});
+          }else if(un)A.portrait(ctx,c.id,x+19,y+4,30,36);
           else {A.icon(ctx,'lock',x+w/2,y+17,sel?C.yellow:C.slate,14);G.UI.text(ctx,'SECRET 0'+(i-1),x+w/2,y+29,{size:7.5,align:'center',color:C.gray});}
         }
       });
@@ -5258,8 +5208,8 @@ G.Town = (() => {
     openhouse:  [286, 80, 'Open house'],
     coffee:     [30, 144, 'Cafe'],
     bank:       [287, 144, 'Bank'],
-    systemslab: [28, 210, 'Tyler’s lab'],
-    growthlab:  [91, 210, 'Blake’s lab'],
+    systemslab: [28, 210, 'Jordan’s office'],
+    growthlab:  [91, 210, 'Parker’s HQ'],
     office:     [151, 210, 'Office'],
     title:      [211, 210, 'Title Co.'],
     plaza:      [286, 210, 'Plaza'],
@@ -5492,7 +5442,7 @@ G.Town = (() => {
         studio:['#8257a4','#ff749a','VIDEO',1], coffee:['#be554b','#ff7049','CAFE',1],
         bank:['#94a6ad','#35777c','BANK',1], title:['#cf7653','#204475','TITLE',2],
         office:['#ebac62','#1560a3','OFFICE',2], plaza:['#437ea4','#7e45a0','PLAZA',2],
-        growthlab:['#468585','#2adba6','LAB',2], systemslab:['#365783','#42b9ed','SYS',2],
+        growthlab:['#274373','#ffd05c','PARKER',2], systemslab:['#206269','#48e1c4','JORDAN',2],
       }[id];
       const top=y-(floors===1?19:26);
       rect(x-16,top,32,y-top+1,edge); rect(x-15,top,30,y-top-1,wall);
@@ -5722,7 +5672,7 @@ G.Engine.register('map', {
   CATS: [
     { id: 'prospect', label: 'LEADS', actions: ['call', 'text', 'followup', 'video', 'openhouse'] },
     { id: 'clients', label: 'DEALS', actions: ['listing', 'show', 'offer', 'negotiate', 'inspect', 'close'] },
-    { id: 'mentors', label: 'CREW', actions: ['brad', 'jeff', 'blake', 'tyler', 'ability'] },
+    { id: 'mentors', label: 'CREW', actions: ['brad', 'jeff', 'parker', 'jordan', 'ability'] },
   ],
 
   // Keep a useful next step highlighted without making it mandatory.
@@ -5755,8 +5705,8 @@ G.Engine.register('map', {
       meet('brad', 'Brad Nolan', 'bank', 0, s.bradUsed ? 1 : 0, 'Visit the Mortgage Wizard to help close pending deals. One mentor per day.'),
       meet('jeff', 'Jeff Nobleza', 'plaza', s.commercialUnlocked ? G.State.actionCost('commercial') : 0,
         s.commercialUnlocked ? s.jeffCooldown : 0, 'Unlock commercial deals for extra cash. These deals do not count as home sales.'),
-      meet('blake', 'Blake Suddath', 'growthlab', 1, s.blakeCooldown, 'Boost lead generation with AI Overdrive, Scale Mode or a parking lot pep talk.'),
-      meet('tyler', 'Tyler Lewis', 'systemslab', 1, s.tylerCooldown, 'Improve follow-up and build your systems with Tyler’s Cirql Scan.'),
+      meet('parker', 'Parker Pemberton', 'growthlab', 1, s.parkerCooldown, 'Get team leads, a pep talk or a chance at All Hands.'),
+      meet('jordan', 'Jordan Hess', 'systemslab', 1, s.jordanCooldown, 'Warm up two cold leads. Callback Blitz can kick in from visit three.'),
       { id: 'ability', label: ab.name, kind: 'ability', disabled: s.abilityUsed, note: s.abilityUsed ? 'USED TODAY' : 'FREE', desc: ab.desc },
     ];
   },
@@ -5883,49 +5833,46 @@ G.Engine.register('map', {
     }
   },
 
-  visitBlake() {
-    const res = G.State.visitBlake();
+  visitParker() {
+    const res = G.State.visitParker();
     G.Save.save(G.State.s);
-    const scaling = G.State.s.scaleMode > 0 && !res.used;
+    const scaling = res.title === G.Data.PARKER.ultimate;
     if (!res.used) {
       G.Audio[scaling ? 'fanfare' : 'ability']();
       G.Engine.shake = scaling ? 5 : 3;
-      // AI drones + holographic charts swirl out
-      this.particles.spawn(278, 235, {
+      this.particles.spawn(G.Data.MAP.locations.growthlab.x, G.Data.MAP.locations.growthlab.y - 15, {
         count: scaling ? 50 : 28,
-        colors: scaling ? [G.C.cyan, G.C.lime, G.C.sky, G.C.white] : [G.C.cyan, G.C.lime, G.C.sky],
+        colors: [G.C.yellow, G.C.orange, G.C.sky, G.C.white],
         life: 1.6, vyMin: -110, vyMax: -30,
       });
     }
     G.Popup.show({
-      title: res.used ? 'GROWTH LAB' : (scaling ? 'SCALE MODE!!' : 'AI OVERDRIVE!'),
+      title: res.title || 'PEMBERTON HQ',
       lines: res.lines,
-      sprite: 'blakeSuddath',
-      color: scaling ? G.C.cyan : G.C.lime,
+      sprite: G.Data.PARKER.sprite,
+      color: G.C.yellow,
       onClose: () => this.buildMenu(),
     });
   },
 
-  visitTyler() {
-    const before = { sys: G.State.s.systemOverride, oh: G.State.s.openHouseEngine };
-    const res = G.State.visitTyler();
+  visitJordan() {
+    const res = G.State.visitJordan();
     G.Save.save(G.State.s);
-    const override = G.State.s.systemOverride > before.sys;
+    const override = res.title === G.Data.JORDAN.ultimate;
     if (!res.used) {
       G.Audio[override ? 'fanfare' : 'ability']();
       G.Engine.shake = override ? 5 : 2;
-      // holographic radar sweep + dashboards
-      this.particles.spawn(185, 228, {
+      this.particles.spawn(G.Data.MAP.locations.systemslab.x, G.Data.MAP.locations.systemslab.y - 15, {
         count: override ? 44 : 24,
         colors: override ? [G.C.sky, G.C.cyan, G.C.white, G.C.teal] : [G.C.sky, G.C.cyan, G.C.teal],
         life: 1.6, vyMin: -100, vyMax: -30,
       });
     }
     G.Popup.show({
-      title: res.used ? 'SYSTEMS LAB' : (override ? 'SYSTEM OVERRIDE!!' : 'CIRQL SCAN'),
+      title: res.title || 'HESS OFFICE',
       lines: res.lines,
-      sprite: 'tylerLewis',
-      color: override ? G.C.sky : G.C.teal,
+      sprite: G.Data.JORDAN.sprite,
+      color: override ? G.C.yellow : G.C.cyan,
       onClose: () => this.buildMenu(),
     });
   },
@@ -5967,8 +5914,8 @@ G.Engine.register('map', {
       s.energy = G.State.maxEnergy();
       s.abilityUsed = false; s.bradUsed = false;
       if (s.jeffCooldown > 0) s.jeffCooldown--;
-      if (s.blakeCooldown > 0) s.blakeCooldown--;
-      if (s.tylerCooldown > 0) s.tylerCooldown--;
+      if (s.parkerCooldown > 0) s.parkerCooldown--;
+      if (s.jordanCooldown > 0) s.jordanCooldown--;
       try { G.State.rollWeather(); } catch (_) {}
       try { G.State.autosave(); } catch (_) {}
       r = { passiveLines: ['(An error was caught and the day advanced safely.)'], rivalLines: [], eventText: null, eventGood: false, bossTime };
@@ -6074,8 +6021,8 @@ G.Engine.register('map', {
         const a = this.pendingAction;
         this.pendingAction = null;
         if (a.id === '_brad') { this.visitBrad(); return; }
-        if (a.id === '_blake') { this.visitBlake(); return; }
-        if (a.id === '_tyler') { this.visitTyler(); return; }
+        if (a.id === '_parker') { this.visitParker(); return; }
+        if (a.id === '_jordan') { this.visitJordan(); return; }
         if (a.id === '_jeff') { this.visitJeff(); return; }
         if (a.minigame) G.Engine.goto(a.minigame, { actionId: a.id });
         else this.resolveAction(a.id, null);
@@ -6244,7 +6191,7 @@ G.Engine.register('map', {
     fill(0,0,150,G.H,G.C.ink);
     fill(4,4,37,40,'#345781');
     G.Art.portrait(ctx,ch.id,5,5,35,38);
-    G.Art.type(ctx,ch.name,74,10,10,G.C.white,56);
+    G.Art.type(ctx,ch.shortName || ch.name,74,10,10,G.C.white,56);
     txt(G.money(s.cash),144,6,9,G.C.yellow,'right');
     const max = G.State.maxEnergy();
     txt('ENERGY',46,20,7.5,G.C.cyan);
@@ -6255,7 +6202,7 @@ G.Engine.register('map', {
       if(i<s.energy) fill(x,20,w,4,'#a2f583');
     }
     const buffs=G.State.activeBuffs();
-    if(G.State.perk()==='blake') buffs.unshift({t:'CF '+s.coffee,c:s.coffee>30?G.C.lime:G.C.orange});
+    if(G.State.perk()==='parker') buffs.unshift({t:'CF '+s.coffee,c:s.coffee>30?G.C.lime:G.C.orange});
     const label=buffs.length ? buffs.map(b=>b.t).join('  ') : s.leads.length + '/' + G.State.bal().maxActivePipeline + ' LEADS    ' + s.stats.followers.toLocaleString() + ' FANS';
     const size=Math.min(7.5,7.5*98/G.UI.measure(ctx,label,7.5));
     txt(label,46,33,size,buffs.length?buffs[0].c:'#c3d7f2');
@@ -6591,7 +6538,7 @@ G.Engine.register('shop', {
       });
     }
     const sp = this.custom[kind] || G.Sprites[({
-      tc:'tylerLewis',
+      tc:'jordanHess',
       assistant:'rookie',staging:'houseStarter',goldensigns:'soldSign',luxbrochure:'houseLake',
       marketingdir:'influencer',commercialdiv:'plaza',luxdiv:'bank',lakecert:'fish',
       cabinexpert:'cabin',downtownOffice:'plaza',luxOffice:'bank',

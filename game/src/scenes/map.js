@@ -51,7 +51,7 @@ G.Engine.register('map', {
   CATS: [
     { id: 'prospect', label: 'LEADS', actions: ['call', 'text', 'followup', 'video', 'openhouse'] },
     { id: 'clients', label: 'DEALS', actions: ['listing', 'show', 'offer', 'negotiate', 'inspect', 'close'] },
-    { id: 'mentors', label: 'CREW', actions: ['brad', 'jeff', 'blake', 'tyler', 'ability'] },
+    { id: 'mentors', label: 'CREW', actions: ['brad', 'jeff', 'parker', 'jordan', 'ability'] },
   ],
 
   // Keep a useful next step highlighted without making it mandatory.
@@ -84,8 +84,8 @@ G.Engine.register('map', {
       meet('brad', 'Brad Nolan', 'bank', 0, s.bradUsed ? 1 : 0, 'Visit the Mortgage Wizard to help close pending deals. One mentor per day.'),
       meet('jeff', 'Jeff Nobleza', 'plaza', s.commercialUnlocked ? G.State.actionCost('commercial') : 0,
         s.commercialUnlocked ? s.jeffCooldown : 0, 'Unlock commercial deals for extra cash. These deals do not count as home sales.'),
-      meet('blake', 'Blake Suddath', 'growthlab', 1, s.blakeCooldown, 'Boost lead generation with AI Overdrive, Scale Mode or a parking lot pep talk.'),
-      meet('tyler', 'Tyler Lewis', 'systemslab', 1, s.tylerCooldown, 'Improve follow-up and build your systems with Tyler’s Cirql Scan.'),
+      meet('parker', 'Parker Pemberton', 'growthlab', 1, s.parkerCooldown, 'Get team leads, a pep talk or a chance at All Hands.'),
+      meet('jordan', 'Jordan Hess', 'systemslab', 1, s.jordanCooldown, 'Warm up two cold leads. Callback Blitz can kick in from visit three.'),
       { id: 'ability', label: ab.name, kind: 'ability', disabled: s.abilityUsed, note: s.abilityUsed ? 'USED TODAY' : 'FREE', desc: ab.desc },
     ];
   },
@@ -212,49 +212,46 @@ G.Engine.register('map', {
     }
   },
 
-  visitBlake() {
-    const res = G.State.visitBlake();
+  visitParker() {
+    const res = G.State.visitParker();
     G.Save.save(G.State.s);
-    const scaling = G.State.s.scaleMode > 0 && !res.used;
+    const scaling = res.title === G.Data.PARKER.ultimate;
     if (!res.used) {
       G.Audio[scaling ? 'fanfare' : 'ability']();
       G.Engine.shake = scaling ? 5 : 3;
-      // AI drones + holographic charts swirl out
-      this.particles.spawn(278, 235, {
+      this.particles.spawn(G.Data.MAP.locations.growthlab.x, G.Data.MAP.locations.growthlab.y - 15, {
         count: scaling ? 50 : 28,
-        colors: scaling ? [G.C.cyan, G.C.lime, G.C.sky, G.C.white] : [G.C.cyan, G.C.lime, G.C.sky],
+        colors: [G.C.yellow, G.C.orange, G.C.sky, G.C.white],
         life: 1.6, vyMin: -110, vyMax: -30,
       });
     }
     G.Popup.show({
-      title: res.used ? 'GROWTH LAB' : (scaling ? 'SCALE MODE!!' : 'AI OVERDRIVE!'),
+      title: res.title || 'PEMBERTON HQ',
       lines: res.lines,
-      sprite: 'blakeSuddath',
-      color: scaling ? G.C.cyan : G.C.lime,
+      sprite: G.Data.PARKER.sprite,
+      color: G.C.yellow,
       onClose: () => this.buildMenu(),
     });
   },
 
-  visitTyler() {
-    const before = { sys: G.State.s.systemOverride, oh: G.State.s.openHouseEngine };
-    const res = G.State.visitTyler();
+  visitJordan() {
+    const res = G.State.visitJordan();
     G.Save.save(G.State.s);
-    const override = G.State.s.systemOverride > before.sys;
+    const override = res.title === G.Data.JORDAN.ultimate;
     if (!res.used) {
       G.Audio[override ? 'fanfare' : 'ability']();
       G.Engine.shake = override ? 5 : 2;
-      // holographic radar sweep + dashboards
-      this.particles.spawn(185, 228, {
+      this.particles.spawn(G.Data.MAP.locations.systemslab.x, G.Data.MAP.locations.systemslab.y - 15, {
         count: override ? 44 : 24,
         colors: override ? [G.C.sky, G.C.cyan, G.C.white, G.C.teal] : [G.C.sky, G.C.cyan, G.C.teal],
         life: 1.6, vyMin: -100, vyMax: -30,
       });
     }
     G.Popup.show({
-      title: res.used ? 'SYSTEMS LAB' : (override ? 'SYSTEM OVERRIDE!!' : 'CIRQL SCAN'),
+      title: res.title || 'HESS OFFICE',
       lines: res.lines,
-      sprite: 'tylerLewis',
-      color: override ? G.C.sky : G.C.teal,
+      sprite: G.Data.JORDAN.sprite,
+      color: override ? G.C.yellow : G.C.cyan,
       onClose: () => this.buildMenu(),
     });
   },
@@ -296,8 +293,8 @@ G.Engine.register('map', {
       s.energy = G.State.maxEnergy();
       s.abilityUsed = false; s.bradUsed = false;
       if (s.jeffCooldown > 0) s.jeffCooldown--;
-      if (s.blakeCooldown > 0) s.blakeCooldown--;
-      if (s.tylerCooldown > 0) s.tylerCooldown--;
+      if (s.parkerCooldown > 0) s.parkerCooldown--;
+      if (s.jordanCooldown > 0) s.jordanCooldown--;
       try { G.State.rollWeather(); } catch (_) {}
       try { G.State.autosave(); } catch (_) {}
       r = { passiveLines: ['(An error was caught and the day advanced safely.)'], rivalLines: [], eventText: null, eventGood: false, bossTime };
@@ -403,8 +400,8 @@ G.Engine.register('map', {
         const a = this.pendingAction;
         this.pendingAction = null;
         if (a.id === '_brad') { this.visitBrad(); return; }
-        if (a.id === '_blake') { this.visitBlake(); return; }
-        if (a.id === '_tyler') { this.visitTyler(); return; }
+        if (a.id === '_parker') { this.visitParker(); return; }
+        if (a.id === '_jordan') { this.visitJordan(); return; }
         if (a.id === '_jeff') { this.visitJeff(); return; }
         if (a.minigame) G.Engine.goto(a.minigame, { actionId: a.id });
         else this.resolveAction(a.id, null);
@@ -573,7 +570,7 @@ G.Engine.register('map', {
     fill(0,0,150,G.H,G.C.ink);
     fill(4,4,37,40,'#345781');
     G.Art.portrait(ctx,ch.id,5,5,35,38);
-    G.Art.type(ctx,ch.name,74,10,10,G.C.white,56);
+    G.Art.type(ctx,ch.shortName || ch.name,74,10,10,G.C.white,56);
     txt(G.money(s.cash),144,6,9,G.C.yellow,'right');
     const max = G.State.maxEnergy();
     txt('ENERGY',46,20,7.5,G.C.cyan);
@@ -584,7 +581,7 @@ G.Engine.register('map', {
       if(i<s.energy) fill(x,20,w,4,'#a2f583');
     }
     const buffs=G.State.activeBuffs();
-    if(G.State.perk()==='blake') buffs.unshift({t:'CF '+s.coffee,c:s.coffee>30?G.C.lime:G.C.orange});
+    if(G.State.perk()==='parker') buffs.unshift({t:'CF '+s.coffee,c:s.coffee>30?G.C.lime:G.C.orange});
     const label=buffs.length ? buffs.map(b=>b.t).join('  ') : s.leads.length + '/' + G.State.bal().maxActivePipeline + ' LEADS    ' + s.stats.followers.toLocaleString() + ' FANS';
     const size=Math.min(7.5,7.5*98/G.UI.measure(ctx,label,7.5));
     txt(label,46,33,size,buffs.length?buffs[0].c:'#c3d7f2');

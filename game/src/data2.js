@@ -58,102 +58,34 @@
     passiveChance: 0.03, // 1031 exchange investor calls
   };
 
-  D.BLAKE = {
-    name: 'BLAKE SUDDATH',
-    title: 'THE GROWTH GURU',
-    sprite: 'blakeSuddath',
-    ability: 'AI OVERDRIVE',
-    ultimate: 'SCALE MODE',
-    scaleChance: 0.08, // chance a visit rolls the ultimate instead
-    talkChance: 0.07,  // RARE: the 22-minute parking lot talk
-    talkDays: 6,
-    intro: [
-      'Mentor. Rival. Power-up vendor. All at 100 mph.',
-      'Laptop in one hand, phone in the other, earbuds in,',
-      'coffee that never empties. Holographic charts orbit him.',
-      'The most POSITIVE man in real estate. He believes in you',
-      'harder than you believe in yourself. It\'s a little scary.',
-    ],
-    // AI Overdrive drone flavor
-    drones: [
-      'FOLLOW-UP DRONE nudging your whole pipeline...',
-      'CONTENT CANNON firing viral videos across the map...',
-      'CRM SYNC organizing every old lead...',
-      'SCHEDULER BOT booking appointments...',
-      'COPY BOT writing listing descriptions...',
-      'GEO BOOSTER spawning clients online...',
-    ],
+  D.PARKER = {
+    name: 'PARKER PEMBERTON', title: 'THE TEAM CAPTAIN',
+    sprite: 'parkerPemberton', ability: 'TEAM HUDDLE', ultimate: 'ALL HANDS',
+    scaleChance: 0.08, talkChance: 0.07, talkDays: 6,
     lines: [
-      '"Work smarter, not harder."',
-      '"Let\'s automate that."',
-      '"Scale beats hustle."',
-      '"Your next client is already looking for you."',
-      '"If AI can do it, why are you doing it?"',
-      '"You\'re ONE follow-up away. You\'ve ALWAYS been one follow-up away."',
-      '"Reps. Volume. Outcomes. In that order. LET\'S GO."',
-      '"Nobody\'s coming to save your pipeline. GOOD. More reps for you."',
-      '"Average agents wait for leads. YOU manufacture them."',
-      '"Motivation fades. Systems don\'t. Lucky you - you\'ve got BOTH."',
+      '"You take the lake. I’ll take the other 9,999."',
+      '"Somebody call the guy who wanted a garage with a house attached."',
+      '"Great news. The whole hockey team needs a bigger mudroom."',
     ],
-    coffee: [
-      '*sips the coffee that never empties*',
-      '*already testing a newer AI tool mid-sentence*',
-      '*a holographic funnel chart rotates behind him*',
-    ],
-    scaleLines: [
-      'SCALE MODE ENGAGED!! The backpack of AI gadgets OPENS.',
-      'A swarm of AI agents deploys. Everything speeds up.',
-      'Leads double. Deals close faster. Cooldowns melt.',
-    ],
-    // RARE power-up find (submitted by the real Blake): pure analog belief
+    intro: ['Parker gets the crew on the phone. Half of them are already in the same truck.'],
+    scaleLines: ['Parker hands out spare keys. The whole team is taking calls!'],
     talkLines: [
-      '*** RARE POWER-UP FIND ***',
-      'THE 22-MINUTE PARKING LOT TALK',
-      '',
-      'Blake catches you by your car. Laptop CLOSED. Earbuds OUT.',
-      'No slides. No funnels. Just 22 straight minutes of belief,',
-      'delivered at full volume in a light drizzle.',
-      '"Volume beats talent! Talent that DOES volume is UNSTOPPABLE!',
-      'WHO\'S GONNA CARRY THE LISTINGS?! YOU ARE! LOOK AT YOU!"',
-      'You could cold-call a blizzard right now.',
-      '',
-      'MOTIVATION +100% for a quarter*  (*balance team: 6 days)',
-      '+1 max energy every morning, and every task runs hotter.',
+      'Parker sketches a winning play on the back of a coffee receipt.',
+      'You get your energy back, +1 max energy and better odds on tasks for 6 days.',
     ],
   };
 
-  D.TYLER = {
-    name: 'TYLER LEWIS',
-    title: 'THE SYSTEMS ARCHITECT',
-    sprite: 'tylerLewis',
-    overrideChance: 0.06,   // requires tier 3
-    engineChance: 0.12,     // requires tier 2
-    intro: [
-      'Calm. Analytical. Builds the system once, then leverages it.',
-      'A glowing tablet controls his digital assistants; his smartwatch',
-      'streams analytics. Floating dashboards hum around him.',
-    ],
-    scanLines: [
-      'CIRQL SCAN: a holographic radar sweeps the whole map...',
-      '- forgotten past clients light up',
-      '- warm leads highlighted',
-      '- referral opportunities revealed',
-      '- a hidden listing appointment surfaces',
-    ],
-    engineLines: [
-      'OPEN HOUSE ENGINE deployed. Visitors keep arriving on their own,',
-      'generating buyer leads, seller leads, and referrals for days.',
-    ],
-    overrideLines: [
-      'SYSTEM OVERRIDE!! Every follow-up automates. Paperwork completes',
-      'itself. The CRM organizes. Referrals double. Passive income climbs.',
-    ],
+  D.JORDAN = {
+    name: 'JORDAN HESS', title: 'THE FOLLOW-UP ACE',
+    sprite: 'jordanHess', ability: 'PIPELINE SWEEP', ultimate: 'CALLBACK BLITZ',
+    overrideChance: 0.06, engineChance: 0.12,
+    scanLines: ['Jordan tracks down your two coldest prospects. Even the one still on the ice.'],
+    engineLines: ['Jordan fills the open house sign-in sheet. Watch for a new lead tonight.'],
+    overrideLines: ['Every phone lights up at once! Tonight the crew can clear a stalled deal.'],
     lines: [
-      '"The basics always win."',
-      '"Build the system once."',
-      '"Consistency beats intensity."',
-      '"Automation creates freedom."',
-      '"Your CRM should work harder than you do."',
+      '"They said call after fishing season. I asked which one."',
+      '"That wasn’t a ghost. That was a dead zone outside town."',
+      '"They finally picked up. They still want the sauna."',
     ],
   };
 
@@ -209,29 +141,27 @@
       perk: 'rookie',
       unlockHint: 'LOSE A SEASON (IT BUILDS CHARACTER)',
     },
-    blake: {
-      id: 'blake', name: 'BLAKE SUDDATH', title: 'The Growth Guru', secret: true,
-      color: G.C.teal, accent: G.C.cyan, sprite: 'blakeSuddath',
-      bio: ['High-energy growth strategist. Deploys AI to do the',
-        'busywork and generate passive leads - but runs entirely',
-        'on coffee, and drags to a crawl the moment it runs dry.'],
-      strengths: ['AI PASSIVE LEADS', 'VIDEO +15%, FOLLOWERS +25%', 'COFFEE-POWERED (WEAKNESS)'],
-      ability: { name: 'AI OVERDRIVE', desc: 'Deploy AI drones: instant leads + a follower spike, plus 2 days of passive AI lead-gen. Once per day.' },
+    parker: {
+      id: 'parker', name: D.PARKER.name, shortName: 'PARKER', title: 'The Team Captain', secret: true,
+      color: G.C.blue, accent: G.C.yellow, sprite: D.PARKER.sprite,
+      bio: ['Rallies the crew for new leads. Keep the coffee coming',
+        'with Follow Up or lose a point of energy.'],
+      strengths: ['TEAM REFERRALS', 'VIDEO +15%, FOLLOWERS +25%', 'RUNS ON COFFEE'],
+      ability: { name: D.PARKER.ability, desc: 'Gain followers and a lead if room. Get team help for 2 nights.' },
       videoBonus: 0.15, openHouseBonus: 0, lakeLeadWeight: 1, negotiateBonus: 0, listingBonus: 0, luxuryValueBonus: 0,
-      perk: 'blake',
-      unlockHint: "TRIGGER BLAKE'S SCALE MODE AT THE LAB",
+      perk: 'parker',
+      unlockHint: 'VISIT PARKER IN CREW FOR A CHANCE AT ALL HANDS',
     },
-    tyler: {
-      id: 'tyler', name: 'TYLER LEWIS', title: 'The Systems Architect', secret: true,
-      color: G.C.sky, accent: G.C.cyan, sprite: 'tylerLewis',
-      bio: ['Calm systems builder. WEAK EARLY - his automations need',
-        'a few days to gain momentum - but Daily Discipline compounds',
-        'until he is one of the strongest agents late in the season.'],
-      strengths: ['COMPOUNDING SYSTEMS', 'DAILY DISCIPLINE (SCALES)', 'WEAK EARLY / STRONG LATE'],
-      ability: { name: 'SYSTEM OVERRIDE', desc: 'Automate the night: auto follow-up, a lead advances, referrals spike. Grows stronger as your systems build. Once per day.' },
+    jordan: {
+      id: 'jordan', name: D.JORDAN.name, shortName: 'JORDAN', title: 'The Follow-Up Ace', secret: true,
+      color: G.C.teal, accent: G.C.cyan, sprite: D.JORDAN.sprite,
+      bio: ['Starts with two leads. Each three days of follow-up',
+        'builds a stronger nightly bonus, up to tier three.'],
+      strengths: ['NIGHTLY WARMTH', 'OPEN HOUSE +10%', 'NEGOTIATION +5%'],
+      ability: { name: D.JORDAN.ultimate, desc: 'Advance a lead, add 8 warmth to prospects and help a stalled deal tonight.' },
       videoBonus: 0, openHouseBonus: 0.1, lakeLeadWeight: 1, negotiateBonus: 0.05, listingBonus: 0.1, luxuryValueBonus: 0,
-      perk: 'tyler',
-      unlockHint: "TRIGGER TYLER'S SYSTEM OVERRIDE AT THE LAB",
+      perk: 'jordan',
+      unlockHint: 'VISIT JORDAN IN CREW 3+ TIMES FOR A CHANCE AT CALLBACK BLITZ',
     },
   };
   Object.assign(D.CHARACTERS, D.SECRET_CHARACTERS);
@@ -456,9 +386,9 @@
     { id: 'aimaster',   name: 'AI MASTER',             desc: 'Own the AI Assistant and close 5 deals with it.', stat: 'aiCloses', goal: 5 },
     { id: 'squatch',    name: 'SQUATCH SPOTTER',       desc: 'Find Bigfoot in the woods. He is shy.' },
     { id: 'megaslayer', name: 'GIANT SLAYER',          desc: 'Defeat the final boss.' },
-    { id: 'scalemode',  name: 'SCALE BEATS HUSTLE',    desc: 'Trigger Blake Suddath\'s Scale Mode ultimate.' },
-    { id: 'parkinglot', name: 'THE 22-MINUTE TALK',    desc: 'Catch Blake\'s rare parking lot talk power-up.' },
-    { id: 'sysoverride', name: 'AUTOMATION IS FREEDOM', desc: 'Trigger Tyler Lewis\'s System Override.' },
+    { id: 'scalemode', name: 'ALL HANDS', desc: 'Trigger All Hands with Parker Pemberton.' },
+    { id: 'parkinglot', name: 'GAME PLAN', desc: 'Get a rare pep talk from Parker.' },
+    { id: 'sysoverride', name: 'CALLBACK BLITZ', desc: 'Trigger Callback Blitz with Jordan Hess.' },
   ];
 
   // ----------------------------------------------------------
@@ -526,11 +456,11 @@
       bad: ['Everyone says that.', 'Have you tried owning two houses?'] },
   ];
 
-  // Map additions: bank + commercial plaza + growth lab
+  // Map additions: bank, commercial plaza and mentor offices
   D.MAP.locations.bank = { x: 434, y: 168, sprite: 'bank', label: 'FIRST NORTHERN BANK' };
   D.MAP.locations.plaza = { x: 222, y: 218, sprite: 'plaza', label: 'NOBLEZA COMMERCIAL PLAZA' };
-  D.MAP.locations.growthlab = { x: 278, y: 250, sprite: 'growthlab', label: 'SUDDATH GROWTH LAB' };
-  D.MAP.locations.systemslab = { x: 185, y: 242, sprite: 'systemslab', label: 'LEWIS SYSTEMS LAB' };
+  D.MAP.locations.growthlab = { x: 278, y: 250, sprite: 'growthlab', label: 'PEMBERTON HQ' };
+  D.MAP.locations.systemslab = { x: 185, y: 242, sprite: 'systemslab', label: 'HESS OFFICE' };
 
   // Hidden actions reached via map visits (not in the sidebar list)
   D.ACTIONS.push(

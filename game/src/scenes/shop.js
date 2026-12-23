@@ -174,7 +174,7 @@ G.Engine.register('shop', {
       });
     }
     const sp = this.custom[kind] || G.Sprites[({
-      tc:'tylerLewis',
+      tc:'jordanHess',
       assistant:'rookie',staging:'houseStarter',goldensigns:'soldSign',luxbrochure:'houseLake',
       marketingdir:'influencer',commercialdiv:'plaza',luxdiv:'bank',lakecert:'fish',
       cabinexpert:'cabin',downtownOffice:'plaza',luxOffice:'bank',
