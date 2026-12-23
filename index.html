@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08122b">
+<title>Bridger vs. Malcolm: Realtor Rivals</title>
+<meta name="description" content="Battle for the Northern Minnesota real estate crown, or hit the road for a 60-second Closing Rush.">
+<style>
+@font-face {font-family:Bungee;src:url("src/art/bungee.woff2") format("woff2")}
+@font-face {font-family:Barlow;src:url("src/art/barlow.woff2") format("woff2");font-weight:700}
+* {box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html, body {margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;color:white;background:#070f24;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body {font:bold 15px Barlow, sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:radial-gradient(ellipse at 50% 33%,#28345f,#0c1735 66%,#060f23);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage {position:relative;flex:none;box-shadow:0 10px 80px #02061b99}
+canvas {display:block;touch-action:none;background:#0b1833;cursor:pointer;outline:none}
+button {font:inherit;cursor:pointer;background:#101e43e8;color:white;border:1.5px solid #97bcf078;border-radius:7px;box-shadow:0 2px 0 #050d24;touch-action:manipulation}
+button:active,button:focus-visible {color:#ffda58;border-color:currentColor;outline:none}
+@media (hover:hover) {button:hover {color:#ffda58;border-color:currentColor}}
+#tools {display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;width:100%;height:42px;padding:0 6px 4px}
+#tools button {display:grid;place-items:center;height:34px;min-width:38px}
+#tools [hidden], [hidden] {display:none!important}
+#tools svg {width:19px;height:19px;fill:currentColor}
+#reward {min-width:0;margin:0 auto 0 6px;color:#ffd353;line-height:1.08;font-size:clamp(11px,2.8vw,15px)}
+#reward span {display:block;font-size:.88em;color:#dfefff}
+#reward>* {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reward:not([hidden]) + .brand,.cover #reward {display:none}
+#tools .brand {font:14px Bungee,sans-serif;letter-spacing:.4px;margin:0 auto 0 6px}
+.brand span {color:#ffd353}
+#tools.cover {position:absolute;top:max(10px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:auto;z-index:2}
+.cover .brand {display:none}
+#pad {display:none;touch-action:none}
+#pad button {width:clamp(44px,12vw,65px);aspect-ratio:1;font:bold 23px Barlow,sans-serif;box-shadow:0 4px 0 #030b21,inset 0 2px #ffffff14;background:#1c345e;border-radius:10px}
+#pad button:active {transform:translateY(2px);box-shadow:0 2px 0 #030b21}
+#pad .directions {display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#pad .actions {display:flex;gap:10px;transform:rotate(-16deg)}
+#pad .actions button {border-radius:50%;width:clamp(53px,14vw,76px);font:19px Bungee,sans-serif;transform:rotate(16deg);background:#3463a3}
+#pad .actions button:last-child {background:#ffd353;color:#101d3a;border-color:#fff6ac}
+#pad p {grid-column:1/-1;text-align:center;color:#b9ceeb;font-size:14px;margin:0;letter-spacing:.5px}
+@media (max-aspect-ratio: 4/5) and (min-height: 540px) {
+  #pad {display:grid;align-items:center;justify-content:space-between;grid-template-columns:auto auto;gap:14px 0;width:min(96vw,590px);padding:clamp(14px,4vh,40px) 3vw 0}
+  #tools.cover {position:static;width:100%;height:48px}
+  .cover .brand {display:block}
+}
+@media (max-height:500px) {#tools {height:34px} #tools button {height:29px;min-width:36px} #tools svg{width:17px;height:17px}}
+#sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<nav id="tools" class="cover" aria-label="Game controls">
+  <div id="reward" role="status" hidden><b></b><span></span></div>
+  <div class="brand">Realtor <span>Rivals</span></div>
+  <button id="pause" aria-label="Pause" title="Pause (Esc)" hidden><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
+  <button id="audio" aria-label="Mute" title="Mute (M)"><svg viewBox="0 0 24 24"><path d="M1 8h5l6-5v18l-6-5H1z"/><path id="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+  <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+</nav>
+<div id="stage"><canvas id="game" width="1440" height="810" tabindex="0" aria-label="Realtor Rivals. Use arrows to move, Enter to select and Escape to go back or pause.">Play Realtor Rivals in a browser with Canvas support.</canvas></div>
+<div id="pad" aria-label="Touch gamepad">
+  <div class="directions">
+    <button data-key="ArrowUp" aria-label="Up" style="grid-column:2">▲</button>
+    <button data-key="ArrowLeft" aria-label="Left" style="grid-column:1">◀</button>
+    <button data-key="ArrowRight" aria-label="Right" style="grid-column:3">▶</button>
+    <button data-key="ArrowDown" aria-label="Down" style="grid-column:2">▼</button>
+  </div>
+  <div class="actions"><button data-key="Escape" aria-label="Back or pause">B</button><button data-key="Enter" aria-label="Select or act">A</button></div>
+  <p>A SELECT &nbsp; / &nbsp; B BACK &nbsp; · &nbsp; ROTATE FOR A BIGGER VIEW</p>
+</div>
+<div id="sr" role="status" aria-live="polite"></div>
+<img id="keyart" src="src/art/rivals.png" hidden alt="">
+<!-- Core -->
+<script src="src/utils.js?v=2.1.0"></script>
+<script src="src/audio.js?v=2.1.0"></script>
+<script src="src/input.js?v=2.1.0"></script>
+<script src="src/sprites.js?v=2.1.0"></script>
+<script src="src/data.js?v=2.1.0"></script>
+<script src="src/data2.js?v=2.1.0"></script>
+<script src="src/save.js?v=2.1.0"></script>
+<script src="src/cloud.js?v=2.1.0"></script>
+<script src="src/state.js?v=2.1.0"></script>
+<script src="src/ui.js?v=2.1.0"></script>
+<script src="src/art.js?v=2.1.0"></script>
+<script src="src/engine.js?v=2.1.0"></script>
+
+<!-- Scenes -->
+<script src="src/scenes/title.js?v=2.1.0"></script>
+<script src="src/scenes/select.js?v=2.1.0"></script>
+<script src="src/scenes/howto.js?v=2.1.0"></script>
+<script src="src/town.js?v=2.1.0"></script>
+<script src="src/scenes/map.js?v=2.1.0"></script>
+<script src="src/scenes/shop.js?v=2.1.0"></script>
+<script src="src/miniArt.js?v=2.1.0"></script>
+<script src="src/scenes/rush.js?v=2.1.0"></script>
+<script src="src/scenes/minigames.js?v=2.1.0"></script>
+<script src="src/scenes/boss.js?v=2.1.0"></script>
+<script src="src/scenes/battle.js?v=2.1.0"></script>
+<script src="src/scenes/achievements.js?v=2.1.0"></script>
+<script src="src/scenes/results.js?v=2.1.0"></script>
+
+<!-- Boot -->
+<script src="src/main.js?v=2.1.0"></script>
+</body>
+</html>
