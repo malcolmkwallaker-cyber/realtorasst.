@@ -134,6 +134,7 @@
       if(!this.rotationListener){this.rotationListener=()=>{if(this.panel==='phone')requestAnimationFrame(()=>this.content.querySelector('.nego-log li:last-child')?.scrollIntoView({block:'nearest'}));};window.addEventListener('orientationchange',this.rotationListener);}
       this.window.dataset.listing=this.game.career?.file?.id||'';
       this.overlay.classList.toggle('phone',kind === 'phone');
+      this.window.classList.toggle('phone',kind === 'phone');
       this.window.classList.toggle('map-window',kind === 'map');
       this.window.classList.toggle('celebrate-window',kind === 'celebrate');this.game.sound.panelScore=kind==='celebrate'?'closing':/offer|counter|negotiat/i.test(title)?'negotiation':null;if(this.game.sound.panelScore)this.game.sound.selectTrack(this.game.sound.panelScore);
       byId('window-title').textContent = title;
@@ -891,7 +892,8 @@
           preview.innerHTML='<strong>'+escape(g.world.features[f.id].name)+'</strong><div class="offer-scale"><i style="left:'+percent(f.list)+'%"></i>'+
             '<em class="ceiling-tick" aria-label="Buyer ceiling" style="left:'+percent(f.limit)+'%"></em>'+(amount?'<b style="left:'+percent(Number(amount))+'%"></b>':'')+'</div><small>List '+money(f.list)+' · Approved up to '+money(f.limit)+'</small>'+
             '<dl><dt>Proposed price</dt><dd class="'+(previous && amount && Number(amount)!==previous.amount?'changed-term':'')+'">'+(amount?money(Number(amount)):'—')+'</dd><dt>Seller-paid costs</dt><dd class="'+(previous && credit!==(previous.credit||0)?'changed-term':'')+'">'+money(credit)+'</dd><dt>Earnest money</dt><dd>To be agreed</dd>'+
-            '<dt>Low appraisal chance</dt><dd>'+(amount?Math.round(career.appraisalRisk(Number(amount))*100)+'%':'—')+'</dd><dt>Your projected commission</dt><dd>'+(amount?money(career.payout(Number(amount),trust+delta).commission):'—')+'</dd><dt>Predicted trust if accepted</dt><dd>'+(amount?(delta>0?'+':'')+delta:'—')+'</dd><dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount))+' − '+money(credit)+' = '+money(Number(amount)-credit):'—')+'</dd></dl><small>✓ Inspection contingency</small>'+
+            '<dt>Low appraisal chance</dt><dd>'+(amount?Math.round(career.appraisalRisk(Number(amount))*100)+'%':'—')+'</dd><dt>Your projected commission</dt><dd>'+(amount?money(career.payout(Number(amount),trust+delta).commission):'—')+'</dd><dt>Predicted trust if accepted</dt><dd>'+(amount?(delta>0?'+':'')+delta:'—')+'</dd><dt>Seller net before fees</dt><dd>'+(amount?money(Number(amount)-credit):'—')+'</dd></dl>'+
+            '<p class="offer-read" role="status">'+escape(career.offerRead(amount?Number(amount):NaN,credit))+'</p><small>✓ Inspection contingency</small>'+
             (previous && amount?'<p class="offer-difference">Net change '+(Number(amount)-credit>=previous.amount-(previous.credit||0)?'↑ ':'↓ ')+money(Math.abs(Number(amount)-credit-previous.amount+(previous.credit||0)))+'</p>':'');
           if(amount && Number(amount)>=f.limit*.98){
             const warning=document.createElement('p');warning.className='detail';
@@ -1052,7 +1054,7 @@
         const band=Math.floor(career.reserve()/5000)*5000;
         const practiceTip=g.practice?'<p class="day-brief">Practice · Compare two prices before submitting. The highest plausible price can still cost your buyer trust.</p>':'';
         const roundLabel=practiceTip+'<p class="contact">Negotiation · Round '+Math.min(3,(r.round||0)+1)+' of 3</p>';
-        extra = roundLabel+covered+'<p>Your advisor expects the seller to consider keeping about '+money(band)+'–'+money(band+5000)+' after seller-paid costs. The lower end leaves more money with your buyer. At the top of the estimate you may give away value and lose trust, even if the seller says yes. The seller can counter or walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your inspection contingency stays in place. You have three rounds. Buying near the seller’s bottom line can earn up to 6 trust. Paying too much can cost up to 15 trust. A very low bid can end negotiations.</p>'+
+        extra = roundLabel+covered+'<p class="day-brief"><strong>'+escape(career.sellerStyle)+' seller.</strong> '+escape(career.moodReason)+'</p><p>Your advisor expects the seller to consider keeping about '+money(band)+'–'+money(band+5000)+' after seller-paid costs. The lower end leaves more money with your buyer. At the top of the estimate you may give away value and lose trust, even if the seller says yes. The seller can counter or walk away.</p><p>Choose a price and how much to ask the seller to pay toward closing costs. Those costs reduce what the seller receives. Your inspection contingency stays in place. You have three rounds. Buying near the seller’s bottom line can earn up to 6 trust. Paying too much can cost up to 15 trust. A very low bid can end negotiations.</p>'+
           '<form id="offer-form" class="offer-form"><label>Offer price ($)<input name="price" type="number" min="'+(f.low-40000)+
           '" max="'+f.limit+'" step="1" inputmode="numeric" required></label>'+
           '<label>Financing condition<select name="financing"><option value="protected">Keep financing contingency</option><option value="waive">Waive · stronger terms, 15% funding failure risk</option></select></label>'+
@@ -1555,6 +1557,12 @@
       const week=Math.floor(g.career.day.index/7),board=g.career.rivalSales(week*7,(week+1)*7);
       stats.push(['Weekly offices after this closing','North Desk '+board.office.closings+' · '+money(board.office.volume)+' / Split Pine '+board.pines.closings+' · '+money(board.pines.volume)]);
       actions.push(button('Live office standings',()=>this.rivalBoard()));
+      const nextLead=ND.files.find(file=>file.id!==s.id && g.career.state.files[file.id]?.stage==='lead');
+      if(nextLead){
+        const hook=(!g.career.state.deals[nextLead.id]?.gen && {cabin:'The buyers need a clear answer on the well, septic, and shared lane.',range:'The buyer can handle cosmetics. The roof, wiring, and floor still need a specialist’s eye.',hoyt:'The seller wants the house listed from the furnace records and the rear door.',duluth:'The buyers need the retaining wall and the shared driveway checked.'}[nextLead.id])||nextLead.intake;
+        actions.unshift(button('Open next inquiry · '+nextLead.client,()=>{g.career.select(nextLead.id);g.changed();this.phone('deal');},true));
+        stats.push(['Next inquiry',nextLead.client+' · '+hook]);
+      }
       if(s.totalClosed===1)actions.push(button('Rate this build',()=>this.rateBuild()));
       const html = '<div class="celebrate"><canvas class="confetti" aria-hidden="true"></canvas>'+
         '<div class="sold-hero">'+photo+'<div class="sold-stamp">SOLD</div></div>'+
@@ -1851,10 +1859,17 @@
             this.dialog('Low appraisal',['The appraisal came in at '+money(withAppraisal.value)+' against a '+money(r.price)+' contract.'],[
               ...(!withAppraisal.challenged?[button('Challenge with comparables · 10 min',()=>{
                 if(withAppraisal.challenged)return;withAppraisal.challenged=true;career.addTime(10);
+                const before=withAppraisal.value;
                 if(r.price<=career.file.high){
                   withAppraisal.value=Math.min(r.price,withAppraisal.value+Math.max(500,Math.round((career.file.high-r.price)/500)*250));withAppraisal.cleared=withAppraisal.value>=r.price;
                 }
-                g.changed('Appraisal review complete · '+money(withAppraisal.value));this.desk();
+                const raised=withAppraisal.value-before;
+                const result=withAppraisal.cleared
+                  ? 'The reviewer accepted the comparables. The appraisal is now '+money(withAppraisal.value)+', enough to support the '+money(r.price)+' contract.'
+                  : raised>0
+                    ? 'The reviewer moved the appraisal from '+money(before)+' to '+money(withAppraisal.value)+'. That is still '+money(r.price-withAppraisal.value)+' short of the contract.'
+                    : 'The reviewer kept the appraisal at '+money(withAppraisal.value)+'. The contract is still '+money(r.price-withAppraisal.value)+' above that value.';
+                g.changed(result);this.dialog('Appraisal review',[result],[button(withAppraisal.cleared?'Return to clearance':'Choose how to close the gap',()=>this.desk(),true)]);
               })]:[]),
               button('Renegotiate to '+money(withAppraisal.value),()=>{r.price=withAppraisal.value;withAppraisal.cleared=true;g.changed('Seller signed a revised price.');this.desk();}),
               button('End the deal',()=>{r.stage='lost';r.outcome='The appraisal gap could not be resolved.';r.nextAt=career.nextWorkday;career.day.lost++;g.changed(r.outcome);this.phone('deal');}),
@@ -1885,8 +1900,7 @@
     appointmentWait(at, reopen) {
       const g = this.game;
       return button('Wait here until '+time(at,Math.floor(at/1440)!==g.career.day.index),() => {
-        if (g.career.waitFor(at)) g.changed();
-        reopen();
+        g.skipAhead(at,() => reopen());
       });
     }
 
@@ -1926,9 +1940,10 @@
       this.show('Settlement statement','dialog','<p>Contract price '+money(r.price)+'. The signed paperwork shows '+
         money(r.credit)+' in total seller credits. Compare each line with the signed paperwork.</p>'+
         '<p>Financing contingency · '+(r.financing==='waive'?'Waived by buyer':'Retained')+'. Inspection contingency · Satisfied.</p>'+
-        '<form id="closing-statement" class="offer-form"><label><input type="checkbox" required> Contract price '+money(r.price)+'</label>'+
-        '<label><input type="checkbox" required> Seller credits '+money(draftCredit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</label>'+
-        '<label><input type="checkbox" required> Net before other fees '+money(r.price-r.credit)+'</label>'+
+        '<p class="detail">Tick each line after you check it. Verify stays blocked until all three lines are confirmed.</p>'+
+        '<form id="closing-statement" class="statement-form" novalidate><label><input type="checkbox" required> <span>Contract price '+money(r.price)+'</span></label>'+
+        '<label><input type="checkbox" required> <span>Seller credits '+money(draftCredit)+(Number.isFinite(r.inspectionCredit)?' · Inspection '+money(r.inspectionCredit)+' / other agreed costs '+money(r.credit-r.inspectionCredit):' including inspection addendum')+'</span></label>'+
+        '<label><input type="checkbox" required> <span>Net before other fees '+money(r.price-draftCredit)+'</span></label>'+
         '<p class="form-error" role="status" hidden></p><div class="actions"><button type="submit" class="primary">Verify statement</button></div></form>'+
         this.actions(actions));
       this.listen(actions);
@@ -1940,9 +1955,15 @@
       }
       const checks=[...form.querySelectorAll('input[type=checkbox]')];
       const count=()=>{progress.textContent='Verified '+checks.filter(box=>box.checked).length+' of '+checks.length+' settlement lines';};
-      form.addEventListener('change',count);count();
+      form.addEventListener('change',()=>{count();form.querySelector('.form-error').hidden=true;});count();
       form.onsubmit = (event) => {
         event.preventDefault();
+        if (checks.some(box=>!box.checked)) {
+          const error = form.querySelector('.form-error');
+          error.textContent = 'Tick all three settlement lines before verifying.';
+          error.hidden = false;
+          return;
+        }
         const checksOut = g.career.reviewClosing(draftCredit);
         g.changed(checksOut ? 'Settlement statement verified.' : '');
         if (checksOut) this.closingTable(speaker);
@@ -2918,6 +2939,8 @@
         'Clients and staff step aside from doorways and inspection points.',
         'Career saves keeps your three latest autosaves. Continue recovers from a damaged latest save.',
         'The office loads first. On software graphics, Medium adjusts 3D resolution and reuses the scenery when the camera is still. Automatic graphics offers Low after ten seconds below 20 FPS.',
+        'The offer card now shows price, seller net, appraisal risk, and a live read of the bid. Settlement lines stay readable, and a low appraisal challenge reports whether the value moved.',
+        'After a closing, the next waiting inquiry is named so the career continues into a different kind of file.',
       ],[button('Done',()=>this.close())]);
     }
     knownIssues(){
@@ -3216,6 +3239,8 @@
         return Number.isFinite(at) && Math.floor(at/1440)===c.day.index+1?[{at,name:file.client,stage:status[r.stage]}]:[];
       }).sort((a,b)=>a.at-b.at);
       copies.push(tomorrow.length?'Tomorrow · '+tomorrow.map(a=>time(a.at)+' · '+a.name+' · '+a.stage).join(' / '):'Tomorrow has no booked appointments.');
+      const waiting=ND.files.filter(file=>c.state.files[file.id]?.stage==='lead');
+      if(waiting.length)copies.push(waiting.length+' inquir'+(waiting.length===1?'y is':'ies are')+' still waiting: '+waiting.slice(0,3).map(file=>file.client).join(', ')+(waiting.length>3?'…':'')+'.');
       if (pending.length) copies.push('Any uncovered showings that expire before then will be missed. '+pending.map((file)=>file.client).join(', ')+'.');
       this.dialog('End workday',copies,[
         button('Finish today',() => {const report=g.endWorkday();if(g.passGame){g.save();g.passGame.turn=1-g.passGame.turn;this.passHandOff();}else this.dailyReport(report,true);},true),
