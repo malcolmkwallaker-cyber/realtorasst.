@@ -361,6 +361,24 @@
       this.showingReminders();
     }
 
+    skipAhead(at, done) {
+      if (!this.career.waitFor(at)) return false;
+      const finish=()=>{
+        this.changed('The clock moves to '+time(this.career.state.minute,true)+'.');
+        done?.();
+      };
+      const fade=byId('door-fade');
+      const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches && !this.comfort?.reduceMotion;
+      if (!motion || this.crossing) { finish(); return true; }
+      this.crossing=true;
+      fade.hidden=false;
+      fade.animate({opacity:[0,1]},{duration:120,fill:'forwards'}).finished.then(()=>{
+        finish();
+        return fade.animate({opacity:[1,0]},{duration:160,fill:'forwards'}).finished;
+      }).finally(()=>{fade.hidden=true;this.crossing=false;});
+      return true;
+    }
+
     showingReminders() {
       const leads = this.career.newLeads;
       if (leads?.length) {
@@ -560,10 +578,10 @@
         const at=this.propertyAppointment();
         if (!at) return;
         if(this.driving){this.exitCar(false);if(this.driving)return;}
-        if(!this.career.waitFor(at))return;
-        this.career.record.promptedAppointment=at;
-        this.changed();
-        if (this.career.record.stage==='booked') this.ui.lockbox(); else this.ui.beginInspection();
+        this.skipAhead(at,()=>{
+          this.career.record.promptedAppointment=at;
+          if (this.career.record.stage==='booked') this.ui.lockbox(); else this.ui.beginInspection();
+        });
       };
       byId('cruise').onclick=()=>{this.toggleCruise();this.canvas.focus();};
       byId('open-map').onclick = () => this.ui.map();

@@ -1804,6 +1804,15 @@
       return gap<=1000?6:gap<=3000?2:-Math.min(15,Math.round((gap-3000)/700));
     }
 
+    offerRead(price,credit=0) {
+      if (!Number.isInteger(price)) return 'Enter a price to preview how this offer is likely to land.';
+      if (price>this.file.limit) return 'This price is over the buyer’s approval. Reduce it before you submit.';
+      const net=price-credit,band=Math.floor(this.reserve()/5000)*5000;
+      if (net<band) return 'Seller net sits below the advisor range. Expect a counter, or a walk-away if you stay this low.';
+      if (net>band+5000) return 'Seller net sits above the advisor range. The seller may accept, and your buyer may overpay.';
+      return 'Seller net sits in the advisor range. The seller can still counter, so leave room for the next round.';
+    }
+
     contract(price, credit) {
       const f = this.file;
       const r = this.record;
